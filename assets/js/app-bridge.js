@@ -11,11 +11,14 @@
   const subjectBadgeEl = document.getElementById('runner-subject-badge');
   const multiBadgeEl = document.getElementById('runner-multi-badge');
   const guideBtn = document.getElementById('runner-guide-btn');
+  const fitBtn = document.getElementById('runner-fit-btn');
+  const fullscreenBtn = document.getElementById('runner-fullscreen-btn');
   const resetBtn = document.getElementById('runner-reset-btn');
   const rankBtn = document.getElementById('runner-rank-btn');
 
   let currentApp = null;
   let currentScore = 0;
+  let fitEnabled = false;
 
   function escapeHTML(str) {
     return String(str || '').replace(/[&<>"']/g, m => ({
@@ -33,13 +36,14 @@
     ].join('');
   }
 
-  function buildSrcDoc(app, appHtml) {
+  function buildSrcDoc(app, appHtml, initialFit) {
     const safeLaunchId = JSON.stringify(app.launchId || app.id);
     const safeAppId = JSON.stringify(app.id);
+    const fitClass = initialFit ? ' class="ml-fit-mode"' : '';
 
-    // 기존 128개 앱이 의존하는 공통 CSS + 호환 브릿지 + 자동 마운트 래퍼
+    // 기존 128개 앱이 의존하는 공통 CSS + 호환 브릿지 + 자동 마운트 래퍼 + 한 화면 맞춤 엔진
     return `<!DOCTYPE html>
-<html lang="ko">
+<html lang="ko"${fitClass}>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -118,6 +122,21 @@
       background: #fef3c7;
       border-color: #f59e0b;
       color: #b45309;
+    }
+    /* 전자칠판 한 화면 맞춤 모드 (스크롤 최소화) */
+    html.ml-fit-mode, html.ml-fit-mode body {
+      height: 100%;
+    }
+    html.ml-fit-mode #mathlab-view {
+      max-width: 1460px;
+      padding: 6px 12px 6px !important;
+    }
+    html.ml-fit-mode #mathlab-view > div,
+    html.ml-fit-mode #mathlab-view > section {
+      padding-top: 8px !important;
+      padding-bottom: 8px !important;
+      margin-top: 0 !important;
+      margin-bottom: 0 !important;
     }
     @media (max-width: 640px) {
       #mathlab-view { padding: 12px 10px 28px; }
@@ -425,6 +444,97 @@
         });
       }
 
+      window.__mlFitEnabled = ${initialFit ? 'true' : 'false'};
+      let __mlFittingInProgress = false;
+
+      function compressRedundantHeaderSpaces() {
+        const view = document.getElementById('mathlab-view');
+        if (!view) return;
+        const headers = view.querySelectorAll('header, [class*="-header"]');
+        headers.forEach(h => {
+          if (h.dataset.mlFitCompacted === '1') return;
+          h.dataset.mlFitCompacted = '1';
+          h.style.marginBottom = '8px';
+          h.style.paddingTop = '6px';
+          h.style.paddingBottom = '6px';
+          h.querySelectorAll('h1, h2').forEach(t => {
+            t.style.fontSize = 'clamp(1.15rem, 2.2vw, 1.5rem)';
+            t.style.marginBottom = '2px';
+          });
+          h.querySelectorAll('p').forEach(p => {
+            p.style.fontSize = '0.86rem';
+            p.style.marginBottom = '0';
+          });
+        });
+      }
+
+      function applySmartViewportFit() {
+        if (__mlFittingInProgress) return;
+        __mlFittingInProgress = true;
+        try {
+          const root = document.getElementById('new-root');
+          const view = document.getElementById('mathlab-view') || root;
+          if (!root || !view) return;
+
+          root.style.zoom = '';
+          document.body.style.overflowY = '';
+
+          document.querySelectorAll('[data-ml-fit-canvas-box="1"]').forEach(el => {
+            el.style.height = '';
+            el.style.minHeight = '';
+          });
+
+          if (!window.__mlFitEnabled) return;
+
+          compressRedundantHeaderSpaces();
+
+          const availH = Math.max(320, window.innerHeight - 8);
+          const canvases = Array.from(document.querySelectorAll('canvas')).filter(cv => {
+            const r = cv.getBoundingClientRect();
+            return r.width > 80 && r.height > 80;
+          });
+
+          if (canvases.length > 0) {
+            // 캔버스 게임은 포인터 좌표 보존을 위해 zoom 대신 캔버스 컨테이너 높이를 가용 높이에 맞춤
+            canvases.forEach(cv => {
+              const box = cv.closest('[class*="arena-container"], [class*="arena"], [class*="canvas-wrap"]') || cv.parentElement;
+              if (!box) return;
+              const top = box.getBoundingClientRect().top;
+              const targetH = Math.max(300, Math.floor(window.innerHeight - top - 16));
+              if (box.getBoundingClientRect().height > targetH) {
+                box.style.minHeight = '0';
+                box.style.height = targetH + 'px';
+                box.dataset.mlFitCanvasBox = '1';
+              }
+            });
+            window.dispatchEvent(new Event('resize'));
+            if (document.documentElement.scrollHeight <= window.innerHeight + 6) {
+              document.body.style.overflowY = 'hidden';
+            }
+            return;
+          }
+
+          // DOM/키패드 게임: 자연 높이 측정 후 뷰포트 비율로 zoom 맞춤
+          root.style.zoom = '1';
+          const naturalH = Math.max(view.scrollHeight, document.documentElement.scrollHeight);
+          if (naturalH > availH) {
+            const scale = Math.max(0.56, Math.min(1, availH / naturalH));
+            root.style.zoom = scale.toFixed(4);
+          }
+          if (document.documentElement.scrollHeight <= window.innerHeight + 6 || root.style.zoom !== '1') {
+            document.body.style.overflowY = 'hidden';
+          }
+        } finally {
+          setTimeout(() => { __mlFittingInProgress = false; }, 60);
+        }
+      }
+
+      window.__mlSetFitMode = function(enabled) {
+        window.__mlFitEnabled = !!enabled;
+        document.documentElement.classList.toggle('ml-fit-mode', window.__mlFitEnabled);
+        applySmartViewportFit();
+      };
+
       function startDomObservers() {
         attachAutoPlayToRanges();
         hideDuplicateHomeButtons();
@@ -442,7 +552,26 @@
         }
       }
       startDomObservers();
-      window.addEventListener('DOMContentLoaded', startDomObservers);
+      window.addEventListener('DOMContentLoaded', () => {
+        startDomObservers();
+        setTimeout(applySmartViewportFit, 120);
+        setTimeout(applySmartViewportFit, 420);
+        setTimeout(applySmartViewportFit, 880);
+      });
+      let __mlResizeTimer = null;
+      window.addEventListener('resize', () => {
+        if (__mlFittingInProgress || !window.__mlFitEnabled) return;
+        clearTimeout(__mlResizeTimer);
+        __mlResizeTimer = setTimeout(applySmartViewportFit, 140);
+      });
+      document.addEventListener('click', (e) => {
+        if (!window.__mlFitEnabled) return;
+        if (e.target && e.target.closest('button, [role="tab"]')) {
+          setTimeout(applySmartViewportFit, 160);
+        }
+      });
+      setTimeout(applySmartViewportFit, 150);
+      setTimeout(applySmartViewportFit, 450);
     })();
   <\/script>
 </head>
@@ -684,10 +813,44 @@
         try { customGuides = await guidesRes.json(); } catch (e) {}
       }
 
-      frame.srcdoc = buildSrcDoc(app, appHtml);
+      fitEnabled = app.appType === 'game';
+      if (fitBtn) {
+        fitBtn.classList.toggle('active', fitEnabled);
+        fitBtn.textContent = fitEnabled ? '📐 한 화면 맞춤 ON' : '📐 한 화면 맞춤';
+      }
+
+      frame.srcdoc = buildSrcDoc(app, appHtml, fitEnabled);
       setTimeout(() => {
         if (statusEl) statusEl.classList.add('hidden');
       }, 900);
+
+      if (fitBtn) {
+        fitBtn.addEventListener('click', () => {
+          fitEnabled = !fitEnabled;
+          fitBtn.classList.toggle('active', fitEnabled);
+          fitBtn.textContent = fitEnabled ? '📐 한 화면 맞춤 ON' : '📐 한 화면 맞춤';
+          try {
+            if (frame.contentWindow && typeof frame.contentWindow.__mlSetFitMode === 'function') {
+              frame.contentWindow.__mlSetFitMode(fitEnabled);
+            }
+          } catch (e) {}
+        });
+      }
+
+      if (fullscreenBtn) {
+        fullscreenBtn.addEventListener('click', () => {
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(() => {});
+          } else {
+            document.exitFullscreen().catch(() => {});
+          }
+        });
+        document.addEventListener('fullscreenchange', () => {
+          const isFs = !!document.fullscreenElement;
+          fullscreenBtn.classList.toggle('active', isFs);
+          fullscreenBtn.textContent = isFs ? '⛶ 전체화면 종료' : '⛶ 전체화면';
+        });
+      }
 
       guideBtn.addEventListener('click', () => {
         if (window.SpotlightGuide) {
@@ -707,7 +870,7 @@
             }
           }
         } catch (e) {}
-        frame.srcdoc = buildSrcDoc(app, appHtml);
+        frame.srcdoc = buildSrcDoc(app, appHtml, fitEnabled);
       });
 
       rankBtn.addEventListener('click', () => {

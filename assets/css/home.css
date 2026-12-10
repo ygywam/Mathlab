@@ -18,7 +18,7 @@ html, body {
 .ml-page {
   max-width: 1260px;
   margin: 0 auto;
-  padding: 18px 20px 36px;
+  padding: 12px 18px 24px;
 }
 
 /* ---------- Header & #255 Split-flap Title ---------- */
@@ -31,9 +31,9 @@ html, body {
   backdrop-filter: blur(12px);
   border: 1px solid var(--ml-border);
   border-radius: 20px;
-  padding: 14px 20px;
+  padding: 10px 18px;
   box-shadow: var(--ml-shadow-sm);
-  margin-bottom: 16px;
+  margin-bottom: 12px;
   flex-wrap: wrap;
 }
 
@@ -170,9 +170,9 @@ html, body {
   background: var(--ml-surface);
   border: 1px solid var(--ml-border);
   border-radius: 20px;
-  padding: 14px 18px;
+  padding: 11px 16px;
   box-shadow: var(--ml-shadow-sm);
-  margin-bottom: 16px;
+  margin-bottom: 12px;
   z-index: 30;
 }
 
@@ -471,18 +471,18 @@ html, body {
 .ml-dock-layout {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
 }
 
 .ml-stage-card {
   background: #ffffff;
   border: 1px solid var(--ml-border);
   border-radius: 24px;
-  padding: 22px 24px;
+  padding: 18px 20px;
   box-shadow: var(--ml-shadow-md);
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(260px, 0.9fr);
-  gap: 20px;
+  gap: 18px;
   align-items: stretch;
 }
 
@@ -653,7 +653,7 @@ html, body {
   background: linear-gradient(180deg, #ffffff 0%, #f1f0ee 100%);
   border: 1px solid var(--ml-border);
   border-radius: 26px;
-  padding: 20px 48px 26px;
+  padding: 14px 46px 18px;
   box-shadow: var(--ml-shadow-lg);
   overflow: hidden;
   user-select: none;
