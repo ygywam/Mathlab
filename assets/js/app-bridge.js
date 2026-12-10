@@ -96,6 +96,29 @@
     #floating-home-btn, #mathlab-floating-home, footer.mathlab-footer, .app-footer {
       display: none !important;
     }
+    .ml-range-play-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      margin: 4px 0 4px 6px;
+      border-radius: 999px;
+      border: 1.5px solid #c7d2fe;
+      background: #eef2ff;
+      color: #4338ca;
+      font-size: 0.72rem;
+      font-weight: 900;
+      cursor: pointer;
+      vertical-align: middle;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.14);
+    }
+    .ml-range-play-btn.playing {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #b45309;
+    }
     @media (max-width: 640px) {
       #mathlab-view { padding: 12px 10px 28px; }
       .game-panel { padding: 14px; }
@@ -231,8 +254,88 @@
           if (window.parent && window.parent.__onRunnerMounted) {
             window.parent.__onRunnerMounted();
           }
+          setTimeout(attachAutoPlayToRanges, 60);
         }
       };
+
+      function attachAutoPlayToRanges() {
+        const ranges = document.querySelectorAll('input[type="range"]');
+        ranges.forEach(range => {
+          if (range.dataset.mlAutoplayBound === '1') return;
+          range.dataset.mlAutoplayBound = '1';
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'ml-range-play-btn';
+          btn.textContent = '▶';
+          btn.title = '슬라이더 자동 변화 관찰 (재생/정지)';
+          btn.setAttribute('aria-label', '슬라이더 자동 재생');
+
+          let timer = null;
+          let dir = 1;
+
+          function stop() {
+            if (timer) {
+              clearInterval(timer);
+              timer = null;
+            }
+            btn.classList.remove('playing');
+            btn.textContent = '▶';
+          }
+
+          function tick() {
+            if (!document.body.contains(range)) {
+              stop();
+              return;
+            }
+            const min = Number.isFinite(parseFloat(range.min)) ? parseFloat(range.min) : 0;
+            const max = Number.isFinite(parseFloat(range.max)) ? parseFloat(range.max) : 100;
+            const rawStep = parseFloat(range.step);
+            const baseStep = Number.isFinite(rawStep) && rawStep > 0 ? rawStep : ((max - min) / 100 || 1);
+            const totalSteps = (max - min) / baseStep;
+            const mult = totalSteps > 120 ? Math.ceil(totalSteps / 100) : 1;
+            const delta = baseStep * mult;
+
+            let cur = parseFloat(range.value);
+            if (!Number.isFinite(cur)) cur = min;
+            let next = cur + dir * delta;
+
+            if (next >= max) {
+              next = max;
+              dir = -1;
+            } else if (next <= min) {
+              next = min;
+              dir = 1;
+            }
+            range.value = String(next);
+            range.dispatchEvent(new Event('input', { bubbles: true }));
+            range.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+
+          btn.addEventListener('click', e => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (timer) {
+              stop();
+            } else {
+              btn.classList.add('playing');
+              btn.textContent = '⏸';
+              timer = setInterval(tick, 65);
+            }
+          });
+
+          range.addEventListener('pointerdown', stop);
+          range.insertAdjacentElement('afterend', btn);
+        });
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        attachAutoPlayToRanges();
+        if (typeof MutationObserver !== 'undefined') {
+          const obs = new MutationObserver(() => attachAutoPlayToRanges());
+          obs.observe(document.body, { childList: true, subtree: true });
+        }
+      });
     })();
   <\/script>
 </head>
