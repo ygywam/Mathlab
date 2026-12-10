@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "appName": "수학 실험실 v3.0",
+  "creator": "기록조율사 (조용희)",
+  "contact": "@record_tuner",
+  "usage": {
+    "classroomUse": "allowed",
+    "modify": "prohibited",
+    "sourceReuse": "prohibited",
+    "redistribute": "prohibited"
+  },
+  "legalPages": {
+    "privacy": "/privacy.html",
+    "terms": "/terms.html",
+    "usage": "/usage.html"
+  },
+  "privacySummary": {
+    "collectsPersonalData": false,
+    "requiresLogin": false,
+    "leaderboardField": "anonymous nickname and numeric score only"
+  }
+}

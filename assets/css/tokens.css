@@ -1,0 +1,25 @@
+/* =========================================================
+   MathLab v3.0 Design Tokens (Light Mode Enforced)
+   ========================================================= */
+:root {
+  --ml-bg: #f8fafc;
+  --ml-surface: #ffffff;
+  --ml-surface-soft: #f1f5f9;
+  --ml-text: #0f172a;
+  --ml-muted: #64748b;
+  --ml-border: #e2e8f0;
+  --ml-border-strong: #cbd5e1;
+  --ml-primary: #4f46e5;
+  --ml-primary-hover: #4338ca;
+  --ml-primary-soft: #eef2ff;
+  --ml-emerald: #059669;
+  --ml-emerald-soft: #ecfdf5;
+  --ml-amber: #d97706;
+  --ml-amber-soft: #fef3c7;
+  --ml-sky: #0284c7;
+  --ml-sky-soft: #e0f2fe;
+  --ml-shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.05);
+  --ml-shadow-md: 0 12px 28px rgba(15, 23, 42, 0.08);
+  --ml-shadow-lg: 0 20px 48px rgba(15, 23, 42, 0.12);
+  --ml-radius: 18px;
+}

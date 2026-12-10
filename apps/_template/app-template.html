@@ -1,0 +1,102 @@
+<style>
+  .tpl-app {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  }
+  .tpl-app-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .tpl-app-title {
+    margin: 0;
+    font-size: 1.3rem;
+    font-weight: 900;
+    color: #0f172a;
+  }
+  .tpl-stage {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 20px;
+    min-height: 320px;
+  }
+  .tpl-btn {
+    padding: 9px 16px;
+    border-radius: 10px;
+    border: none;
+    background: #4f46e5;
+    color: #ffffff;
+    font-weight: 800;
+    cursor: pointer;
+  }
+</style>
+
+<script>
+(function () {
+  const APP_ID = 'new-app-id';
+  let state = { score: 0 };
+
+  function render(host) {
+    host.innerHTML = `
+      <div class="tpl-app">
+        <div class="tpl-app-head">
+          <h2 class="tpl-app-title">🧪 새 수학 실험 앱</h2>
+          <button type="button" class="tpl-btn" id="tpl-action-btn">실험 실행</button>
+        </div>
+        <div class="tpl-stage" id="tpl-stage">
+          <p style="margin:0; font-weight:700; color:#334155;">이곳에 인터랙티브 캔버스나 슬라이더 실험을 구현하세요.</p>
+          <p style="margin:8px 0 0; color:#64748b;">현재 점수: <strong id="tpl-score">${state.score}</strong></p>
+        </div>
+      </div>
+    `;
+
+    host.querySelector('#tpl-action-btn').addEventListener('click', () => {
+      state.score += 10;
+      host.querySelector('#tpl-score').textContent = state.score;
+      if (typeof showRankingModal === 'function') {
+        showRankingModal(APP_ID, state.score);
+      }
+    });
+  }
+
+  const AppModule = {
+    mount(container) {
+      const host = MathLabUtils.getMountContainer(container);
+      if (!host) return;
+      state = { score: 0 };
+      render(host);
+    },
+    reset() {
+      const host = MathLabUtils.getMountContainer();
+      if (!host) return;
+      state = { score: 0 };
+      render(host);
+    },
+    destroy() {
+      state = { score: 0 };
+    },
+    goHome() {
+      MathLabUtils.goHome();
+    }
+  };
+
+  if (window.MathLabGames && typeof window.MathLabGames.register === 'function') {
+    window.MathLabGames.register({
+      id: APP_ID,
+      title: '새 수학 실험 앱',
+      icon: '🧪',
+      mount(container) { AppModule.mount(container); },
+      reset() { AppModule.reset(); },
+      destroy() { AppModule.destroy(); },
+      goHome() { AppModule.goHome(); }
+    });
+  }
+})();
+</script>

@@ -1,0 +1,28 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "leaderboards": {
+      "$appId": {
+        ".read": true,
+        ".indexOn": ["score"],
+        "$entryId": {
+          ".write": "!data.exists()",
+          ".validate": "newData.hasChildren(['nickname', 'score', 'date']) && newData.child('nickname').isString() && newData.child('nickname').val().length >= 1 && newData.child('nickname').val().length <= 15 && newData.child('score').isNumber() && newData.child('score').val() >= 0 && newData.child('score').val() <= 1000000000 && newData.child('date').isString() && newData.child('date').val().length <= 40"
+        }
+      }
+    },
+    "visitors": {
+      "total": {
+        ".read": true,
+        ".write": "newData.isNumber() && ((!data.exists() && newData.val() === 1) || (data.exists() && newData.val() === data.val() + 1))"
+      },
+      "daily": {
+        "$day": {
+          ".read": true,
+          ".write": "$day.matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/) && newData.isNumber() && ((!data.exists() && newData.val() === 1) || (data.exists() && newData.val() === data.val() + 1))"
+        }
+      }
+    }
+  }
+}

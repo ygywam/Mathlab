@@ -1,0 +1,7 @@
+# TASKS
+
+- [x] 1단계: 프로젝트 하네스, 보안 설정(`vercel.json`, `FIREBASE_RULES.json`), SVG 아이콘 및 법적·저작권 페이지 구축
+- [x] 1단계: `수학실험실.백업(20260905)`에서 128개 고유 앱 개별 파일 복사 및 `data/apps-manifest.json` 생성·누락 0건 검증
+- [x] 2단계: `firebase-bridge.js`, 스포트라이트 포스트잇 가이드(`spotlight-guide.js/.css`), 격리 실행기(`frame/app-runner.html`) 및 호환 브릿지 구축
+- [x] 3단계: 경량 홈 UI(`index.html`, `tokens.css`, `home.css`, `home.js`) — 2022 교육과정 뷰, 기존 카테고리 뷰, 맥 독 캐러셀, 전체 그리드 구현
+- [x] 4단계: 신규 앱 표준 템플릿(`apps/_template/`) 작성, 로컬 서버 브라우저 실검증 및 `dorms-check` 스캔 완료

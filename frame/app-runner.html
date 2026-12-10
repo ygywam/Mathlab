@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>앱 실행기 · 수학 실험실 v3.0</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/mathlab-icon.svg">
+  <link rel="apple-touch-icon" href="../assets/icons/mathlab-icon.svg">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="stylesheet" href="../assets/css/runner.css">
+  <link rel="stylesheet" href="../assets/css/spotlight-guide.css">
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+</head>
+<body>
+  <div class="runner-shell">
+    <header class="runner-topbar">
+      <div class="runner-left">
+        <a class="runner-home-btn" href="../index.html" id="runner-home-btn">
+          <img src="../assets/icons/mathlab-icon.svg" alt="홈">
+          <span>홈으로</span>
+        </a>
+        <div class="runner-title-wrap">
+          <span class="runner-app-icon" id="runner-app-icon">🧪</span>
+          <h1 class="runner-app-title" id="runner-app-title">불러오는 중...</h1>
+          <span class="runner-badge" id="runner-subject-badge"></span>
+          <span class="runner-badge runner-badge-multi" id="runner-multi-badge"></span>
+        </div>
+      </div>
+
+      <div class="runner-actions">
+        <button type="button" class="runner-btn runner-btn-guide" id="runner-guide-btn">📌 포스트잇 사용법</button>
+        <button type="button" class="runner-btn" id="runner-reset-btn">🔄 다시하기</button>
+        <button type="button" class="runner-btn runner-btn-rank" id="runner-rank-btn">🏆 명예의 전당</button>
+      </div>
+    </header>
+
+    <main class="runner-stage">
+      <div class="runner-status" id="runner-status">
+        <img src="../assets/icons/mathlab-icon.svg" alt="로딩" style="width:48px; height:48px;">
+        <div style="font-weight:800; font-size:1rem;">개별 실험실 환경을 준비하고 있습니다...</div>
+      </div>
+      <iframe id="app-sandbox-frame" title="수학실험실 개별 앱" sandbox="allow-scripts allow-same-origin allow-modals allow-forms"></iframe>
+    </main>
+  </div>
+
+  <script src="../assets/js/firebase-bridge.js"></script>
+  <script src="../assets/js/spotlight-guide.js"></script>
+  <script src="../assets/js/app-bridge.js"></script>
+</body>
+</html>

@@ -1,0 +1,174 @@
+/* =========================================================
+   스포트라이트 포스트잇 가이드 (Spotlight Post-it Guide)
+   - 대상 UI 영역을 밝게 비추고 파스텔 포스트잇 카드로 직관 안내
+   ========================================================= */
+.sg-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99990;
+  pointer-events: auto;
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+}
+
+.sg-spotlight-ring {
+  position: fixed;
+  border-radius: 16px;
+  box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.56), 0 0 0 4px rgba(250, 204, 21, 0.95), 0 12px 32px rgba(0, 0, 0, 0.25);
+  transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 99991;
+}
+
+.sg-postit {
+  position: fixed;
+  width: min(330px, calc(100vw - 24px));
+  padding: 22px 20px 18px;
+  border-radius: 6px 14px 12px 14px;
+  color: #1e293b;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.24), 2px 4px 0 rgba(15, 23, 42, 0.08);
+  border: 1.5px solid #fde047;
+  background: #fef9c3;
+  z-index: 99992;
+  transform: rotate(-0.8deg);
+  transition: top 0.25s ease, left 0.25s ease;
+}
+
+.sg-postit[data-color="mint"] {
+  background: #d1fae5;
+  border-color: #34d399;
+  transform: rotate(0.7deg);
+}
+
+.sg-postit[data-color="sky"] {
+  background: #e0f2fe;
+  border-color: #38bdf8;
+  transform: rotate(-0.6deg);
+}
+
+.sg-postit[data-color="peach"] {
+  background: #ffedd5;
+  border-color: #fb923c;
+  transform: rotate(0.8deg);
+}
+
+/* 포스트잇 상단 반투명 마스킹 테이프 */
+.sg-tape {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-2deg);
+  width: 76px;
+  height: 22px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 3px;
+  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.08);
+}
+
+.sg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.sg-step-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.1);
+  color: #0f172a;
+}
+
+.sg-close-x {
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  color: #334155;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  font-weight: 900;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sg-close-x:hover {
+  background: #ffffff;
+}
+
+.sg-title {
+  margin: 0 0 8px;
+  font-size: 1.08rem;
+  font-weight: 900;
+  color: #0f172a;
+  line-height: 1.35;
+}
+
+.sg-body {
+  margin: 0 0 16px;
+  font-size: 0.92rem;
+  line-height: 1.58;
+  color: #334155;
+  font-weight: 600;
+  white-space: pre-line;
+}
+
+.sg-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sg-btn {
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  background: #ffffff;
+  color: #0f172a;
+  font-weight: 800;
+  font-size: 0.86rem;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.sg-btn:hover {
+  transform: translateY(-1px);
+}
+
+.sg-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.sg-btn-primary {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+}
+
+.sg-dots {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.sg-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.2);
+}
+
+.sg-dot.active {
+  width: 18px;
+  background: #0f172a;
+}

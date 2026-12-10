@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#4f46e5">
+  <title>수학 실험실 v3.0</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/mathlab-icon.svg">
+  <link rel="apple-touch-icon" href="assets/icons/mathlab-icon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/home.css">
+  <link rel="stylesheet" href="assets/css/spotlight-guide.css">
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+</head>
+<body>
+  <div class="ml-page">
+    <header class="ml-header">
+      <div class="ml-brand">
+        <img class="ml-brand-icon" src="assets/icons/mathlab-icon.svg" alt="수학 실험실 아이콘">
+        <div>
+          <h1 class="ml-brand-title">수학 실험실 v3.0</h1>
+          <p class="ml-brand-sub">눈으로 보고 직접 조작하며 깨닫는 인터랙티브 수학</p>
+        </div>
+      </div>
+
+      <div class="ml-header-right">
+        <div class="ml-visitor-pill" aria-label="방문자 통계">
+          <span>오늘 <strong id="visit-today-main">-</strong></span>
+          <span>·</span>
+          <span>전체 <strong id="visit-total-main">-</strong></span>
+        </div>
+        <button type="button" class="ml-tour-btn" id="ml-tour-btn">📌 사용법 투어</button>
+      </div>
+    </header>
+
+    <section class="ml-controls-card" aria-label="검색 및 탐색 설정">
+      <div class="ml-top-controls">
+        <div class="ml-search-box">
+          <span class="ml-search-icon">🔍</span>
+          <input type="text" class="ml-search-input" id="ml-search-input" placeholder="앱 이름, 단원, 개념, 학교급으로 검색하세요...">
+          <button type="button" class="ml-search-clear" id="ml-search-clear">초기화 ✕</button>
+        </div>
+
+        <div class="ml-mode-switches">
+          <div class="ml-segmented" id="ml-nav-mode-switch" role="group" aria-label="탐색 기준 전환">
+            <button type="button" class="ml-seg-btn active" data-nav-mode="curriculum">📚 2022 교육과정별</button>
+            <button type="button" class="ml-seg-btn" data-nav-mode="legacy">🧩 기존 카테고리별</button>
+          </div>
+          <div class="ml-segmented" id="ml-layout-mode-switch" role="group" aria-label="배치 방식 전환">
+            <button type="button" class="ml-seg-btn active" data-layout-mode="dock">🍎 맥 독 캐러셀</button>
+            <button type="button" class="ml-seg-btn" data-layout-mode="grid">⊞ 전체 카드 보기</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ml-nav-tiers" id="ml-nav-tiers"></div>
+      <div class="ml-status-line" id="ml-status-line">앱 목록을 불러오는 중...</div>
+    </section>
+
+    <main id="ml-content-root" aria-live="polite"></main>
+
+    <footer class="ml-footer">
+      <div>© 2026 기록조율사 (조용희) · 교실 수업 활용 허용 · 소스코드 수정·재사용·재배포 금지</div>
+      <nav class="ml-footer-links" aria-label="법적 안내">
+        <a href="privacy.html">개인정보처리방침</a>
+        <a href="terms.html">이용약관</a>
+        <a href="usage.html">저작권·이용안내</a>
+      </nav>
+    </footer>
+  </div>
+
+  <script src="assets/js/firebase-bridge.js"></script>
+  <script src="assets/js/spotlight-guide.js"></script>
+  <script src="assets/js/home.js"></script>
+</body>
+</html>
