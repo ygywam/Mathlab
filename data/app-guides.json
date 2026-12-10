@@ -57,12 +57,6 @@
       "title": "🪓 2. 합성수를 드래그해 슬라이스하기",
       "body": "노란색 합성수 위로 마우스나 손가락을 스윽 그어(슬라이스) 두 인수로 쪼개세요! 파란색 소수를 자르면 생명이 줄어드니 조심하세요.",
       "noteColor": "sky"
-    },
-    {
-      "selector": ".pf-bottom-ranking-card",
-      "title": "🏆 3. 실시간 명예의 전당",
-      "body": "게임이 끝나면 익명 닉네임으로 점수를 등록하고 친구들과 순위를 겨룰 수 있습니다.",
-      "noteColor": "mint"
     }
   ],
   "polynomial-anatomy": [

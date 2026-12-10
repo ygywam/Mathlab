@@ -261,17 +261,75 @@
           setTimeout(() => {
             attachAutoPlayToRanges();
             hideDuplicateHomeButtons();
+            hideDuplicateRankUI();
           }, 60);
           setTimeout(() => {
             attachAutoPlayToRanges();
             hideDuplicateHomeButtons();
+            hideDuplicateRankUI();
           }, 300);
           setTimeout(() => {
             attachAutoPlayToRanges();
             hideDuplicateHomeButtons();
+            hideDuplicateRankUI();
           }, 800);
         }
       };
+
+      function stripLeadingEmoji(str) {
+        return String(str || '')
+          .replace(/\\s+/g, ' ')
+          .trim()
+          .replace(/^(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[\\u2190-\\u27BF\\uFE0F\\s])+/g, '')
+          .trim();
+      }
+
+      function hideDuplicateRankUI() {
+        const rankTexts = new Set([
+          '명예의 전당', '명예의전당', '랭킹', '랭킹 보기', '리더보드', '순위표', '명예의 전당 보기'
+        ]);
+        document.querySelectorAll('button, a').forEach(el => {
+          if (el.dataset.mlHiddenDupRank === '1') return;
+          if (el.closest('[class*="modal"], [id*="modal"]')) return;
+          const cleanTxt = stripLeadingEmoji(el.textContent);
+          if (rankTexts.has(cleanTxt)) {
+            el.style.setProperty('display', 'none', 'important');
+            el.dataset.mlHiddenDupRank = '1';
+          }
+        });
+
+        const boardSelectors = [
+          '.bottom-ranking-card', '.pf-bottom-ranking-card', '.seq-bottom-ranking',
+          '.leaderboard-container', '.lb-section', '[class*="bottom-ranking"]',
+          '[class*="ranking-card"]', '[class*="ranking-sec"]', '[class*="ranking-board"]',
+          '[class*="-leaderboard"]', '[id*="bottom-ranking"]', '[id*="-lb-section"]'
+        ].join(',');
+
+        document.querySelectorAll(boardSelectors).forEach(el => {
+          if (el.dataset.mlHiddenDupBoard === '1') return;
+          if (el.closest('[class*="modal"], [id*="modal"]')) return;
+          if (el.id === 'mathlab-view' || el.id === 'new-root') return;
+          if (el.querySelector('canvas, input[type="range"]')) return;
+          el.style.setProperty('display', 'none', 'important');
+          el.dataset.mlHiddenDupBoard = '1';
+        });
+
+        // 클래스명이 일반 카드라도 내부 제목에 '실시간 랭킹 보드' 등이 있고 [id^="board-"]를 감싸는 하단 카드 숨김
+        document.querySelectorAll('[id^="board-"]').forEach(boardInner => {
+          const card = boardInner.parentElement
+            ? boardInner.parentElement.closest('section, .card, .panel, [class*="ranking"], [class*="leaderboard"], div')
+            : null;
+          if (!card || card.dataset.mlHiddenDupBoard === '1') return;
+          if (card.closest('[class*="modal"], [id*="modal"]')) return;
+          if (card.id === 'mathlab-view' || card.id === 'new-root') return;
+          if (card.querySelector('canvas, input[type="range"], table')) return;
+          const headTxt = (card.textContent || '').slice(0, 120);
+          if (/실시간\\s*랭킹|명예의\\s*전당/.test(headTxt)) {
+            card.style.setProperty('display', 'none', 'important');
+            card.dataset.mlHiddenDupBoard = '1';
+          }
+        });
+      }
 
       function hideDuplicateHomeButtons() {
         const homeTexts = new Set([
@@ -370,6 +428,7 @@
       function startDomObservers() {
         attachAutoPlayToRanges();
         hideDuplicateHomeButtons();
+        hideDuplicateRankUI();
         if (typeof MutationObserver !== 'undefined' && !window.__mlDomObsStarted) {
           const rootTarget = document.body || document.documentElement;
           if (!rootTarget) return;
@@ -377,6 +436,7 @@
           const obs = new MutationObserver(() => {
             attachAutoPlayToRanges();
             hideDuplicateHomeButtons();
+            hideDuplicateRankUI();
           });
           obs.observe(rootTarget, { childList: true, subtree: true });
         }
