@@ -200,6 +200,10 @@
 
       window.MathLabRenderHome = window.MathLabUtils.goHome;
       window.MathLabRenderLegacyDashboard = window.MathLabUtils.goHome;
+      window.goHome = window.MathLabUtils.goHome;
+      window.backToHome = window.MathLabUtils.goHome;
+      window.returnHome = window.MathLabUtils.goHome;
+      window.showHome = window.MathLabUtils.goHome;
       window.openApp = function(id) {
         if (id === 'home') window.MathLabUtils.goHome();
       };
@@ -254,9 +258,43 @@
           if (window.parent && window.parent.__onRunnerMounted) {
             window.parent.__onRunnerMounted();
           }
-          setTimeout(attachAutoPlayToRanges, 60);
+          setTimeout(() => {
+            attachAutoPlayToRanges();
+            hideDuplicateHomeButtons();
+          }, 60);
+          setTimeout(() => {
+            attachAutoPlayToRanges();
+            hideDuplicateHomeButtons();
+          }, 300);
+          setTimeout(() => {
+            attachAutoPlayToRanges();
+            hideDuplicateHomeButtons();
+          }, 800);
         }
       };
+
+      function hideDuplicateHomeButtons() {
+        const homeTexts = new Set([
+          '홈', '홈으로', '홈으로 이동', '대시보드', '대시보드 홈으로',
+          '대시보드로 돌아가기', '메인으로', '목록으로'
+        ]);
+        const onclickRe = /goHome|goHomeAction|backHome|backToHome|returnHome|showHome|openApp\\(\\s*['"]home['"]/i;
+        const classOrIdRe = /(?:^|[-_\\s])(?:home-btn|btn-home|back-home|scl-home|home)(?:$|[-_\\s])/i;
+        document.querySelectorAll('button, a').forEach(el => {
+          if (el.dataset.mlHiddenDupHome === '1') return;
+          const rawTxt = (el.textContent || '').replace(/\\s+/g, ' ').trim();
+          const cleanTxt = rawTxt.replace(/^[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|^[\\u2190-\\u27BF\\uFE0F\\s]+/g, '').trim();
+          const onclick = el.getAttribute('onclick') || '';
+          const cls = typeof el.className === 'string' ? el.className : '';
+          const idAttr = el.id || '';
+          const isHomeText = homeTexts.has(cleanTxt);
+          const isHomeAttr = onclickRe.test(onclick) || classOrIdRe.test(cls) || classOrIdRe.test(idAttr);
+          if (isHomeText || (isHomeAttr && rawTxt.length <= 16)) {
+            el.style.setProperty('display', 'none', 'important');
+            el.dataset.mlHiddenDupHome = '1';
+          }
+        });
+      }
 
       function attachAutoPlayToRanges() {
         const ranges = document.querySelectorAll('input[type="range"]');
@@ -329,13 +367,22 @@
         });
       }
 
-      window.addEventListener('DOMContentLoaded', () => {
+      function startDomObservers() {
         attachAutoPlayToRanges();
-        if (typeof MutationObserver !== 'undefined') {
-          const obs = new MutationObserver(() => attachAutoPlayToRanges());
-          obs.observe(document.body, { childList: true, subtree: true });
+        hideDuplicateHomeButtons();
+        if (typeof MutationObserver !== 'undefined' && !window.__mlDomObsStarted) {
+          const rootTarget = document.body || document.documentElement;
+          if (!rootTarget) return;
+          window.__mlDomObsStarted = true;
+          const obs = new MutationObserver(() => {
+            attachAutoPlayToRanges();
+            hideDuplicateHomeButtons();
+          });
+          obs.observe(rootTarget, { childList: true, subtree: true });
         }
-      });
+      }
+      startDomObservers();
+      window.addEventListener('DOMContentLoaded', startDomObservers);
     })();
   <\/script>
 </head>
@@ -362,39 +409,175 @@
 </html>`;
   }
 
-  function buildAppGuideSteps(app) {
-    const conceptsText = (app.concepts && app.concepts.length)
-      ? '\n• 핵심 개념: ' + app.concepts.slice(0, 5).join(', ')
-      : '';
-    const descText = (app.description || app.summary || '직접 수치를 조절하거나 도형을 움직이며 수학 원리를 탐구해 보세요.') + conceptsText;
+  function isVisibleInFrame(el) {
+    if (!el) return false;
+    try {
+      const win = el.ownerDocument && el.ownerDocument.defaultView;
+      const st = win ? win.getComputedStyle(el) : null;
+      if (st && (st.display === 'none' || st.visibility === 'hidden' || st.opacity === '0')) return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 16 && r.height > 12;
+    } catch (e) {
+      return false;
+    }
+  }
 
-    return [
-      {
-        selector: '#runner-app-title',
-        title: `${app.icon || '📐'} ${app.title}`,
-        body: descText,
-        noteColor: 'yellow'
-      },
-      {
-        selector: '#app-sandbox-frame',
-        title: '🧪 실험 및 플레이 영역',
-        body: '가운데 화면에서 슬라이더, 버튼, 캔버스를 마우스나 터치로 직접 조작해 보세요. 1~2인용 게임은 상단 모드 버튼으로 2인 전자칠판 대결도 가능합니다.',
-        noteColor: 'sky',
-        padding: 4
-      },
-      {
-        selector: '#runner-reset-btn',
-        title: '🔄 처음 상태로 다시하기',
-        body: '실험을 초기화하거나 새 게임을 바로 시작하고 싶을 때 누르세요.',
-        noteColor: 'mint'
-      },
-      {
-        selector: '#runner-rank-btn',
-        title: '🏆 명예의 전당 & 홈 이동',
-        body: '점수 기록이 있는 활동은 명예의 전당에 익명 닉네임으로 순위를 남길 수 있습니다. 다른 앱으로 가려면 왼쪽 [🏠 홈]을 누르세요.',
-        noteColor: 'peach'
+  function findFirstVisible(doc, selectorList) {
+    if (!doc) return null;
+    for (const sel of selectorList) {
+      try {
+        const list = doc.querySelectorAll(sel);
+        for (const el of list) {
+          if (isVisibleInFrame(el)) return el;
+        }
+      } catch (e) {}
+    }
+    return null;
+  }
+
+  function buildSmartAppGuideSteps(app, customGuides) {
+    const doc = frame && frame.contentDocument;
+    const steps = [];
+    const usedEls = new Set();
+    const colors = ['yellow', 'sky', 'mint', 'peach'];
+
+    // 1) data/app-guides.json 에 정의된 맞춤형 가이드 우선 적용
+    const customList = customGuides && Array.isArray(customGuides[app.id]) ? customGuides[app.id] : null;
+    if (doc && customList && customList.length > 0) {
+      customList.forEach((item, idx) => {
+        const el = findFirstVisible(doc, [item.selector]);
+        if (el) {
+          usedEls.add(el);
+          steps.push({
+            targetEl: el,
+            targetFrame: frame,
+            title: item.title,
+            body: item.body,
+            noteColor: item.noteColor || colors[idx % colors.length]
+          });
+        }
+      });
+    }
+
+    // 2) 커스텀 스텝이 없거나 부족하면 지능형 DOM 분석 엔진이 실제 조작 요소 자동 탐지
+    if (doc && steps.length < 2) {
+      const conceptsText = (app.concepts && app.concepts.length)
+        ? '\n• 핵심 개념: ' + app.concepts.slice(0, 4).join(', ')
+        : '';
+
+      // (a) 안내 문구/목표 영역
+      const introEl = findFirstVisible(doc, [
+        '.highlight-msg', '.poly-msg', '.guide-banner', '.ab-tutor-box',
+        '[class*="highlight"]', '[class*="intro"]', '[class*="msg"]', 'h1', 'h2'
+      ]);
+      if (introEl && !usedEls.has(introEl)) {
+        usedEls.add(introEl);
+        steps.push({
+          targetEl: introEl,
+          targetFrame: frame,
+          title: `${app.icon || '📐'} 1. ${app.title} 목표`,
+          body: (app.description || app.summary || '화면을 직접 조작하며 수학 원리를 실험해 보세요.') + conceptsText,
+          noteColor: 'yellow'
+        });
       }
-    ];
+
+      // (b) 모드/탭 버튼 그룹
+      const modeEl = findFirstVisible(doc, [
+        '.toggle-wrapper', '.poly-tabs', '.tax-elec-tabs', '.ab-mode-bar',
+        '.pf-mode-bar', '[role="tablist"]', '[class*="tabs"]', '[class*="mode-bar"]'
+      ]);
+      if (modeEl && !usedEls.has(modeEl)) {
+        const btnNames = Array.from(modeEl.querySelectorAll('button'))
+          .filter(b => isVisibleInFrame(b) && b.dataset.mlHiddenDupHome !== '1')
+          .map(b => b.textContent.replace(/\s+/g, ' ').trim())
+          .filter(Boolean)
+          .slice(0, 4);
+        if (btnNames.length > 0) {
+          usedEls.add(modeEl);
+          steps.push({
+            targetEl: modeEl,
+            targetFrame: frame,
+            title: '🎛️ 모드 및 조건 선택하기',
+            body: `여기서 [${btnNames.join(' · ')}] 버튼을 눌러 실험 조건이나 게임 모드를 전환할 수 있습니다.`,
+            noteColor: 'sky'
+          });
+        }
+      }
+
+      // (c) 핵심 조작 영역 (카드/문/캔버스/SVG/보드)
+      const stageEl = findFirstVisible(doc, [
+        '.doors-wrapper', '.ab-frame', '[class*="arena"]', 'canvas', 'svg',
+        '[class*="board"]', '[class*="grid"]', '[class*="stage"]'
+      ]);
+      if (stageEl && !usedEls.has(stageEl)) {
+        usedEls.add(stageEl);
+        const tag = stageEl.tagName.toLowerCase();
+        const hint = tag === 'canvas'
+          ? '캔버스 위를 직접 클릭하거나 드래그·터치하여 실험이나 플레이를 진행하세요.'
+          : tag === 'svg'
+            ? '도형과 그래프 요소를 직접 조작하며 실시간 변화를 관찰하세요.'
+            : '표시된 카드나 보드 칸을 직접 클릭·선택해 문제를 해결해 보세요.';
+        steps.push({
+          targetEl: stageEl,
+          targetFrame: frame,
+          title: '🧪 핵심 조작 영역',
+          body: hint,
+          noteColor: 'mint'
+        });
+      }
+
+      // (d) 슬라이더 + [▶] 자동 재생
+      const rangeEl = findFirstVisible(doc, ['input[type="range"]']);
+      if (rangeEl) {
+        const sliderWrap = rangeEl.closest('.sliders-wrapper, .poly-sliders, .slider-group, .poly-slider-group') || rangeEl.parentElement;
+        if (sliderWrap && !usedEls.has(sliderWrap)) {
+          usedEls.add(sliderWrap);
+          steps.push({
+            targetEl: sliderWrap,
+            targetFrame: frame,
+            title: '🎚️ 슬라이더 & ▶ 자동 재생',
+            body: '슬라이더를 직접 움직이거나 각 슬라이더 옆의 [▶] 자동 재생 버튼을 눌러 값이 변할 때의 움직임을 자동으로 관찰해 보세요.',
+            noteColor: 'peach'
+          });
+        }
+      }
+
+      // (e) 결과/통계/랭킹 보드
+      const statEl = findFirstVisible(doc, [
+        '.monty-stats', '.calc-board', '.poly-board', '.pf-bottom-ranking-card',
+        '[class*="stats"]', '[class*="result"]', '[class*="ranking"]'
+      ]);
+      if (statEl && !usedEls.has(statEl)) {
+        usedEls.add(statEl);
+        steps.push({
+          targetEl: statEl,
+          targetFrame: frame,
+          title: '📊 결과 및 기록 확인',
+          body: '실험 누적 결과나 수학 공식, 명예의 전당 순위가 이곳에 실시간으로 표시됩니다.',
+          noteColor: 'yellow'
+        });
+      }
+    }
+
+    // 3) 만약 iframe 내부에서 아무 요소도 못 찾은 극히 예외적 경우에만 안전한 폴백
+    if (steps.length === 0) {
+      steps.push({
+        selector: '#app-sandbox-frame',
+        title: `${app.icon || '📐'} ${app.title}`,
+        body: app.description || app.summary || '화면을 직접 클릭하고 조작하며 수학 원리를 탐구해 보세요.',
+        noteColor: 'yellow'
+      });
+    }
+
+    // 마지막 안내로 상단 공통 초기화·명예의 전당 1줄 팁 추가
+    steps.push({
+      selector: '#runner-reset-btn',
+      title: '🔄 초기화 & 🏆 명예의 전당',
+      body: '언제든 [🔄 다시하기]로 처음 상태로 돌리거나 [🏆 명예의 전당]에 익명 닉네임으로 점수를 등록할 수 있습니다.',
+      noteColor: 'peach'
+    });
+
+    return steps;
   }
 
   window.__setRunnerScore = function (s) {
@@ -430,9 +613,16 @@
       subjectBadgeEl.textContent = `${app.curriculumSchool || ''} · ${app.curriculumSubject || ''}`.replace(/^\s*·\s*|\s*·\s*$/g, '');
       multiBadgeEl.textContent = `👥 ${app.multiplayer || '1인'}`;
 
-      const appRes = await fetch('../' + app.path);
+      const [appRes, guidesRes] = await Promise.all([
+        fetch('../' + app.path),
+        fetch('../data/app-guides.json').catch(() => null)
+      ]);
       if (!appRes.ok) throw new Error('앱 파일 로드 실패');
       const appHtml = await appRes.text();
+      let customGuides = {};
+      if (guidesRes && guidesRes.ok) {
+        try { customGuides = await guidesRes.json(); } catch (e) {}
+      }
 
       frame.srcdoc = buildSrcDoc(app, appHtml);
       setTimeout(() => {
@@ -441,7 +631,7 @@
 
       guideBtn.addEventListener('click', () => {
         if (window.SpotlightGuide) {
-          window.SpotlightGuide.start(buildAppGuideSteps(app));
+          window.SpotlightGuide.start(buildSmartAppGuideSteps(app, customGuides));
         }
       });
 
@@ -468,9 +658,9 @@
         }
       });
 
-      // 첫 진입 시 안내가 필요하면 사용자가 언제든 사용법 버튼으로 확인 가능
+      // 첫 진입 시 안내가 필요하면 마운트 완료 후 실제 내부 요소를 비추는 가이드 실행
       if (params.get('guide') === '1' && window.SpotlightGuide) {
-        setTimeout(() => window.SpotlightGuide.start(buildAppGuideSteps(app)), 450);
+        setTimeout(() => window.SpotlightGuide.start(buildSmartAppGuideSteps(app, customGuides)), 650);
       }
     } catch (err) {
       console.error('[AppRunner]', err);

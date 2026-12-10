@@ -1,0 +1,196 @@
+{
+  "monty-hall": [
+    {
+      "selector": "#monty-message, .highlight-msg",
+      "title": "🚪 1. 3개의 문 중 하나 고르기",
+      "body": "세 개의 문 중 하나 뒤에는 자동차, 나머지 둘 뒤에는 염소가 있습니다. 먼저 끌리는 문 하나를 클릭해 선택하세요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": ".doors-wrapper",
+      "title": "🤔 2. 사회자의 힌트 후 선택 바꾸기/유지하기",
+      "body": "사회자가 염소가 있는 문 하나를 열어준 뒤 다시 기회를 줍니다. '선택 유지'와 '선택 바꾸기' 중 하나를 눌러 결과를 확인해 보세요.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": ".monty-stats",
+      "title": "📊 3. 누적 승률 비교 (큰 수의 법칙)",
+      "body": "여러 번 반복할수록 '선택 유지(약 33.3%)'보다 '바꿨을 때(약 66.7%)'의 승률이 2배 높아지는 조건부 확률의 역설을 확인하세요.",
+      "noteColor": "mint"
+    }
+  ],
+  "loan-simulator": [
+    {
+      "selector": ".toggle-wrapper",
+      "title": "🏦 1. 상환 방식 선택하기",
+      "body": "원리금균등 · 원금균등 · 만기일시(전세 등) 중 비교하고 싶은 상환 방식을 눌러 전환해 보세요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": ".chart-wrapper",
+      "title": "📊 2. 회차별 원금·이자 막대 그래프",
+      "body": "파란색(상환 원금)과 빨간색(납부 이자)의 비율이 회차가 지날수록 어떻게 달라지는지 한눈에 비교할 수 있습니다.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": ".sliders-wrapper",
+      "title": "🎚️ 3. 조건 슬라이더 & ▶ 자동 재생",
+      "body": "대출 원금·연 이자율·대출 기간 슬라이더를 움직이거나, 각 슬라이더 옆의 [▶] 버튼을 눌러 그래프와 총 이자 변화를 자동으로 관찰하세요.",
+      "noteColor": "mint"
+    },
+    {
+      "selector": ".calc-board",
+      "title": "🧮 4. 수학 공식과 월 부담액 확인",
+      "body": "선택한 상환 방식의 수학적 점화식/등비수열 합 공식과 첫 달·총 납부 이자를 바로 확인할 수 있습니다.",
+      "noteColor": "peach"
+    }
+  ],
+  "prime-factorization-hunter": [
+    {
+      "selector": ".pf-mode-bar",
+      "title": "👥 1. 1인 모드 / 2인 전자칠판 대결 선택",
+      "body": "혼자 기록에 도전하는 1인 모드와, 화면을 반으로 나눠 친구와 같은 문제로 경쟁하는 2인 VS 대결 모드를 선택할 수 있습니다.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": "#pf-arena-container",
+      "title": "🪓 2. 합성수를 드래그해 슬라이스하기",
+      "body": "노란색 합성수 위로 마우스나 손가락을 스윽 그어(슬라이스) 두 인수로 쪼개세요! 파란색 소수를 자르면 생명이 줄어드니 조심하세요.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": ".pf-bottom-ranking-card",
+      "title": "🏆 3. 실시간 명예의 전당",
+      "body": "게임이 끝나면 익명 닉네임으로 점수를 등록하고 친구들과 순위를 겨룰 수 있습니다.",
+      "noteColor": "mint"
+    }
+  ],
+  "polynomial-anatomy": [
+    {
+      "selector": ".poly-tabs",
+      "title": "📈 1. 탐구할 함수 개형·비율관계 고르기",
+      "body": "삼차함수 접선 비율(2:1), 변곡점 대칭(1:√3), 사차함수 비율관계 등 탐구하고 싶은 주제를 탭에서 선택하세요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": ".poly-canvas-wrap",
+      "title": "🔎 2. 실시간 그래프 & 비율선 관찰",
+      "body": "접선, 극대·극소, 변곡점, 교점의 좌표와 비율 관계가 캔버스 위에 실시간으로 그려집니다.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": ".poly-sliders",
+      "title": "🎚️ 3. 계수 슬라이더 & ▶ 자동 변환",
+      "body": "계수 슬라이더를 직접 밀거나 [▶] 버튼을 눌러 계수가 변할 때도 비율 관계가 항상 유지되는 모습을 관찰해 보세요.",
+      "noteColor": "mint"
+    },
+    {
+      "selector": ".poly-board",
+      "title": "📐 4. 핵심 성질 정리 보드",
+      "body": "현재 선택한 그래프 개형의 수학적 성질과 비율 공식을 요약해 줍니다.",
+      "noteColor": "peach"
+    }
+  ],
+  "abacus-master": [
+    {
+      "selector": ".ab-mode-bar",
+      "title": "🧮 1. 연습·퀴즈 모드 선택",
+      "body": "자유롭게 주판알을 만져보는 연습 모드와, 제시된 계산 문제를 시간 내에 풀어내는 퀴즈 모드를 골라 시작하세요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": "#ab-frame",
+      "title": "👆 2. 윗알(5)과 아래알(1) 튕기기",
+      "body": "가름대 위쪽의 빨간 알은 5, 아래쪽 알은 1을 뜻합니다. 각 알을 클릭하거나 터치해 위·아래로 움직여 수를 만들어 보세요.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": "#ab-display",
+      "title": "🔢 3. 현재 주판 수 확인",
+      "body": "내가 움직인 주판알이 얼마의 수를 나타내는지 실시간으로 확인하며 자리값과 받아올림 원리를 익힐 수 있습니다.",
+      "noteColor": "mint"
+    }
+  ],
+  "finance-math": [
+    {
+      "selector": ".toggle-wrapper",
+      "title": "💰 1. 미래가치/현재가치 & 단리/복리 전환",
+      "body": "단리와 복리의 차이, 또는 미래가치(원리합계)와 현재가치(할인)를 버튼으로 전환하며 비교해 보세요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": ".chart-wrapper",
+      "title": "📈 2. 시간 경과에 따른 자산 성장 곡선",
+      "body": "직선으로 늘어나는 단리와 지수적으로 가파르게 커지는 복리의 격차를 그래프로 확인하세요.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": ".sliders-wrapper",
+      "title": "🎚️ 3. 원금·이자율·기간 슬라이더 & ▶ 재생",
+      "body": "이자율이나 기간 슬라이더 옆 [▶] 버튼을 누르면 복리 효과가 폭발적으로 커지는 순간을 눈으로 볼 수 있습니다.",
+      "noteColor": "mint"
+    }
+  ],
+  "law-large-numbers": [
+    {
+      "selector": "#coin-stats-msg, .highlight-msg",
+      "title": "🪙 1. 큰 수의 법칙 실험 목표",
+      "body": "동전을 10번, 100번, 1,000번 던질 때 앞면이 나올 상대도수가 수학적 확률 0.5(50%)에 어떻게 수렴하는지 실험합니다.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": ".chart-wrapper",
+      "title": "📉 2. 시행 횟수별 상대도수 추이 그래프",
+      "body": "초반에는 50% 기준선 위아래로 크게 흔들리다가, 시행 횟수가 커질수록 0.5에 촘촘히 가까워지는 모습을 관찰하세요.",
+      "noteColor": "sky"
+    }
+  ],
+  "tax-electricity-functions": [
+    {
+      "selector": "#tax-tabs, .tax-elec-tabs",
+      "title": "⚡ 1. 종합소득세 / 전기요금 누진제 선택",
+      "body": "구간별 세율이 달라지는 종합소득세 누진세율과, 사용량에 따라 단가가 오르는 전기요금 누진 구간을 바꿔가며 탐구하세요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": ".chart-wrapper",
+      "title": "📈 2. 구간별 기울기(일차함수) 그래프",
+      "body": "과세표준이나 전력 사용량이 다음 구간으로 넘어갈 때 그래프의 기울기가 어떻게 더 가팔라지는지 확인하세요.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": ".sliders-wrapper",
+      "title": "🎚️ 3. 금액·사용량 조절 & ▶ 자동 관찰",
+      "body": "슬라이더를 움직이거나 [▶] 자동 재생을 켜면 구간 경계에서 세금·요금 증가 속도가 달라지는 지점을 바로 볼 수 있습니다.",
+      "noteColor": "mint"
+    }
+  ],
+  "newton-raphson": [
+    {
+      "selector": "#nr-cv",
+      "title": "🎯 1. 접선을 따라 근에 다가가는 뉴턴-랩슨 법",
+      "body": "그래프 위의 시작점을 고르고 한 단계씩 진행하면, 곡선의 접선과 x축의 교점이 실제 방정식의 근으로 빠르게 수렴합니다.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": "#nr-gauge",
+      "title": "📏 2. 오차 감소 확인",
+      "body": "매 반복 단계마다 근과의 오차가 기하급수적으로 줄어드는 과정을 수치와 게이지로 확인해 보세요.",
+      "noteColor": "mint"
+    }
+  ],
+  "gradient-descent": [
+    {
+      "selector": "#gd-root canvas",
+      "title": "⛰️ 1. 등고선 지형에서 최저점 탈출하기",
+      "body": "현재 위치에서 기울기(그래디언트)가 가장 가파른 내리막 방향을 보고, 적절한 보폭(학습률)을 골라 골짜기 최솟값을 찾아가세요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": "#gd-math-btn",
+      "title": "📐 2. 경사하강법 수식 원리 확인",
+      "body": "학습률이 너무 크면 발산하고 너무 작으면 느려지는 이유와 갱신 수식을 펼쳐서 확인할 수 있습니다.",
+      "noteColor": "mint"
+    }
+  ]
+}

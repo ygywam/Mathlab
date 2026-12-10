@@ -6,3 +6,4 @@
 - 2026-12-10 · 원본 메타데이터의 중복 `quadratic-cannon` 1건을 정리하여 고유 128개 앱(교과개념 35, 수학게임 85, 실생활응용 8)으로 단일화하고, 격리 실행기(`frame/app-runner.html`)에 `Chart.js`·`html2canvas`·`KaTeX` 공통 주입 · 이유: `loan-simulator` 등 차트 의존 앱의 `Chart is not defined` 오류 방지 및 전 앱 무수정 호환 실행.
 - 2026-12-10 · GitHub `ygywam/Mathlab` `main` 브랜치에 v3.0 모듈형 전체 구조 및 `README.md` 강제 푸시(기존 2.0 대체) · 이유: 단일 HTML 번들 배포에서 개별 파일 모듈형 배포로 전환.
 - 2026-12-10 · 128개 앱을 2022 개정 교육과정(초등 1~6학년군 14개 포함)으로 재매핑하고 Motion Prompt #255/#067/#247 UI·PIN SHA-256 관리자 편집기·전 앱 슬라이더 자동 재생을 적용, `usage.html`에 MIT 레퍼런스 저작권 고지 · 이유: 초등 앱 누락 해소, 4줄 필터 단순화, 관찰 학습 강화 및 보안·저작권 준수.
+- 2026-12-10 · `app-bridge.js`에서 앱 내부 중복 홈 이동 버튼(텍스트·이모지·`id`/`class`/`onclick` 패턴)을 `MutationObserver`로 전수 숨김 처리하고, `spotlight-guide.js`가 `iframe` 내부 실제 DOM 요소를 직접 스포트라이트 비추도록 확장(`data/app-guides.json` + 지능형 DOM 분석 엔진) · 이유: 상단 공통 툴바와의 중복 및 먹통 버튼 제거, 실제 앱 조작 흐름 중심의 사용법 안내 제공.
