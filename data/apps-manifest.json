@@ -1,9 +1,9 @@
 {
   "version": "3.0.0",
-  "total": 128,
+  "total": 129,
   "counts": {
     "concept": 35,
-    "game": 85,
+    "game": 86,
     "application": 8
   },
   "apps": [
@@ -5967,6 +5967,56 @@
       ],
       "fileName": "games_prime_factorization_hunter.html",
       "path": "apps/games/games_prime_factorization_hunter.html",
+      "order": 129
+    },
+    {
+      "id": "kkomantle",
+      "launchId": "kkomantle",
+      "title": "꼬맨틀",
+      "icon": "🧭",
+      "appType": "game",
+      "curriculumRole": "game",
+      "curriculumBand": "high",
+      "curriculumSchool": "고등학교",
+      "curriculumSubject": "인공지능수학",
+      "curriculumUnit": "텍스트 자료의 표현과 분류 (코사인 유사도)",
+      "gradeLevel": "고등",
+      "summary": "내장 의미 벡터와 코사인 유사도로 숨겨진 한국어 단어를 추리하는 인공지능수학 게임",
+      "description": "440개 이상의 한국어 명사 의미 벡터 간의 코사인 유사도와 순위를 단서로 정답 단어를 추리하며, 인공지능수학의 단어 임베딩과 벡터 내적 원리를 체험합니다.",
+      "concepts": [
+        "코사인 유사도",
+        "벡터의 내적",
+        "단어 임베딩",
+        "텍스트 자료의 표현",
+        "인공지능수학"
+      ],
+      "useCases": [
+        "수업 도입 흥미 유발",
+        "인공지능수학 코사인 유사도 탐구",
+        "단어 임베딩 체험"
+      ],
+      "difficulty": "보통",
+      "duration": "5분",
+      "multiplayer": "1인",
+      "tags": [
+        "꼬맨틀",
+        "코사인유사도",
+        "인공지능수학",
+        "단어임베딩",
+        "벡터",
+        "추리게임"
+      ],
+      "keywords": [
+        "꼬맨틀",
+        "kkomantle",
+        "코사인",
+        "유사도",
+        "임베딩",
+        "인공지능수학",
+        "단어추리"
+      ],
+      "fileName": "games_kkomantle.html",
+      "path": "apps/games/games_kkomantle.html",
       "order": 129
     }
   ]

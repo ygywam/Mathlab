@@ -1,0 +1,1796 @@
+<style>
+  .km-root {
+    --km-bg: #f8fafc;
+    --km-surface: #ffffff;
+    --km-soft: #f1f5f9;
+    --km-text: #0f172a;
+    --km-sub: #475569;
+    --km-muted: #64748b;
+    --km-border: #e2e8f0;
+    --km-primary: #4f46e5;
+    --km-primary-soft: #eef2ff;
+    --km-sky: #0284c7;
+    --km-emerald: #059669;
+    --km-amber: #d97706;
+    --km-rose: #e11d48;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    color: var(--km-text);
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .km-topcard,
+  .km-playcard,
+  .km-history-card,
+  .km-result-card {
+    background: var(--km-surface);
+    border: 1px solid var(--km-border);
+    border-radius: 16px;
+    padding: 12px 16px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+  }
+
+  .km-topcard {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .km-title-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .km-logo-tile {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #4f46e5, #0284c7);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+
+  .km-title-text h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .km-title-text p {
+    margin: 2px 0 0;
+    font-size: 0.82rem;
+    color: var(--km-sub);
+    font-weight: 600;
+  }
+
+  .km-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    background: var(--km-primary-soft);
+    color: var(--km-primary);
+    border: 1px solid #c7d2fe;
+  }
+
+  .km-top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .km-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 12px;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: var(--km-text);
+    font-weight: 800;
+    font-size: 0.84rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .km-btn:hover {
+    background: var(--km-soft);
+    transform: translateY(-1px);
+  }
+
+  .km-btn-math {
+    background: var(--km-primary);
+    border-color: var(--km-primary);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.22);
+  }
+
+  .km-btn-math:hover {
+    background: #4338ca;
+  }
+
+  .km-btn-primary {
+    background: var(--km-sky);
+    border-color: var(--km-sky);
+    color: #ffffff;
+  }
+
+  .km-btn-primary:hover {
+    background: #0369a1;
+  }
+
+  .km-btn-danger:hover {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #dc2626;
+  }
+
+  .km-play-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .km-stats-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .km-stat-box {
+    padding: 6px 12px;
+    border-radius: 10px;
+    background: var(--km-bg);
+    border: 1px solid var(--km-border);
+    font-size: 0.82rem;
+    color: var(--km-sub);
+    font-weight: 700;
+  }
+
+  .km-stat-box strong {
+    margin-left: 4px;
+    color: var(--km-text);
+    font-size: 0.96rem;
+    font-weight: 900;
+  }
+
+  .km-stat-box strong.accent {
+    color: var(--km-primary);
+  }
+
+  .km-form {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+  }
+
+  .km-input-wrap {
+    position: relative;
+    flex: 1;
+  }
+
+  .km-input {
+    width: 100%;
+    height: 42px;
+    padding: 0 36px 0 14px;
+    border-radius: 11px;
+    border: 1.5px solid #cbd5e1;
+    background: var(--km-bg);
+    color: var(--km-text);
+    font-size: 0.96rem;
+    font-weight: 700;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  .km-input:focus {
+    border-color: var(--km-primary);
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+  }
+
+  .km-clear-btn {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: #e2e8f0;
+    color: #334155;
+    border-radius: 7px;
+    width: 24px;
+    height: 24px;
+    font-size: 0.75rem;
+    font-weight: 900;
+    cursor: pointer;
+  }
+
+  .km-action-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #f1f5f9;
+    flex-wrap: wrap;
+  }
+
+  .km-starter-chips {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-size: 0.8rem;
+    color: var(--km-muted);
+    font-weight: 700;
+  }
+
+  .km-chip-btn {
+    padding: 4px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--km-border);
+    background: var(--km-bg);
+    color: var(--km-text);
+    font-size: 0.8rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .km-chip-btn:hover {
+    background: var(--km-primary-soft);
+    border-color: #c7d2fe;
+    color: var(--km-primary);
+  }
+
+  .km-hint-box {
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+  }
+
+  .km-hint-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.8rem;
+    font-weight: 900;
+    color: #92400e;
+    margin-bottom: 6px;
+  }
+
+  .km-hint-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.86rem;
+    color: #78350f;
+  }
+
+  .km-result-card {
+    border: 2px solid var(--km-primary);
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  }
+
+  .km-result-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .km-topwords {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--km-border);
+  }
+
+  .km-topword-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 8px;
+    background: var(--km-bg);
+    border: 1px solid var(--km-border);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .km-latest-wrap {
+    background: #ffffff;
+    border: 2px solid #818cf8;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .km-history-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: var(--km-bg);
+    border-bottom: 1px solid var(--km-border);
+    font-size: 0.84rem;
+    font-weight: 800;
+  }
+
+  .km-table-scroll {
+    max-height: 250px;
+    overflow-y: auto;
+  }
+
+  .km-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.88rem;
+  }
+
+  .km-table th {
+    position: sticky;
+    top: 0;
+    background: #f8fafc;
+    color: var(--km-muted);
+    font-size: 0.76rem;
+    font-weight: 800;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--km-border);
+  }
+
+  .km-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  .km-bar-track {
+    flex: 1;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--km-soft);
+    overflow: hidden;
+    min-width: 70px;
+  }
+
+  .km-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+
+  .km-rank-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 7px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .km-empty {
+    padding: 28px 16px;
+    text-align: center;
+    color: var(--km-muted);
+  }
+
+  .km-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9990;
+    background: rgba(15, 23, 42, 0.48);
+    backdrop-filter: blur(3px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .km-modal-card {
+    background: #ffffff;
+    border: 1px solid var(--km-border);
+    border-radius: 20px;
+    width: min(720px, 100%);
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 22px;
+    box-shadow: 0 24px 56px rgba(15, 23, 42, 0.22);
+    color: var(--km-text);
+  }
+
+  .km-modal-card.km-sm {
+    width: min(440px, 100%);
+  }
+
+  .km-modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--km-border);
+    margin-bottom: 14px;
+  }
+
+  .km-modal-head h3 {
+    margin: 0;
+    font-size: 1.12rem;
+    font-weight: 900;
+  }
+
+  .km-math-box {
+    background: #f8fafc;
+    border: 1px solid var(--km-border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+
+  .km-math-box h4 {
+    margin: 0 0 8px;
+    font-size: 0.96rem;
+    font-weight: 900;
+    color: var(--km-primary);
+  }
+
+  .km-math-box p,
+  .km-math-box li {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: #334155;
+  }
+
+  .km-formula-card {
+    background: #ffffff;
+    border: 1.5px solid #c7d2fe;
+    border-radius: 12px;
+    padding: 12px;
+    margin: 10px 0;
+    text-align: center;
+    overflow-x: auto;
+  }
+
+  .km-sim-grid {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 14px;
+    align-items: center;
+    margin-top: 8px;
+  }
+
+  .km-sim-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .km-metric-chip {
+    background: #ffffff;
+    border: 1px solid var(--km-border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+
+  .km-metric-chip strong {
+    display: block;
+    font-size: 1.05rem;
+    color: var(--km-primary);
+    margin-top: 2px;
+  }
+
+  @media (max-width: 640px) {
+    .km-form { flex-direction: column; }
+    .km-sim-grid { grid-template-columns: 1fr; }
+    .km-topcard, .km-playcard, .km-history-card, .km-result-card { padding: 12px; }
+  }
+</style>
+
+<script>
+(function () {
+  const APP_ID = 'kkomantle';
+
+    // 1. 카테고리별 기본 의미 벡터 프로필 (교차 속성 포함으로 무관 분야 간 유사도 억제)
+    const CATEGORY_PROFILES = {
+      '카페/음료': {
+        cat_drink: 2.6, cat_cafe: 2.2, cat_food: 0.9, attr_edible: 1.5, attr_liquid: 1.5,
+        attr_indoor: 0.7, attr_daily: 0.8, attr_abstract: -0.7, attr_living: -0.6, attr_tech: -0.5, attr_nature: -0.5
+      },
+      '음식/식재료': {
+        cat_food: 2.7, attr_edible: 1.9, attr_daily: 0.9, attr_indoor: 0.5,
+        attr_abstract: -0.7, attr_tech: -0.6, attr_travel: -0.4, attr_living: -0.3
+      },
+      '자연/날씨': {
+        cat_nature: 2.8, attr_outdoor: 1.7, attr_wide: 1.1,
+        attr_indoor: -0.7, attr_edible: -0.6, attr_tech: -0.7, attr_object: -0.5, attr_fashion: -0.5
+      },
+      '동물/식물': {
+        cat_nature: 1.6, attr_living: 2.5, attr_outdoor: 1.1,
+        attr_tech: -0.7, attr_abstract: -0.7, attr_indoor: -0.4, attr_building: -0.5
+      },
+      '장소/건물': {
+        cat_place: 2.8, attr_building: 1.7, attr_space: 1.4,
+        attr_edible: -0.6, attr_living: -0.6, attr_abstract: -0.6, attr_liquid: -0.4
+      },
+      '여행/교통': {
+        cat_travel: 2.7, attr_moving: 1.8, attr_outdoor: 1.1, attr_activity: 0.8,
+        attr_edible: -0.6, attr_indoor: -0.5, attr_living: -0.5
+      },
+      '감정/심리': {
+        cat_emotion: 2.9, attr_abstract: 2.1, attr_mind: 1.8,
+        attr_object: -0.8, attr_edible: -0.7, attr_building: -0.6, attr_tech: -0.6, attr_fashion: -0.5
+      },
+      '시간/계절': {
+        cat_time: 2.9, attr_abstract: 1.8, attr_cycle: 1.4,
+        attr_object: -0.7, attr_edible: -0.7, attr_living: -0.6, attr_building: -0.5
+      },
+      '가정/생활용품': {
+        cat_home: 2.6, attr_object: 1.7, attr_indoor: 1.5, attr_daily: 1.0,
+        attr_abstract: -0.7, attr_living: -0.6, attr_outdoor: -0.6, attr_edible: -0.5
+      },
+      '기술/IT': {
+        cat_tech: 3.0, attr_digital: 2.2, attr_modern: 1.3,
+        attr_nature: -0.7, attr_edible: -0.7, attr_living: -0.6, attr_food: -0.5
+      },
+      '예술/미디어': {
+        cat_art: 2.7, attr_creative: 2.0, attr_culture: 1.6,
+        attr_edible: -0.6, attr_body: -0.5, attr_nature: -0.3
+      },
+      '학교/학문': {
+        cat_study: 2.8, attr_knowledge: 1.9, attr_indoor: 0.8,
+        attr_edible: -0.6, attr_fashion: -0.5, attr_nature: -0.5
+      },
+      '스포츠/취미': {
+        cat_hobby: 2.6, attr_activity: 2.0, attr_fun: 1.5,
+        attr_edible: -0.5, attr_abstract: -0.4, attr_building: -0.4
+      },
+      '가족/인간관계': {
+        cat_relation: 2.7, attr_human: 2.4, attr_living: 1.2,
+        attr_object: -0.7, attr_tech: -0.6, attr_edible: -0.6, attr_building: -0.5
+      },
+      '직업/사회': {
+        cat_society: 2.7, attr_work: 1.8, attr_human: 1.0,
+        attr_edible: -0.6, attr_nature: -0.6, attr_living: -0.2
+      },
+      '신체/건강': {
+        cat_body: 2.9, attr_health: 1.9, attr_living: 1.1,
+        attr_tech: -0.7, attr_building: -0.6, attr_travel: -0.5, attr_fashion: -0.3
+      },
+      '의류/패션': {
+        cat_fashion: 2.9, attr_wear: 2.2, attr_object: 1.4, attr_daily: 0.6,
+        attr_edible: -0.7, attr_liquid: -0.6, attr_abstract: -0.7, attr_nature: -0.6, attr_living: -0.6
+      }
+    };
+
+    // 2. 세부 클러스터 및 440+ 한국어 명사 사전 정의
+    // 각 그룹: { cat: 분야, sub: 세부 클러스터 추가 벡터, words: [단어 또는 [단어, 개별 미세조정 벡터]] }
+    const LEXICON_GROUPS = [
+      // === 1. 카페/음료 (24) ===
+      {
+        cat: '카페/음료',
+        sub: { sub_coffee: 2.4, attr_aroma: 1.2, attr_warm: 0.8 },
+        words: [
+          ['커피', { sub_coffee: 2.8, cat_cafe: 2.6 }],
+          ['아메리카노', { sub_coffee: 2.8, cat_cafe: 2.4 }],
+          ['에스프레소', { sub_coffee: 2.7, cat_cafe: 2.3 }],
+          ['원두', { sub_coffee: 2.5, attr_liquid: -0.4, attr_aroma: 1.6 }],
+          ['라떼', { sub_coffee: 2.6, sub_milk: 1.6 }],
+          ['카푸치노', { sub_coffee: 2.6, sub_milk: 1.5 }],
+          ['카페', { sub_coffee: 2.0, cat_place: 1.6, attr_building: 0.9, attr_liquid: -0.2 }],
+          ['바리스타', { sub_coffee: 2.0, attr_human: 1.5, cat_society: 1.0, attr_liquid: -0.3 }]
+        ]
+      },
+      {
+        cat: '카페/음료',
+        sub: { sub_tea: 2.2, attr_aroma: 1.0, attr_warm: 0.7 },
+        words: [
+          ['차', { sub_tea: 2.5, sub_coffee: 0.8 }],
+          ['녹차', { sub_tea: 2.6, attr_nature: 0.3 }],
+          ['홍차', { sub_tea: 2.6, sub_coffee: 0.6 }],
+          ['코코아', { sub_sweet: 1.4, sub_milk: 1.0, sub_coffee: 0.6 }]
+        ]
+      },
+      {
+        cat: '카페/음료',
+        sub: { sub_cold_drink: 2.2, attr_liquid: 2.1 },
+        words: [
+          ['물', { sub_cold_drink: 1.8, cat_nature: 0.7 }],
+          ['생수', { sub_cold_drink: 2.2 }],
+          ['얼음', { sub_cold_drink: 1.9, sub_weather: 0.5 }],
+          ['우유', { sub_milk: 2.4, sub_cold_drink: 1.4 }],
+          ['주스', { sub_fruit: 1.5, sub_cold_drink: 2.1, sub_sweet: 1.1 }],
+          ['스무디', { sub_fruit: 1.3, sub_cold_drink: 2.1, cat_cafe: 1.8, sub_sweet: 1.3 }],
+          ['탄산음료', { sub_cold_drink: 2.5, sub_sweet: 1.2 }],
+          ['콜라', { sub_cold_drink: 2.6, sub_sweet: 1.3 }],
+          ['사이다', { sub_cold_drink: 2.6, sub_sweet: 1.2 }]
+        ]
+      },
+      {
+        cat: '카페/음료',
+        sub: { sub_dessert: 2.5, sub_sweet: 2.2, attr_liquid: -0.4 },
+        words: [
+          ['디저트', { sub_dessert: 2.7, cat_cafe: 2.2 }],
+          ['케이크', { sub_dessert: 2.6, sub_bakery: 1.6 }],
+          ['쿠키', { sub_dessert: 2.5, sub_bakery: 1.6 }],
+          ['마카롱', { sub_dessert: 2.6, sub_sweet: 2.4 }]
+        ]
+      },
+
+      // === 2. 음식/식재료 (36) ===
+      {
+        cat: '음식/식재료',
+        sub: { sub_korean: 2.4, sub_meal: 2.0 },
+        words: [
+          '밥', '김치', '비빔밥', '떡볶이', '김밥', '삼겹살', '찌개', '된장찌개', '국', '만두'
+        ]
+      },
+      {
+        cat: '음식/식재료',
+        sub: { sub_western: 2.2, sub_meal: 1.9 },
+        words: [
+          '라면', '국수', '파스타', '피자', '치킨', '햄버거', '샌드위치', '스테이크', '샐러드', '수프', '카레', '초밥',
+          ['빵', { sub_bakery: 2.3, sub_dessert: 1.0 }],
+          ['식빵', { sub_bakery: 2.4, sub_dessert: 0.9 }]
+        ]
+      },
+      {
+        cat: '음식/식재료',
+        sub: { sub_ingredient: 2.3, sub_raw: 1.5 },
+        words: [
+          '계란', '두부', '고기', '생선', '고구마', '감자'
+        ]
+      },
+      {
+        cat: '음식/식재료',
+        sub: { sub_fruit: 2.7, sub_sweet: 1.6, cat_nature: 0.6 },
+        words: [
+          '사과', '바나나', '딸기', '포도', '수박', '귤'
+        ]
+      },
+
+      // === 3. 자연/날씨 (32) ===
+      {
+        cat: '자연/날씨',
+        sub: { sub_weather: 2.5, sub_sky: 1.8 },
+        words: [
+          '하늘', '구름', '바람',
+          ['비', { attr_liquid: 1.8, sub_rain: 2.4 }],
+          ['소나기', { attr_liquid: 1.8, sub_rain: 2.5 }],
+          ['장마', { attr_liquid: 1.8, sub_rain: 2.5, cat_time: 0.5 }],
+          '눈', '태풍', '안개', '번개', '천둥', '무지개', '햇빛', '노을'
+        ]
+      },
+      {
+        cat: '자연/날씨',
+        sub: { sub_space: 2.6, sub_sky: 2.0 },
+        words: [
+          '우주', '지구', '태양', '달', '별', '별빛', '은하수'
+        ]
+      },
+      {
+        cat: '자연/날씨',
+        sub: { sub_landscape: 2.5 },
+        words: [
+          '자연',
+          ['바다', { attr_liquid: 2.0, sub_water_nature: 2.5 }],
+          ['파도', { attr_liquid: 2.0, sub_water_nature: 2.5 }],
+          ['해변', { attr_liquid: 1.4, sub_water_nature: 2.2, cat_travel: 0.7 }],
+          ['강', { attr_liquid: 2.0, sub_water_nature: 2.3 }],
+          ['호수', { attr_liquid: 2.0, sub_water_nature: 2.3 }],
+          ['계곡', { attr_liquid: 1.6, sub_water_nature: 2.0, sub_mountain: 1.5 }],
+          ['산', { sub_mountain: 2.6 }],
+          ['숲', { sub_mountain: 2.1, sub_plant: 1.8 }],
+          ['섬', { sub_water_nature: 1.9, cat_travel: 0.7 }],
+          '사막'
+        ]
+      },
+
+      // === 4. 동물/식물 (30) ===
+      {
+        cat: '동물/식물',
+        sub: { sub_pet: 2.5, sub_animal: 2.4 },
+        words: ['강아지', '개', '고양이', '토끼', '햄스터']
+      },
+      {
+        cat: '동물/식물',
+        sub: { sub_wild: 2.4, sub_animal: 2.5 },
+        words: [
+          '사자', '호랑이', '곰', '코끼리', '기린', '원숭이', '펭귄',
+          ['새', { sub_bird: 2.4, sub_sky: 0.8 }],
+          ['참새', { sub_bird: 2.5 }],
+          ['비둘기', { sub_bird: 2.4 }],
+          ['독수리', { sub_bird: 2.5 }]
+        ]
+      },
+      {
+        cat: '동물/식물',
+        sub: { sub_marine: 2.6, sub_animal: 2.2, attr_liquid: 1.6 },
+        words: ['돌고래', '고래', '물고기', '상어']
+      },
+      {
+        cat: '동물/식물',
+        sub: { sub_insect: 2.5, sub_animal: 1.8 },
+        words: ['나비', '벌', '개미']
+      },
+      {
+        cat: '동물/식물',
+        sub: { sub_plant: 2.8, attr_living: 1.8 },
+        words: ['나무', '꽃', '장미', '벚꽃', '해바라기', '풀', '씨앗']
+      },
+
+      // === 5. 장소/건물 (28) ===
+      {
+        cat: '장소/건물',
+        sub: { sub_region: 2.5, attr_outdoor: 1.0 },
+        words: ['도시', '마을', '시골', '고향']
+      },
+      {
+        cat: '장소/건물',
+        sub: { sub_residence: 2.4, cat_home: 1.5, attr_indoor: 1.4 },
+        words: ['집', '아파트', '호텔']
+      },
+      {
+        cat: '장소/건물',
+        sub: { sub_public: 2.3, attr_indoor: 1.2 },
+        words: [
+          ['학교', { cat_study: 1.9 }],
+          ['대학교', { cat_study: 2.0 }],
+          ['도서관', { cat_study: 1.9, sub_book: 1.5 }],
+          ['서점', { sub_book: 1.9, sub_shop: 1.4 }],
+          ['병원', { cat_body: 1.6, attr_health: 1.8 }],
+          ['약국', { cat_body: 1.5, attr_health: 1.7 }],
+          ['은행', { cat_society: 1.6, sub_money: 1.6 }],
+          '우체국', '경찰서', '소방서'
+        ]
+      },
+      {
+        cat: '장소/건물',
+        sub: { sub_leisure_place: 2.3, attr_fun: 1.2 },
+        words: [
+          ['공원', { attr_outdoor: 1.4, cat_nature: 0.9 }],
+          ['놀이터', { attr_outdoor: 1.2, cat_hobby: 1.0 }],
+          ['놀이공원', { attr_outdoor: 1.1, cat_hobby: 1.3, cat_travel: 0.8 }],
+          ['박물관', { cat_art: 1.4, attr_culture: 1.6 }],
+          ['미술관', { cat_art: 1.8, attr_culture: 1.6 }],
+          ['영화관', { cat_art: 1.6, sub_media: 1.5 }],
+          ['극장', { cat_art: 1.7, sub_media: 1.4 }],
+          ['백화점', { sub_shop: 2.2, cat_fashion: 0.8 }],
+          ['마트', { sub_shop: 2.2, cat_food: 0.8 }],
+          ['시장', { sub_shop: 2.1, cat_food: 0.9 }],
+          ['식당', { cat_food: 1.8, sub_meal: 1.5 }]
+        ]
+      },
+
+      // === 6. 여행/교통 (24) ===
+      {
+        cat: '여행/교통',
+        sub: { sub_trip: 2.6, attr_fun: 1.1 },
+        words: ['여행', '휴가', '공항', '비행기', '여권', '캐리어', '지도', '산책']
+      },
+      {
+        cat: '여행/교통',
+        sub: { sub_vehicle: 2.5, attr_object: 1.0 },
+        words: [
+          '기차', '지하철', '버스', '택시', '자동차', '자전거', '오토바이',
+          ['배', { attr_liquid: 1.2, sub_water_nature: 1.0 }],
+          ['항구', { attr_liquid: 1.2, cat_place: 1.3 }],
+          '역', '정류장', '도로', '길', '다리', '신호등', '운전'
+        ]
+      },
+
+      // === 7. 감정/심리 (32) ===
+      {
+        cat: '감정/심리',
+        sub: { sub_pos_emo: 2.4 },
+        words: ['사랑', '행복', '기쁨', '설렘', '희망', '용기', '위로', '공감', '감동', '평화', '자유', '웃음']
+      },
+      {
+        cat: '감정/심리',
+        sub: { sub_neg_emo: 2.4 },
+        words: ['슬픔', '분노', '화', '외로움', '그리움', '불안', '걱정', '두려움', '후회', '눈물']
+      },
+      {
+        cat: '감정/심리',
+        sub: { sub_mind_concept: 2.3 },
+        words: ['감정', '마음', '추억', '기억', '비밀', '진실', '거짓말', '약속', '꿈', '소원']
+      },
+
+      // === 8. 시간/계절 (24) ===
+      {
+        cat: '시간/계절',
+        sub: { sub_time_flow: 2.5 },
+        words: ['시간', '세월', '순간', '하루', '오늘', '내일', '어제', '과거', '현재', '미래', '달력']
+      },
+      {
+        cat: '시간/계절',
+        sub: { sub_day_part: 2.4 },
+        words: ['아침', '점심', '저녁', '밤', '새벽', '주말', '휴일', '방학']
+      },
+      {
+        cat: '시간/계절',
+        sub: { sub_season: 2.7, cat_nature: 0.9 },
+        words: ['봄', '여름', '가을', '겨울', '계절']
+      },
+
+      // === 9. 가정/생활용품 (28) ===
+      {
+        cat: '가정/생활용품',
+        sub: { sub_room: 2.4, cat_place: 1.0 },
+        words: ['방', '거실', '부엌', '화장실', '현관', '창문', '문']
+      },
+      {
+        cat: '가정/생활용품',
+        sub: { sub_furniture: 2.5 },
+        words: ['침대', '이불', '베개', '책상', '의자', '소파', '식탁']
+      },
+      {
+        cat: '가정/생활용품',
+        sub: { sub_appliance: 2.5, cat_tech: 0.9 },
+        words: ['냉장고', '세탁기', '청소기', '에어컨', '선풍기', '텔레비전']
+      },
+      {
+        cat: '가정/생활용품',
+        sub: { sub_daily_item: 2.4 },
+        words: [
+          ['시계', { cat_time: 1.3 }],
+          '거울',
+          ['우산', { sub_rain: 1.8, sub_weather: 1.0 }],
+          '열쇠', '가방', '지갑', '칫솔', '수건'
+        ]
+      },
+
+      // === 10. 기술/IT (26) ===
+      {
+        cat: '기술/IT',
+        sub: { sub_hardware: 2.4, attr_object: 1.2 },
+        words: ['컴퓨터', '노트북', '스마트폰', '휴대폰', '태블릿', '키보드', '마우스', '모니터', '화면', '배터리', '충전기', '카메라']
+      },
+      {
+        cat: '기술/IT',
+        sub: { sub_software: 2.6, attr_abstract: 0.7 },
+        words: [
+          '기술', '과학', '인터넷', '와이파이', '소프트웨어', '앱', '웹', '프로그램',
+          '코딩', '바이브코딩', '알고리즘', '데이터', '인공지능', '로봇'
+        ]
+      },
+
+      // === 11. 예술/미디어 (28) ===
+      {
+        cat: '예술/미디어',
+        sub: { sub_music: 2.7 },
+        words: ['음악', '노래', '멜로디', '리듬', '피아노', '기타', '바이올린', '드럼', '콘서트', '무대', '춤']
+      },
+      {
+        cat: '예술/미디어',
+        sub: { sub_visual_art: 2.5 },
+        words: ['예술', '그림', '미술', '색깔', '사진']
+      },
+      {
+        cat: '예술/미디어',
+        sub: { sub_media: 2.5 },
+        words: ['영화', '드라마', '연극', '방송', '유튜브']
+      },
+      {
+        cat: '예술/미디어',
+        sub: { sub_book: 2.6, cat_study: 0.8 },
+        words: ['소설', '시', '만화', '웹툰', '책', '잡지', '신문']
+      },
+
+      // === 12. 학교/학문 (24) ===
+      {
+        cat: '학교/학문',
+        sub: { sub_stationery: 2.5, attr_object: 1.4 },
+        words: ['교과서', '노트', '공책', '연필', '볼펜', '지우개', '필통', '칠판']
+      },
+      {
+        cat: '학교/학문',
+        sub: { sub_academics: 2.5, attr_abstract: 0.9 },
+        words: [
+          '공부', '학습', '수업', '교실', '시험', '성적', '숙제', '과제',
+          '질문', '대답', '지식', '언어', '단어', '문장', '사전', '졸업'
+        ]
+      },
+
+      // === 13. 스포츠/취미 (24) ===
+      {
+        cat: '스포츠/취미',
+        sub: { sub_ball_sport: 2.6, attr_outdoor: 0.8 },
+        words: ['운동', '스포츠', '축구', '야구', '농구', '배구', '테니스', '배드민턴', '탁구']
+      },
+      {
+        cat: '스포츠/취미',
+        sub: { sub_fitness_out: 2.4 },
+        words: [
+          ['수영', { attr_liquid: 1.3 }],
+          '달리기',
+          ['등산', { sub_mountain: 1.5, cat_nature: 0.9 }],
+          ['캠핑', { cat_nature: 1.2, cat_travel: 1.0 }],
+          ['낚시', { attr_liquid: 1.1, cat_nature: 0.9 }],
+          '요가', '헬스'
+        ]
+      },
+      {
+        cat: '스포츠/취미',
+        sub: { sub_indoor_hobby: 2.5, attr_indoor: 1.1 },
+        words: [
+          '게임', '보드게임', '레고', '퍼즐',
+          ['독서', { sub_book: 1.8, cat_study: 1.0 }],
+          ['요리', { cat_food: 1.8, attr_edible: 1.0 }],
+          ['베이킹', { cat_food: 1.7, sub_bakery: 1.8, sub_dessert: 1.4 }],
+          ['그림그리기', { cat_art: 1.9, sub_visual_art: 1.8 }]
+        ]
+      },
+
+      // === 14. 가족/인간관계 (20) ===
+      {
+        cat: '가족/인간관계',
+        sub: { sub_family: 2.6 },
+        words: ['가족', '부모', '엄마', '아빠', '할머니', '할아버지', '형', '누나', '언니', '오빠', '동생']
+      },
+      {
+        cat: '가족/인간관계',
+        sub: { sub_social_rel: 2.4 },
+        words: ['사람', '아기', '어린이', '어른', '친구', '동료', '이웃', '연인', '손님']
+      },
+
+      // === 15. 직업/사회 (24) ===
+      {
+        cat: '직업/사회',
+        sub: { sub_workplace: 2.5 },
+        words: ['직업', '회사', '직장', '사무실', '출근', '퇴근', '회의', '월급']
+      },
+      {
+        cat: '직업/사회',
+        sub: { sub_money: 2.6 },
+        words: ['돈', '현금', '카드', '가격', '쇼핑', '경제']
+      },
+      {
+        cat: '직업/사회',
+        sub: { sub_nation: 2.5 },
+        words: ['사회', '나라', '한국', '미국', '세계']
+      },
+      {
+        cat: '직업/사회',
+        sub: { sub_job_role: 2.5, attr_human: 2.0 },
+        words: [
+          ['의사', { cat_body: 1.5, attr_health: 1.7 }],
+          ['간호사', { cat_body: 1.5, attr_health: 1.7 }],
+          ['선생님', { cat_study: 1.8 }],
+          ['요리사', { cat_food: 1.7 }],
+          ['개발자', { cat_tech: 2.0, sub_software: 1.8 }]
+        ]
+      },
+
+      // === 16. 신체/건강 (20) ===
+      {
+        cat: '신체/건강',
+        sub: { sub_body_part: 2.6 },
+        words: ['몸', '신체', '머리', '얼굴', '눈동자', '코', '입', '귀', '손', '발', '심장']
+      },
+      {
+        cat: '신체/건강',
+        sub: { sub_medical: 2.5 },
+        words: ['건강', '병', '감기', '두통', '열', '약', '주사', '잠', '피로']
+      },
+
+      // === 17. 의류/패션 (20) ===
+      {
+        cat: '의류/패션',
+        sub: { sub_clothes: 2.6 },
+        words: ['옷', '티셔츠', '셔츠', '바지', '청바지', '치마', '원피스', '코트', '패딩', '재킷']
+      },
+      {
+        cat: '의류/패션',
+        sub: { sub_shoes: 2.7 },
+        words: ['양말', '신발', '운동화', '구두']
+      },
+      {
+        cat: '의류/패션',
+        sub: { sub_accessory: 2.5 },
+        words: ['모자', '안경', '선글라스', '목도리', '장갑', '화장품']
+      }
+    ];
+
+    // 3. 단어 사전(VOCAB_MAP) 빌드 및 정규화(Norm 사전 계산)
+    const VOCAB_LIST = [];
+    const VOCAB_MAP = new Map();
+
+    function buildVocabulary() {
+      for (const group of LEXICON_GROUPS) {
+        const baseProfile = CATEGORY_PROFILES[group.cat] || {};
+        for (const entry of group.words) {
+          const word = Array.isArray(entry) ? entry[0] : entry;
+          const custom = Array.isArray(entry) ? entry[1] : {};
+
+          // 중복 방지
+          if (VOCAB_MAP.has(word)) continue;
+
+          // 벡터 합성: 카테고리 기본 + 세부 클러스터 + 단어별 미세조정
+          const vec = { ...baseProfile };
+          for (const [k, v] of Object.entries(group.sub || {})) {
+            vec[k] = (vec[k] || 0) + v;
+          }
+          for (const [k, v] of Object.entries(custom)) {
+            vec[k] = (vec[k] || 0) + v;
+          }
+
+          // 동일 그룹 내 단어 간 약간의 고유 변별력(동일 점수 방지용 미세 직교 성분)
+          vec[`id_${word}`] = 0.35;
+
+          // L2 Norm 계산
+          let sumSq = 0;
+          for (const v of Object.values(vec)) {
+            sumSq += v * v;
+          }
+          const norm = Math.sqrt(sumSq);
+
+          const item = { word, category: group.cat, vec, norm };
+          VOCAB_LIST.push(item);
+          VOCAB_MAP.set(word, item);
+        }
+      }
+    }
+
+    /**
+     * 실제 수학적 코사인 유사도 계산 (-100.00 ~ +100.00)
+     */
+    function cosineSimilarity(itemA, itemB) {
+      if (itemA.word === itemB.word) return 100.00;
+      let dot = 0;
+      const vecA = itemA.vec;
+      const vecB = itemB.vec;
+      for (const k in vecA) {
+        if (k in vecB) {
+          dot += vecA[k] * vecB[k];
+        }
+      }
+      const cos = dot / (itemA.norm * itemB.norm);
+      const clamped = Math.max(-1, Math.min(1, cos));
+      return Number((clamped * 100).toFixed(2));
+    }
+
+    // 한글 초성 추출 유틸리티
+    const CHOSUNG_LIST = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+    function getChosung(word) {
+      let out = '';
+      for (let i = 0; i < word.length; i++) {
+        const code = word.charCodeAt(i) - 44032;
+        if (code >= 0 && code <= 11171) {
+          out += CHOSUNG_LIST[Math.floor(code / 588)];
+        } else {
+          out += word[i];
+        }
+      }
+      return out;
+    }
+
+  let hostEl = null;
+  let keydownHandler = null;
+
+  const state = {
+    targetItem: null,
+    rankedList: [],
+    rankMap: new Map(),
+    guesses: [],
+    latestGuess: null,
+    hintsRevealed: 0,
+    isFinished: false,
+    won: false,
+    lastScore: 0
+  };
+
+  function escapeHTML(str) {
+    return String(str || '').replace(/[&<>"']/g, (m) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[m]);
+  }
+
+  function notify(msg, type) {
+    if (typeof window.showToast === 'function') {
+      window.showToast(msg, type || 'info');
+    }
+  }
+
+  function q(sel) {
+    return hostEl ? hostEl.querySelector(sel) : null;
+  }
+
+  function renderMathInto(el) {
+    if (!el || typeof window.renderMathInElement !== 'function') return;
+    try {
+      window.renderMathInElement(el, {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '$', right: '$', display: false },
+          { left: '\\(', right: '\\)', display: false }
+        ],
+        throwOnError: false
+      });
+    } catch (e) {}
+  }
+
+  function buildHTML() {
+    return `
+      <div class="km-root" id="km-root">
+        <section class="km-topcard">
+          <div class="km-title-area">
+            <div class="km-logo-tile">꼬</div>
+            <div class="km-title-text">
+              <h2>
+                꼬맨틀
+                <span class="km-badge" id="km-vocab-badge">내장 벡터 0단어</span>
+              </h2>
+              <p>다차원 의미 벡터와 코사인 유사도로 숨겨진 단어를 추리하세요.</p>
+            </div>
+          </div>
+          <div class="km-top-actions">
+            <button type="button" class="km-btn km-btn-math" id="km-math-btn">📐 코사인 유사도 원리</button>
+            <button type="button" class="km-btn" id="km-guide-btn">📖 게임 방법</button>
+            <button type="button" class="km-btn" id="km-new-btn">🔄 새 단어</button>
+          </div>
+        </section>
+
+        <section class="km-playcard">
+          <div class="km-play-head">
+            <div class="km-starter-chips" id="km-starter-chips">
+              <span>추천 시작어:</span>
+              <button type="button" class="km-chip-btn" data-word="사람">사람</button>
+              <button type="button" class="km-chip-btn" data-word="시간">시간</button>
+              <button type="button" class="km-chip-btn" data-word="자연">자연</button>
+              <button type="button" class="km-chip-btn" data-word="밥">밥</button>
+            </div>
+            <div class="km-stats-row">
+              <div class="km-stat-box">시도<strong id="km-stat-attempts">0</strong></div>
+              <div class="km-stat-box">최고 유사도<strong id="km-stat-best" class="accent">-</strong></div>
+            </div>
+          </div>
+
+          <form class="km-form" id="km-guess-form" autocomplete="off">
+            <div class="km-input-wrap">
+              <input id="km-guess-input" class="km-input" type="text" placeholder="일상 한국어 명사를 입력하세요 (예: 커피, 바다, 시간, 사랑...)" />
+              <button id="km-clear-btn" type="button" class="km-clear-btn hidden" aria-label="입력 지우기">✕</button>
+            </div>
+            <button id="km-submit-btn" type="submit" class="km-btn km-btn-primary" style="height:42px; padding:0 20px; font-size:0.95rem;">추측하기</button>
+          </form>
+
+          <div class="km-action-bar" id="km-action-bar">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="km-btn" id="km-hint-btn">
+                💡 힌트 보기 <span id="km-hint-count" style="font-size:0.76rem; color:#4f46e5;">0/3</span>
+              </button>
+              <button type="button" class="km-btn km-btn-danger" id="km-giveup-btn">🏳️ 정답 보기</button>
+            </div>
+            <span id="km-latest-feedback" style="font-size:0.82rem; font-weight:800; color:#475569;"></span>
+          </div>
+
+          <div id="km-hint-box" class="km-hint-box hidden">
+            <div class="km-hint-head">
+              <span>💡 단서 노트</span>
+              <span>분야 → 연관 단어 → 글자 수·초성</span>
+            </div>
+            <ul id="km-hint-list" class="km-hint-list"></ul>
+          </div>
+        </section>
+
+        <section id="km-result-banner" class="km-result-card hidden">
+          <div class="km-result-top">
+            <div>
+              <span id="km-result-tag" class="km-badge" style="margin-bottom:6px;">🎉 정답을 맞혔습니다!</span>
+              <h3 style="margin:0; font-size:1.25rem; font-weight:900;">
+                정답은 <span id="km-result-word" style="color:#4f46e5; text-decoration:underline;">단어</span> 입니다
+              </h3>
+              <p id="km-result-summary" style="margin:4px 0 0; font-size:0.86rem; color:#475569;"></p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="km-btn km-btn-math hidden" id="km-rank-submit-btn">🏆 점수 명예의 전당 등록</button>
+              <button type="button" class="km-btn km-btn-primary" id="km-play-again-btn">다음 단어 도전 →</button>
+            </div>
+          </div>
+          <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center; font-size:0.8rem; font-weight:800; color:#334155;">
+            <span>정답과 코사인 유사도가 가장 높은 TOP 15 단어</span>
+            <span id="km-result-cat" class="km-badge"></span>
+          </div>
+          <div id="km-top-words" class="km-topwords"></div>
+        </section>
+
+        <section id="km-latest-sec" class="km-latest-wrap hidden">
+          <table class="km-table">
+            <tbody id="km-latest-body"></tbody>
+          </table>
+        </section>
+
+        <section class="km-history-card" id="km-history-sec" style="padding:0; overflow:hidden;">
+          <div class="km-history-head">
+            <span>추측 기록 (코사인 유사도 높은 순)</span>
+            <span id="km-history-count" style="color:#64748b;">0개 단어</span>
+          </div>
+          <div id="km-empty-state" class="km-empty">
+            <div style="font-size:1.8rem; margin-bottom:4px;">🧭</div>
+            <div style="font-weight:900; color:#0f172a; margin-bottom:4px;">아직 추측한 단어가 없습니다</div>
+            <div style="font-size:0.84rem;">일상 한국어 명사를 입력하면 내장 의미 벡터 간의 <strong>코사인 유사도</strong> 점수와 순위를 계산합니다.</div>
+          </div>
+          <div id="km-table-wrap" class="km-table-scroll hidden">
+            <table class="km-table">
+              <thead>
+                <tr>
+                  <th style="width:48px;">#</th>
+                  <th>추측한 단어</th>
+                  <th style="text-align:right; width:90px;">유사도</th>
+                  <th style="width:180px;">근접도 & 순위</th>
+                </tr>
+              </thead>
+              <tbody id="km-guess-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 코사인 유사도 수학 개념 설명 모달 -->
+        <div id="km-math-modal" class="km-modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="km-math-modal-title">
+          <div class="km-modal-card">
+            <div class="km-modal-head">
+              <h3 id="km-math-modal-title">📐 꼬맨틀 속 인공지능수학: 코사인 유사도 (Cosine Similarity)</h3>
+              <button type="button" class="km-btn" id="km-close-math">닫기 ✕</button>
+            </div>
+
+            <div class="km-math-box">
+              <h4>1. 단어를 숫자의 배열(의미 벡터)로 바꾸기 — 단어 임베딩</h4>
+              <p>
+                인공지능은 단어를 글자 그대로 이해하지 않고, 수십 개의 의미 기준(예: <strong>음식, 액체, 감정, 자연, 기술, 추상성</strong> 등)에 대한 점수를 나열한 <strong>의미 벡터(Semantic Vector)</strong> $\\vec{u} = (u_1, u_2, \\dots, u_n)$ 로 표현합니다.
+                이 앱에는 <strong>${VOCAB_LIST.length}개 한국어 명사</strong>의 40여 개 의미 차원 벡터가 내장되어 있습니다.
+              </p>
+            </div>
+
+            <div class="km-math-box">
+              <h4>2. 두 단어의 거리가 아니라 '방향(각도 $\\theta$)'을 재는 코사인 유사도</h4>
+              <div class="km-formula-card">
+                $$\\cos\\theta = \\frac{\\vec{u}\\cdot\\vec{v}}{\\|\\vec{u}\\|\\|\\vec{v}\\|} = \\frac{\\sum_{i=1}^{n} u_i v_i}{\\sqrt{\\sum_{i=1}^{n} u_i^2}\\sqrt{\\sum_{i=1}^{n} v_i^2}}$$
+              </div>
+              <ul style="padding-left:18px; margin:0; display:flex; flex-direction:column; gap:4px;">
+                <li><strong>$\\theta = 0^\\circ$ ($\\cos\\theta = +1$)</strong>: 두 벡터가 완전히 같은 방향 → 의미가 가장 가까운 동의어/유사어 (꼬맨틀 점수 <strong>+100</strong>)</li>
+                <li><strong>$\\theta = 90^\\circ$ ($\\cos\\theta = 0$)</strong>: 두 벡터가 직교 → 서로 관련이 없는 단어 (꼬맨틀 점수 <strong>0</strong>)</li>
+                <li><strong>$\\theta = 180^\\circ$ ($\\cos\\theta = -1$)</strong>: 정반대 의미 속성을 가짐 → 음수 유사도 (꼬맨틀 점수 <strong>-100</strong>)</li>
+              </ul>
+            </div>
+
+            <div class="km-math-box">
+              <h4>3. 직접 각도 $\\theta$를 움직여 코사인 유사도 변화 관찰하기</h4>
+              <div class="km-sim-grid">
+                <svg id="km-cos-svg" viewBox="-110 -110 220 220" width="210" height="210" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; display:block; margin:0 auto;">
+                  <line x1="-95" y1="0" x2="95" y2="0" stroke="#cbd5e1" stroke-width="1.5" />
+                  <line x1="0" y1="-95" x2="0" y2="95" stroke="#cbd5e1" stroke-width="1.5" />
+                  <circle cx="0" cy="0" r="78" fill="none" stroke="#e2e8f0" stroke-dasharray="4 4" stroke-width="1.2" />
+                  <path id="km-arc-path" d="" fill="rgba(79,70,229,0.14)" stroke="#4f46e5" stroke-width="2" />
+                  <line x1="0" y1="0" x2="78" y2="0" stroke="#0284c7" stroke-width="3.5" stroke-linecap="round" />
+                  <circle cx="78" cy="0" r="4" fill="#0284c7" />
+                  <text x="58" y="16" font-size="11" font-weight="800" fill="#0284c7">정답 u</text>
+                  <line id="km-vec-v" x1="0" y1="0" x2="67" y2="-39" stroke="#e11d48" stroke-width="3.5" stroke-linecap="round" />
+                  <circle id="km-vec-tip" cx="67" cy="-39" r="4.5" fill="#e11d48" />
+                  <text id="km-vec-label" x="50" y="-48" font-size="11" font-weight="800" fill="#e11d48">추측 v</text>
+                </svg>
+
+                <div>
+                  <label for="km-angle-slider" style="display:block; font-size:0.86rem; font-weight:800; color:#0f172a; margin-bottom:6px;">
+                    두 의미 벡터 사이의 각도 $\\theta$: <strong id="km-angle-deg" style="color:#4f46e5;">30°</strong>
+                  </label>
+                  <input id="km-angle-slider" type="range" min="0" max="180" step="1" value="30" style="width:100%; accent-color:#4f46e5;" />
+                  <div class="km-sim-metrics">
+                    <div class="km-metric-chip">코사인 유사도 ($\\cos\\theta$)<strong id="km-cos-val">+0.866</strong></div>
+                    <div class="km-metric-chip">꼬맨틀 환산 점수<strong id="km-score-val">+86.60</strong></div>
+                  </div>
+                  <p id="km-angle-desc" style="margin-top:8px; font-weight:700; color:#059669;">같은 맥락의 핵심 연관어 영역입니다! (각도가 작아질수록 정답에 근접)</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="km-math-box" style="margin-bottom:0;">
+              <h4>4. 꼬맨틀 게임은 코사인 유사도로 어떻게 진행되나요?</h4>
+              <p>
+                새 라운드가 시작되면 정답 단어 벡터 $\\vec{t}$와 내장된 전체 단어 벡터 사이의 $\\cos\\theta$를 모두 계산해 <strong>1위부터 순위</strong>를 매겨둡니다.
+                플레이어가 단어를 입력할 때마다 정답 벡터와의 각도 $\\theta$가 얼마나 좁혀졌는지를 점수($100\\cos\\theta$)와 <strong>TOP 순위</strong>로 알려주므로,
+                높은 점수가 나오는 의미 방향으로 추론을 좁혀 가며 $\\theta = 0^\\circ$인 정답 단어를 찾아내는 게임입니다.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 게임 방법 모달 -->
+        <div id="km-guide-modal" class="km-modal-overlay hidden" role="dialog" aria-modal="true">
+          <div class="km-modal-card km-sm">
+            <div class="km-modal-head">
+              <h3>📖 꼬맨틀 게임 방법</h3>
+              <button type="button" class="km-btn" id="km-close-guide">✕</button>
+            </div>
+            <ul style="padding-left:18px; margin:0 0 14px; font-size:0.88rem; line-height:1.65; color:#334155;">
+              <li>일상 한국어 명사를 입력해 숨겨진 정답 단어를 맞히세요.</li>
+              <li><strong>유사도 점수</strong>는 두 단어 의미 벡터의 코사인 유사도($-100 \\sim +100$)입니다.</li>
+              <li><strong>TOP 50 / TOP 10</strong> 배지가 뜨면 정답과 아주 가까운 맥락입니다.</li>
+              <li>막힐 때는 <strong>💡 힌트 보기</strong>(분야 → 연관어 → 글자 수·초성)를 활용해 보세요.</li>
+            </ul>
+            <div style="text-align:right;">
+              <button type="button" class="km-btn km-btn-primary" id="km-confirm-guide">확인했어요</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 정답 공개 확인 모달 -->
+        <div id="km-giveup-modal" class="km-modal-overlay hidden" role="dialog" aria-modal="true">
+          <div class="km-modal-card km-sm">
+            <div class="km-modal-head">
+              <h3>정답을 공개할까요?</h3>
+              <button type="button" class="km-btn" id="km-cancel-giveup">✕</button>
+            </div>
+            <p style="margin:0 0 14px; font-size:0.88rem; line-height:1.6; color:#475569;">
+              정답을 확인하면 현재 라운드가 종료되며, 정답과 코사인 유사도가 가장 높은 TOP 15 단어를 볼 수 있습니다.
+            </p>
+            <div style="display:flex; justify-content:flex-end; gap:8px;">
+              <button type="button" class="km-btn" id="km-keep-playing">계속 풀기</button>
+              <button type="button" class="km-btn km-btn-danger" id="km-confirm-giveup" style="background:#dc2626; color:#fff; border-color:#dc2626;">정답 공개하기</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function startNewGame() {
+    if (!VOCAB_LIST.length) return;
+    const prevWord = state.targetItem ? state.targetItem.word : null;
+    let nextItem = VOCAB_LIST[Math.floor(Math.random() * VOCAB_LIST.length)];
+    while (VOCAB_LIST.length > 1 && nextItem.word === prevWord) {
+      nextItem = VOCAB_LIST[Math.floor(Math.random() * VOCAB_LIST.length)];
+    }
+
+    state.targetItem = nextItem;
+    state.guesses = [];
+    state.latestGuess = null;
+    state.hintsRevealed = 0;
+    state.isFinished = false;
+    state.won = false;
+    state.lastScore = 0;
+
+    const scored = VOCAB_LIST
+      .filter((item) => item.word !== nextItem.word)
+      .map((item) => ({
+        word: item.word,
+        category: item.category,
+        score: cosineSimilarity(item, nextItem)
+      }))
+      .sort((a, b) => b.score - a.score);
+
+    state.rankedList = scored.map((entry, idx) => ({ ...entry, rank: idx + 1 }));
+    state.rankMap = new Map();
+    state.rankMap.set(nextItem.word, { score: 100.00, rank: 0 });
+    for (const entry of state.rankedList) {
+      state.rankMap.set(entry.word, { score: entry.score, rank: entry.rank });
+    }
+
+    const input = q('#km-guess-input');
+    const submitBtn = q('#km-submit-btn');
+    if (input) { input.value = ''; input.disabled = false; input.focus(); }
+    if (submitBtn) submitBtn.disabled = false;
+    q('#km-clear-btn')?.classList.add('hidden');
+    const hc = q('#km-hint-count');
+    if (hc) hc.textContent = '0/3';
+    q('#km-hint-box')?.classList.add('hidden');
+    const hl = q('#km-hint-list');
+    if (hl) hl.innerHTML = '';
+    q('#km-result-banner')?.classList.add('hidden');
+    q('#km-latest-sec')?.classList.add('hidden');
+    q('#km-starter-chips')?.classList.remove('hidden');
+    const fb = q('#km-latest-feedback');
+    if (fb) fb.textContent = '';
+
+    renderHistory();
+  }
+
+  function getBadgeStyle(item) {
+    if (item.isCorrect) return { text: '정답! 🎉', bg: '#2563eb', fg: '#ffffff', bar: '#2563eb', pct: 100 };
+    if (item.rank <= 10) return { text: `TOP ${item.rank} 🔥`, bg: '#ffe4e6', fg: '#be123c', bar: '#f43f5e', pct: 94 };
+    if (item.rank <= 30) return { text: `TOP ${item.rank}`, bg: '#fef3c7', fg: '#92400e', bar: '#f59e0b', pct: 80 };
+    if (item.rank <= 80) return { text: `TOP ${item.rank}`, bg: '#d1fae5', fg: '#065f46', bar: '#10b981', pct: 62 };
+    if (item.score >= 20) return { text: `${item.rank}위`, bg: '#e0f2fe', fg: '#0369a1', bar: '#38bdf8', pct: Math.max(22, Math.min(50, Math.round(item.score))) };
+    if (item.score >= 0) return { text: `${item.rank}위`, bg: '#f1f5f9', fg: '#475569', bar: '#94a3b8', pct: Math.max(10, Math.round(item.score + 10)) };
+    return { text: `${item.rank}위`, bg: '#f1f5f9', fg: '#64748b', bar: '#cbd5e1', pct: 5 };
+  }
+
+  function createRowHTML(item) {
+    const meta = getBadgeStyle(item);
+    const scoreText = (item.score > 0 ? '+' : '') + item.score.toFixed(2);
+    const scoreColor = item.isCorrect ? '#2563eb' : item.rank <= 30 ? '#e11d48' : item.rank <= 80 ? '#059669' : '#475569';
+
+    return `
+      <tr data-word="${escapeHTML(item.word)}">
+        <td style="width:48px; color:#64748b; font-weight:700;">${item.attempt}</td>
+        <td style="font-weight:800; color:#0f172a;">${escapeHTML(item.word)}</td>
+        <td style="text-align:right; font-weight:900; color:${scoreColor}; width:90px;">${scoreText}</td>
+        <td style="width:180px;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div class="km-bar-track"><div class="km-bar-fill" style="width:${meta.pct}%; background:${meta.bar};"></div></div>
+            <span class="km-rank-badge" style="background:${meta.bg}; color:${meta.fg};">${meta.text}</span>
+          </div>
+        </td>
+      </tr>
+    `;
+  }
+
+  function renderHistory() {
+    const total = state.guesses.length;
+    const attEl = q('#km-stat-attempts');
+    const cntEl = q('#km-history-count');
+    const bestEl = q('#km-stat-best');
+    if (attEl) attEl.textContent = total;
+    if (cntEl) cntEl.textContent = `${total}개 단어`;
+
+    if (total === 0) {
+      if (bestEl) bestEl.textContent = '-';
+      q('#km-empty-state')?.classList.remove('hidden');
+      q('#km-table-wrap')?.classList.add('hidden');
+      q('#km-latest-sec')?.classList.add('hidden');
+      return;
+    }
+
+    const sorted = [...state.guesses].sort((a, b) => b.score - a.score);
+    const best = sorted[0];
+    if (bestEl) bestEl.textContent = (best.score > 0 ? '+' : '') + best.score.toFixed(2);
+
+    if (state.latestGuess) {
+      q('#km-latest-sec')?.classList.remove('hidden');
+      const lb = q('#km-latest-body');
+      if (lb) lb.innerHTML = createRowHTML(state.latestGuess);
+      const fb = q('#km-latest-feedback');
+      if (fb) {
+        if (state.latestGuess.isCorrect) fb.textContent = '🎉 정답을 정확히 찾았습니다!';
+        else if (state.latestGuess.rank <= 15) fb.textContent = `🔥 아주 가깝습니다! 전체 ${state.latestGuess.rank}위 단어예요.`;
+        else if (state.latestGuess.rank <= 60) fb.textContent = `👍 같은 분야에 진입했습니다! (${state.latestGuess.rank}위)`;
+        else fb.textContent = '🧭 다른 분야의 일상 명사도 시도해 보세요.';
+      }
+    }
+
+    q('#km-empty-state')?.classList.add('hidden');
+    q('#km-table-wrap')?.classList.remove('hidden');
+    const tbody = q('#km-guess-tbody');
+    if (tbody) tbody.innerHTML = sorted.map((item) => createRowHTML(item)).join('');
+  }
+
+  function finishRound(won) {
+    state.isFinished = true;
+    state.won = won;
+    const input = q('#km-guess-input');
+    const submitBtn = q('#km-submit-btn');
+    if (input) input.disabled = true;
+    if (submitBtn) submitBtn.disabled = true;
+
+    const banner = q('#km-result-banner');
+    banner?.classList.remove('hidden');
+    const wordEl = q('#km-result-word');
+    const catEl = q('#km-result-cat');
+    const tagEl = q('#km-result-tag');
+    const sumEl = q('#km-result-summary');
+    const rankBtn = q('#km-rank-submit-btn');
+
+    if (wordEl) wordEl.textContent = state.targetItem.word;
+    if (catEl) catEl.textContent = `분야: ${state.targetItem.category}`;
+
+    if (won) {
+      const score = Math.max(100, 1000 - Math.max(0, state.guesses.length - 1) * 35 - state.hintsRevealed * 120);
+      state.lastScore = score;
+      if (tagEl) tagEl.textContent = '🎉 정답을 맞혔습니다!';
+      if (sumEl) sumEl.textContent = `총 ${state.guesses.length}번 시도, 힌트 ${state.hintsRevealed}개 사용 · 획득 점수 ${score}점`;
+      rankBtn?.classList.remove('hidden');
+      notify(`축하합니다! '${state.targetItem.word}' 정답 (${score}점)`, 'success');
+    } else {
+      state.lastScore = 0;
+      if (tagEl) tagEl.textContent = '🏳️ 정답 공개';
+      if (sumEl) sumEl.textContent = `${state.guesses.length}번 시도 후 정답을 확인했습니다. 아래 TOP 15 연관어를 살펴보세요.`;
+      rankBtn?.classList.add('hidden');
+    }
+
+    const topGrid = q('#km-top-words');
+    if (topGrid) {
+      topGrid.innerHTML = state.rankedList.slice(0, 15).map((item) =>
+        `<span class="km-topword-pill"><span style="color:#64748b;">${item.rank}.</span><strong>${escapeHTML(item.word)}</strong><span style="color:#059669;">+${item.score.toFixed(1)}</span></span>`
+      ).join('');
+    }
+  }
+
+  function handleGuessSubmit(rawInput) {
+    if (state.isFinished) {
+      notify('이미 종료된 라운드입니다. [새 단어] 버튼을 눌러주세요.', 'info');
+      return;
+    }
+    const word = String(rawInput || '').trim();
+    if (!word) {
+      notify('추측할 한국어 명사를 입력해 주세요.', 'warn');
+      return;
+    }
+    if (!VOCAB_MAP.has(word)) {
+      notify('내장 벡터 사전에 없는 단어입니다. 다른 일상 명사를 입력해 보세요.', 'warn');
+      q('#km-guess-input')?.select();
+      return;
+    }
+
+    const existing = state.guesses.find((g) => g.word === word);
+    if (existing) {
+      notify(`'${word}'은(는) 이미 #${existing.attempt}번째에 입력한 단어입니다.`, 'info');
+      state.latestGuess = existing;
+      renderHistory();
+      const input = q('#km-guess-input');
+      if (input) input.value = '';
+      q('#km-clear-btn')?.classList.add('hidden');
+      return;
+    }
+
+    const { score, rank } = state.rankMap.get(word);
+    const isCorrect = word === state.targetItem.word;
+    const entry = { attempt: state.guesses.length + 1, word, score, rank, isCorrect };
+    state.guesses.push(entry);
+    state.latestGuess = entry;
+
+    q('#km-starter-chips')?.classList.add('hidden');
+    const input = q('#km-guess-input');
+    if (input) input.value = '';
+    q('#km-clear-btn')?.classList.add('hidden');
+    renderHistory();
+
+    if (isCorrect) finishRound(true);
+  }
+
+  function revealNextHint() {
+    if (state.isFinished) { notify('이미 라운드가 종료되었습니다.', 'info'); return; }
+    if (state.hintsRevealed >= 3) { notify('3단계 힌트를 모두 확인했습니다.', 'info'); return; }
+
+    state.hintsRevealed += 1;
+    const hc = q('#km-hint-count');
+    if (hc) hc.textContent = `${state.hintsRevealed}/3`;
+    q('#km-hint-box')?.classList.remove('hidden');
+
+    const li = document.createElement('li');
+    if (state.hintsRevealed === 1) {
+      li.innerHTML = `<strong>[1단계 · 분야]</strong> 정답 단어는 <strong>‘${escapeHTML(state.targetItem.category)}’</strong> 분야에 속합니다.`;
+    } else if (state.hintsRevealed === 2) {
+      const h1 = state.rankedList[2];
+      const h2 = state.rankedList[5];
+      li.innerHTML = `<strong>[2단계 · 연관어]</strong> 가까운 단어: <strong>${escapeHTML(h1.word)}</strong> (${h1.rank}위, +${h1.score.toFixed(1)}), <strong>${escapeHTML(h2.word)}</strong> (${h2.rank}위, +${h2.score.toFixed(1)})`;
+    } else {
+      const len = state.targetItem.word.length;
+      const cho = getChosung(state.targetItem.word);
+      li.innerHTML = `<strong>[3단계 · 초성]</strong> 정답은 <strong>${len}글자</strong>이며, 초성은 <strong>[${escapeHTML(cho)}]</strong>입니다.`;
+    }
+    q('#km-hint-list')?.appendChild(li);
+  }
+
+  function updateCosineSimulator(deg) {
+    const rad = (deg * Math.PI) / 180;
+    const r = 78;
+    const vx = r * Math.cos(rad);
+    const vy = -r * Math.sin(rad);
+
+    const vecLine = q('#km-vec-v');
+    const vecTip = q('#km-vec-tip');
+    const vecLabel = q('#km-vec-label');
+    const arcPath = q('#km-arc-path');
+    if (vecLine) { vecLine.setAttribute('x2', vx.toFixed(1)); vecLine.setAttribute('y2', vy.toFixed(1)); }
+    if (vecTip) { vecTip.setAttribute('cx', vx.toFixed(1)); vecTip.setAttribute('cy', vy.toFixed(1)); }
+    if (vecLabel) {
+      const lx = Math.max(-95, Math.min(62, vx * 0.72 - 12));
+      const ly = Math.max(-95, Math.min(90, vy * 0.72 - 10));
+      vecLabel.setAttribute('x', lx.toFixed(1));
+      vecLabel.setAttribute('y', ly.toFixed(1));
+    }
+    if (arcPath) {
+      if (deg <= 0) {
+        arcPath.setAttribute('d', '');
+      } else {
+        const ar = 32;
+        const ax = ar * Math.cos(rad);
+        const ay = -ar * Math.sin(rad);
+        const largeArc = deg > 180 ? 1 : 0;
+        arcPath.setAttribute('d', `M 0 0 L ${ar} 0 A ${ar} ${ar} 0 ${largeArc} 0 ${ax.toFixed(1)} ${ay.toFixed(1)} Z`);
+      }
+    }
+
+    const cos = Math.cos(rad);
+    const score = cos * 100;
+    const degEl = q('#km-angle-deg');
+    const cosEl = q('#km-cos-val');
+    const scoreEl = q('#km-score-val');
+    const descEl = q('#km-angle-desc');
+
+    if (degEl) degEl.textContent = `${deg}°`;
+    if (cosEl) cosEl.textContent = (cos >= 0 ? '+' : '') + cos.toFixed(3);
+    if (scoreEl) scoreEl.textContent = (score >= 0 ? '+' : '') + score.toFixed(2);
+    if (descEl) {
+      if (deg <= 20) {
+        descEl.style.color = '#2563eb';
+        descEl.textContent = '정답 벡터와 거의 같은 방향입니다! (최상위 TOP 연관어)';
+      } else if (deg <= 60) {
+        descEl.style.color = '#059669';
+        descEl.textContent = '같은 맥락의 연관어 영역입니다! (각도가 작아질수록 정답에 근접)';
+      } else if (deg <= 105) {
+        descEl.style.color = '#64748b';
+        descEl.textContent = '두 벡터가 직교(90°)에 가까워 서로 관련이 적은 다른 분야 단어입니다.';
+      } else {
+        descEl.style.color = '#e11d48';
+        descEl.textContent = '정답 벡터와 반대 의미 속성을 가져 음수(-) 유사도가 나옵니다.';
+      }
+    }
+  }
+
+  function openMathModal() {
+    const modal = q('#km-math-modal');
+    if (!modal) return;
+    modal.classList.remove('hidden');
+    renderMathInto(modal);
+    const slider = q('#km-angle-slider');
+    updateCosineSimulator(Number(slider ? slider.value : 30));
+  }
+
+  function bindEvents() {
+    q('#km-guess-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      handleGuessSubmit(q('#km-guess-input')?.value || '');
+    });
+
+    q('#km-guess-input')?.addEventListener('input', () => {
+      const val = q('#km-guess-input')?.value || '';
+      q('#km-clear-btn')?.classList.toggle('hidden', val.length === 0);
+    });
+
+    q('#km-clear-btn')?.addEventListener('click', () => {
+      const input = q('#km-guess-input');
+      if (input) { input.value = ''; input.focus(); }
+      q('#km-clear-btn')?.classList.add('hidden');
+    });
+
+    hostEl.querySelectorAll('.km-chip-btn').forEach((btn) => {
+      btn.addEventListener('click', () => handleGuessSubmit(btn.getAttribute('data-word')));
+    });
+
+    q('#km-hint-btn')?.addEventListener('click', revealNextHint);
+    q('#km-new-btn')?.addEventListener('click', () => {
+      startNewGame();
+      notify('새로운 정답 단어가 선정되었습니다!', 'info');
+    });
+    q('#km-play-again-btn')?.addEventListener('click', () => {
+      startNewGame();
+      notify('새로운 라운드를 시작합니다!', 'info');
+    });
+    q('#km-rank-submit-btn')?.addEventListener('click', () => {
+      if (typeof window.showRankingModal === 'function') {
+        window.showRankingModal(APP_ID, state.lastScore);
+      }
+    });
+
+    q('#km-math-btn')?.addEventListener('click', openMathModal);
+    q('#km-close-math')?.addEventListener('click', () => q('#km-math-modal')?.classList.add('hidden'));
+    q('#km-math-modal')?.addEventListener('click', (e) => {
+      if (e.target === q('#km-math-modal')) q('#km-math-modal')?.classList.add('hidden');
+    });
+    q('#km-angle-slider')?.addEventListener('input', (e) => {
+      updateCosineSimulator(Number(e.target.value));
+    });
+
+    q('#km-guide-btn')?.addEventListener('click', () => {
+      const gm = q('#km-guide-modal');
+      gm?.classList.remove('hidden');
+      renderMathInto(gm);
+    });
+    q('#km-close-guide')?.addEventListener('click', () => q('#km-guide-modal')?.classList.add('hidden'));
+    q('#km-confirm-guide')?.addEventListener('click', () => q('#km-guide-modal')?.classList.add('hidden'));
+    q('#km-guide-modal')?.addEventListener('click', (e) => {
+      if (e.target === q('#km-guide-modal')) q('#km-guide-modal')?.classList.add('hidden');
+    });
+
+    q('#km-giveup-btn')?.addEventListener('click', () => {
+      if (state.isFinished) { notify('이미 정답이 공개되었습니다.', 'info'); return; }
+      q('#km-giveup-modal')?.classList.remove('hidden');
+    });
+    q('#km-cancel-giveup')?.addEventListener('click', () => q('#km-giveup-modal')?.classList.add('hidden'));
+    q('#km-keep-playing')?.addEventListener('click', () => q('#km-giveup-modal')?.classList.add('hidden'));
+    q('#km-confirm-giveup')?.addEventListener('click', () => {
+      q('#km-giveup-modal')?.classList.add('hidden');
+      finishRound(false);
+    });
+    q('#km-giveup-modal')?.addEventListener('click', (e) => {
+      if (e.target === q('#km-giveup-modal')) q('#km-giveup-modal')?.classList.add('hidden');
+    });
+
+    keydownHandler = (e) => {
+      if (e.key === 'Escape') {
+        q('#km-math-modal')?.classList.add('hidden');
+        q('#km-guide-modal')?.classList.add('hidden');
+        q('#km-giveup-modal')?.classList.add('hidden');
+      }
+    };
+    document.addEventListener('keydown', keydownHandler);
+  }
+
+  const KkomantleApp = {
+    mount(container) {
+      hostEl = (window.MathLabUtils && typeof window.MathLabUtils.getMountContainer === 'function')
+        ? window.MathLabUtils.getMountContainer(container)
+        : (container || document.getElementById('mathlab-view') || document.body);
+      if (!hostEl) return;
+
+      if (VOCAB_LIST.length === 0) {
+        buildVocabulary();
+      }
+      hostEl.innerHTML = buildHTML();
+      const badge = q('#km-vocab-badge');
+      if (badge) badge.textContent = `내장 벡터 ${VOCAB_LIST.length}단어`;
+
+      bindEvents();
+      startNewGame();
+    },
+    reset() {
+      startNewGame();
+    },
+    destroy() {
+      if (keydownHandler) {
+        document.removeEventListener('keydown', keydownHandler);
+        keydownHandler = null;
+      }
+      hostEl = null;
+    },
+    goHome() {
+      if (window.MathLabUtils && typeof window.MathLabUtils.goHome === 'function') {
+        window.MathLabUtils.goHome();
+      }
+    }
+  };
+
+  function registerApp() {
+    if (window.MathLabGames && typeof window.MathLabGames.register === 'function') {
+      window.MathLabGames.register({
+        id: APP_ID,
+        title: '꼬맨틀',
+        icon: '🧭',
+        sourceType: 'new',
+        players: '1인',
+        mount(container) { KkomantleApp.mount(container); },
+        reset() { KkomantleApp.reset(); },
+        destroy() { KkomantleApp.destroy(); },
+        goHome() { KkomantleApp.goHome(); }
+      });
+    }
+  }
+
+  registerApp();
+  window.addEventListener('DOMContentLoaded', registerApp);
+  setTimeout(registerApp, 100);
+})();
+</script>
