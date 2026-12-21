@@ -5,7 +5,7 @@
   }
   .game-sequence-racing {
     width: 100%;
-    max-width: 1360px;
+    max-width: 1440px;
     margin: 0 auto;
     padding: 8px 12px 10px;
     color: #0f172a;
@@ -464,6 +464,32 @@
   }
   .sr-eq-item strong { color: #1e40af; white-space: nowrap; }
 
+  /* 데스크탑·전자칠판: 하단 여백 없이 3D 경기장 세로 자동 확장 */
+  @media (min-width: 901px) {
+    .game-sequence-racing {
+      height: calc(100vh - 14px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .sr-topbar,
+    .sr-dock {
+      flex: 0 0 auto;
+    }
+    .sr-stage-card {
+      flex: 1 1 auto;
+      min-height: 240px;
+      display: flex;
+      flex-direction: column;
+    }
+    .sr-canvas-wrap,
+    .game-sequence-racing.is-2p .sr-canvas-wrap {
+      flex: 1 1 auto;
+      height: auto;
+      min-height: 220px;
+    }
+  }
+
   @media (max-width: 900px) {
     .game-sequence-racing { padding: 6px 8px 14px; }
     .sr-canvas-wrap { height: 245px; min-height: 220px; }
@@ -862,8 +888,21 @@
       this.buildHTML();
       this.bindEvents();
       this.reset();
+      this.attachResizeObserver();
       this.resizeCanvas();
       this.startLoop();
+    },
+
+    attachResizeObserver() {
+      if (this.resizeObserver) {
+        try { this.resizeObserver.disconnect(); } catch (e) {}
+        this.resizeObserver = null;
+      }
+      const wrap = this.container && this.container.querySelector('#sr-canvas-wrap');
+      if (wrap && typeof ResizeObserver !== 'undefined') {
+        this.resizeObserver = new ResizeObserver(() => this.resizeCanvas());
+        this.resizeObserver.observe(wrap);
+      }
     },
 
     buildHTML() {
@@ -1804,6 +1843,10 @@
     destroy() {
       if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = null; }
       if (this.aiTimer) { clearTimeout(this.aiTimer); this.aiTimer = null; }
+      if (this.resizeObserver) {
+        try { this.resizeObserver.disconnect(); } catch (e) {}
+        this.resizeObserver = null;
+      }
       if (this.resizeHandler) { window.removeEventListener('resize', this.resizeHandler); this.resizeHandler = null; }
       if (this.keyHandler) { window.removeEventListener('keydown', this.keyHandler); this.keyHandler = null; }
       this.container = null;
