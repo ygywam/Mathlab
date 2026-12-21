@@ -1174,6 +1174,7 @@
 
       this.bindEvents();
       this.startNewGame();
+      this.registerRemote();
       this.resizeCanvas();
       this.startLoop();
 
@@ -1467,6 +1468,95 @@
         }
       });
       this.updateFormula();
+      this.pushRemoteState(false);
+    },
+
+    getRemoteState() {
+      const curP = state.players[state.activePlayer] || state.players[0];
+      if (!curP) return { mode: state.mode, gameOver: state.gameOver };
+      const frame = getControlFrame(curP);
+      const selLoc = worldToLocal(state.selectedAcc.x, state.selectedAcc.y, frame);
+      const vDisp = worldToLocal(curP.vx, curP.vy, frame);
+      const aDisp = worldToLocal(state.selectedAcc.x, state.selectedAcc.y, frame);
+      const nDisp = worldToLocal(curP.vx + state.selectedAcc.x, curP.vy + state.selectedAcc.y, frame);
+      const hazards = {};
+      for (let ly = -1; ly <= 1; ly++) {
+        for (let lx = -1; lx <= 1; lx++) {
+          const w = localToWorld(lx, ly, frame);
+          const check = tracePath(curP.x, curP.y, curP.x + curP.vx + w.x, curP.y + curP.vy + w.y, curP.cpIdx);
+          if (check.hit) hazards[lx + ',' + ly] = true;
+        }
+      }
+      const conf = TRACKS[state.difficulty];
+      const fmt = (n) => (n > 0 ? '+' + n : String(n));
+      return {
+        mode: state.mode,
+        coordMode: state.coordMode,
+        turn: state.turn,
+        activeSlot: state.activePlayer === 1 ? 'p2' : 'p1',
+        cp: curP.cpIdx + '/' + conf.checkpoints.length,
+        undoLeft: curP.undoLeft,
+        gameOver: state.gameOver,
+        selectedLocal: selLoc,
+        hazards,
+        formula: 'v(' + vDisp.x + ',' + vDisp.y + ') + a(' + fmt(aDisp.x) + ',' + fmt(aDisp.y) + ') = v′(' + nDisp.x + ',' + nDisp.y + ')'
+      };
+    },
+
+    pushRemoteState(immediate) {
+      if (window.MathLabRemote && typeof window.MathLabRemote.pushState === 'function') {
+        window.MathLabRemote.pushState(this.getRemoteState(), immediate);
+      }
+    },
+
+    registerRemote() {
+      if (!window.MathLabRemote || typeof window.MathLabRemote.registerAdapter !== 'function') return;
+      window.MathLabRemote.registerAdapter({
+        appId: 'vector-racing',
+        title: '벡터 레이싱',
+        icon: '🏎️',
+        slots: ['p1', 'p2'],
+        getState: () => this.getRemoteState(),
+        onPlayers: (players) => {
+          const hasP2 = Object.values(players || {}).some((p) => p && p.slot === 'p2');
+          if (hasP2 && state.mode === 'solo' && !state.gameOver) {
+            state.mode = 'hotseat';
+            const root = this.container && this.container.querySelector('#vr-root');
+            if (root) {
+              root.querySelectorAll('[data-mode]').forEach((x) => {
+                x.classList.toggle('mode-active', x.getAttribute('data-mode') === 'hotseat');
+              });
+            }
+            this.startNewGame();
+          }
+        },
+        onAction: (act) => {
+          if (!act || state.gameOver || this.anim) return;
+          const activeSlot = state.activePlayer === 1 ? 'p2' : 'p1';
+          if (state.mode === 'hotseat' && act.slot && act.slot !== activeSlot) return;
+          if (state.mode === 'solo' && act.slot === 'p2') return;
+          const curP = state.players[state.activePlayer];
+          if (!curP) return;
+          if (act.type === 'select_local') {
+            const frame = getControlFrame(curP);
+            const w = localToWorld(clamp(Number(act.lx) || 0, -1, 1), clamp(Number(act.ly) || 0, -1, 1), frame);
+            this.selectAcceleration(w.x, w.y);
+          } else if (act.type === 'exec') {
+            this.executeTurn();
+          } else if (act.type === 'undo') {
+            this.undoTurn();
+          } else if (act.type === 'coord_mode' && (act.mode === 'relative' || act.mode === 'world')) {
+            state.coordMode = act.mode;
+            const root = this.container && this.container.querySelector('#vr-root');
+            if (root) {
+              root.querySelectorAll('[data-coord]').forEach((x) => {
+                x.classList.toggle('active', x.getAttribute('data-coord') === state.coordMode);
+              });
+            }
+            this.selectAcceleration(state.selectedAcc.x, state.selectedAcc.y);
+          }
+        }
+      });
     },
 
     updateFormula() {
@@ -1696,6 +1786,7 @@
       if (sumEl) sumEl.textContent = state.turn + '턴 완주 (기준 ' + conf.baseTurns + '턴, 절약 보너스 +' + (savedTurns * 15) + '점)';
       if (scoreEl) scoreEl.textContent = p.score + '점';
       if (banner) banner.classList.add('show');
+      this.pushRemoteState(true);
 
       if (state.mode === 'solo') {
         const opts = this.getRankOptions();

@@ -11,6 +11,7 @@
   const subjectBadgeEl = document.getElementById('runner-subject-badge');
   const multiBadgeEl = document.getElementById('runner-multi-badge');
   const guideBtn = document.getElementById('runner-guide-btn');
+  const qrBtn = document.getElementById('runner-qr-btn');
   const fitBtn = document.getElementById('runner-fit-btn');
   const fullscreenBtn = document.getElementById('runner-fullscreen-btn');
   const resetBtn = document.getElementById('runner-reset-btn');
@@ -261,6 +262,27 @@
       window.showToast = function(msg, type) {
         if (window.parent && typeof window.parent.showToast === 'function') {
           window.parent.showToast(msg, type);
+        }
+      };
+      window.MathLabRemote = {
+        registerAdapter(cfg) {
+          try {
+            if (window.parent && window.parent.MathLabRoomHost) {
+              window.parent.MathLabRoomHost.registerAdapter(cfg);
+            }
+          } catch(e) {}
+        },
+        pushState(stateObj, immediate) {
+          try {
+            if (window.parent && window.parent.MathLabRoomHost) {
+              window.parent.MathLabRoomHost.pushState(stateObj, immediate);
+            }
+          } catch(e) {}
+        },
+        getRoomId() {
+          try {
+            return window.parent && window.parent.MathLabRoomHost ? window.parent.MathLabRoomHost.getRoomId() : null;
+          } catch(e) { return null; }
         }
       };
 
@@ -870,6 +892,12 @@
           window.SpotlightGuide.start(buildSmartAppGuideSteps(app, customGuides));
         }
       });
+
+      if (qrBtn) {
+        qrBtn.addEventListener('click', () => {
+          if (window.MathLabRoomHost) window.MathLabRoomHost.openQRModal();
+        });
+      }
 
       resetBtn.addEventListener('click', () => {
         currentScore = 0;

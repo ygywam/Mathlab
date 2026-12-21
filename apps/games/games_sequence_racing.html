@@ -888,9 +888,73 @@
       this.buildHTML();
       this.bindEvents();
       this.reset();
+      this.registerRemote();
       this.attachResizeObserver();
       this.resizeCanvas();
       this.startLoop();
+    },
+
+    getRemoteState() {
+      const pack = (p) => ({
+        type: p.problem.type,
+        seq: p.problem.seq,
+        score: p.score,
+        dist: Number(p.dist.toFixed(1)),
+        hint: p.hint,
+        msg: p.msg,
+        msgType: p.msgType
+      });
+      return {
+        mode: this.mode,
+        stadium: this.stadium,
+        gameOver: this.gameOver,
+        winner: this.winner,
+        p1: pack(this.players[1]),
+        p2: pack(this.players[2])
+      };
+    },
+
+    pushRemoteState(immediate) {
+      if (window.MathLabRemote && typeof window.MathLabRemote.pushState === 'function') {
+        window.MathLabRemote.pushState(this.getRemoteState(), immediate);
+      }
+    },
+
+    registerRemote() {
+      if (!window.MathLabRemote || typeof window.MathLabRemote.registerAdapter !== 'function') return;
+      window.MathLabRemote.registerAdapter({
+        appId: 'sequence-racing',
+        title: '수열 규칙 레이싱',
+        icon: '🏁',
+        slots: ['p1', 'p2'],
+        getState: () => this.getRemoteState(),
+        onPlayers: (players) => {
+          const hasP2 = Object.values(players || {}).some((p) => p && p.slot === 'p2');
+          if (hasP2 && this.mode === '1p' && !this.gameOver) {
+            this.mode = '2p';
+            const root = this.container && this.container.querySelector('#sr-root');
+            if (root) {
+              root.querySelectorAll('[data-mode]').forEach((x) => {
+                x.classList.toggle('active', x.getAttribute('data-mode') === '2p');
+              });
+            }
+            this.reset();
+          }
+        },
+        onAction: (act) => {
+          if (!act || this.gameOver) return;
+          const pIdx = act.slot === 'p2' ? 2 : 1;
+          if (this.mode === '1p' && pIdx === 2) return;
+          if (act.type === 'submit' && Number.isFinite(Number(act.value))) {
+            const p = this.players[pIdx];
+            if (!p) return;
+            const rt = Math.max(0.2, (performance.now() - p.qStartTs) / 1000);
+            this.submitAnswer(pIdx, Number(act.value), rt);
+          } else if (act.type === 'hint') {
+            this.useHint(pIdx);
+          }
+        }
+      });
     },
 
     attachResizeObserver() {
@@ -1039,6 +1103,7 @@
       this.snapCamera();
       this.renderDock();
       this.updateHUD();
+      this.pushRemoteState(true);
       if (this.mode === '1p') this.scheduleAI();
     },
 
@@ -1139,6 +1204,7 @@
         msg.classList.remove('ok', 'err', 'hint');
         if (p.msgType) msg.classList.add(p.msgType);
       }
+      this.pushRemoteState(false);
     },
 
     bindEvents() {

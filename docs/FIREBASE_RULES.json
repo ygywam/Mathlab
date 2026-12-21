@@ -12,6 +12,12 @@
         }
       }
     },
+    "rooms": {
+      "$roomId": {
+        ".read": true,
+        ".write": "$roomId.matches(/^ML-[0-9]{4}$/)"
+      }
+    },
     "visitors": {
       "total": {
         ".read": true,

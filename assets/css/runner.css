@@ -192,6 +192,16 @@ html, body {
   display: none;
 }
 
+.runner-btn.hidden {
+  display: none !important;
+}
+
+#runner-qr-btn.active {
+  background: #eff6ff;
+  border-color: #2563eb;
+  color: #1d4ed8;
+}
+
 @media (max-width: 640px) {
   .runner-topbar {
     padding: 8px 12px;

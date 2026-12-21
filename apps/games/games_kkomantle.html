@@ -1415,6 +1415,7 @@
     if (fb) fb.textContent = '';
 
     renderHistory();
+    pushRemoteState(true);
   }
 
   function getBadgeStyle(item) {
@@ -1525,6 +1526,7 @@
         `<span class="km-topword-pill"><span style="color:#64748b;">${item.rank}.</span><strong>${escapeHTML(item.word)}</strong><span style="color:#059669;">+${item.score.toFixed(1)}</span></span>`
       ).join('');
     }
+    pushRemoteState(true);
   }
 
   function handleGuessSubmit(rawInput) {
@@ -1567,6 +1569,7 @@
     renderHistory();
 
     if (isCorrect) finishRound(true);
+    else pushRemoteState(false);
   }
 
   function revealNextHint() {
@@ -1591,6 +1594,7 @@
       li.innerHTML = `<strong>[3단계 · 초성]</strong> 정답은 <strong>${len}글자</strong>이며, 초성은 <strong>[${escapeHTML(cho)}]</strong>입니다.`;
     }
     q('#km-hint-list')?.appendChild(li);
+    pushRemoteState(false);
   }
 
   function updateCosineSimulator(deg) {
@@ -1755,6 +1759,7 @@
 
       bindEvents();
       startNewGame();
+      registerRemote();
     },
     reset() {
       startNewGame();
@@ -1772,6 +1777,49 @@
       }
     }
   };
+
+  function getRemoteState() {
+    const sorted = [...state.guesses].sort((a, b) => b.score - a.score);
+    let hintText = '';
+    if (state.hintsRevealed === 1 && state.targetItem) {
+      hintText = `분야: ${state.targetItem.category}`;
+    } else if (state.hintsRevealed === 2 && state.rankedList[2] && state.rankedList[5]) {
+      hintText = `연관어: ${state.rankedList[2].word}, ${state.rankedList[5].word}`;
+    } else if (state.hintsRevealed >= 3 && state.targetItem) {
+      hintText = `${state.targetItem.word.length}글자 · 초성 [${getChosung(state.targetItem.word)}]`;
+    }
+    return {
+      attempts: state.guesses.length,
+      hintsRevealed: state.hintsRevealed,
+      hintText,
+      isFinished: state.isFinished,
+      won: state.won,
+      topGuesses: sorted.slice(0, 5).map((g) => ({ word: g.word, score: g.score, rank: g.rank }))
+    };
+  }
+
+  function pushRemoteState(immediate) {
+    if (window.MathLabRemote && typeof window.MathLabRemote.pushState === 'function') {
+      window.MathLabRemote.pushState(getRemoteState(), immediate);
+    }
+  }
+
+  function registerRemote() {
+    if (!window.MathLabRemote || typeof window.MathLabRemote.registerAdapter !== 'function') return;
+    window.MathLabRemote.registerAdapter({
+      appId: APP_ID,
+      title: '꼬맨틀',
+      icon: '🧭',
+      slots: ['crowd'],
+      getState: () => getRemoteState(),
+      onAction: (act) => {
+        if (!act || act.type !== 'guess' || !act.word) return;
+        const nick = act.nick ? `[${act.nick}] ` : '';
+        notify(`${nick}"${act.word}" 전송`, 'info');
+        handleGuessSubmit(act.word);
+      }
+    });
+  }
 
   function registerApp() {
     if (window.MathLabGames && typeof window.MathLabGames.register === 'function') {

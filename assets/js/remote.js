@@ -1,0 +1,420 @@
+/* =========================================================
+   MathLab Student QR Remote Controller (remote.js)
+   - 지원 앱: sequence-racing, vector-racing, kkomantle
+   - 교사가 전자칠판에서 앱을 바꾸면 화면이 자동 전환됨
+   ========================================================= */
+(function () {
+  'use strict';
+
+  const joinView = document.getElementById('rm-join-view');
+  const ctrlView = document.getElementById('rm-ctrl-view');
+  const ctrlBody = document.getElementById('rm-ctrl-body');
+  const roomPill = document.getElementById('rm-room-pill');
+  const appTitleEl = document.getElementById('rm-app-title');
+  const roomInput = document.getElementById('rm-room-input');
+  const nickInput = document.getElementById('rm-nick-input');
+  const errorEl = document.getElementById('rm-error');
+  const joinBtn = document.getElementById('rm-join-btn');
+  const leaveBtn = document.getElementById('rm-leave-btn');
+  const slotWrap = document.getElementById('rm-slot-wrap');
+  const slotButtons = document.querySelectorAll('.rm-slot-btn');
+
+  const params = new URLSearchParams(window.location.search);
+  let roomId = (params.get('r') || '').trim().toUpperCase();
+  if (roomId) roomInput.value = roomId;
+
+  const savedNick = localStorage.getItem('mathlab_last_nick') || '';
+  if (savedNick) nickInput.value = savedNick.slice(0, 12);
+
+  let selectedSlot = 'p1';
+  let playerId = sessionStorage.getItem('ml_rm_pid') || ('u_' + Math.random().toString(36).slice(2, 9));
+  sessionStorage.setItem('ml_rm_pid', playerId);
+  let playerNick = '';
+  let db = null;
+  let currentMeta = null;
+  let currentState = null;
+  let renderedAppId = null;
+  let seqInput = '';
+
+  function escapeHTML(str) {
+    return String(str || '').replace(/[&<>"']/g, (m) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[m]);
+  }
+
+  function showErr(msg) {
+    errorEl.textContent = msg;
+    errorEl.style.display = msg ? 'block' : 'none';
+  }
+
+  function ensureDb() {
+    if (window.MathLabFirebase && typeof window.MathLabFirebase.init === 'function') {
+      window.MathLabFirebase.init();
+    }
+    if (window.MathLabFirebase && typeof window.MathLabFirebase.getDb === 'function') {
+      db = window.MathLabFirebase.getDb();
+    }
+    if (!db && typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length) {
+      try { db = firebase.database(); } catch (e) {}
+    }
+    return db;
+  }
+
+  function sendAction(payload) {
+    const _db = ensureDb();
+    if (!_db || !roomId) return;
+    const action = Object.assign({
+      appId: (currentMeta && currentMeta.appId) || (currentState && currentState.appId) || '',
+      playerId,
+      nick: playerNick,
+      slot: selectedSlot,
+      ts: Date.now()
+    }, payload);
+    try {
+      _db.ref('rooms/' + roomId + '/actions').push(action);
+    } catch (e) {}
+  }
+
+  function effectiveSlot(meta) {
+    const slots = (meta && Array.isArray(meta.slots)) ? meta.slots : [];
+    if (slots.length === 1 && slots[0] === 'crowd') return 'crowd';
+    return selectedSlot === 'p2' ? 'p2' : 'p1';
+  }
+
+  function updateSlotButtonsFromMeta(meta) {
+    const appId = meta && meta.appId;
+    if (appId === 'kkomantle') {
+      slotWrap.classList.add('hidden');
+      return;
+    }
+    slotWrap.classList.remove('hidden');
+    if (appId === 'sequence-racing') {
+      slotButtons[0].textContent = '🐢 P1 거북이';
+      slotButtons[1].textContent = '🐇 P2 토끼';
+    } else if (appId === 'vector-racing') {
+      slotButtons[0].textContent = '🏎️ P1 레드';
+      slotButtons[1].textContent = '🚙 P2 블루';
+    } else {
+      slotButtons[0].textContent = 'P1 (1번)';
+      slotButtons[1].textContent = 'P2 (2번)';
+    }
+  }
+
+  slotButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectedSlot = btn.getAttribute('data-slot');
+      slotButtons.forEach((b) => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  // URL로 들어왔을 때 방 메타 사전 확인
+  if (roomId) {
+    const _db = ensureDb();
+    if (_db) {
+      _db.ref('rooms/' + roomId + '/meta').once('value').then((snap) => {
+        const meta = snap.val();
+        if (meta) updateSlotButtonsFromMeta(meta);
+      }).catch(() => {});
+    }
+  }
+
+  function renderSeqUI(st) {
+    const slot = effectiveSlot(currentMeta);
+    const pData = slot === 'p2' ? st.p2 : st.p1;
+    const isMyAi = st.mode === '1p' && slot === 'p2';
+    const label = slot === 'p2' ? '🐇 P2 토끼' : '🐢 P1 거북이';
+    if (renderedAppId !== 'sequence-racing') {
+      renderedAppId = 'sequence-racing';
+      seqInput = '';
+      ctrlBody.innerHTML = [
+        `<div class="rm-status" id="rm-sr-status">${label} · 준비 완료</div>`,
+        '<div style="display:flex; justify-content:space-between; font-size:0.86rem; font-weight:800; color:#475569;">',
+        '  <span id="rm-sr-type"></span>',
+        '  <span id="rm-sr-score">0점</span>',
+        '</div>',
+        '<div class="rm-seq-box" id="rm-sr-seq">대기 중...</div>',
+        '<div class="rm-ans-box" id="rm-sr-ans">&nbsp;</div>',
+        '<div class="rm-numpad" id="rm-sr-pad">',
+        [1,2,3,4,5,6,7,8,9].map((n) => `<button type="button" class="rm-key" data-k="${n}">${n}</button>`).join(''),
+        '  <button type="button" class="rm-key bs" data-k="B">⌫</button>',
+        '  <button type="button" class="rm-key" data-k="0">0</button>',
+        '  <button type="button" class="rm-key go" data-k="E">🚀</button>',
+        '</div>',
+        '<button type="button" class="rm-btn warn" id="rm-sr-hint">💡 힌트 보기</button>'
+      ].join('');
+
+      ctrlBody.querySelectorAll('.rm-key').forEach((btn) => {
+        btn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          const k = btn.getAttribute('data-k');
+          if (k === 'B') seqInput = seqInput.slice(0, -1);
+          else if (k === 'E') {
+            if (!seqInput) return;
+            sendAction({ type: 'submit', value: Number(seqInput) });
+            seqInput = '';
+          } else if (seqInput.length < 5) {
+            seqInput += k;
+          }
+          const ansEl = document.getElementById('rm-sr-ans');
+          if (ansEl) ansEl.textContent = seqInput || '\u00A0';
+        });
+      });
+      ctrlBody.querySelector('#rm-sr-hint').addEventListener('click', () => {
+        sendAction({ type: 'hint' });
+      });
+    }
+    const statusEl = document.getElementById('rm-sr-status');
+    const typeEl = document.getElementById('rm-sr-type');
+    const scoreEl = document.getElementById('rm-sr-score');
+    const seqEl = document.getElementById('rm-sr-seq');
+    const hintBtn = document.getElementById('rm-sr-hint');
+    if (st.gameOver) {
+      statusEl.textContent = '🏁 경기가 종료되었습니다!';
+      statusEl.className = 'rm-status ok';
+    } else if (isMyAi) {
+      statusEl.textContent = 'AI 토끼 자리입니다. 칠판이 2인 모드로 전환됩니다!';
+      statusEl.className = 'rm-status';
+    } else if (pData) {
+      statusEl.textContent = `${label} · ${pData.msg || '정답을 입력하세요!'}`;
+      statusEl.className = 'rm-status' + (pData.msgType === 'ok' ? ' ok' : (pData.msgType === 'err' ? ' err' : ''));
+    }
+    if (pData) {
+      if (typeEl) typeEl.textContent = `[${pData.type || '수열'}] · ${(Number(pData.dist || 0)).toFixed(1)}m`;
+      if (scoreEl) scoreEl.textContent = `${pData.score || 0}점`;
+      if (seqEl) seqEl.textContent = pData.seq ? `${pData.seq.join(', ')}, ?` : '대기 중...';
+      if (hintBtn) hintBtn.disabled = !!pData.hint || !!st.gameOver;
+    }
+  }
+
+  function renderVectorUI(st) {
+    const slot = effectiveSlot(currentMeta);
+    const isMyTurn = st.mode === 'solo' ? slot === 'p1' : (st.activeSlot === slot);
+    const dirBtns = [
+      { lx: -1, ly: 1, sym: '↖' }, { lx: 0, ly: 1, sym: '↑' }, { lx: 1, ly: 1, sym: '↗' },
+      { lx: -1, ly: 0, sym: '←' }, { lx: 0, ly: 0, sym: '•' }, { lx: 1, ly: 0, sym: '→' },
+      { lx: -1, ly: -1, sym: '↙' }, { lx: 0, ly: -1, sym: '↓' }, { lx: 1, ly: -1, sym: '↘' }
+    ];
+    if (renderedAppId !== 'vector-racing') {
+      renderedAppId = 'vector-racing';
+      ctrlBody.innerHTML = [
+        '<div class="rm-status" id="rm-vr-turn">대기 중...</div>',
+        '<div class="rm-seq-box" id="rm-vr-formula" style="font-size:1.05rem;"></div>',
+        '<div class="rm-toggle">',
+        '  <button type="button" class="rm-tbtn active" data-vcm="relative">🧭 차량 시점</button>',
+        '  <button type="button" class="rm-tbtn" data-vcm="world">🗺️ 지도 기준</button>',
+        '</div>',
+        '<div class="rm-vec-pad" id="rm-vr-pad">',
+        dirBtns.map((b) => `<button type="button" class="rm-vbtn" data-lx="${b.lx}" data-ly="${b.ly}">${b.sym}<span>(${b.lx > 0 ? '+' + b.lx : b.lx},${b.ly > 0 ? '+' + b.ly : b.ly})</span></button>`).join(''),
+        '</div>',
+        '<div style="display:grid; grid-template-columns:2fr 1fr; gap:8px;">',
+        '  <button type="button" class="rm-btn green" id="rm-vr-exec">🚀 이동 확정</button>',
+        '  <button type="button" class="rm-btn warn" id="rm-vr-undo">↩ 취소</button>',
+        '</div>'
+      ].join('');
+
+      ctrlBody.querySelectorAll('[data-vcm]').forEach((b) => {
+        b.addEventListener('click', () => sendAction({ type: 'coord_mode', mode: b.getAttribute('data-vcm') }));
+      });
+      ctrlBody.querySelectorAll('.rm-vbtn').forEach((b) => {
+        b.addEventListener('click', () => {
+          sendAction({
+            type: 'select_local',
+            lx: Number(b.getAttribute('data-lx')),
+            ly: Number(b.getAttribute('data-ly'))
+          });
+        });
+      });
+      ctrlBody.querySelector('#rm-vr-exec').addEventListener('click', () => sendAction({ type: 'exec' }));
+      ctrlBody.querySelector('#rm-vr-undo').addEventListener('click', () => sendAction({ type: 'undo' }));
+    }
+
+    const turnEl = document.getElementById('rm-vr-turn');
+    const formEl = document.getElementById('rm-vr-formula');
+    const execBtn = document.getElementById('rm-vr-exec');
+    const undoBtn = document.getElementById('rm-vr-undo');
+    if (st.gameOver) {
+      turnEl.textContent = '🏁 레이스 완주!';
+      turnEl.className = 'rm-status ok';
+    } else if (isMyTurn) {
+      turnEl.textContent = `🟢 내 차례! (턴 ${st.turn || 1} · ${st.cp || '0/0'})`;
+      turnEl.className = 'rm-status ok';
+    } else {
+      turnEl.textContent = `⏳ 상대 차례입니다... (턴 ${st.turn || 1})`;
+      turnEl.className = 'rm-status';
+    }
+    if (formEl) {
+      formEl.textContent = st.formula || '수식 동기화 중...';
+    }
+    ctrlBody.querySelectorAll('[data-vcm]').forEach((b) => {
+      b.classList.toggle('active', b.getAttribute('data-vcm') === (st.coordMode || 'relative'));
+    });
+    const hazardMap = st.hazards || {};
+    const sel = st.selectedLocal || { x: 0, y: 0 };
+    ctrlBody.querySelectorAll('.rm-vbtn').forEach((b) => {
+      const lx = Number(b.getAttribute('data-lx'));
+      const ly = Number(b.getAttribute('data-ly'));
+      const isHaz = !!hazardMap[lx + ',' + ly];
+      b.classList.toggle('selected', lx === sel.x && ly === sel.y);
+      b.classList.toggle('hazard', isHaz);
+      b.classList.toggle('safe', !isHaz && !(lx === 0 && ly === 0));
+      b.disabled = !isMyTurn || !!st.gameOver;
+    });
+    if (execBtn) execBtn.disabled = !isMyTurn || !!st.gameOver;
+    if (undoBtn) undoBtn.disabled = !isMyTurn || !!st.gameOver || (st.undoLeft || 0) <= 0;
+  }
+
+  function renderKkomantleUI(st) {
+    if (renderedAppId !== 'kkomantle') {
+      renderedAppId = 'kkomantle';
+      ctrlBody.innerHTML = [
+        '<div class="rm-status" id="rm-km-status">학급 전체가 단어를 보내 함께 추리해 보세요!</div>',
+        '<form id="rm-km-form" style="display:flex; gap:8px;">',
+        '  <input id="rm-km-input" class="rm-input" type="text" placeholder="한국어 명사 (예: 사랑, 바다)" autocomplete="off">',
+        '  <button type="submit" class="rm-btn green" style="white-space:nowrap; padding:0 16px;">보내기</button>',
+        '</form>',
+        '<div style="font-size:0.84rem; font-weight:800; color:#475569;" id="rm-km-meta"></div>',
+        '<div id="rm-km-hints" style="font-size:0.84rem; color:#92400e; background:#fef3c7; border-radius:10px; padding:8px 10px; display:none;"></div>',
+        '<div style="font-size:0.82rem; font-weight:800; color:#334155;">가장 가까운 단어 TOP 5</div>',
+        '<div class="rm-top-list" id="rm-km-top"></div>'
+      ].join('');
+
+      ctrlBody.querySelector('#rm-km-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('rm-km-input');
+        const word = (inp.value || '').trim();
+        if (!word) return;
+        sendAction({ type: 'guess', word });
+        inp.value = '';
+        const stEl = document.getElementById('rm-km-status');
+        if (stEl) {
+          stEl.textContent = `📤 "${word}" 전송 완료! 전자칠판을 확인하세요.`;
+          stEl.className = 'rm-status ok';
+        }
+      });
+    }
+    const metaEl = document.getElementById('rm-km-meta');
+    const hintsEl = document.getElementById('rm-km-hints');
+    const topEl = document.getElementById('rm-km-top');
+    if (metaEl) {
+      metaEl.textContent = st.isFinished
+        ? `🎉 정답 발견! 총 ${st.attempts || 0}회 시도`
+        : `누적 시도: ${st.attempts || 0}회 · 힌트: ${st.hintsRevealed || 0}/3`;
+    }
+    if (hintsEl) {
+      if (st.hintText) {
+        hintsEl.textContent = '💡 ' + st.hintText;
+        hintsEl.style.display = 'block';
+      } else {
+        hintsEl.style.display = 'none';
+      }
+    }
+    if (topEl) {
+      const tops = Array.isArray(st.topGuesses) ? st.topGuesses : [];
+      topEl.innerHTML = tops.length
+        ? tops.map((g) => `<span class="rm-chip">${escapeHTML(g.word)} · ${Number(g.score || 0).toFixed(1)} (${g.rank}위)</span>`).join('')
+        : '<span style="font-size:0.8rem; color:#94a3b8;">아직 추측한 단어가 없습니다.</span>';
+    }
+  }
+
+  function renderCurrent() {
+    const appId = (currentMeta && currentMeta.appId) || (currentState && currentState.appId) || '';
+    appTitleEl.textContent = (currentMeta ? `${currentMeta.icon || '🎮'} ${currentMeta.title}` : '연결 대기 중');
+    const st = currentState || {};
+    if (appId === 'sequence-racing') renderSeqUI(st);
+    else if (appId === 'vector-racing') renderVectorUI(st);
+    else if (appId === 'kkomantle') renderKkomantleUI(st);
+    else {
+      renderedAppId = appId;
+      ctrlBody.innerHTML = '<div class="rm-status">전자칠판에서 지원 앱(수열 규칙 레이싱 · 벡터 레이싱 · 꼬맨틀)이 열리면 자동으로 표시됩니다.</div>';
+    }
+  }
+
+  function connectRoom() {
+    const _db = ensureDb();
+    if (!_db) {
+      showErr('Firebase 연결에 실패했습니다. 잠시 후 다시 시도하세요.');
+      return;
+    }
+    const code = (roomInput.value || '').trim().toUpperCase();
+    const nick = (nickInput.value || '').trim().slice(0, 12);
+    if (!/^ML-\d{4}$/.test(code)) {
+      showErr('방 코드 형식은 ML-1234 입니다.');
+      return;
+    }
+    if (!nick) {
+      showErr('별명을 1자 이상 입력해 주세요.');
+      nickInput.focus();
+      return;
+    }
+    showErr('');
+    joinBtn.disabled = true;
+    joinBtn.textContent = '연결 중...';
+
+    _db.ref('rooms/' + code + '/meta').once('value').then((snap) => {
+      const meta = snap.val();
+      if (!meta) {
+        joinBtn.disabled = false;
+        joinBtn.textContent = '🚀 입장하기';
+        showErr('해당 방을 찾을 수 없습니다. 전자칠판의 QR 코드를 다시 확인하세요.');
+        return;
+      }
+      roomId = code;
+      playerNick = nick;
+      currentMeta = meta;
+      localStorage.setItem('mathlab_last_nick', nick);
+
+      const slot = effectiveSlot(meta);
+      _db.ref('rooms/' + roomId + '/players/' + playerId).set({
+        nick: playerNick,
+        slot,
+        joinedAt: Date.now()
+      });
+      try {
+        _db.ref('rooms/' + roomId + '/players/' + playerId).onDisconnect().remove();
+      } catch (e) {}
+
+      roomPill.textContent = `${roomId} · ${playerNick}`;
+      joinView.classList.add('hidden');
+      ctrlView.classList.remove('hidden');
+
+      _db.ref('rooms/' + roomId + '/meta').on('value', (ms) => {
+        const mv = ms.val();
+        if (!mv) {
+          alert('전자칠판에서 방이 종료되었습니다.');
+          leaveRoom();
+          return;
+        }
+        currentMeta = mv;
+        renderCurrent();
+      });
+      _db.ref('rooms/' + roomId + '/state').on('value', (ss) => {
+        currentState = ss.val() || {};
+        renderCurrent();
+      });
+    }).catch(() => {
+      joinBtn.disabled = false;
+      joinBtn.textContent = '🚀 입장하기';
+      showErr('네트워크 오류로 입장하지 못했습니다.');
+    });
+  }
+
+  function leaveRoom() {
+    const _db = ensureDb();
+    if (_db && roomId) {
+      try {
+        _db.ref('rooms/' + roomId + '/players/' + playerId).remove();
+        _db.ref('rooms/' + roomId + '/meta').off();
+        _db.ref('rooms/' + roomId + '/state').off();
+      } catch (e) {}
+    }
+    renderedAppId = null;
+    joinBtn.disabled = false;
+    joinBtn.textContent = '🚀 입장하기';
+    roomPill.textContent = '연결 전';
+    ctrlView.classList.add('hidden');
+    joinView.classList.remove('hidden');
+  }
+
+  joinBtn.addEventListener('click', connectRoom);
+  leaveBtn.addEventListener('click', leaveRoom);
+})();

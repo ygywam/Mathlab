@@ -196,8 +196,18 @@
             }
           }
           renderBoard(el, list, options);
+          const badgeEl = el.parentElement && el.parentElement.querySelector('#ml-rk-cloud-status');
+          if (badgeEl) {
+            badgeEl.textContent = '🟢 Firebase 클라우드 실시간 연동';
+            badgeEl.style.color = '#15803d';
+          }
         }, () => {
           renderBoard(el, getFallbackList(), options);
+          const badgeEl = el.parentElement && el.parentElement.querySelector('#ml-rk-cloud-status');
+          if (badgeEl) {
+            badgeEl.textContent = '🟡 로컬 저장 모드 (Firebase leaderboards 규칙 미게시)';
+            badgeEl.style.color = '#b45309';
+          }
         });
       } catch (e) {
         renderBoard(el, getFallbackList(), options);
@@ -297,7 +307,10 @@
       '  <button type="button" id="ml-rk-submit" style="padding:10px 16px; border:none; border-radius:10px; background:#4f46e5; color:#ffffff; font-weight:800; cursor:pointer;">등록</button>',
       '</div>',
       '<p style="margin:0 0 10px; font-size:0.78rem; color:#64748b;">* 실명·학번 대신 별명을 사용해 주세요. (비속어는 삭제될 수 있습니다)</p>',
-      `<div style="font-weight:800; font-size:0.92rem; color:#334155; margin-bottom:8px;">${escapeHTML(rankHeading)}</div>`,
+      `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px;">`,
+      `  <div style="font-weight:800; font-size:0.92rem; color:#334155;">${escapeHTML(rankHeading)}</div>`,
+      `  <div id="ml-rk-cloud-status" style="font-size:0.72rem; font-weight:700; color:#64748b;">연결 확인 중...</div>`,
+      `</div>`,
       '<div id="ml-rk-list" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:10px;"></div>'
     ].join('');
 
@@ -344,6 +357,7 @@
 
   window.MathLabFirebase = {
     init,
+    getDb,
     submitScore,
     loadLeaderboard,
     fetchTop3,
