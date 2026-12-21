@@ -353,9 +353,9 @@
 <script>
 (function () {
   const SIZE_PRESETS = {
-    6: { label: '6×6 연습', minEdges: 22, minThrees: 3, targetLo: 0.42, targetHi: 0.58, targetClueRatio: 0.44 },
-    8: { label: '8×8 보통', minEdges: 36, minThrees: 4, targetLo: 0.42, targetHi: 0.56, targetClueRatio: 0.46 },
-    10: { label: '10×10 도전', minEdges: 52, minThrees: 6, targetLo: 0.42, targetHi: 0.56, targetClueRatio: 0.50 }
+    6: { label: '6×6 연습', minEdges: 22, minThrees: 3, targetLo: 0.42, targetHi: 0.58 },
+    8: { label: '8×8 보통', minEdges: 36, minThrees: 4, targetLo: 0.42, targetHi: 0.56 },
+    10: { label: '10×10 도전', minEdges: 52, minThrees: 6, targetLo: 0.42, targetHi: 0.56 }
   };
 
   function parseEdge(id) {
@@ -898,15 +898,30 @@
     return { ok: true, solved: unkLeft === 0 };
   }
 
+  function toVisibleClues(fullClues) {
+    return fullClues.map((row) => row.map((v) => (v > 0 ? v : null)));
+  }
+
+  function countVisibleClues(clues) {
+    let total = 0;
+    for (let r = 0; r < clues.length; r++) {
+      for (let c = 0; c < clues[r].length; c++) {
+        if (clues[r][c] != null) total++;
+      }
+    }
+    return total;
+  }
+
   function generatePuzzle(size) {
     const startTs = Date.now();
-    const preset = SIZE_PRESETS[size] || SIZE_PRESETS[10];
     const model = createSolverModel(size);
 
     let chosen = null;
-    // Step 1: 전체 힌트 상태에서 논리 솔버가 100% 유일하게 복원하는 루프 우선 선택
-    for (let attempt = 0; attempt < 28 && Date.now() - startTs < 120; attempt++) {
+    // 0은 비워 두고 정답 루프와 맞닿은 모든 칸의 1·2·3 숫자를 빠짐없이 표시한 상태에서
+    // 논리 솔버가 유일하게 루프를 복원하는 퍼즐을 채택
+    for (let attempt = 0; attempt < 120 && Date.now() - startTs < 160; attempt++) {
       const candidate = generateRandomLoop(size);
+      const visibleClues = toVisibleClues(candidate.fullClues);
       const solSet = new Set(candidate.edges);
       const expectedMask = new Uint8Array(model.E);
       for (let ei = 0; ei < model.E; ei++) expectedMask[ei] = 2;
@@ -914,62 +929,31 @@
         const idx = model.edgeIndexById.get(id);
         if (idx !== undefined) expectedMask[idx] = 1;
       });
-      const res = solveLogically(model, candidate.fullClues, expectedMask);
+      const res = solveLogically(model, visibleClues, expectedMask);
       if (res.ok && res.solved) {
-        chosen = { edges: candidate.edges, fullClues: candidate.fullClues, expectedMask, logicallyVerified: true };
+        chosen = { edges: candidate.edges, clues: visibleClues, logicallyVerified: true };
         break;
       }
       if (!chosen) {
-        chosen = { edges: candidate.edges, fullClues: candidate.fullClues, expectedMask, logicallyVerified: false };
+        chosen = { edges: candidate.edges, clues: visibleClues, logicallyVerified: false };
       }
     }
 
     if (!chosen) {
       const fallback = generateRandomLoop(size);
-      const solSet = new Set(fallback.edges);
-      const expectedMask = new Uint8Array(model.E);
-      for (let ei = 0; ei < model.E; ei++) expectedMask[ei] = 2;
-      solSet.forEach((id) => {
-        const idx = model.edgeIndexById.get(id);
-        if (idx !== undefined) expectedMask[idx] = 1;
-      });
-      chosen = { edges: fallback.edges, fullClues: fallback.fullClues, expectedMask, logicallyVerified: false };
+      chosen = {
+        edges: fallback.edges,
+        clues: toVisibleClues(fallback.fullClues),
+        logicallyVerified: false
+      };
     }
 
-    const clues = chosen.fullClues.map((row) => row.slice());
-    let totalClues = size * size;
-    const minClues = Math.max(Math.floor(size * size * preset.targetClueRatio), size * 2);
-
-    // Step 2: 0 힌트 우선 제거 후 무작위 좌표 제거 (유일성/논리 풀이 가능성 유지)
-    if (chosen.logicallyVerified) {
-      const zeros = [];
-      const nonZeros = [];
-      for (let r = 0; r < size; r++) {
-        for (let c = 0; c < size; c++) {
-          if (clues[r][c] === 0) zeros.push([r, c]);
-          else nonZeros.push([r, c]);
-        }
-      }
-      const order = shuffle(zeros).concat(shuffle(nonZeros));
-      const deadline = startTs + 170;
-      for (let i = 0; i < order.length; i++) {
-        if (Date.now() > deadline || totalClues <= minClues) break;
-        const [r, c] = order[i];
-        const prev = clues[r][c];
-        clues[r][c] = null;
-        const check = solveLogically(model, clues, chosen.expectedMask);
-        if (check.ok && check.solved) {
-          totalClues--;
-        } else {
-          clues[r][c] = prev;
-        }
-      }
-    }
+    const totalClues = countVisibleClues(chosen.clues);
 
     return {
       id: 'sl-' + size + 'x' + size + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
       size,
-      clues,
+      clues: chosen.clues,
       solutionEdges: chosen.edges,
       solutionSet: new Set(chosen.edges),
       totalClues,
@@ -1201,9 +1185,9 @@
         '      </div>',
         '      <div class="game-slitherlink-message" data-sl-message>숫자 주변의 변을 클릭해 끊기지 않는 하나의 닫힌 고리를 완성하세요. 완성 즉시 최단 시간이 명예의 전당에 등록됩니다.</div>',
         '      <ul class="game-slitherlink-rules">',
+        '        <li>0은 표시하지 않고, 정답 루프와 맞닿은 모든 칸의 <strong>1·2·3 숫자</strong>를 빠짐없이 표시합니다.</li>',
         '        <li>모든 퍼즐은 <strong>단일 루프를 먼저 그린 뒤</strong> 숫자를 계산해 항상 정답이 존재합니다.</li>',
-        '        <li>모든 숫자 조건과 단일 고리를 만족하면 자동으로 완주 판정되며 기록이 열립니다.</li>',
-        '        <li><strong>정답 보기</strong>를 사용하면 해당 판은 명예의 전당 등록에서 제외됩니다.</li>',
+        '        <li>모든 숫자 조건과 단일 고리를 만족하면 자동 완주되며, 정답 보기 사용 시 랭킹에서 제외됩니다.</li>',
         '      </ul>',
         '    </aside>',
         '  </div>',
