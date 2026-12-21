@@ -1,4 +1,30 @@
 {
+  "vector-racing": [
+    {
+      "selector": "#vr-canvas",
+      "title": "🏎️ 1. 3D 서킷 · 벡터 화살표 · 2D 미니맵",
+      "body": "입체 3D 트랙 위의 원형 패드나 우상단 2D 미니맵을 직접 클릭해 착지점을 고를 수 있습니다. 하늘색(v) + 주황색(a) = 초록색(v+a) 화살표로 벡터의 합이 실시간으로 그려집니다.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": "#vr-formula-box",
+      "title": "📐 2. 실시간 벡터 합 수식 확인",
+      "body": "현재 속도 벡터와 선택한 가속 벡터의 합, 속력 크기 |v′|, 충돌 여부를 바로 확인할 수 있습니다.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": "#vr-acc-pad",
+      "title": "⚡ 3. 3×3 가속 벡터 키패드 & 키보드 조작",
+      "body": "키패드 버튼 또는 방향키로 가속 (ax, ay)를 조절하고 [🚀 이동 확정](Space/Enter)을 누르세요. 같은 패드를 한 번 더 눌러도 즉시 출발합니다.",
+      "noteColor": "mint"
+    },
+    {
+      "selector": "#vr-topbar-controls",
+      "title": "🎥 4. 트랙 · 시점 전환 · 벡터 원리",
+      "body": "3종 트랙과 1인/2인 모드, [🎥 3D 추격]/[🚁 3D 조감] 시점을 자유롭게 전환하고 [📐 벡터 원리]에서 KaTeX 공식을 살펴보세요.",
+      "noteColor": "peach"
+    }
+  ],
   "slitherlink": [
     {
       "selector": "#grid-slitherlink",
