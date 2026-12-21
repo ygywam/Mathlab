@@ -1,6 +1,6 @@
 /* =========================================================
    MathLab Student QR Remote Controller (remote.js)
-   - 지원 앱: sequence-racing, vector-racing, kkomantle
+   - 지원 앱: sequence-racing, vector-racing, kkomantle, function-mbti
    - 교사가 전자칠판에서 앱을 바꾸면 화면이 자동 전환됨
    ========================================================= */
 (function () {
@@ -35,6 +35,21 @@
   let currentState = null;
   let renderedAppId = null;
   let seqInput = '';
+  let mbtiState = {
+    level: 'high',
+    idx: 0,
+    scores: { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 },
+    sentResult: null,
+    resetToken: null
+  };
+
+  function resetMbtiProgress(level, resetToken) {
+    mbtiState.level = level || mbtiState.level || 'high';
+    mbtiState.idx = 0;
+    mbtiState.scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+    mbtiState.sentResult = null;
+    if (resetToken !== undefined) mbtiState.resetToken = resetToken;
+  }
 
   function escapeHTML(str) {
     return String(str || '').replace(/[&<>"']/g, (m) => ({
@@ -83,7 +98,8 @@
 
   function updateSlotButtonsFromMeta(meta) {
     const appId = meta && meta.appId;
-    if (appId === 'kkomantle') {
+    const isCrowd = meta && Array.isArray(meta.slots) && meta.slots.length === 1 && meta.slots[0] === 'crowd';
+    if (isCrowd || appId === 'kkomantle' || appId === 'function-mbti') {
       slotWrap.classList.add('hidden');
       return;
     }
@@ -316,6 +332,126 @@
     }
   }
 
+  function renderMbtiUI(st) {
+    const levelLabels = { high: '고등학생용', mid: '중학생용', elem: '초등학생용' };
+    const questions = Array.isArray(st.questions) ? st.questions : [];
+    const resultsMap = st.results || {};
+    const stLevel = st.level || 'high';
+    const stResetToken = st.resetToken !== undefined ? st.resetToken : 0;
+
+    if (renderedAppId !== 'function-mbti') {
+      renderedAppId = 'function-mbti';
+      if (mbtiState.resetToken === null) {
+        resetMbtiProgress(stLevel, stResetToken);
+      }
+      ctrlBody.innerHTML = [
+        '<div class="rm-status" id="rm-mb-status">질문에 답해 나와 닮은 함수를 찾아보세요!</div>',
+        '<div id="rm-mb-quiz" style="display:flex; flex-direction:column; gap:10px;">',
+        '  <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:800; color:#475569;">',
+        '    <span id="rm-mb-level-pill"></span>',
+        '    <span id="rm-mb-count">1 / 12</span>',
+        '  </div>',
+        '  <div class="rm-progress-wrap"><div class="rm-progress-bar" id="rm-mb-bar"></div></div>',
+        '  <div class="rm-mbti-q" id="rm-mb-q">문항을 불러오는 중...</div>',
+        '  <button type="button" class="rm-mbti-opt" id="rm-mb-opt-a"></button>',
+        '  <button type="button" class="rm-mbti-opt" id="rm-mb-opt-b"></button>',
+        '</div>',
+        '<div id="rm-mb-done" class="hidden" style="display:flex; flex-direction:column; gap:10px;">',
+        '  <div class="rm-mbti-result">',
+        '    <div id="rm-mb-res-emoji" style="font-size:3rem; line-height:1.1;"></div>',
+        '    <div id="rm-mb-res-mbti" style="font-size:1.25rem; font-weight:900; color:#2563eb; letter-spacing:0.08em;"></div>',
+        '    <div id="rm-mb-res-title" style="font-size:1.55rem; font-weight:900; color:#0f172a;"></div>',
+        '    <p id="rm-mb-res-desc" style="margin:4px 0 0; font-size:0.9rem; font-weight:700; color:#475569; line-height:1.45; word-break:keep-all;"></p>',
+        '    <p id="rm-mb-res-reason" style="margin:6px 0 0; font-size:0.84rem; color:#334155; background:#f8fafc; border-radius:10px; padding:10px; line-height:1.45; word-break:keep-all;"></p>',
+        '  </div>',
+        '  <button type="button" class="rm-btn gray" id="rm-mb-retry">🔄 다시 검사하기</button>',
+        '</div>'
+      ].join('');
+
+      const handlePick = (optIdx) => {
+        const curQs = Array.isArray((currentState || {}).questions) ? currentState.questions : [];
+        const q = curQs[mbtiState.idx];
+        if (!q || !q.options || !q.options[optIdx]) return;
+        const t = q.options[optIdx].type;
+        if (mbtiState.scores[t] !== undefined) mbtiState.scores[t]++;
+        mbtiState.idx++;
+        if (mbtiState.idx >= curQs.length && curQs.length > 0) {
+          const s = mbtiState.scores;
+          const mbti = (s.E > s.I ? 'E' : 'I')
+            + (s.S > s.N ? 'S' : 'N')
+            + (s.T > s.F ? 'T' : 'F')
+            + (s.J > s.P ? 'J' : 'P');
+          mbtiState.sentResult = mbti;
+          sendAction({ type: 'mbti_result', mbti, level: (currentState && currentState.level) || mbtiState.level || 'high' });
+        }
+        renderMbtiUI(currentState || {});
+      };
+
+      ctrlBody.querySelector('#rm-mb-opt-a').addEventListener('click', () => handlePick(0));
+      ctrlBody.querySelector('#rm-mb-opt-b').addEventListener('click', () => handlePick(1));
+      ctrlBody.querySelector('#rm-mb-retry').addEventListener('click', () => {
+        const curSt = currentState || {};
+        resetMbtiProgress(curSt.level || 'high', curSt.resetToken !== undefined ? curSt.resetToken : 0);
+        renderMbtiUI(curSt);
+      });
+    }
+
+    if (mbtiState.resetToken !== null && stResetToken !== mbtiState.resetToken) {
+      resetMbtiProgress(stLevel, stResetToken);
+    } else if (!mbtiState.sentResult && stLevel !== mbtiState.level) {
+      mbtiState.level = stLevel;
+      if (mbtiState.idx >= questions.length) mbtiState.idx = 0;
+    }
+
+    const statusEl = document.getElementById('rm-mb-status');
+    const quizEl = document.getElementById('rm-mb-quiz');
+    const doneEl = document.getElementById('rm-mb-done');
+    const levelPill = document.getElementById('rm-mb-level-pill');
+    const countEl = document.getElementById('rm-mb-count');
+    const barEl = document.getElementById('rm-mb-bar');
+    const qEl = document.getElementById('rm-mb-q');
+    const optA = document.getElementById('rm-mb-opt-a');
+    const optB = document.getElementById('rm-mb-opt-b');
+
+    if (levelPill) levelPill.textContent = `학년 눈높이: ${levelLabels[stLevel] || '고등학생용'}`;
+
+    if (mbtiState.sentResult) {
+      const r = resultsMap[mbtiState.sentResult] || { mbti: mbtiState.sentResult, title: mbtiState.sentResult, emoji: '✨', desc: '', reason: '' };
+      if (quizEl) quizEl.classList.add('hidden');
+      if (doneEl) doneEl.classList.remove('hidden');
+      if (statusEl) {
+        statusEl.textContent = `📤 전자칠판 워드클라우드에 전송 완료! (전체 ${st.totalCount || 0}명 참여)`;
+        statusEl.className = 'rm-status ok';
+      }
+      document.getElementById('rm-mb-res-emoji').textContent = r.emoji || '✨';
+      document.getElementById('rm-mb-res-mbti').textContent = r.mbti || mbtiState.sentResult;
+      document.getElementById('rm-mb-res-title').textContent = r.title || mbtiState.sentResult;
+      document.getElementById('rm-mb-res-desc').textContent = r.desc || '';
+      document.getElementById('rm-mb-res-reason').textContent = r.reason || '';
+      return;
+    }
+
+    if (quizEl) quizEl.classList.remove('hidden');
+    if (doneEl) doneEl.classList.add('hidden');
+    if (statusEl) {
+      statusEl.textContent = `현재 ${st.totalCount || 0}명 제출 완료 · 나의 함수를 찾아보세요!`;
+      statusEl.className = 'rm-status';
+    }
+    if (!questions.length) {
+      if (qEl) qEl.textContent = '전자칠판에서 문항을 동기화하는 중입니다...';
+      if (optA) optA.disabled = true;
+      if (optB) optB.disabled = true;
+      return;
+    }
+    const safeIdx = Math.min(mbtiState.idx, questions.length - 1);
+    const q = questions[safeIdx];
+    if (countEl) countEl.textContent = `${safeIdx + 1} / ${questions.length}`;
+    if (barEl) barEl.style.width = `${Math.round((safeIdx / questions.length) * 100)}%`;
+    if (qEl) qEl.textContent = `Q${safeIdx + 1}. ${q.text}`;
+    if (optA) { optA.textContent = 'A. ' + q.options[0].text; optA.disabled = false; }
+    if (optB) { optB.textContent = 'B. ' + q.options[1].text; optB.disabled = false; }
+  }
+
   function renderCurrent() {
     const appId = (currentMeta && currentMeta.appId) || (currentState && currentState.appId) || '';
     appTitleEl.textContent = (currentMeta ? `${currentMeta.icon || '🎮'} ${currentMeta.title}` : '연결 대기 중');
@@ -323,9 +459,10 @@
     if (appId === 'sequence-racing') renderSeqUI(st);
     else if (appId === 'vector-racing') renderVectorUI(st);
     else if (appId === 'kkomantle') renderKkomantleUI(st);
+    else if (appId === 'function-mbti') renderMbtiUI(st);
     else {
       renderedAppId = appId;
-      ctrlBody.innerHTML = '<div class="rm-status">전자칠판에서 지원 앱(수열 규칙 레이싱 · 벡터 레이싱 · 꼬맨틀)이 열리면 자동으로 표시됩니다.</div>';
+      ctrlBody.innerHTML = '<div class="rm-status">전자칠판에서 지원 앱(수열 규칙 레이싱 · 벡터 레이싱 · 꼬맨틀 · 나와 닮은 함수는)이 열리면 자동으로 표시됩니다.</div>';
     }
   }
 
@@ -408,6 +545,7 @@
       } catch (e) {}
     }
     renderedAppId = null;
+    resetMbtiProgress('high', null);
     joinBtn.disabled = false;
     joinBtn.textContent = '🚀 입장하기';
     roomPill.textContent = '연결 전';

@@ -290,5 +290,31 @@
       "body": "입력한 단어들이 유사도 높은 순으로 정렬됩니다. TOP 50 배지가 뜬 단어의 맥락을 따라가며 정답을 맞혀 보세요!",
       "noteColor": "peach"
     }
+  ],
+  "function-mbti": [
+    {
+      "selector": "#mbti-open-cloud-start, #mbti-cloud-stage",
+      "title": "☁️ 1. 개인 테스트 또는 학급 워드클라우드",
+      "body": "혼자서 학년별 12문항을 풀어 보거나, [☁️ 학급 QR 워드클라우드 보기]를 눌러 우리 반 전체 결과를 실시간으로 모아 볼 수 있습니다.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": "#mbti-cloud-qr-btn, #runner-qr-btn",
+      "title": "📱 2. QR 코드로 스마트폰 참여",
+      "body": "[📱 QR 코드 띄우기]를 눌러 QR을 공유하면 학생들이 자기 스마트폰에서 별명을 입력하고 12문항을 풀어 즉시 결과를 전송합니다.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": "#mbti-cloud-stage, #start-screen",
+      "title": "✨ 3. 워드클라우드 단어 눌러보기",
+      "body": "학생 수가 많은 함수일수록 크게 표시됩니다. 궁금한 함수 단어를 클릭하면 해당 결과가 나온 친구들의 별명 목록이 오른쪽에 열립니다.",
+      "noteColor": "mint"
+    },
+    {
+      "selector": "#mbti-word-detail, #mbti-cloud-reset-btn",
+      "title": "💡 4. 눈높이 수학 원리 & 초기화",
+      "body": "상단의 [고등/중등/초등] 탭으로 함수 설명(KaTeX 수식)을 학년 눈높이에 맞게 바꾸고, 새 반 수업 전에는 [🗑️ 결과 초기화]를 누르세요.",
+      "noteColor": "peach"
+    }
   ]
 }

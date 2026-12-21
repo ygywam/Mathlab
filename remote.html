@@ -112,6 +112,24 @@
       font-size: 0.8rem; font-weight: 800; background: #eef2ff; color: #3730a3;
       padding: 4px 9px; border-radius: 999px; border: 1px solid #c7d2fe;
     }
+    .rm-progress-wrap { width: 100%; height: 9px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .rm-progress-bar { height: 100%; background: linear-gradient(90deg, #2563eb, #10b981); width: 0%; transition: width 0.25s ease; }
+    .rm-mbti-q {
+      background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 16px; padding: 18px 14px;
+      font-size: 1.08rem; font-weight: 900; color: #0f172a; line-height: 1.48; word-break: keep-all; text-align: center;
+      min-height: 92px; display: flex; align-items: center; justify-content: center;
+    }
+    .rm-mbti-opt {
+      width: 100%; text-align: left; padding: 15px 14px; border-radius: 14px;
+      border: 2px solid #bfdbfe; background: #ffffff; color: #1e293b;
+      font-size: 0.96rem; font-weight: 800; line-height: 1.42; word-break: keep-all;
+      cursor: pointer; touch-action: manipulation; box-shadow: 0 3px 10px rgba(37,99,235,0.08);
+    }
+    .rm-mbti-opt:active { background: #eff6ff; border-color: #2563eb; transform: scale(0.985); }
+    .rm-mbti-result {
+      background: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%); border: 2px solid #93c5fd;
+      border-radius: 18px; padding: 20px 16px; text-align: center; display: flex; flex-direction: column; gap: 6px;
+    }
     .hidden { display: none !important; }
   </style>
 </head>

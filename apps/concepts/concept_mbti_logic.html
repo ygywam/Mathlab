@@ -8,6 +8,13 @@
     mbtiCurrentLevel: 'high',
     mbtiQuestionIdx: 0,
     mbtiScores: { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 },
+    lastPersonalMbti: null,
+    classSubmissions: new Map(),
+    selectedCloudMbti: null,
+    resetToken: 0,
+    resizeHandler: null,
+    resizeTimer: null,
+    loadingTimer: null,
     
     mbtiQuestions: {
       'high': [
@@ -125,7 +132,7 @@
         desc: "부드럽고 유연하게 흘러가는 사인 함수입니다. 평화로운 삶의 리듬을 추구합니다.",
         mathDesc: {
           elem: "사인 함수는 바다의 파도처럼 위아래로 부드럽게 출렁이는 모양이에요. 아주 자연스러운 리듬이죠!",
-          mid: "사인 함수($\sin x$)는 원의 회전을 바탕으로 만들어진 주기함수로, 부드러운 물결 모양을 그립니다.",
+          mid: "사인 함수($\\sin x$)는 원의 회전을 바탕으로 만들어진 주기함수로, 부드러운 물결 모양을 그립니다.",
           high: "사인 함수는 테일러 급수로 전개되며 삼각함수의 근간을 이루는 완벽하게 매끄러운(smooth) 진동 함수입니다."
         },
         reason: "ISFP는 각이 진 곳 없이 주변과 부드럽게 동화되며, 자신만의 평화롭고 일정한 삶의 리듬을 타는 성향입니다.",
@@ -138,7 +145,7 @@
         desc: "점근선을 아슬아슬하게 넘나드는 탄젠트 함수입니다. 스릴과 도전을 즐깁니다.",
         mathDesc: {
           elem: "탄젠트 함수는 롤러코스터처럼 하늘 높은 줄 모르고 순식간에 솟아오르는 짜릿한 함수예요!",
-          mid: "탄젠트 함수($\tan x$)는 점근선에 가까워질수록 끝없이 치솟는 폭발력을 가진 삼각함수입니다.",
+          mid: "탄젠트 함수($\\tan x$)는 점근선에 가까워질수록 끝없이 치솟는 폭발력을 가진 삼각함수입니다.",
           high: "탄젠트 함수는 정의역에 제한(점근선)이 존재하며, 특정 지점에서 극한값이 무한대로 발산하는 역동적인 함수입니다."
         },
         reason: "ESTP는 지루함을 참지 못하고, 한계(점근선)에 부딪히기 직전까지 짜릿한 도전을 멈추지 않는 성격입니다.",
@@ -152,7 +159,7 @@
         mathDesc: {
           elem: "나선형 그래프는 팽이처럼 빙글빙글 돌면서 밖으로 넓어지는 화려하고 예쁜 소용돌이예요!",
           mid: "극좌표 나선은 중심에서 시작해 각도가 커질수록 거리가 점점 멀어지는 역동적인 나선형 곡선입니다.",
-          high: "극좌표계에서 $r = a\theta$ 등으로 표현되는 아르키메데스 나선은 회전과 팽창을 동시에 수행하는 화려한 기하학적 도형입니다."
+          high: "극좌표계에서 $r = a\\theta$ 등으로 표현되는 아르키메데스 나선은 회전과 팽창을 동시에 수행하는 화려한 기하학적 도형입니다."
         },
         reason: "ESFP는 한곳에 머물지 않고 끊임없이 회전하며 주변 사람들을 감아올리는 유쾌한 에너지를 가졌습니다.",
         strength: "주변을 빙글빙글 돌며 모든 사람을 춤추게 만드는 엄청난 친화력과 긍정 에너지",
@@ -265,6 +272,111 @@
       }
     },
 
+    escapeHTML(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[m]);
+    },
+
+    renderMath(el) {
+      if (!el || typeof renderMathInElement !== 'function') return;
+      try {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+            { left: '\\(', right: '\\)', display: false }
+          ],
+          throwOnError: false
+        });
+      } catch (e) {}
+    },
+
+    getCompactResults() {
+      const out = {};
+      Object.keys(this.mbtiResults).forEach(k => {
+        const r = this.mbtiResults[k];
+        out[k] = {
+          mbti: r.mbti,
+          title: r.title,
+          emoji: r.emoji,
+          desc: r.desc,
+          reason: r.reason
+        };
+      });
+      return out;
+    },
+
+    getRemoteState() {
+      return {
+        level: this.mbtiCurrentLevel,
+        questions: this.mbtiQuestions[this.mbtiCurrentLevel] || this.mbtiQuestions.high,
+        results: this.getCompactResults(),
+        resetToken: this.resetToken,
+        totalCount: this.classSubmissions.size
+      };
+    },
+
+    pushRemoteState(immediate) {
+      if (window.MathLabRemote && typeof window.MathLabRemote.pushState === 'function') {
+        window.MathLabRemote.pushState(this.getRemoteState(), !!immediate);
+      }
+    },
+
+    registerRemote() {
+      if (window.MathLabRemote && typeof window.MathLabRemote.registerAdapter === 'function') {
+        window.MathLabRemote.registerAdapter({
+          appId: 'function-mbti',
+          title: '나와 닮은 함수는',
+          icon: '👤',
+          slots: ['crowd'],
+          getState: () => this.getRemoteState(),
+          onAction: (action) => this.handleRemoteAction(action)
+        });
+      }
+    },
+
+    handleRemoteAction(action) {
+      if (!action || action.type !== 'mbti_result') return;
+      const mbti = String(action.mbti || '').toUpperCase().trim();
+      const rData = this.mbtiResults[mbti];
+      if (!rData) return;
+      const rawNick = String(action.nick || '').trim().slice(0, 12);
+      const nick = rawNick || '익명';
+      const playerId = String(action.playerId || ('anon_' + nick)).slice(0, 48);
+      this.upsertSubmission(playerId, nick, mbti, true);
+    },
+
+    upsertSubmission(playerId, nick, mbti, fromRemote) {
+      const rData = this.mbtiResults[mbti];
+      if (!rData) return;
+      const isUpdate = this.classSubmissions.has(playerId);
+      this.classSubmissions.set(playerId, {
+        playerId,
+        nick: String(nick || '익명').trim().slice(0, 12) || '익명',
+        mbti,
+        title: rData.title,
+        emoji: rData.emoji,
+        submittedAt: Date.now()
+      });
+      this.updateCloudBadges();
+      this.renderWordCloud();
+      this.pushRemoteState(false);
+      if (fromRemote && typeof window.showToast === 'function') {
+        const suffix = isUpdate ? '결과 수정!' : '도착!';
+        window.showToast(`✨ ${nick} → ${rData.title} ${suffix}`, 'success');
+      }
+    },
+
+    updateCloudBadges() {
+      if (!this.host) return;
+      const n = this.classSubmissions.size;
+      const startBtn = this.host.querySelector('#mbti-open-cloud-start');
+      if (startBtn) startBtn.textContent = `☁️ 학급 QR 워드클라우드 보기 (${n}명)`;
+      const resBtn = this.host.querySelector('#mbti-open-cloud-result');
+      if (resBtn) resBtn.textContent = `☁️ 학급 워드클라우드 보기 (${n}명)`;
+    },
+
     mount(container) {
       this.host = (typeof container === 'string') ? document.querySelector(container) : container;
       if (!this.host) {
@@ -282,6 +394,20 @@
       }
       
       this.render();
+      this.updateCloudBadges();
+      this.registerRemote();
+
+      if (this.resizeHandler) window.removeEventListener('resize', this.resizeHandler);
+      this.resizeHandler = () => {
+        clearTimeout(this.resizeTimer);
+        this.resizeTimer = setTimeout(() => {
+          const cloudScreen = this.host && this.host.querySelector('#wordcloud-screen');
+          if (cloudScreen && cloudScreen.classList.contains('active')) {
+            this.layoutWordCloudStage();
+          }
+        }, 120);
+      };
+      window.addEventListener('resize', this.resizeHandler);
     },
 
     goHome() {
@@ -297,6 +423,9 @@
     },
 
     destroy() {
+      if (this.loadingTimer) { clearTimeout(this.loadingTimer); this.loadingTimer = null; }
+      if (this.resizeTimer) { clearTimeout(this.resizeTimer); this.resizeTimer = null; }
+      if (this.resizeHandler) { window.removeEventListener('resize', this.resizeHandler); this.resizeHandler = null; }
       if (this.host) {
         this.host.innerHTML = '';
         this.host.style.display = 'none';
@@ -308,6 +437,307 @@
       this.host.querySelectorAll('.mbti-screen').forEach(el => el.classList.remove('active'));
       const screen = this.host.querySelector(`#${screenId}`);
       if (screen) screen.classList.add('active');
+      const wrap = this.host.querySelector('.mbti-container');
+      if (wrap) wrap.classList.toggle('is-cloud', screenId === 'wordcloud-screen');
+      if (screenId === 'wordcloud-screen') {
+        this.renderWordCloud();
+        requestAnimationFrame(() => this.layoutWordCloudStage());
+      }
+    },
+
+    openWordCloud() {
+      this.showMbtiScreen('wordcloud-screen');
+      this.pushRemoteState(true);
+    },
+
+    openQR() {
+      if (window.MathLabRemote && typeof window.MathLabRemote.openQRModal === 'function') {
+        this.pushRemoteState(true);
+        window.MathLabRemote.openQRModal();
+      } else if (typeof window.showToast === 'function') {
+        window.showToast('QR 리모컨 모듈을 찾을 수 없습니다.', 'error');
+      }
+    },
+
+    setCloudLevel(level) {
+      if (!this.mbtiQuestions[level]) return;
+      this.mbtiCurrentLevel = level;
+      this.renderWordCloud();
+      this.pushRemoteState(true);
+    },
+
+    resetClassSubmissions() {
+      if (this.classSubmissions.size === 0) return;
+      this.classSubmissions.clear();
+      this.selectedCloudMbti = null;
+      this.resetToken += 1;
+      this.updateCloudBadges();
+      this.renderWordCloud();
+      this.pushRemoteState(true);
+      if (typeof window.showToast === 'function') {
+        window.showToast('학급 워드클라우드 결과를 초기화했습니다.', 'info');
+      }
+    },
+
+    toggleAddSelfBar() {
+      const bar = this.host && this.host.querySelector('#mbti-add-self-bar');
+      if (!bar) return;
+      const opening = bar.classList.contains('hidden');
+      bar.classList.toggle('hidden', !opening);
+      if (opening) {
+        const inp = bar.querySelector('#mbti-self-nick');
+        if (inp) inp.focus();
+      }
+    },
+
+    addSelfToCloud() {
+      if (!this.lastPersonalMbti) return;
+      const inp = this.host && this.host.querySelector('#mbti-self-nick');
+      const nick = ((inp && inp.value) || '').trim().slice(0, 12) || '칠판참여자';
+      const selfId = 'host_' + nick;
+      this.upsertSubmission(selfId, nick, this.lastPersonalMbti, false);
+      this.selectedCloudMbti = this.lastPersonalMbti;
+      const bar = this.host && this.host.querySelector('#mbti-add-self-bar');
+      if (bar) bar.classList.add('hidden');
+      if (inp) inp.value = '';
+      if (typeof window.showToast === 'function') {
+        const r = this.mbtiResults[this.lastPersonalMbti];
+        window.showToast(`☁️ ${nick} → ${r ? r.title : this.lastPersonalMbti} 클라우드에 추가됨!`, 'success');
+      }
+      this.openWordCloud();
+    },
+
+    selectCloudWord(mbti) {
+      if (!this.mbtiResults[mbti]) return;
+      this.selectedCloudMbti = mbti;
+      if (!this.host) return;
+      this.host.querySelectorAll('.mbti-word-btn').forEach(btn => {
+        btn.classList.toggle('is-selected', btn.getAttribute('data-mbti') === mbti);
+      });
+      this.renderWordDetail();
+    },
+
+    getGroupedSubmissions() {
+      const groups = new Map();
+      this.classSubmissions.forEach(entry => {
+        if (!groups.has(entry.mbti)) {
+          const r = this.mbtiResults[entry.mbti];
+          if (!r) return;
+          groups.set(entry.mbti, {
+            mbti: entry.mbti,
+            title: r.title,
+            emoji: r.emoji,
+            nicks: [],
+            count: 0
+          });
+        }
+        const g = groups.get(entry.mbti);
+        g.nicks.push(entry.nick);
+        g.count += 1;
+      });
+      return Array.from(groups.values()).sort((a, b) => b.count - a.count || a.title.localeCompare(b.title, 'ko'));
+    },
+
+    renderWordCloud() {
+      if (!this.host) return;
+      this.host.querySelectorAll('[data-cloud-lv]').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-cloud-lv') === this.mbtiCurrentLevel);
+      });
+
+      const groups = this.getGroupedSubmissions();
+      const total = this.classSubmissions.size;
+      const statsEl = this.host.querySelector('#mbti-cloud-stats');
+      if (statsEl) statsEl.textContent = `총 ${total}명 · ${groups.length}개 함수`;
+
+      const resetBtn = this.host.querySelector('#mbti-cloud-reset-btn');
+      if (resetBtn) resetBtn.disabled = total === 0;
+
+      const stage = this.host.querySelector('#mbti-cloud-stage');
+      if (!stage) return;
+
+      if (total === 0) {
+        stage.classList.remove('is-packed');
+        stage.innerHTML = [
+          '<div class="mbti-cloud-empty">',
+          '  <div style="font-size:3rem; margin-bottom:8px;">☁️</div>',
+          '  <div style="font-size:1.1rem; font-weight:900; color:#0f172a; margin-bottom:6px;">아직 참여한 학생이 없습니다</div>',
+          '  <p style="margin:0; font-size:0.9rem; color:#64748b; line-height:1.5; word-break:keep-all;">',
+          '    상단의 <strong>[📱 QR 코드 띄우기]</strong>를 눌러 학생들과 공유하세요.<br>스마트폰에서 12문항을 완료하면 이 공간에 실시간으로 함수가 모여듭니다!',
+          '  </p>',
+          '</div>'
+        ].join('');
+        this.renderWordDetail();
+        return;
+      }
+
+      if (this.selectedCloudMbti && !groups.some(g => g.mbti === this.selectedCloudMbti)) {
+        this.selectedCloudMbti = groups[0].mbti;
+      }
+
+      const maxCount = groups[0].count;
+      const minCount = groups[groups.length - 1].count;
+      const palette = [
+        { fg: '#3730a3', bg: '#eef2ff', bd: '#c7d2fe' },
+        { fg: '#0369a1', bg: '#e0f2fe', bd: '#7dd3fc' },
+        { fg: '#047857', bg: '#ecfdf5', bd: '#6ee7b7' },
+        { fg: '#b45309', bg: '#fef3c7', bd: '#fcd34d' },
+        { fg: '#be123c', bg: '#ffe4e6', bd: '#fda4af' },
+        { fg: '#6d28d9', bg: '#f5f3ff', bd: '#c4b5fd' },
+        { fg: '#0f766e', bg: '#ccfbf1', bd: '#5eead4' },
+        { fg: '#c2410c', bg: '#ffedd5', bd: '#fdba74' }
+      ];
+
+      stage.classList.remove('is-packed');
+      stage.innerHTML = groups.map((g, idx) => {
+        const ratio = maxCount === minCount ? (idx === 0 ? 1 : 0.65) : (g.count - minCount) / (maxCount - minCount);
+        const fontRem = 1.05 + ratio * 1.45;
+        const c = palette[idx % palette.length];
+        const sel = g.mbti === this.selectedCloudMbti ? ' is-selected' : '';
+        return `<button type="button" class="mbti-word-btn${sel}" data-mbti="${this.escapeHTML(g.mbti)}" style="--mw-size:${fontRem.toFixed(2)}rem; --mw-fg:${c.fg}; --mw-bg:${c.bg}; --mw-bd:${c.bd};">`
+          + `<span class="mw-emoji">${this.escapeHTML(g.emoji)}</span>`
+          + `<span class="mw-title">${this.escapeHTML(g.title)}</span>`
+          + `<span class="mw-count">×${g.count}</span>`
+          + `</button>`;
+      }).join('');
+
+      stage.querySelectorAll('.mbti-word-btn').forEach(btn => {
+        btn.addEventListener('click', () => this.selectCloudWord(btn.getAttribute('data-mbti')));
+      });
+
+      this.layoutWordCloudStage();
+      this.renderWordDetail();
+    },
+
+    layoutWordCloudStage() {
+      const stage = this.host && this.host.querySelector('#mbti-cloud-stage');
+      if (!stage) return;
+      const items = Array.from(stage.querySelectorAll('.mbti-word-btn'));
+      if (!items.length) return;
+
+      stage.classList.remove('is-packed');
+      items.forEach(el => {
+        el.style.left = '';
+        el.style.top = '';
+        el.style.transform = '';
+      });
+
+      const W = stage.clientWidth;
+      const H = Math.max(stage.clientHeight, 360);
+      if (W < 420 || items.length > 16) return;
+
+      const pad = 16;
+      const gap = 8;
+      const cx = W / 2;
+      const cy = H / 2;
+      const placed = [];
+      let allFit = true;
+
+      const sizes = items.map(el => ({
+        el,
+        w: Math.ceil(el.offsetWidth),
+        h: Math.ceil(el.offsetHeight)
+      }));
+
+      for (let i = 0; i < sizes.length; i++) {
+        const s = sizes[i];
+        let found = null;
+        for (let step = 0; step < 360; step++) {
+          const angle = step * 0.42 + i * 1.1;
+          const radius = step === 0 ? 0 : step * 2.1;
+          const rx = radius * 1.28;
+          const ry = radius * 0.85;
+          const x = Math.round(cx + Math.cos(angle) * rx - s.w / 2);
+          const y = Math.round(cy + Math.sin(angle) * ry - s.h / 2);
+          if (x < pad || y < pad || x + s.w > W - pad || y + s.h > H - pad) continue;
+          const hits = placed.some(p =>
+            !(x + s.w + gap <= p.x || p.x + p.w + gap <= x || y + s.h + gap <= p.y || p.y + p.h + gap <= y)
+          );
+          if (!hits) {
+            found = { x, y, w: s.w, h: s.h };
+            break;
+          }
+        }
+        if (!found) {
+          allFit = false;
+          break;
+        }
+        placed.push(found);
+      }
+
+      if (!allFit) return;
+      stage.classList.add('is-packed');
+      sizes.forEach((s, i) => {
+        s.el.style.left = placed[i].x + 'px';
+        s.el.style.top = placed[i].y + 'px';
+      });
+    },
+
+    renderWordDetail() {
+      const box = this.host && this.host.querySelector('#mbti-word-detail');
+      if (!box) return;
+      const groups = this.getGroupedSubmissions();
+      const total = this.classSubmissions.size;
+
+      if (total === 0) {
+        box.innerHTML = [
+          '<div class="mbti-detail-placeholder">',
+          '  <div style="font-size:2rem; margin-bottom:8px;">👆</div>',
+          '  <div style="font-weight:900; color:#0f172a; margin-bottom:6px;">단어를 눌러 친구들을 확인하세요</div>',
+          '  <p style="margin:0; font-size:0.86rem; color:#64748b; line-height:1.5;">학생들이 QR로 결과를 보내면, 각 함수 단어를 클릭해 같은 함수가 나온 친구들의 별명과 수학 설명을 볼 수 있습니다.</p>',
+          '</div>'
+        ].join('');
+        return;
+      }
+
+      const target = groups.find(g => g.mbti === this.selectedCloudMbti);
+      if (!target) {
+        const topChips = groups.slice(0, 5).map(g =>
+          `<button type="button" class="mbti-mini-pick" data-mbti="${this.escapeHTML(g.mbti)}">${this.escapeHTML(g.emoji)} ${this.escapeHTML(g.title)} <strong>×${g.count}</strong></button>`
+        ).join('');
+        box.innerHTML = [
+          '<div class="mbti-detail-placeholder">',
+          '  <div style="font-size:2rem; margin-bottom:6px;">🔍</div>',
+          '  <div style="font-weight:900; color:#0f172a; margin-bottom:6px;">함수 단어를 선택해 주세요!</div>',
+          '  <p style="margin:0 0 12px; font-size:0.86rem; color:#64748b;">왼쪽 워드클라우드에서 궁금한 함수를 누르면 해당 결과의 학생 별명들이 나타납니다.</p>',
+          `  <div style="display:flex; flex-wrap:wrap; gap:6px; justify-content:center;">${topChips}</div>`,
+          '</div>'
+        ].join('');
+        box.querySelectorAll('.mbti-mini-pick').forEach(b => {
+          b.addEventListener('click', () => this.selectCloudWord(b.getAttribute('data-mbti')));
+        });
+        return;
+      }
+
+      const rData = this.mbtiResults[target.mbti];
+      const pct = Math.round((target.count / total) * 100);
+      const nickChips = target.nicks.map(n => `<span class="mbti-nick-chip">🙋 ${this.escapeHTML(n)}</span>`).join('');
+      const levelLabels = { high: '고등', mid: '중등', elem: '초등' };
+
+      box.innerHTML = [
+        '<div class="mbti-detail-head">',
+        `  <div style="font-size:2.4rem; line-height:1;">${this.escapeHTML(rData.emoji)}</div>`,
+        '  <div style="flex:1; min-width:0;">',
+        `    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">`,
+        `      <h3 style="margin:0; font-size:1.25rem; font-weight:900; color:#0f172a;">${this.escapeHTML(rData.title)}</h3>`,
+        `      <span class="mbti-type-pill">${this.escapeHTML(rData.mbti)}</span>`,
+        '    </div>',
+        `    <div style="font-size:0.84rem; font-weight:800; color:#2563eb; margin-top:2px;">${target.count}명 · 전체의 ${pct}%</div>`,
+        '  </div>',
+        '</div>',
+        '<div class="mbti-detail-section">',
+        `  <h4>🙋 참여한 친구들 (${target.count}명)</h4>`,
+        `  <div class="mbti-nick-list">${nickChips}</div>`,
+        '</div>',
+        '<div class="mbti-detail-section">',
+        `  <h4>💡 어떤 함수인가요? (${levelLabels[this.mbtiCurrentLevel] || '고등'} 눈높이)</h4>`,
+        `  <p id="mbti-detail-math">${this.escapeHTML(rData.mathDesc[this.mbtiCurrentLevel])}</p>`,
+        '</div>',
+        '<div class="mbti-detail-section">',
+        '  <h4>🤝 나와 닮은 이유</h4>',
+        `  <p>${this.escapeHTML(rData.reason)}</p>`,
+        '</div>'
+      ].join('');
+      this.renderMath(box.querySelector('#mbti-detail-math'));
     },
 
     startMbtiWithLevel(level) {
@@ -395,20 +825,27 @@
                  (this.mbtiScores.J > this.mbtiScores.P ? "J" : "P");
                  
       const rData = this.mbtiResults[mbti];
+      this.lastPersonalMbti = mbti;
       
       this.host.querySelector('#result-mbti').innerText = rData.mbti;
       this.host.querySelector('#result-emoji').innerText = rData.emoji;
       this.host.querySelector('#result-title').innerText = rData.title;
       this.host.querySelector('#result-desc').innerText = rData.desc;
       
-      this.host.querySelector('#result-math-desc').innerText = rData.mathDesc[this.mbtiCurrentLevel];
+      const mathEl = this.host.querySelector('#result-math-desc');
+      mathEl.innerText = rData.mathDesc[this.mbtiCurrentLevel];
+      this.renderMath(mathEl);
       this.host.querySelector('#result-reason').innerText = rData.reason;
-      this.host.querySelector('#result-strength').innerHTML = `<strong>[강점]</strong> ${rData.strength}`;
-      this.host.querySelector('#result-weakness').innerHTML = `<strong>[약점]</strong> ${rData.weakness}`;
-      this.host.querySelector('#result-advice').innerHTML = `<strong>[보완점]</strong> ${rData.advice}`;
+      this.host.querySelector('#result-strength').innerHTML = `<strong>[강점]</strong> ${this.escapeHTML(rData.strength)}`;
+      this.host.querySelector('#result-weakness').innerHTML = `<strong>[약점]</strong> ${this.escapeHTML(rData.weakness)}`;
+      this.host.querySelector('#result-advice').innerHTML = `<strong>[보완점]</strong> ${this.escapeHTML(rData.advice)}`;
+      const bar = this.host.querySelector('#mbti-add-self-bar');
+      if (bar) bar.classList.add('hidden');
+      this.updateCloudBadges();
       
       this.showMbtiScreen('loading-screen');
-      setTimeout(() => { this.showMbtiScreen('result-screen'); }, 1500);
+      if (this.loadingTimer) clearTimeout(this.loadingTimer);
+      this.loadingTimer = setTimeout(() => { this.showMbtiScreen('result-screen'); }, 1100);
     },
 
     restartTest() { 
@@ -432,10 +869,9 @@
       if (!this.host) return;
       var h = '';
       h += '<style>';
-      h += '  .mbti-container { padding: 24px; background: #ffffff; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); max-width: 600px; margin: 0 auto; font-family: "Pretendard", sans-serif; text-align: center; display: block; overflow: visible; height: auto !important; }';
-      h += '  .mbti-header { display: flex; justify-content: flex-end; margin-bottom: 10px; }';
-      h += '  .mbti-home-btn { padding: 8px 14px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; cursor: pointer; color: #475569; font-weight: 800; transition: 0.2s; font-size: 0.9rem; }';
-      h += '  .mbti-screen { display: none; width: 100%; min-height: 400px; height: auto !important; overflow: visible; animation: mbtiFadeIn 0.4s ease-out; }';
+      h += '  .mbti-container { padding: 24px; background: #ffffff; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); max-width: 600px; margin: 0 auto; font-family: "Pretendard", sans-serif; text-align: center; display: block; overflow: visible; height: auto !important; transition: max-width 0.2s ease; }';
+      h += '  .mbti-container.is-cloud { max-width: 1080px; padding: 20px; }';
+      h += '  .mbti-screen { display: none; width: 100%; min-height: 400px; height: auto !important; overflow: visible; animation: mbtiFadeIn 0.35s ease-out; }';
       h += '  .mbti-screen.active { display: block; }';
       h += '  @keyframes mbtiFadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }';
       h += '  .mbti-btn { width: 100%; padding: 18px; margin: 10px 0; font-size: 1.05rem; font-weight: 700; background: #fff; border: 2px solid #3498db; border-radius: 16px; color: #2c3e50; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 4px 6px rgba(52,152,219,0.1); word-break: keep-all; line-height: 1.4;  margin-left: auto; margin-right: auto; display: block; }';
@@ -462,18 +898,54 @@
       h += '  .mbti-save-btn:hover { background: #27ae60; }';
       h += '  .mbti-retry-btn { background: #95a5a6; }';
       h += '  .mbti-retry-btn:hover { background: #7f8c8d; }';
+      h += '  .mbti-cloud-entry { width: 100%; padding: 14px 16px; margin-top: 14px; border-radius: 14px; border: 2px solid #a5b4fc; background: linear-gradient(135deg, #eef2ff 0%, #e0f2fe 100%); color: #312e81; font-size: 1rem; font-weight: 900; cursor: pointer; transition: 0.18s; }';
+      h += '  .mbti-cloud-entry:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(79,70,229,0.16); }';
+      h += '  .mbti-self-bar { display: flex; gap: 8px; margin-top: 10px; background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 12px; padding: 10px; }';
+      h += '  .mbti-self-bar.hidden { display: none !important; }';
+      h += '  .mbti-self-bar input { flex: 1; min-width: 0; border: 1.5px solid #a5b4fc; border-radius: 10px; padding: 9px 12px; font-weight: 800; color: #0f172a; background: #ffffff; }';
+      h += '  .mbti-self-bar button { border: 0; border-radius: 10px; padding: 9px 14px; background: #4f46e5; color: #ffffff; font-weight: 800; cursor: pointer; white-space: nowrap; }';
+      h += '  .mbti-cloud-topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0; text-align: left; }';
+      h += '  .mbti-cloud-title { margin: 0; font-size: 1.35rem; font-weight: 900; color: #0f172a; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }';
+      h += '  .mbti-stat-pill { font-size: 0.82rem; font-weight: 900; color: #1d4ed8; background: #eff6ff; border: 1px solid #bfdbfe; padding: 4px 10px; border-radius: 999px; }';
+      h += '  .mbti-cloud-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }';
+      h += '  .mbti-lv-tabs { display: inline-flex; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 10px; padding: 3px; gap: 2px; }';
+      h += '  .mbti-lv-btn { border: 0; background: transparent; padding: 6px 10px; border-radius: 7px; font-size: 0.82rem; font-weight: 800; color: #475569; cursor: pointer; }';
+      h += '  .mbti-lv-btn.active { background: #2563eb; color: #ffffff; }';
+      h += '  .mbti-ctrl-btn { border: 1px solid #cbd5e1; background: #f8fafc; color: #1e293b; border-radius: 10px; padding: 8px 12px; font-size: 0.84rem; font-weight: 800; cursor: pointer; }';
+      h += '  .mbti-ctrl-btn.primary { background: #4f46e5; border-color: #4338ca; color: #ffffff; }';
+      h += '  .mbti-ctrl-btn.danger { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }';
+      h += '  .mbti-ctrl-btn:disabled { opacity: 0.45; cursor: not-allowed; }';
+      h += '  .mbti-cloud-layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr); gap: 14px; align-items: stretch; }';
+      h += '  .mbti-cloud-stage { position: relative; min-height: 390px; background: radial-gradient(circle at 50% 45%, #ffffff 0%, #f1f5f9 100%); border: 1.5px solid #e2e8f0; border-radius: 20px; padding: 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; align-content: center; gap: 10px; overflow: hidden; }';
+      h += '  .mbti-cloud-stage.is-packed { display: block; }';
+      h += '  .mbti-cloud-stage.is-packed .mbti-word-btn { position: absolute; }';
+      h += '  .mbti-cloud-empty { max-width: 380px; text-align: center; padding: 16px; }';
+      h += '  .mbti-word-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 15px; border-radius: 999px; border: 2px solid var(--mw-bd); background: var(--mw-bg); color: var(--mw-fg); font-size: var(--mw-size, 1.2rem); font-weight: 900; line-height: 1.15; cursor: pointer; transition: transform 0.16s ease, box-shadow 0.16s ease; box-shadow: 0 4px 10px rgba(15,23,42,0.06); white-space: nowrap; }';
+      h += '  .mbti-word-btn:hover { transform: scale(1.06); box-shadow: 0 8px 18px rgba(15,23,42,0.12); z-index: 4; }';
+      h += '  .mbti-word-btn.is-selected { box-shadow: 0 0 0 4px rgba(37,99,235,0.28), 0 10px 22px rgba(15,23,42,0.16); transform: scale(1.07); z-index: 5; }';
+      h += '  .mw-emoji { font-size: 0.92em; }';
+      h += '  .mw-count { font-size: 0.6em; background: rgba(255,255,255,0.85); color: var(--mw-fg); border: 1px solid var(--mw-bd); border-radius: 999px; padding: 2px 7px; font-weight: 900; }';
+      h += '  .mbti-word-detail { background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 20px; padding: 18px; text-align: left; display: flex; flex-direction: column; gap: 12px; min-height: 390px; }';
+      h += '  .mbti-detail-placeholder { margin: auto 0; text-align: center; padding: 12px; }';
+      h += '  .mbti-detail-head { display: flex; align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid #e2e8f0; }';
+      h += '  .mbti-type-pill { font-size: 0.76rem; font-weight: 900; color: #3730a3; background: #eef2ff; border: 1px solid #c7d2fe; padding: 2px 8px; border-radius: 999px; }';
+      h += '  .mbti-detail-section { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; }';
+      h += '  .mbti-detail-section h4 { margin: 0 0 7px; font-size: 0.88rem; font-weight: 900; color: #0369a1; }';
+      h += '  .mbti-detail-section p { margin: 0; font-size: 0.9rem; color: #334155; line-height: 1.52; word-break: keep-all; }';
+      h += '  .mbti-nick-list { display: flex; flex-wrap: wrap; gap: 6px; }';
+      h += '  .mbti-nick-chip { display: inline-flex; align-items: center; gap: 4px; background: #ffffff; border: 1.5px solid #bfdbfe; color: #1e3a8a; font-size: 0.88rem; font-weight: 800; padding: 5px 11px; border-radius: 999px; }';
+      h += '  .mbti-mini-pick { border: 1px solid #cbd5e1; background: #f8fafc; color: #1e293b; border-radius: 999px; padding: 5px 10px; font-size: 0.8rem; font-weight: 800; cursor: pointer; }';
+      h += '  @media (max-width: 820px) { .mbti-cloud-layout { grid-template-columns: 1fr; } .mbti-cloud-stage, .mbti-word-detail { min-height: 260px; } }';
       h += '</style>';
       h += '<div class="mbti-container">';
-      h += '  <div class="mbti-header">';
-      h += '    <button class="mbti-home-btn" onclick="window.MbtiConceptApp.goHome()">&#127968; 대시보드</button>';
-      h += '  </div>';
       h += '  <div id="start-screen" class="mbti-screen active">';
       h += '    <h1 style="font-size:2.2rem; color:#2c3e50; font-weight:900; margin-bottom:15px;">나와 닮은 함수는? &#128208;</h1>';
-      h += '    <p style="color:#7f8c8d; font-size:1.1rem; margin-bottom: 30px; font-weight:600;">나의 학년에 맞는 눈높이를 선택하고 성향을 파악해 보세요!</p>';
-      h += '    <div style="display:flex; flex-direction:column; gap:12px; width:100%; padding:0 20px;">';
+      h += '    <p style="color:#7f8c8d; font-size:1.1rem; margin-bottom: 24px; font-weight:600;">나의 학년에 맞는 눈높이를 선택하고 성향을 파악해 보세요!</p>';
+      h += '    <div style="display:flex; flex-direction:column; gap:12px; width:100%; padding:0 12px;">';
       h += '      <button class="mbti-btn" onclick="window.MbtiConceptApp.startMbtiWithLevel(\'high\')" style="background:#f8fafc; border-color:#94a3b8; color:#334155;">고등학생용 시작하기</button>';
       h += '      <button class="mbti-btn" onclick="window.MbtiConceptApp.startMbtiWithLevel(\'mid\')" style="background:#f0f9ff; border-color:#38bdf8; color:#0369a1;">중학생용 시작하기</button>';
       h += '      <button class="mbti-btn" onclick="window.MbtiConceptApp.startMbtiWithLevel(\'elem\')" style="background:#f0fdf4; border-color:#4ade80; color:#14532d;">초등학생용 시작하기</button>';
+      h += '      <button type="button" class="mbti-cloud-entry" id="mbti-open-cloud-start" onclick="window.MbtiConceptApp.openWordCloud()">☁️ 학급 QR 워드클라우드 보기 (0명)</button>';
       h += '    </div>';
       h += '  </div>';
       h += '  <div id="question-screen" class="mbti-screen">';
@@ -508,6 +980,33 @@
       h += '    <div class="mbti-action-btns">';
       h += '      <button class="mbti-save-btn" onclick="window.MbtiConceptApp.saveImage()">&#128247; 이미지로 저장</button>';
       h += '      <button class="mbti-retry-btn" onclick="window.MbtiConceptApp.restartTest()">&#128259; 다시 하기</button>';
+      h += '    </div>';
+      h += '    <div class="mbti-action-btns" style="margin-top:10px;">';
+      h += '      <button type="button" style="background:#4f46e5;" onclick="window.MbtiConceptApp.toggleAddSelfBar()">☁️ 내 결과 클라우드에 추가</button>';
+      h += '      <button type="button" id="mbti-open-cloud-result" style="background:#0284c7;" onclick="window.MbtiConceptApp.openWordCloud()">☁️ 학급 워드클라우드 보기 (0명)</button>';
+      h += '    </div>';
+      h += '    <div id="mbti-add-self-bar" class="mbti-self-bar hidden">';
+      h += '      <input type="text" id="mbti-self-nick" maxlength="12" placeholder="별명 입력 (12자 이내 · 실명/학번 금지)">';
+      h += '      <button type="button" onclick="window.MbtiConceptApp.addSelfToCloud()">추가하기</button>';
+      h += '    </div>';
+      h += '  </div>';
+      h += '  <div id="wordcloud-screen" class="mbti-screen">';
+      h += '    <div class="mbti-cloud-topbar">';
+      h += '      <h2 class="mbti-cloud-title">☁️ 우리 반 닮은 함수 워드클라우드 <span class="mbti-stat-pill" id="mbti-cloud-stats">총 0명 · 0개 함수</span></h2>';
+      h += '      <div class="mbti-cloud-controls">';
+      h += '        <div class="mbti-lv-tabs" role="tablist" aria-label="설명 눈높이">';
+      h += '          <button type="button" class="mbti-lv-btn" data-cloud-lv="high" onclick="window.MbtiConceptApp.setCloudLevel(\'high\')">고등</button>';
+      h += '          <button type="button" class="mbti-lv-btn" data-cloud-lv="mid" onclick="window.MbtiConceptApp.setCloudLevel(\'mid\')">중등</button>';
+      h += '          <button type="button" class="mbti-lv-btn" data-cloud-lv="elem" onclick="window.MbtiConceptApp.setCloudLevel(\'elem\')">초등</button>';
+      h += '        </div>';
+      h += '        <button type="button" class="mbti-ctrl-btn primary" id="mbti-cloud-qr-btn" onclick="window.MbtiConceptApp.openQR()">📱 QR 코드 띄우기</button>';
+      h += '        <button type="button" class="mbti-ctrl-btn danger" id="mbti-cloud-reset-btn" onclick="window.MbtiConceptApp.resetClassSubmissions()" disabled>🗑️ 결과 초기화</button>';
+      h += '        <button type="button" class="mbti-ctrl-btn" id="mbti-cloud-back-btn" onclick="window.MbtiConceptApp.restartTest()">👤 개인 테스트</button>';
+      h += '      </div>';
+      h += '    </div>';
+      h += '    <div class="mbti-cloud-layout">';
+      h += '      <div id="mbti-cloud-stage" class="mbti-cloud-stage" aria-live="polite"></div>';
+      h += '      <aside id="mbti-word-detail" class="mbti-word-detail"></aside>';
       h += '    </div>';
       h += '  </div>';
       h += '</div>';

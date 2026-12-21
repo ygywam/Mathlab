@@ -283,6 +283,13 @@
           try {
             return window.parent && window.parent.MathLabRoomHost ? window.parent.MathLabRoomHost.getRoomId() : null;
           } catch(e) { return null; }
+        },
+        openQRModal() {
+          try {
+            if (window.parent && window.parent.MathLabRoomHost && typeof window.parent.MathLabRoomHost.openQRModal === 'function') {
+              window.parent.MathLabRoomHost.openQRModal();
+            }
+          } catch(e) {}
         }
       };
 
