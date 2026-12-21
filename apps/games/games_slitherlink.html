@@ -1,43 +1,1584 @@
 <style>
-.game-slitherlink,.game-slitherlink *{box-sizing:border-box}.game-slitherlink{width:100%;max-width:1040px;margin:0 auto;padding:20px;color:#111827}.game-slitherlink-header{display:flex;justify-content:space-between;gap:16px;margin-bottom:16px}.game-slitherlink-title{margin:0;font-size:28px;font-weight:900}.game-slitherlink-subtitle{margin:6px 0 0;color:#6b4f45;line-height:1.5}.game-slitherlink-badge{display:inline-flex;align-items:center;justify-content:center;min-width:0;width:auto;max-width:max-content;min-height:36px;padding:8px 14px;border-radius:999px;background:#eef2ff;color:#3730a3;font-weight:900;text-align:center;white-space:nowrap;line-height:1}.game-slitherlink-panel{display:grid;grid-template-columns:minmax(320px,1fr) 360px;gap:18px;align-items:start}.game-slitherlink-board-wrap,.game-slitherlink-side{border:1px solid #e5e7eb;border-radius:20px;background:#fff;box-shadow:0 14px 30px rgba(15,23,42,.08)}.game-slitherlink-board-wrap{padding:20px;overflow:auto}#grid-slitherlink{--cell:52px;display:grid;width:max-content;margin:0 auto;touch-action:manipulation;user-select:none}.sl-cell{display:flex;align-items:center;justify-content:center}.sl-dot:before{content:"";width:9px;height:9px;border-radius:999px;background:#111827;display:block}.sl-clue{font-size:22px;font-weight:900;color:#111827}.sl-clue-empty{color:transparent}.sl-edge{border:0;padding:0;margin:0;background:transparent;cursor:pointer;border-radius:12px}.sl-edge:before{content:"";display:block;border-radius:999px;background:#d1d5db;transition:.15s}.sl-edge-horizontal:before{width:100%;height:8px}.sl-edge-vertical:before{width:8px;height:100%}.sl-edge:hover:before{background:#9ca3af}.sl-edge.is-selected:before{background:#2563eb;box-shadow:0 0 0 4px rgba(37,99,235,.16)}.game-slitherlink-side{padding:18px}.game-slitherlink-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}.game-slitherlink-stat{border-radius:14px;padding:10px;background:#f9fafb;text-align:center}.game-slitherlink-stat-label{font-size:12px;color:#6b7280;margin-bottom:4px}.game-slitherlink-stat-value{font-size:20px;font-weight:900}.game-slitherlink-actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.game-slitherlink-btn{border:0;border-radius:12px;padding:10px 12px;font-weight:800;cursor:pointer;background:#e5e7eb;color:#111827}.game-slitherlink-btn.primary{background:#2563eb;color:#fff}.game-slitherlink-btn.danger{background:#fee2e2;color:#991b1b}.game-slitherlink-btn:disabled{opacity:.45;cursor:not-allowed}.game-slitherlink-message{min-height:70px;border-radius:14px;padding:12px;background:#f3f4f6;color:#374151;line-height:1.5;white-space:pre-line}.game-slitherlink-message.success{background:#dcfce7;color:#166534}.game-slitherlink-message.fail{background:#fee2e2;color:#991b1b}.game-slitherlink-rules{margin-top:14px;padding-left:18px;color:#4b5563;line-height:1.6;font-size:14px}.game-slitherlink-leaderboard{margin-top:16px;padding:14px;border-radius:16px;background:#f8fafc;border:1px solid #e5e7eb}.game-slitherlink-leaderboard h3{margin:0 0 10px;font-size:16px}@media(max-width:820px){.game-slitherlink{padding:14px}.game-slitherlink-header{display:block}.game-slitherlink-title{font-size:26px}.game-slitherlink-subtitle{font-size:15px}.game-slitherlink-badge{margin-top:10px}.game-slitherlink-panel{grid-template-columns:1fr}.game-slitherlink-board-wrap{padding:12px;overflow:hidden}#grid-slitherlink{--cell:34px}.game-slitherlink-side{padding:14px}.game-slitherlink-btn{padding:9px 10px;font-size:14px}}@media (max-width: 600px) {
-  .home-btn {
-    min-width: 72px;
-    padding: 8px 10px;
-    font-size: 13px;
-    line-height: 1.2;
-    white-space: nowrap;
-    word-break: keep-all;
+.game-slitherlink,
+.game-slitherlink * {
+  box-sizing: border-box;
+}
+.game-slitherlink {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 12px 16px 14px;
+  color: #111827;
+}
+.game-slitherlink-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.game-slitherlink-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #0f172a;
+}
+.game-slitherlink-subtitle {
+  margin: 3px 0 0;
+  font-size: 13.5px;
+  color: #64748b;
+  line-height: 1.4;
+}
+.game-slitherlink-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #3730a3;
+  font-size: 13px;
+  font-weight: 900;
+  white-space: nowrap;
+  line-height: 1;
+}
+.game-slitherlink-panel {
+  display: grid;
+  grid-template-columns: minmax(300px, 1fr) 336px;
+  gap: 16px;
+  align-items: start;
+}
+.game-slitherlink-board-wrap,
+.game-slitherlink-side {
+  border: 1px solid #e5e7eb;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.08);
+}
+.game-slitherlink-board-wrap {
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  min-height: 320px;
+}
+#grid-slitherlink {
+  --dot: 12px;
+  --cell: 42px;
+  display: grid;
+  width: max-content;
+  margin: 0 auto;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.sl-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.sl-dot:before {
+  content: "";
+  width: max(5px, calc(var(--dot) * 0.56));
+  height: max(5px, calc(var(--dot) * 0.56));
+  border-radius: 999px;
+  background: #111827;
+  display: block;
+}
+.sl-clue {
+  font-size: clamp(13px, calc(var(--cell) * 0.52), 24px);
+  font-weight: 900;
+  color: #111827;
+  border-radius: 8px;
+  line-height: 1;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.sl-clue-empty {
+  color: transparent;
+}
+.sl-clue.is-satisfied {
+  color: #1d4ed8;
+  background: rgba(219, 234, 254, 0.58);
+}
+.sl-clue.is-overflow {
+  color: #dc2626;
+  background: rgba(254, 226, 226, 0.78);
+}
+.sl-clue.is-pulse {
+  animation: slCluePulse 0.9s ease 2;
+  background: #fee2e2;
+  color: #b91c1c;
+}
+@keyframes slCluePulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45); }
+  50% { box-shadow: 0 0 0 6px rgba(220, 38, 38, 0); }
+}
+.sl-edge {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 10px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sl-edge:before {
+  content: "";
+  display: block;
+  border-radius: 999px;
+  background: #d1d5db;
+  transition: background-color 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease;
+}
+.sl-edge-horizontal {
+  width: 100%;
+  height: calc(var(--dot) + 10px);
+  margin-top: -5px;
+  z-index: 2;
+}
+.sl-edge-horizontal:before {
+  width: calc(100% + 2px);
+  height: max(5px, calc(var(--dot) * 0.46));
+}
+.sl-edge-vertical {
+  width: calc(var(--dot) + 10px);
+  height: 100%;
+  margin-left: -5px;
+  z-index: 2;
+}
+.sl-edge-vertical:before {
+  width: max(5px, calc(var(--dot) * 0.46));
+  height: calc(100% + 2px);
+}
+.sl-edge:hover:before {
+  background: #9ca3af;
+}
+.sl-edge.is-selected:before {
+  background: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+}
+.sl-edge.is-excluded:before {
+  background: transparent;
+  box-shadow: none;
+}
+.sl-edge.is-excluded:after {
+  content: "×";
+  position: absolute;
+  color: #ef4444;
+  font-size: clamp(11px, calc(var(--dot) * 1.15), 16px);
+  font-weight: 900;
+  line-height: 1;
+  pointer-events: none;
+}
+.sl-edge.is-hint:before {
+  background: #10b981;
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.28);
+}
+.sl-edge.is-hint.is-excluded:after {
+  color: #059669;
+}
+.game-slitherlink-side {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.game-slitherlink-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.game-slitherlink-stat {
+  border-radius: 14px;
+  padding: 9px 6px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  text-align: center;
+}
+.game-slitherlink-stat-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+  margin-bottom: 3px;
+}
+.game-slitherlink-stat-value {
+  font-size: 17px;
+  font-weight: 900;
+  color: #0f172a;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.game-slitherlink-stat-value.is-time {
+  color: #2563eb;
+}
+.sl-section-label {
+  font-size: 11px;
+  font-weight: 800;
+  color: #64748b;
+  margin-bottom: 4px;
+  letter-spacing: 0.01em;
+}
+.sl-size-group,
+.sl-mode-group {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.sl-mode-group {
+  grid-template-columns: repeat(2, 1fr);
+}
+.sl-controls-group {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 7px;
+}
+.game-slitherlink-btn {
+  border: 1px solid transparent;
+  border-radius: 11px;
+  padding: 9px 8px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  background: #f1f5f9;
+  color: #1e293b;
+  transition: background-color 0.14s ease, color 0.14s ease, transform 0.08s ease;
+  white-space: nowrap;
+}
+.game-slitherlink-btn:hover:not(:disabled) {
+  background: #e2e8f0;
+}
+.game-slitherlink-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.game-slitherlink-btn.primary {
+  background: #2563eb;
+  color: #ffffff;
+}
+.game-slitherlink-btn.primary:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+.game-slitherlink-btn.active-cross {
+  background: #fee2e2;
+  border-color: #fca5a5;
+  color: #b91c1c;
+}
+.game-slitherlink-btn.warn {
+  background: #fef3c7;
+  color: #92400e;
+}
+.game-slitherlink-btn.warn:hover:not(:disabled) {
+  background: #fde68a;
+}
+.game-slitherlink-btn.danger {
+  background: #fee2e2;
+  color: #991b1b;
+}
+.game-slitherlink-btn.danger:hover:not(:disabled) {
+  background: #fecaca;
+}
+.game-slitherlink-btn.full {
+  grid-column: 1 / -1;
+}
+.game-slitherlink-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.game-slitherlink-message {
+  min-height: 60px;
+  border-radius: 13px;
+  padding: 10px 12px;
+  background: #f3f4f6;
+  color: #374151;
+  font-size: 12.5px;
+  line-height: 1.48;
+  white-space: pre-line;
+}
+.game-slitherlink-message.success {
+  background: #dcfce7;
+  color: #166534;
+}
+.game-slitherlink-message.fail {
+  background: #fee2e2;
+  color: #991b1b;
+}
+.game-slitherlink-rules {
+  margin: 0;
+  padding-left: 16px;
+  color: #475569;
+  line-height: 1.45;
+  font-size: 12px;
+}
+.game-slitherlink-rules li + li {
+  margin-top: 2px;
+}
+@media (max-width: 900px) {
+  .game-slitherlink {
+    padding: 10px;
+  }
+  .game-slitherlink-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .game-slitherlink-title {
+    font-size: 21px;
+  }
+  .game-slitherlink-panel {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .game-slitherlink-board-wrap {
+    padding: 10px;
+    min-height: 220px;
+  }
+  .game-slitherlink-side {
+    padding: 12px;
+  }
+  .sl-edge-horizontal {
+    height: calc(var(--dot) + 6px);
+    margin-top: -3px;
+  }
+  .sl-edge-vertical {
+    width: calc(var(--dot) + 6px);
+    margin-left: -3px;
   }
 }
 </style>
 <script>
-(function(){
-const FOUR=[{"id": "slitherlink-4x4-quality-01", "title": "4x4 품질 루프 1", "size": 4, "clues": [[3, 2, 1, null], [2, 2, 1, null], [1, 2, 2, 1], [1, 2, 2, 3]], "solutionEdges": ["h-0-0", "h-0-1", "h-1-0", "h-3-2", "h-3-3", "h-4-1", "h-4-2", "h-4-3", "v-0-0", "v-0-2", "v-1-1", "v-1-2", "v-2-1", "v-2-2", "v-3-1", "v-3-4"]}, {"id": "slitherlink-4x4-quality-02", "title": "4x4 품질 루프 2", "size": 4, "clues": [[3, 3, 2, 2], [2, 2, 1, 1], [1, 1, 2, 3], [null, null, null, 1]], "solutionEdges": ["h-0-0", "h-0-2", "h-0-3", "h-1-1", "h-2-0", "h-2-1", "h-2-2", "h-3-3", "v-0-0", "v-0-1", "v-0-2", "v-0-4", "v-1-0", "v-1-4", "v-2-3", "v-2-4"]}, {"id": "slitherlink-4x4-quality-03", "title": "4x4 품질 루프 3", "size": 4, "clues": [[null, null, 1, 3], [null, null, 1, 2], [null, null, 2, 2], [null, 1, 3, 2]], "solutionEdges": ["h-0-3", "h-3-2", "h-4-2", "h-4-3", "v-0-3", "v-0-4", "v-1-3", "v-1-4", "v-2-3", "v-2-4", "v-3-2", "v-3-4"]}, {"id": "slitherlink-4x4-quality-04", "title": "4x4 품질 루프 4", "size": 4, "clues": [[3, 2, 1, null], [1, 2, 3, 1], [2, 3, 1, null], [2, 3, 1, null]], "solutionEdges": ["h-0-0", "h-1-1", "h-1-2", "h-2-1", "h-2-2", "h-3-1", "h-4-0", "h-4-1", "v-0-0", "v-0-1", "v-1-0", "v-1-3", "v-2-0", "v-2-1", "v-3-0", "v-3-2"]}, {"id": "slitherlink-4x4-quality-05", "title": "4x4 품질 루프 5", "size": 4, "clues": [[2, 2, 1, null], [2, 1, 2, null], [3, 1, 3, 1], [3, 2, 2, null]], "solutionEdges": ["h-0-0", "h-0-1", "h-2-0", "h-2-2", "h-3-0", "h-3-2", "h-4-0", "h-4-1", "v-0-0", "v-0-2", "v-1-0", "v-1-2", "v-2-1", "v-2-3", "v-3-0", "v-3-2"]}, {"id": "slitherlink-4x4-quality-06", "title": "4x4 품질 루프 6", "size": 4, "clues": [[null, 1, 3, 2], [null, null, 3, 2], [null, 1, 3, 2], [null, null, 1, 1]], "solutionEdges": ["h-0-2", "h-0-3", "h-1-2", "h-2-2", "h-3-2", "h-3-3", "v-0-2", "v-0-4", "v-1-3", "v-1-4", "v-2-2", "v-2-4"]}, {"id": "slitherlink-4x4-quality-07", "title": "4x4 품질 루프 7", "size": 4, "clues": [[null, null, null, null], [1, 1, 1, 1], [2, 2, 1, 2], [3, 3, 2, 2]], "solutionEdges": ["h-2-0", "h-2-1", "h-2-2", "h-2-3", "h-3-1", "h-4-0", "h-4-2", "h-4-3", "v-2-0", "v-2-4", "v-3-0", "v-3-1", "v-3-2", "v-3-4"]}, {"id": "slitherlink-4x4-quality-08", "title": "4x4 품질 루프 8", "size": 4, "clues": [[1, 1, 1, null], [3, 2, 2, 1], [1, 2, 3, 1], [null, null, 1, null]], "solutionEdges": ["h-1-0", "h-1-1", "h-1-2", "h-2-0", "h-2-1", "h-3-2", "v-1-0", "v-1-3", "v-2-2", "v-2-3"]}, {"id": "slitherlink-4x4-quality-09", "title": "4x4 품질 루프 9", "size": 4, "clues": [[null, null, null, null], [1, null, 1, null], [3, 3, 3, 2], [2, 2, 1, 3]], "solutionEdges": ["h-2-0", "h-2-2", "h-3-1", "h-3-3", "h-4-0", "h-4-1", "h-4-2", "h-4-3", "v-2-0", "v-2-1", "v-2-2", "v-2-3", "v-3-0", "v-3-4"]}, {"id": "slitherlink-4x4-quality-10", "title": "4x4 품질 루프 10", "size": 4, "clues": [[null, null, null, null], [null, 1, null, null], [1, 3, 2, 1], [1, 2, 2, 3]], "solutionEdges": ["h-2-1", "h-3-2", "h-3-3", "h-4-1", "h-4-2", "h-4-3", "v-2-1", "v-2-2", "v-3-1", "v-3-4"]}, {"id": "slitherlink-4x4-quality-11", "title": "4x4 품질 루프 11", "size": 4, "clues": [[null, null, null, null], [null, 1, null, 1], [1, 3, 3, 3], [1, 2, 2, 2]], "solutionEdges": ["h-2-1", "h-2-3", "h-3-2", "h-4-1", "h-4-2", "h-4-3", "v-2-1", "v-2-2", "v-2-3", "v-2-4", "v-3-1", "v-3-4"]}, {"id": "slitherlink-4x4-quality-12", "title": "4x4 품질 루프 12", "size": 4, "clues": [[1, 3, 2, 2], [null, 1, 2, 3], [null, null, null, 1], [null, null, null, null]], "solutionEdges": ["h-0-1", "h-0-2", "h-0-3", "h-1-1", "h-1-2", "h-2-3", "v-0-1", "v-0-4", "v-1-3", "v-1-4"]}, {"id": "slitherlink-4x4-quality-13", "title": "4x4 품질 루프 13", "size": 4, "clues": [[null, null, 1, 3], [null, 1, 1, 2], [1, 3, 3, 2], [1, 2, 2, 2]], "solutionEdges": ["h-0-3", "h-2-1", "h-3-2", "h-4-1", "h-4-2", "h-4-3", "v-0-3", "v-0-4", "v-1-3", "v-1-4", "v-2-1", "v-2-2", "v-2-3", "v-2-4", "v-3-1", "v-3-4"]}, {"id": "slitherlink-4x4-quality-14", "title": "4x4 품질 루프 14", "size": 4, "clues": [[3, 2, 1, null], [2, 2, 2, 1], [1, 2, 2, 2], [null, 1, 2, 3]], "solutionEdges": ["h-0-0", "h-1-1", "h-1-2", "h-2-0", "h-2-1", "h-3-3", "h-4-2", "h-4-3", "v-0-0", "v-0-1", "v-1-0", "v-1-3", "v-2-2", "v-2-3", "v-3-2", "v-3-4"]}, {"id": "slitherlink-4x4-quality-15", "title": "4x4 품질 루프 15", "size": 4, "clues": [[3, 2, null, null], [2, 2, 2, null], [2, 2, 3, 1], [null, 1, 1, null]], "solutionEdges": ["h-0-0", "h-1-1", "h-2-0", "h-2-2", "h-3-1", "h-3-2", "v-0-0", "v-0-1", "v-1-0", "v-1-2", "v-2-1", "v-2-3"]}, {"id": "slitherlink-4x4-quality-16", "title": "4x4 품질 루프 16", "size": 4, "clues": [[null, null, null, null], [null, null, null, null], [1, 1, 1, 1], [3, 2, 2, 3]], "solutionEdges": ["h-3-0", "h-3-1", "h-3-2", "h-3-3", "h-4-0", "h-4-1", "h-4-2", "h-4-3", "v-3-0", "v-3-4"]}, {"id": "slitherlink-4x4-quality-17", "title": "4x4 품질 루프 17", "size": 4, "clues": [[null, 1, 1, null], [1, 2, 3, 1], [1, 2, 2, null], [1, 3, 1, null]], "solutionEdges": ["h-1-1", "h-1-2", "h-2-2", "h-4-1", "v-1-1", "v-1-3", "v-2-1", "v-2-2", "v-3-1", "v-3-2"]}, {"id": "slitherlink-4x4-quality-18", "title": "4x4 품질 루프 18", "size": 4, "clues": [[3, 2, 2, 1], [1, 2, 2, 1], [null, 1, 2, 1], [null, 1, 3, 1]], "solutionEdges": ["h-0-0", "h-0-1", "h-0-2", "h-1-0", "h-1-1", "h-4-2", "v-0-0", "v-0-3", "v-1-2", "v-1-3", "v-2-2", "v-2-3", "v-3-2", "v-3-3"]}, {"id": "slitherlink-4x4-quality-19", "title": "4x4 품질 루프 19", "size": 4, "clues": [[1, 3, 1, null], [1, 2, 1, 1], [1, 2, 3, 3], [1, 2, 2, 2]], "solutionEdges": ["h-0-1", "h-2-3", "h-3-2", "h-4-1", "h-4-2", "h-4-3", "v-0-1", "v-0-2", "v-1-1", "v-1-2", "v-2-1", "v-2-2", "v-2-3", "v-2-4", "v-3-1", "v-3-4"]}, {"id": "slitherlink-4x4-quality-20", "title": "4x4 품질 루프 20", "size": 4, "clues": [[3, 2, 2, 3], [1, 1, 1, 1], [null, null, null, null], [null, null, null, null]], "solutionEdges": ["h-0-0", "h-0-1", "h-0-2", "h-0-3", "h-1-0", "h-1-1", "h-1-2", "h-1-3", "v-0-0", "v-0-4"]}];
-const FIVE=[{"id": "slitherlink-5x5-quality-01", "title": "5x5 품질 루프 1", "size": 5, "clues": [[2, 2, 1, 2, 2], [3, 1, 2, 3, 3], [1, 1, 1, null, 1], [null, null, null, null, null], [null, null, null, null, null]], "solutionEdges": ["h-0-1", "h-0-2", "h-0-3", "h-0-4", "h-1-0", "h-1-3", "h-2-0", "h-2-1", "h-2-2", "h-2-4", "v-0-1", "v-0-5", "v-1-0", "v-1-3", "v-1-4", "v-1-5"]}, {"id": "slitherlink-5x5-quality-02", "title": "5x5 품질 루프 2", "size": 5, "clues": [[3, 2, 1, null, null], [1, 2, 3, 1, null], [2, 2, 1, null, null], [2, 1, null, null, null], [3, 1, null, null, null]], "solutionEdges": ["h-0-0", "h-1-1", "h-1-2", "h-2-1", "h-2-2", "h-5-0", "v-0-0", "v-0-1", "v-1-0", "v-1-3", "v-2-0", "v-2-1", "v-3-0", "v-3-1", "v-4-0", "v-4-1"]}, {"id": "slitherlink-5x5-quality-03", "title": "5x5 품질 루프 3", "size": 5, "clues": [[null, null, 2, 3, 1], [null, 1, 3, 1, 1], [null, null, 3, 2, 2], [null, 1, 2, null, 2], [null, 1, 2, 1, 2]], "solutionEdges": ["h-0-3", "h-1-2", "h-2-2", "h-3-2", "h-3-4", "h-5-2", "h-5-3", "h-5-4", "v-0-3", "v-0-4", "v-1-2", "v-1-4", "v-2-3", "v-2-4", "v-3-2", "v-3-5", "v-4-2", "v-4-5"]}, {"id": "slitherlink-5x5-quality-04", "title": "5x5 품질 루프 4", "size": 5, "clues": [[1, null, null, 2, 3], [3, 2, 2, 2, 1], [1, 1, 1, null, 2], [1, 1, null, 1, 3], [3, 3, 2, 1, 3]], "solutionEdges": ["h-0-4", "h-1-0", "h-1-3", "h-2-1", "h-2-2", "h-3-4", "h-4-1", "h-4-4", "h-5-0", "h-5-2", "h-5-3", "h-5-4", "v-0-4", "v-0-5", "v-1-0", "v-1-1", "v-1-3", "v-1-5", "v-2-0", "v-2-5", "v-3-0", "v-3-4", "v-4-0", "v-4-1", "v-4-2", "v-4-5"]}, {"id": "slitherlink-5x5-quality-05", "title": "5x5 품질 루프 5", "size": 5, "clues": [[3, 1, 1, 2, 2], [2, 1, 1, null, 3], [1, 3, 3, 2, 2], [null, 1, 1, 3, 1], [null, null, null, 1, null]], "solutionEdges": ["h-0-0", "h-0-1", "h-0-2", "h-0-3", "h-1-0", "h-1-4", "h-2-2", "h-2-4", "h-3-1", "h-4-3", "v-0-0", "v-0-4", "v-1-1", "v-1-5", "v-2-1", "v-2-2", "v-2-3", "v-2-4", "v-3-3", "v-3-4"]}, {"id": "slitherlink-5x5-quality-06", "title": "5x5 품질 루프 6", "size": 5, "clues": [[3, 3, 3, 2, 3], [2, 2, 1, 3, 2], [1, 2, 1, 1, 2], [null, 1, 1, 1, 3], [null, 1, 2, 1, 3]], "solutionEdges": ["h-0-0", "h-0-2", "h-0-4", "h-1-1", "h-2-0", "h-2-1", "h-2-3", "h-3-4", "h-4-4", "h-5-2", "h-5-3", "h-5-4", "v-0-0", "v-0-1", "v-0-2", "v-0-3", "v-0-4", "v-0-5", "v-1-0", "v-1-3", "v-1-4", "v-1-5", "v-2-2", "v-2-5", "v-3-2", "v-3-4", "v-4-2", "v-4-5"]}, {"id": "slitherlink-5x5-quality-07", "title": "5x5 품질 루프 7", "size": 5, "clues": [[2, 3, 1, null, null], [2, 3, null, null, null], [1, 3, 1, null, null], [2, 2, null, null, null], [3, 1, null, null, null]], "solutionEdges": ["h-0-0", "h-0-1", "h-1-1", "h-2-1", "h-3-1", "h-5-0", "v-0-0", "v-0-2", "v-1-0", "v-1-1", "v-2-0", "v-2-2", "v-3-0", "v-3-1", "v-4-0", "v-4-1"]}, {"id": "slitherlink-5x5-quality-08", "title": "5x5 품질 루프 8", "size": 5, "clues": [[2, 3, 1, null, null], [2, 3, null, null, null], [1, 2, 1, null, null], [2, 1, 1, null, null], [2, 3, 1, null, null]], "solutionEdges": ["h-0-0", "h-0-1", "h-1-1", "h-2-1", "h-4-0", "h-5-1", "v-0-0", "v-0-2", "v-1-0", "v-1-1", "v-2-0", "v-2-2", "v-3-0", "v-3-2", "v-4-1", "v-4-2"]}, {"id": "slitherlink-5x5-quality-09", "title": "5x5 품질 루프 9", "size": 5, "clues": [[2, 2, 3, 1, null], [2, 3, 1, null, null], [1, 3, 1, null, null], [3, 2, null, null, null], [1, null, null, null, null]], "solutionEdges": ["h-0-0", "h-0-1", "h-0-2", "h-1-1", "h-1-2", "h-2-1", "h-3-1", "h-4-0", "v-0-0", "v-0-3", "v-1-0", "v-1-1", "v-2-0", "v-2-2", "v-3-0", "v-3-1"]}, {"id": "slitherlink-5x5-quality-10", "title": "5x5 품질 루프 10", "size": 5, "clues": [[2, 1, 1, 3, 1], [2, null, 2, 2, 1], [3, 2, 3, 2, 3], [3, 1, 2, 2, 1], [1, 1, 1, 2, 3]], "solutionEdges": ["h-0-0", "h-0-1", "h-0-2", "h-0-3", "h-1-3", "h-2-0", "h-2-2", "h-2-4", "h-3-0", "h-3-2", "h-3-3", "h-4-0", "h-4-1", "h-4-2", "h-4-3", "h-5-4", "v-0-0", "v-0-4", "v-1-0", "v-1-3", "v-2-1", "v-2-2", "v-2-4", "v-2-5", "v-3-0", "v-3-5", "v-4-4", "v-4-5"]}, {"id": "slitherlink-5x5-quality-11", "title": "5x5 품질 루프 11", "size": 5, "clues": [[null, 1, 3, 2, 2], [null, null, 1, 2, 2], [null, null, null, 2, 2], [null, null, 1, 3, 1], [null, null, null, 2, 3]], "solutionEdges": ["h-0-2", "h-0-3", "h-0-4", "h-1-2", "h-1-3", "h-3-3", "h-4-3", "h-5-4", "v-0-2", "v-0-5", "v-1-4", "v-1-5", "v-2-4", "v-2-5", "v-3-3", "v-3-5", "v-4-4", "v-4-5"]}, {"id": "slitherlink-5x5-quality-12", "title": "5x5 품질 루프 12", "size": 5, "clues": [[1, 3, 1, 3, 1], [null, 2, 2, 3, null], [null, 1, 1, 2, 2], [null, 1, 2, null, 3], [null, null, 2, 3, 2]], "solutionEdges": ["h-0-1", "h-0-2", "h-0-3", "h-1-1", "h-1-3", "h-2-3", "h-3-4", "h-4-2", "h-4-4", "h-5-3", "v-0-1", "v-0-4", "v-1-2", "v-1-3", "v-2-2", "v-2-4", "v-3-2", "v-3-5", "v-4-3", "v-4-4"]}];
-const trKinds=['id','rot90','rot180','rot270','flipH','flipV','diag','anti'];
-function parseEdge(e){const p=e.split('-');return{type:p[0],r:+p[1],c:+p[2]};}
-function edgeId(a,b){const[r1,c1]=a,[r2,c2]=b;if(r1===r2)return`h-${r1}-${Math.min(c1,c2)}`;if(c1===c2)return`v-${Math.min(r1,r2)}-${c1}`;return null;}
-function countCell(size,S,r,c){return[`h-${r}-${c}`,`h-${r+1}-${c}`,`v-${r}-${c}`,`v-${r}-${c+1}`].reduce((n,e)=>n+(S.has(e)?1:0),0)}
-function clues(size,edges){const S=new Set(edges);return Array.from({length:size},(_,r)=>Array.from({length:size},(_,c)=>{const n=countCell(size,S,r,c);return n>0?n:null;}));}
-function loopOK(edges){const g=new Map();const add=n=>{if(!g.has(n))g.set(n,new Set())};const link=(a,b)=>{add(a);add(b);g.get(a).add(b);g.get(b).add(a)};edges.forEach(id=>{const e=parseEdge(id);if(e.type==='h')link(`${e.r},${e.c}`,`${e.r},${e.c+1}`);else if(e.type==='v')link(`${e.r},${e.c}`,`${e.r+1},${e.c}`)});if(!g.size)return false;for(const ns of g.values())if(ns.size!==2)return false;const nodes=[...g.keys()],seen=new Set(),st=[nodes[0]];while(st.length){const n=st.pop();if(seen.has(n))continue;seen.add(n);g.get(n).forEach(m=>{if(!seen.has(m))st.push(m)})}return seen.size===nodes.length;}
-function clueOK(p){const S=new Set(p.solutionEdges);for(let r=0;r<p.size;r++)for(let c=0;c<p.size;c++){const v=p.clues[r][c];if(v==null)continue;if(v===0)return false;if(countCell(p.size,S,r,c)!==v)return false;}return true;}
-function qualityOK(p){if(!p||!loopOK(p.solutionEdges)||!clueOK(p))return false;const nums=p.clues.flat().filter(v=>v!=null);const cnt=n=>nums.filter(v=>v===n).length;if(nums.includes(0))return false;if(p.size===4)return p.solutionEdges.length>=10&&p.solutionEdges.length<=20&&nums.length>=7&&cnt(1)>=2&&cnt(2)>=2&&cnt(3)>=2;if(p.size===5)return p.solutionEdges.length>=16&&p.solutionEdges.length<=32&&nums.length>=10&&cnt(1)>=2&&cnt(2)>=3&&cnt(3)>=2;return false;}
-function tPoint([r,c],size,k){if(k==='rot90')return[c,size-r];if(k==='rot180')return[size-r,size-c];if(k==='rot270')return[size-c,r];if(k==='flipH')return[r,size-c];if(k==='flipV')return[size-r,c];if(k==='diag')return[c,r];if(k==='anti')return[size-c,size-r];return[r,c];}
-function transform(edges,size,k){return Array.from(new Set(edges.map(id=>{const e=parseEdge(id);const a=e.type==='h'?[e.r,e.c]:[e.r,e.c];const b=e.type==='h'?[e.r,e.c+1]:[e.r+1,e.c];return edgeId(tPoint(a,size,k),tPoint(b,size,k));}))).sort();}
-function shuffle(a){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b;}
-function makePuzzle(base,size,generated){for(const k of shuffle(trKinds)){const sol=transform(base.solutionEdges,size,k);const p={id:`${base.id}-${k}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,6)}`,title:`${size}x${size} 품질 루프`,size,generated,clues:clues(size,sol),solutionEdges:sol};if(qualityOK(p))return p;}const sol=base.solutionEdges.slice();return{id:`${base.id}-fallback`,title:`${size}x${size} 품질 루프`,size,generated,clues:clues(size,sol),solutionEdges:sol};}
-const SlitherlinkGame={container:null,selectedEdges:new Set(),score:0,lives:3,solved:false,gameOver:false,hintUnlocked:false,difficulty:'4x4',puzzle:null,used:new Set(),puzzles:FOUR.filter(qualityOK),
-mount(container){const view=document.getElementById('mathlab-view');this.container=(container&&container.innerHTML!==undefined?container:null)||view;if(!this.container){console.error('[Slitherlink] 렌더링 영역 없음');return}console.log('[Slitherlink] 4x4 품질 통과:',this.puzzles.length,'/ 20');console.log('[Slitherlink] 5x5 품질 기반:',FIVE.filter(qualityOK).length);this.reset();this.render();},
-reset(){this.score=0;this.lives=3;this.solved=false;this.gameOver=false;this.hintUnlocked=false;this.used=new Set();this.loadRandomPuzzle();},
-loadRandomPuzzle(){if(this.difficulty==='5x5'){const base=shuffle(FIVE.filter(qualityOK))[0]||FIVE[0];this.puzzle=makePuzzle(base,5,true)}else{let cs=this.puzzles.filter(p=>!this.used.has(p.id));if(!cs.length){this.used=new Set();cs=this.puzzles.slice()}const base=cs[Math.floor(Math.random()*cs.length)];this.used.add(base.id);this.puzzle=makePuzzle(base,4,false)}if(!qualityOK(this.puzzle))console.error('[Slitherlink] 품질 필터 실패',this.puzzle);this.selectedEdges=new Set();this.solved=false;this.hintUnlocked=this.lives<3;},
-setDifficulty(d){if(this.difficulty===d)return;this.difficulty=d;this.reset();this.render();},
-nextPuzzle(){if(this.gameOver||this.lives<=0){this.setMessage('게임이 종료되었습니다. 다시 시작을 눌러 새 게임을 시작하세요.','fail');return}this.loadRandomPuzzle();this.render();},
-destroy(){this.container=null;this.selectedEdges=new Set()},
-render(){if(!this.container||!this.puzzle)return;const safe=this.hintUnlocked?this.puzzle.title:`${this.puzzle.size}x${this.puzzle.size} 랜덤 퍼즐`;const badge=this.difficulty==='4x4'?`${this.used.size||1} / ${this.puzzles.length}`:'5x5 품질 생성';this.container.innerHTML=`<div class="game-slitherlink"><div class="game-slitherlink-header"><div><h2 class="game-slitherlink-title">🔗 슬리더링크</h2><p class="game-slitherlink-subtitle">${safe} — 숫자 힌트에 맞게 선을 연결해 하나의 단일 루프를 완성하세요.</p></div><div class="game-slitherlink-badge">${badge}</div></div><div class="game-slitherlink-panel"><div class="game-slitherlink-board-wrap"><div id="grid-slitherlink"></div></div><aside class="game-slitherlink-side"><div class="game-slitherlink-stats"><div class="game-slitherlink-stat"><div class="game-slitherlink-stat-label">점수</div><div class="game-slitherlink-stat-value" data-sl-score>${this.score}</div></div><div class="game-slitherlink-stat"><div class="game-slitherlink-stat-label">생명</div><div class="game-slitherlink-stat-value" data-sl-lives>${this.lives}</div></div><div class="game-slitherlink-stat"><div class="game-slitherlink-stat-label">선</div><div class="game-slitherlink-stat-value" data-sl-edge-count>${this.selectedEdges.size}</div></div></div><div class="game-slitherlink-actions"><button type="button" class="game-slitherlink-btn ${this.difficulty==='4x4'?'primary':''}" data-sl-difficulty="4x4">4x4 품질 템플릿</button><button type="button" class="game-slitherlink-btn ${this.difficulty==='5x5'?'primary':''}" data-sl-difficulty="5x5">5x5 품질 생성</button></div><div class="game-slitherlink-actions"><button type="button" class="game-slitherlink-btn primary" data-sl-action="check" ${this.gameOver?'disabled':''}>정답 확인</button><button type="button" class="game-slitherlink-btn" data-sl-action="clear" ${this.gameOver?'disabled':''}>선 지우기</button><button type="button" class="game-slitherlink-btn" data-sl-action="next" ${this.gameOver?'disabled':''}>다음 문제</button><button type="button" class="game-slitherlink-btn" data-sl-action="hint" ${this.hintUnlocked?'':'disabled'}>힌트 보기</button><button type="button" class="game-slitherlink-btn danger" data-sl-action="solution" ${this.hintUnlocked||this.gameOver?'':'disabled'}>정답 보기</button><button type="button" class="game-slitherlink-btn" data-sl-action="restart">다시 시작</button><button type="button" class="game-slitherlink-btn" style="background:#64748b;color:#fff;" data-sl-action="home">홈으로</button></div><div class="game-slitherlink-message" data-sl-message>선을 클릭해서 루프를 만들어 보세요.</div><ul class="game-slitherlink-rules"><li>0은 표시하지 않고 정답 루프와 일치하는 1·2·3·4만 표시합니다.</li><li>품질 필터: 단일 닫힌 루프, 힌트 일치, 충분한 힌트 수, 3 포함 여부를 검사합니다.</li><li>생명이 모두 사라지면 게임이 끝나고 최종 점수가 명예의 전당에 등록됩니다.</li></ul><div class="game-slitherlink-leaderboard"><h3>🏆 명예의 전당</h3><div id="board-slitherlink"><p>랭킹 로딩 중...</p></div></div></aside></div></div>`;this.renderBoard();this.bindEvents();this.loadLeaderboard();},
-renderBoard(){const board=this.container.querySelector('#grid-slitherlink');if(!board)return;const size=this.puzzle.size,grid=size*2+1,cells=[];const wrap=this.container.querySelector('.game-slitherlink-board-wrap');const maxCell=size===5?42:52;const minCell=size===5?26:30;const available=wrap?Math.max(260,wrap.clientWidth-24):grid*maxCell;const cell=Math.max(minCell,Math.min(maxCell,Math.floor(available/grid)));board.style.setProperty('--cell',`${cell}px`);board.style.gridTemplateColumns=`repeat(${grid}, var(--cell))`;board.style.gridTemplateRows=`repeat(${grid}, var(--cell))`;for(let r=0;r<grid;r++)for(let c=0;c<grid;c++){const dot=r%2===0&&c%2===0,hor=r%2===0&&c%2===1,ver=r%2===1&&c%2===0,cl=r%2===1&&c%2===1;if(dot){cells.push('<div class="sl-cell sl-dot"></div>');continue}if(hor){const id=`h-${r/2}-${Math.floor(c/2)}`,sel=this.selectedEdges.has(id)?' is-selected':'';cells.push(`<button type="button" class="sl-cell sl-edge sl-edge-horizontal${sel}" data-edge-id="${id}"></button>`);continue}if(ver){const id=`v-${Math.floor(r/2)}-${c/2}`,sel=this.selectedEdges.has(id)?' is-selected':'';cells.push(`<button type="button" class="sl-cell sl-edge sl-edge-vertical${sel}" data-edge-id="${id}"></button>`);continue}if(cl){const v=this.puzzle.clues[Math.floor(r/2)][Math.floor(c/2)],label=v==null?'':v;cells.push(`<div class="sl-cell sl-clue${label===''?' sl-clue-empty':''}">${label}</div>`);continue}cells.push('<div class="sl-cell"></div>')}board.innerHTML=cells.join('');},
-bindEvents(){const root=this.container.querySelector('.game-slitherlink');if(!root)return;root.querySelectorAll('[data-edge-id]').forEach(btn=>btn.addEventListener('click',()=>{if(this.solved||this.gameOver)return;const id=btn.getAttribute('data-edge-id');if(this.selectedEdges.has(id))this.selectedEdges.delete(id);else this.selectedEdges.add(id);btn.classList.toggle('is-selected',this.selectedEdges.has(id));this.updateStats();this.setMessage('선택한 선을 기준으로 루프를 완성하세요.','')}));root.querySelectorAll('[data-sl-difficulty]').forEach(b=>b.addEventListener('click',()=>this.setDifficulty(b.getAttribute('data-sl-difficulty'))));root.querySelector('[data-sl-action="check"]')?.addEventListener('click',()=>this.checkAnswer());root.querySelector('[data-sl-action="clear"]')?.addEventListener('click',()=>this.clearEdges());root.querySelector('[data-sl-action="next"]')?.addEventListener('click',()=>this.nextPuzzle());root.querySelector('[data-sl-action="hint"]')?.addEventListener('click',()=>this.showHint());root.querySelector('[data-sl-action="solution"]')?.addEventListener('click',()=>this.showSolution());root.querySelector('[data-sl-action="restart"]')?.addEventListener('click',()=>{this.reset();this.render()});root.querySelector('[data-sl-action="home"]')?.addEventListener('click',()=>window.MathLabUtils?.goHome?window.MathLabUtils.goHome():(window.LegacyBridge&&window.LegacyBridge.backHome?window.LegacyBridge.backHome():location.reload()));},
-clearEdges(){if(this.solved||this.gameOver)return;this.selectedEdges=new Set();this.renderBoard();this.bindEvents();this.updateStats();this.setMessage('선을 모두 지웠습니다. 다시 루프를 만들어 보세요.','')},showHint(){if(!this.hintUnlocked){this.setMessage('힌트는 생명이 1개 차감된 뒤부터 확인할 수 있습니다.','fail');return}this.setMessage(`힌트: ${this.puzzle.title}`,'')},showSolution(){if(!this.hintUnlocked&&!this.gameOver){this.setMessage('정답 보기는 생명이 1개 차감된 뒤부터 사용할 수 있습니다.','fail');return}this.selectedEdges=new Set(this.puzzle.solutionEdges);this.renderBoard();this.bindEvents();this.updateStats();this.setMessage('정답 예시를 표시했습니다. 이 상태에서 정답 확인을 누르면 성공 판정됩니다.','')},updateStats(){const s=this.container.querySelector('[data-sl-score]'),l=this.container.querySelector('[data-sl-lives]'),e=this.container.querySelector('[data-sl-edge-count]');if(s)s.textContent=String(this.score);if(l)l.textContent=String(this.lives);if(e)e.textContent=String(this.selectedEdges.size)},setMessage(text,type){const m=this.container.querySelector('[data-sl-message]');if(!m)return;m.textContent=text;m.classList.remove('success','fail');if(type)m.classList.add(type)},
-checkAnswer(){if(this.gameOver){this.setMessage('게임이 종료되었습니다. 다시 시작을 눌러 새 게임을 시작하세요.','fail');return}if(this.solved){this.setMessage('이미 성공한 퍼즐입니다. 다음 문제를 눌러 계속 진행하세요.','success');return}const c=this.checkClues();if(!c.ok){this.handleFail(c.message);return}const l=this.checkSingleLoop();if(!l.ok){this.handleFail(l.message);return}this.handleSuccess()},checkClues(){const size=this.puzzle.size;for(let r=0;r<size;r++)for(let c=0;c<size;c++){const clue=this.puzzle.clues[r][c];if(clue==null)continue;const n=countCell(size,this.selectedEdges,r,c);if(n!==clue)return{ok:false,message:`힌트 조건이 맞지 않습니다.\n${r+1}행 ${c+1}열 숫자 ${clue} 주변의 선택된 선은 현재 ${n}개입니다.`}}return{ok:true}},checkSingleLoop(){if(this.selectedEdges.size===0)return{ok:false,message:'선이 하나도 선택되지 않았습니다.'};if(!loopOK(Array.from(this.selectedEdges)))return{ok:false,message:'선이 하나의 단일 닫힌 루프가 아닙니다. 열린 경로, 가지친 선, 분리된 루프가 없는지 확인하세요.'};return{ok:true}},handleSuccess(){this.solved=true;const gained=(this.puzzle.size===5?160:100)+this.lives*20+(this.puzzle.generated?30:0);this.score+=gained;this.updateStats();this.setMessage(`성공입니다!\n이번 문제 점수 ${gained}점을 획득했습니다.\n다음 문제를 눌러 계속 진행하세요.`,'success')},handleFail(message){this.lives=Math.max(0,this.lives-1);this.hintUnlocked=true;this.updateStats();if(this.lives<=0){this.endGame(message);return}this.render();this.setMessage(`${message}\n\n생명 1개가 차감되었습니다. 이제 힌트와 정답 보기를 사용할 수 있습니다. 남은 생명: ${this.lives}`,'fail')},endGame(reason){this.gameOver=true;this.solved=true;this.hintUnlocked=true;this.render();this.setMessage(`${reason}\n\n게임 종료입니다.\n최종 점수: ${this.score}점\n명예의 전당에 최종 점수를 등록합니다.`,'fail');this.saveLeaderboard()},saveLeaderboard(){try{if(this.score<=0)return;if(typeof window.submitRanking!=='function'){console.info('[Slitherlink] submitRanking 함수를 찾을 수 없어 점수 등록을 건너뜁니다.');return}const name=prompt('명예의 전당에 등록할 닉네임을 입력하세요.');if(!name||!name.trim()){this.setMessage(`게임 종료입니다.\n최종 점수 ${this.score}점입니다.\n닉네임을 입력하지 않아 명예의 전당 등록은 건너뛰었습니다.`,'fail');return}window.submitRanking('슬리더링크',this.score,true,{value:name,trim:function(){return name.trim()}},'board-slitherlink');if(typeof window.loadGameLeaderboard==='function')window.loadGameLeaderboard('슬리더링크',true,'board-slitherlink')}catch(e){console.error('[Slitherlink] 명예의 전당 저장 중 오류:',e)}},loadLeaderboard(){try{if(typeof window.loadGameLeaderboard==='function'){window.loadGameLeaderboard('슬리더링크',true,'board-slitherlink');return}const b=this.container.querySelector('#board-slitherlink');if(b)b.innerHTML='<p>명예의 전당 함수를 찾을 수 없습니다.</p>'}catch(e){console.error('[Slitherlink] 명예의 전당 로딩 오류:',e)}}};
-window.SlitherlinkGame=SlitherlinkGame;if(!window.MathLabGames||typeof window.MathLabGames.register!=='function'){console.error('[Slitherlink] MathLabGames.register를 찾을 수 없습니다. index.html include 순서를 확인하세요.');return}window.MathLabGames.register({id:'slitherlink',title:'슬리더링크',icon: '🔁',sourceType:'new',mount(c,x){SlitherlinkGame.mount(c,x)},reset(){SlitherlinkGame.reset();SlitherlinkGame.render()},destroy(){SlitherlinkGame.destroy()}});window.launchSlitherlinkGame=function(){if(!window.MathLabGames){alert('MathLabGames를 찾을 수 없습니다. games_slitherlink include 위치를 확인하세요.');return}if(window.LegacyBridge){window.LegacyBridge.hideAllLegacySections();window.LegacyBridge.showNewRoot()}try{window.MathLabGames.mount('slitherlink')}catch(e){console.error('슬리더링크 실행 오류:',e);alert('슬리더링크 실행 중 오류가 발생했습니다.'+'\n\n실제 오류: '+(e&&e.message?e.message:e))}};
+(function () {
+  const SIZE_PRESETS = {
+    6: { label: '6×6 연습', minEdges: 22, minThrees: 3, targetLo: 0.42, targetHi: 0.58, targetClueRatio: 0.44 },
+    8: { label: '8×8 보통', minEdges: 36, minThrees: 4, targetLo: 0.42, targetHi: 0.56, targetClueRatio: 0.46 },
+    10: { label: '10×10 도전', minEdges: 52, minThrees: 6, targetLo: 0.42, targetHi: 0.56, targetClueRatio: 0.50 }
+  };
+
+  function parseEdge(id) {
+    const p = id.split('-');
+    return { type: p[0], r: +p[1], c: +p[2] };
+  }
+
+  function shuffle(arr) {
+    const out = arr.slice();
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = out[i];
+      out[i] = out[j];
+      out[j] = tmp;
+    }
+    return out;
+  }
+
+  function countCell(S, r, c) {
+    return (
+      (S.has('h-' + r + '-' + c) ? 1 : 0) +
+      (S.has('h-' + (r + 1) + '-' + c) ? 1 : 0) +
+      (S.has('v-' + r + '-' + c) ? 1 : 0) +
+      (S.has('v-' + r + '-' + (c + 1)) ? 1 : 0)
+    );
+  }
+
+  function loopOK(edges) {
+    if (!edges || edges.length === 0) return false;
+    const g = new Map();
+    const add = (n) => {
+      if (!g.has(n)) g.set(n, new Set());
+    };
+    const link = (a, b) => {
+      add(a);
+      add(b);
+      g.get(a).add(b);
+      g.get(b).add(a);
+    };
+    for (let i = 0; i < edges.length; i++) {
+      const e = parseEdge(edges[i]);
+      if (e.type === 'h') link(e.r + ',' + e.c, e.r + ',' + (e.c + 1));
+      else if (e.type === 'v') link(e.r + ',' + e.c, (e.r + 1) + ',' + e.c);
+    }
+    if (!g.size) return false;
+    for (const ns of g.values()) {
+      if (ns.size !== 2) return false;
+    }
+    const nodes = Array.from(g.keys());
+    const seen = new Set();
+    const stack = [nodes[0]];
+    while (stack.length) {
+      const n = stack.pop();
+      if (seen.has(n)) continue;
+      seen.add(n);
+      g.get(n).forEach((m) => {
+        if (!seen.has(m)) stack.push(m);
+      });
+    }
+    return seen.size === nodes.length;
+  }
+
+  function clueOK(puzzle) {
+    const S = new Set(puzzle.solutionEdges);
+    for (let r = 0; r < puzzle.size; r++) {
+      for (let c = 0; c < puzzle.size; c++) {
+        const v = puzzle.clues[r][c];
+        if (v == null) continue;
+        if (countCell(S, r, c) !== v) return false;
+      }
+    }
+    return true;
+  }
+
+  function hasCheckerboard(inR, size, r, c) {
+    const get = (rr, cc) => (rr >= 0 && rr < size && cc >= 0 && cc < size ? inR[rr * size + cc] : 0);
+    for (let dr = -1; dr <= 0; dr++) {
+      for (let dc = -1; dc <= 0; dc++) {
+        const rr = r + dr;
+        const cc = c + dc;
+        const a = get(rr, cc);
+        const b = get(rr, cc + 1);
+        const d = get(rr + 1, cc);
+        const e = get(rr + 1, cc + 1);
+        if (a === e && b === d && a !== b) return true;
+      }
+    }
+    return false;
+  }
+
+  function isRegionConnected(inR, size, totalIn) {
+    let start = -1;
+    for (let i = 0; i < size * size; i++) {
+      if (inR[i]) {
+        start = i;
+        break;
+      }
+    }
+    if (start === -1) return false;
+    const seen = new Uint8Array(size * size);
+    const q = new Int16Array(size * size);
+    let head = 0;
+    let tail = 0;
+    q[tail++] = start;
+    seen[start] = 1;
+    while (head < tail) {
+      const idx = q[head++];
+      const r = (idx / size) | 0;
+      const c = idx % size;
+      if (r > 0 && inR[idx - size] && !seen[idx - size]) { seen[idx - size] = 1; q[tail++] = idx - size; }
+      if (r < size - 1 && inR[idx + size] && !seen[idx + size]) { seen[idx + size] = 1; q[tail++] = idx + size; }
+      if (c > 0 && inR[idx - 1] && !seen[idx - 1]) { seen[idx - 1] = 1; q[tail++] = idx - 1; }
+      if (c < size - 1 && inR[idx + 1] && !seen[idx + 1]) { seen[idx + 1] = 1; q[tail++] = idx + 1; }
+    }
+    return tail === totalIn;
+  }
+
+  function isOutsideConnected(inR, size, totalIn) {
+    const P = size + 2;
+    const totalOut = P * P - totalIn;
+    const seen = new Uint8Array(P * P);
+    const q = new Int16Array(P * P);
+    let head = 0;
+    let tail = 0;
+    q[tail++] = 0;
+    seen[0] = 1;
+    while (head < tail) {
+      const idx = q[head++];
+      const r = (idx / P) | 0;
+      const c = idx % P;
+      const nbs = [];
+      if (r > 0) nbs.push(idx - P);
+      if (r < P - 1) nbs.push(idx + P);
+      if (c > 0) nbs.push(idx - 1);
+      if (c < P - 1) nbs.push(idx + 1);
+      for (let i = 0; i < nbs.length; i++) {
+        const ni = nbs[i];
+        if (seen[ni]) continue;
+        const nr = (ni / P) | 0;
+        const nc = ni % P;
+        if (nr >= 1 && nr <= size && nc >= 1 && nc <= size && inR[(nr - 1) * size + (nc - 1)]) {
+          continue;
+        }
+        seen[ni] = 1;
+        q[tail++] = ni;
+      }
+    }
+    return tail === totalOut;
+  }
+
+  function extractEdgesFromRegion(inR, size) {
+    const get = (r, c) => (r >= 0 && r < size && c >= 0 && c < size ? inR[r * size + c] : 0);
+    const edges = [];
+    for (let r = 0; r <= size; r++) {
+      for (let c = 0; c < size; c++) {
+        if (get(r - 1, c) !== get(r, c)) edges.push('h-' + r + '-' + c);
+      }
+    }
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c <= size; c++) {
+        if (get(r, c - 1) !== get(r, c)) edges.push('v-' + r + '-' + c);
+      }
+    }
+    return edges;
+  }
+
+  function buildFullClues(size, edges) {
+    const S = new Set(edges);
+    const grid = [];
+    for (let r = 0; r < size; r++) {
+      const row = [];
+      for (let c = 0; c < size; c++) row.push(countCell(S, r, c));
+      grid.push(row);
+    }
+    return grid;
+  }
+
+  function measureSpan(edges) {
+    let minR = 999, maxR = -1, minC = 999, maxC = -1;
+    for (let i = 0; i < edges.length; i++) {
+      const e = parseEdge(edges[i]);
+      minR = Math.min(minR, e.r);
+      maxR = Math.max(maxR, e.type === 'v' ? e.r + 1 : e.r);
+      minC = Math.min(minC, e.c);
+      maxC = Math.max(maxC, e.type === 'h' ? e.c + 1 : e.c);
+    }
+    return { rSpan: maxR - minR, cSpan: maxC - minC };
+  }
+
+  // Step A: 구멍·체커보드 없는 단일 연결 영역을 먼저 만들어 100% 유효한 닫힌 루프 생성
+  function generateRandomLoop(size) {
+    const preset = SIZE_PRESETS[size] || SIZE_PRESETS[10];
+    const totalCells = size * size;
+    for (let attempt = 0; attempt < 40; attempt++) {
+      const inR = new Uint8Array(totalCells);
+      const r0 = Math.floor(Math.random() * size);
+      const c0 = Math.floor(Math.random() * size);
+      inR[r0 * size + c0] = 1;
+      let count = 1;
+      const targetArea = Math.floor(
+        totalCells * (preset.targetLo + Math.random() * (preset.targetHi - preset.targetLo))
+      );
+
+      for (let step = 0; step < totalCells * 4 && count < targetArea; step++) {
+        const deg1 = [];
+        const deg2 = [];
+        const deg3 = [];
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            const idx = r * size + c;
+            if (inR[idx]) continue;
+            let adj = 0;
+            if (r > 0 && inR[idx - size]) adj++;
+            if (r < size - 1 && inR[idx + size]) adj++;
+            if (c > 0 && inR[idx - 1]) adj++;
+            if (c < size - 1 && inR[idx + 1]) adj++;
+            if (adj === 0) continue;
+            if (adj === 1) deg1.push(idx);
+            else if (adj === 2) deg2.push(idx);
+            else deg3.push(idx);
+          }
+        }
+        const roll = Math.random();
+        let pool = [];
+        if (roll < 0.76 && deg1.length) pool = deg1;
+        else if (deg2.length) pool = deg2;
+        else if (deg1.length) pool = deg1;
+        else pool = deg3;
+        if (!pool.length) break;
+
+        let added = false;
+        const shuffled = shuffle(pool);
+        for (let i = 0; i < Math.min(shuffled.length, 6); i++) {
+          const idx = shuffled[i];
+          const r = (idx / size) | 0;
+          const c = idx % size;
+          inR[idx] = 1;
+          if (!hasCheckerboard(inR, size, r, c) && isOutsideConnected(inR, size, count + 1)) {
+            count++;
+            added = true;
+            break;
+          }
+          inR[idx] = 0;
+        }
+        if (!added && deg1.length + deg2.length + deg3.length === 0) break;
+      }
+
+      // 경계 섭동으로 둘레(굴곡) 보강
+      for (let p = 0; p < size * 4; p++) {
+        const idx = Math.floor(Math.random() * totalCells);
+        const r = (idx / size) | 0;
+        const c = idx % size;
+        const was = inR[idx];
+        if (was && count <= Math.floor(totalCells * 0.34)) continue;
+        if (!was && count >= Math.floor(totalCells * 0.62)) continue;
+        inR[idx] = was ? 0 : 1;
+        const nextCount = count + (was ? -1 : 1);
+        if (
+          !hasCheckerboard(inR, size, r, c) &&
+          isRegionConnected(inR, size, nextCount) &&
+          isOutsideConnected(inR, size, nextCount)
+        ) {
+          count = nextCount;
+        } else {
+          inR[idx] = was;
+        }
+      }
+
+      const edges = extractEdgesFromRegion(inR, size);
+      const span = measureSpan(edges);
+      const fullClues = buildFullClues(size, edges);
+      let threes = 0;
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) if (fullClues[r][c] === 3) threes++;
+      }
+      if (
+        edges.length >= preset.minEdges &&
+        span.rSpan >= size - 1 &&
+        span.cSpan >= size - 1 &&
+        threes >= preset.minThrees &&
+        loopOK(edges)
+      ) {
+        return { edges, fullClues };
+      }
+    }
+
+    // 안전 폴백: 단순 뱀 모양 단일 루프 (항상 loopOK & clueOK 보장)
+    const inR = new Uint8Array(totalCells);
+    let count = 0;
+    for (let r = 0; r < size; r++) {
+      if (r % 2 === 0) {
+        for (let c = 0; c < size - 1; c++) { inR[r * size + c] = 1; count++; }
+      } else {
+        const col = r % 4 === 1 ? size - 2 : 0;
+        inR[r * size + col] = 1;
+        count++;
+      }
+    }
+    const edges = extractEdgesFromRegion(inR, size);
+    return { edges, fullClues: buildFullClues(size, edges) };
+  }
+
+  // Step B: 결정적 슬리더링크 논리 전파 솔버 (10×10에서도 고속 동작)
+  function createSolverModel(size) {
+    const H = (size + 1) * size;
+    const V = size * (size + 1);
+    const E = H + V;
+    const VCOUNT = (size + 1) * (size + 1);
+    const hIdx = (r, c) => r * size + c;
+    const vIdx = (r, c) => H + r * (size + 1) + c;
+    const vId = (vr, vc) => vr * (size + 1) + vc;
+
+    const edgeU = new Int16Array(E);
+    const edgeV = new Int16Array(E);
+    const vertexEdges = Array.from({ length: VCOUNT }, () => []);
+    const cellEdges = Array.from({ length: size * size }, () => []);
+
+    for (let r = 0; r <= size; r++) {
+      for (let c = 0; c < size; c++) {
+        const ei = hIdx(r, c);
+        const u = vId(r, c);
+        const v = vId(r, c + 1);
+        edgeU[ei] = u;
+        edgeV[ei] = v;
+        vertexEdges[u].push(ei);
+        vertexEdges[v].push(ei);
+      }
+    }
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c <= size; c++) {
+        const ei = vIdx(r, c);
+        const u = vId(r, c);
+        const v = vId(r + 1, c);
+        edgeU[ei] = u;
+        edgeV[ei] = v;
+        vertexEdges[u].push(ei);
+        vertexEdges[v].push(ei);
+      }
+    }
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        cellEdges[r * size + c] = [hIdx(r, c), hIdx(r + 1, c), vIdx(r, c), vIdx(r, c + 1)];
+      }
+    }
+
+    const edgeIndexById = new Map();
+    for (let r = 0; r <= size; r++) {
+      for (let c = 0; c < size; c++) edgeIndexById.set('h-' + r + '-' + c, hIdx(r, c));
+    }
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c <= size; c++) edgeIndexById.set('v-' + r + '-' + c, vIdx(r, c));
+    }
+
+    return { size, H, V, E, VCOUNT, hIdx, vIdx, vId, edgeU, edgeV, vertexEdges, cellEdges, edgeIndexById };
+  }
+
+  function solveLogically(model, cluesGrid, expectedMask) {
+    const { size, E, VCOUNT, hIdx, vIdx, vId, edgeU, edgeV, vertexEdges, cellEdges } = model;
+    const state = new Uint8Array(E); // 0=unk, 1=on, 2=off
+    let changed = true;
+
+    const setEdge = (ei, val) => {
+      if (state[ei] === val) return true;
+      if (state[ei] !== 0) return false;
+      state[ei] = val;
+      changed = true;
+      return true;
+    };
+
+    // 기본 패턴 선적용 (인접 3-3, 대각 3-3)
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        if (cluesGrid[r][c] !== 3) continue;
+        // 가로 인접 3-3
+        if (c + 1 < size && cluesGrid[r][c + 1] === 3) {
+          if (!setEdge(vIdx(r, c), 1) || !setEdge(vIdx(r, c + 1), 1) || !setEdge(vIdx(r, c + 2), 1)) return { ok: false, solved: false };
+          if (r > 0 && !setEdge(vIdx(r - 1, c + 1), 2)) return { ok: false, solved: false };
+          if (r + 1 < size && !setEdge(vIdx(r + 1, c + 1), 2)) return { ok: false, solved: false };
+        }
+        // 세로 인접 3-3
+        if (r + 1 < size && cluesGrid[r + 1][c] === 3) {
+          if (!setEdge(hIdx(r, c), 1) || !setEdge(hIdx(r + 1, c), 1) || !setEdge(hIdx(r + 2, c), 1)) return { ok: false, solved: false };
+          if (c > 0 && !setEdge(hIdx(r + 1, c - 1), 2)) return { ok: false, solved: false };
+          if (c + 1 < size && !setEdge(hIdx(r + 1, c + 1), 2)) return { ok: false, solved: false };
+        }
+        // 우하향 대각 3-3
+        if (r + 1 < size && c + 1 < size && cluesGrid[r + 1][c + 1] === 3) {
+          if (
+            !setEdge(hIdx(r, c), 1) || !setEdge(vIdx(r, c), 1) ||
+            !setEdge(hIdx(r + 2, c + 1), 1) || !setEdge(vIdx(r + 1, c + 2), 1)
+          ) return { ok: false, solved: false };
+        }
+        // 좌하향 대각 3-3
+        if (r + 1 < size && c - 1 >= 0 && cluesGrid[r + 1][c - 1] === 3) {
+          if (
+            !setEdge(hIdx(r, c), 1) || !setEdge(vIdx(r, c + 1), 1) ||
+            !setEdge(hIdx(r + 2, c - 1), 1) || !setEdge(vIdx(r + 1, c - 1), 1)
+          ) return { ok: false, solved: false };
+        }
+      }
+    }
+
+    const totalClueCells = [];
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        if (cluesGrid[r][c] != null) totalClueCells.push([r, c, cluesGrid[r][c]]);
+      }
+    }
+
+    // 고정점 반복
+    let iter = 0;
+    while (changed && iter < 120) {
+      changed = false;
+      iter++;
+
+      // 1. 셀 숫자 규칙
+      for (let i = 0; i < totalClueCells.length; i++) {
+        const [r, c, k] = totalClueCells[i];
+        const ce = cellEdges[r * size + c];
+        let on = 0, unk = 0;
+        for (let j = 0; j < 4; j++) {
+          const st = state[ce[j]];
+          if (st === 1) on++;
+          else if (st === 0) unk++;
+        }
+        if (on > k || on + unk < k) return { ok: false, solved: false };
+        if (unk > 0) {
+          if (on === k) {
+            for (let j = 0; j < 4; j++) if (state[ce[j]] === 0) setEdge(ce[j], 2);
+          } else if (on + unk === k) {
+            for (let j = 0; j < 4; j++) if (state[ce[j]] === 0) setEdge(ce[j], 1);
+          }
+        }
+      }
+
+      // 2. 꼭짓점 차수 규칙 (0 또는 2)
+      for (let vi = 0; vi < VCOUNT; vi++) {
+        const ve = vertexEdges[vi];
+        let on = 0, unk = 0, lastUnk = -1;
+        for (let j = 0; j < ve.length; j++) {
+          const ei = ve[j];
+          const st = state[ei];
+          if (st === 1) on++;
+          else if (st === 0) { unk++; lastUnk = ei; }
+        }
+        if (on > 2 || (on === 1 && unk === 0)) return { ok: false, solved: false };
+        if (on === 2 && unk > 0) {
+          for (let j = 0; j < ve.length; j++) if (state[ve[j]] === 0) setEdge(ve[j], 2);
+        } else if (on === 1 && unk === 1) {
+          setEdge(lastUnk, 1);
+        } else if (on === 0 && unk === 1) {
+          setEdge(lastUnk, 2);
+        }
+      }
+
+      // 3. 확장 패턴: '3'의 꼭짓점으로 외부 선이 들어오면 반대편 두 변은 ON
+      //    '1'의 꼭짓점 외부 선 2개가 모두 OFF면 '1'의 인접 두 변도 OFF
+      for (let i = 0; i < totalClueCells.length; i++) {
+        const [r, c, k] = totalClueCells[i];
+        if (k !== 3 && k !== 1) continue;
+        const corners = [
+          { vr: r, vc: c, c1: hIdx(r, c), c2: vIdx(r, c), opp1: hIdx(r + 1, c), opp2: vIdx(r, c + 1) },
+          { vr: r, vc: c + 1, c1: hIdx(r, c), c2: vIdx(r, c + 1), opp1: hIdx(r + 1, c), opp2: vIdx(r, c) },
+          { vr: r + 1, vc: c, c1: hIdx(r + 1, c), c2: vIdx(r, c), opp1: hIdx(r, c), opp2: vIdx(r, c + 1) },
+          { vr: r + 1, vc: c + 1, c1: hIdx(r + 1, c), c2: vIdx(r, c + 1), opp1: hIdx(r, c), opp2: vIdx(r, c) }
+        ];
+        for (let ci = 0; ci < 4; ci++) {
+          const info = corners[ci];
+          const ve = vertexEdges[vId(info.vr, info.vc)];
+          let extOn = 0, extOff = 0, extTot = 0;
+          for (let j = 0; j < ve.length; j++) {
+            const ei = ve[j];
+            if (ei === info.c1 || ei === info.c2) continue;
+            extTot++;
+            if (state[ei] === 1) extOn++;
+            else if (state[ei] === 2) extOff++;
+          }
+          if (k === 3 && extOn === 1) {
+            if (!setEdge(info.opp1, 1) || !setEdge(info.opp2, 1)) return { ok: false, solved: false };
+          } else if (k === 1 && extOff === extTot) {
+            if (!setEdge(info.c1, 2) || !setEdge(info.c2, 2)) return { ok: false, solved: false };
+          } else if (k === 3 && extOff === extTot) {
+            if (!setEdge(info.c1, 1) || !setEdge(info.c2, 1)) return { ok: false, solved: false };
+          }
+        }
+      }
+
+      // 4. 조기 닫힌 부분 루프 차단
+      if (!changed) {
+        const parent = new Int16Array(VCOUNT);
+        const deg = new Uint8Array(VCOUNT);
+        for (let v = 0; v < VCOUNT; v++) parent[v] = v;
+        const find = (x) => {
+          while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; }
+          return x;
+        };
+        let onCount = 0;
+        let hasUnsatClue = false;
+        for (let i = 0; i < totalClueCells.length; i++) {
+          const [r, c, k] = totalClueCells[i];
+          const ce = cellEdges[r * size + c];
+          let on = 0;
+          for (let j = 0; j < 4; j++) if (state[ce[j]] === 1) on++;
+          if (on !== k) { hasUnsatClue = true; break; }
+        }
+        for (let ei = 0; ei < E; ei++) {
+          if (state[ei] !== 1) continue;
+          onCount++;
+          const u = edgeU[ei], v = edgeV[ei];
+          deg[u]++; deg[v]++;
+          const ru = find(u), rv = find(v);
+          if (ru !== rv) parent[ru] = rv;
+        }
+        // 아직 미충족 힌트가 있거나 다른 ON 선이 존재할 때, 닫힌 고리를 만드는 미정 변 제거
+        if (onCount >= 3) {
+          for (let ei = 0; ei < E; ei++) {
+            if (state[ei] !== 0) continue;
+            const u = edgeU[ei], v = edgeV[ei];
+            if (deg[u] === 1 && deg[v] === 1 && find(u) === find(v)) {
+              // 이 변을 잇으면 닫히는 고리가 됨 -> 전체 ON 선 수보다 적거나 미충족 힌트가 있으면 OFF
+              let rootCount = 0;
+              const ru = find(u);
+              for (let vj = 0; vj < VCOUNT; vj++) {
+                if (deg[vj] > 0 && find(vj) === ru) rootCount++;
+              }
+              if (rootCount < onCount + 1 || hasUnsatClue) {
+                setEdge(ei, 2);
+              }
+            }
+          }
+        }
+      }
+    }
+
+    let unkLeft = 0;
+    for (let ei = 0; ei < E; ei++) {
+      if (state[ei] === 0) unkLeft++;
+      else if (expectedMask && state[ei] !== expectedMask[ei]) return { ok: false, solved: false };
+    }
+    return { ok: true, solved: unkLeft === 0 };
+  }
+
+  function generatePuzzle(size) {
+    const startTs = Date.now();
+    const preset = SIZE_PRESETS[size] || SIZE_PRESETS[10];
+    const model = createSolverModel(size);
+
+    let chosen = null;
+    // Step 1: 전체 힌트 상태에서 논리 솔버가 100% 유일하게 복원하는 루프 우선 선택
+    for (let attempt = 0; attempt < 28 && Date.now() - startTs < 120; attempt++) {
+      const candidate = generateRandomLoop(size);
+      const solSet = new Set(candidate.edges);
+      const expectedMask = new Uint8Array(model.E);
+      for (let ei = 0; ei < model.E; ei++) expectedMask[ei] = 2;
+      solSet.forEach((id) => {
+        const idx = model.edgeIndexById.get(id);
+        if (idx !== undefined) expectedMask[idx] = 1;
+      });
+      const res = solveLogically(model, candidate.fullClues, expectedMask);
+      if (res.ok && res.solved) {
+        chosen = { edges: candidate.edges, fullClues: candidate.fullClues, expectedMask, logicallyVerified: true };
+        break;
+      }
+      if (!chosen) {
+        chosen = { edges: candidate.edges, fullClues: candidate.fullClues, expectedMask, logicallyVerified: false };
+      }
+    }
+
+    if (!chosen) {
+      const fallback = generateRandomLoop(size);
+      const solSet = new Set(fallback.edges);
+      const expectedMask = new Uint8Array(model.E);
+      for (let ei = 0; ei < model.E; ei++) expectedMask[ei] = 2;
+      solSet.forEach((id) => {
+        const idx = model.edgeIndexById.get(id);
+        if (idx !== undefined) expectedMask[idx] = 1;
+      });
+      chosen = { edges: fallback.edges, fullClues: fallback.fullClues, expectedMask, logicallyVerified: false };
+    }
+
+    const clues = chosen.fullClues.map((row) => row.slice());
+    let totalClues = size * size;
+    const minClues = Math.max(Math.floor(size * size * preset.targetClueRatio), size * 2);
+
+    // Step 2: 0 힌트 우선 제거 후 무작위 좌표 제거 (유일성/논리 풀이 가능성 유지)
+    if (chosen.logicallyVerified) {
+      const zeros = [];
+      const nonZeros = [];
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (clues[r][c] === 0) zeros.push([r, c]);
+          else nonZeros.push([r, c]);
+        }
+      }
+      const order = shuffle(zeros).concat(shuffle(nonZeros));
+      const deadline = startTs + 170;
+      for (let i = 0; i < order.length; i++) {
+        if (Date.now() > deadline || totalClues <= minClues) break;
+        const [r, c] = order[i];
+        const prev = clues[r][c];
+        clues[r][c] = null;
+        const check = solveLogically(model, clues, chosen.expectedMask);
+        if (check.ok && check.solved) {
+          totalClues--;
+        } else {
+          clues[r][c] = prev;
+        }
+      }
+    }
+
+    return {
+      id: 'sl-' + size + 'x' + size + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
+      size,
+      clues,
+      solutionEdges: chosen.edges,
+      solutionSet: new Set(chosen.edges),
+      totalClues,
+      logicallyVerified: chosen.logicallyVerified
+    };
+  }
+
+  function formatTimer(ms) {
+    const safe = Math.max(0, ms);
+    const totalTenths = Math.floor(safe / 100);
+    const tenths = totalTenths % 10;
+    const totalSec = Math.floor(totalTenths / 10);
+    const sec = totalSec % 60;
+    const min = Math.floor(totalSec / 60);
+    return String(min).padStart(2, '0') + ':' + String(sec).padStart(2, '0') + '.' + tenths;
+  }
+
+  function formatRecordText(sec) {
+    const s = Math.max(0.1, Number(sec) || 0.1);
+    if (s < 60) return s.toFixed(1) + '초';
+    const min = Math.floor(s / 60);
+    const rem = (s - min * 60).toFixed(1).padStart(4, '0');
+    return min + '분 ' + rem + '초';
+  }
+
+  const SlitherlinkGame = {
+    container: null,
+    size: 10,
+    puzzle: null,
+    selectedEdges: new Set(),
+    excludedEdges: new Set(),
+    undoStack: [],
+    inputMode: 'line',
+    startTime: 0,
+    penaltyMs: 0,
+    hintCount: 0,
+    elapsedFinalSec: 0,
+    timerId: null,
+    solved: false,
+    usedSolution: false,
+    lastHintEdge: null,
+    hintClearTimer: null,
+    resizeHandler: null,
+
+    getRankOptions() {
+      const appId = 'slitherlink_' + this.size + 'x' + this.size;
+      return {
+        appId,
+        mode: 'time',
+        sortOrder: 'asc',
+        title: '🏆 슬리더링크 (' + this.size + '×' + this.size + ') · 최단 완주 명예의 전당'
+      };
+    },
+
+    syncRunnerScore(sec) {
+      if (typeof window.setRunnerScore === 'function') {
+        window.setRunnerScore(sec || 0, this.getRankOptions());
+      }
+    },
+
+    mount(container) {
+      const view = document.getElementById('mathlab-view');
+      this.container = (container && container.innerHTML !== undefined ? container : null) || view;
+      if (!this.container) return;
+      this.attachResize();
+      this.reset();
+    },
+
+    attachResize() {
+      if (this.resizeHandler) window.removeEventListener('resize', this.resizeHandler);
+      let rzTimer = null;
+      this.resizeHandler = () => {
+        clearTimeout(rzTimer);
+        rzTimer = setTimeout(() => this.applyBoardSizing(), 100);
+      };
+      window.addEventListener('resize', this.resizeHandler);
+    },
+
+    stopTimer() {
+      if (this.timerId) {
+        clearInterval(this.timerId);
+        this.timerId = null;
+      }
+    },
+
+    startTimer() {
+      this.stopTimer();
+      this.startTime = Date.now();
+      this.timerId = setInterval(() => this.updateTimerUI(), 100);
+    },
+
+    getCurrentElapsedMs() {
+      if (this.solved) return Math.round(this.elapsedFinalSec * 1000);
+      if (!this.startTime) return this.penaltyMs;
+      return Math.max(0, Date.now() - this.startTime + this.penaltyMs);
+    },
+
+    updateTimerUI() {
+      if (!this.container) return;
+      const el = this.container.querySelector('[data-sl-timer]');
+      if (el) el.textContent = formatTimer(this.getCurrentElapsedMs());
+    },
+
+    reset() {
+      this.stopTimer();
+      clearTimeout(this.hintClearTimer);
+      this.selectedEdges = new Set();
+      this.excludedEdges = new Set();
+      this.undoStack = [];
+      this.inputMode = 'line';
+      this.penaltyMs = 0;
+      this.hintCount = 0;
+      this.elapsedFinalSec = 0;
+      this.solved = false;
+      this.usedSolution = false;
+      this.lastHintEdge = null;
+      this.puzzle = generatePuzzle(this.size);
+      this.syncRunnerScore(0);
+      this.render();
+      this.startTimer();
+    },
+
+    setSize(newSize) {
+      if (!SIZE_PRESETS[newSize] || this.size === newSize) return;
+      this.size = newSize;
+      this.reset();
+    },
+
+    destroy() {
+      this.stopTimer();
+      clearTimeout(this.hintClearTimer);
+      if (this.resizeHandler) {
+        window.removeEventListener('resize', this.resizeHandler);
+        this.resizeHandler = null;
+      }
+      this.container = null;
+    },
+
+    applyBoardSizing() {
+      if (!this.container || !this.puzzle) return;
+      const board = this.container.querySelector('#grid-slitherlink');
+      const wrap = this.container.querySelector('.game-slitherlink-board-wrap');
+      if (!board || !wrap) return;
+      const size = this.puzzle.size;
+      const isNarrow = window.innerWidth <= 900;
+      const availW = Math.max(240, wrap.clientWidth - (isNarrow ? 20 : 28));
+      const topRect = wrap.getBoundingClientRect();
+      const availH = isNarrow
+        ? Math.min(window.innerHeight * 0.72, 520)
+        : Math.max(300, window.innerHeight - Math.max(0, topRect.top) - 24);
+      const maxSpan = Math.min(availW, availH);
+      const maxCell = size === 6 ? 62 : size === 8 ? 50 : 44;
+      const minCell = size === 6 ? 34 : size === 8 ? 27 : 22;
+      const dot = size === 10
+        ? (isNarrow ? 8 : Math.max(9, Math.min(12, Math.floor(maxSpan / 44))))
+        : (isNarrow ? 9 : Math.max(10, Math.min(13, Math.floor(maxSpan / 36))));
+      const cell = Math.max(minCell, Math.min(maxCell, Math.floor((maxSpan - dot * (size + 1)) / size)));
+
+      board.style.setProperty('--dot', dot + 'px');
+      board.style.setProperty('--cell', cell + 'px');
+      const tracks = [];
+      for (let i = 0; i < size; i++) {
+        tracks.push('var(--dot)', 'var(--cell)');
+      }
+      tracks.push('var(--dot)');
+      const template = tracks.join(' ');
+      board.style.gridTemplateColumns = template;
+      board.style.gridTemplateRows = template;
+    },
+
+    render() {
+      if (!this.container || !this.puzzle) return;
+      const size = this.puzzle.size;
+      const preset = SIZE_PRESETS[size];
+      const badge = size + '×' + size + ' · ' + (this.puzzle.logicallyVerified ? '논리 검증 완료' : '단일 루프 보장');
+      const lineBtnCls = this.inputMode === 'line' ? 'primary' : '';
+      const crossBtnCls = this.inputMode === 'cross' ? 'active-cross' : '';
+
+      this.container.innerHTML = [
+        '<div class="game-slitherlink">',
+        '  <div class="game-slitherlink-header">',
+        '    <div>',
+        '      <h2 class="game-slitherlink-title">🔁 슬리더링크</h2>',
+        '      <p class="game-slitherlink-subtitle">' + preset.label + ' — 미리 완성된 단일 고리에서 유도된 퍼즐을 가장 빠르게 완성해 보세요.</p>',
+        '    </div>',
+        '    <div class="game-slitherlink-badge">' + badge + '</div>',
+        '  </div>',
+        '  <div class="game-slitherlink-panel">',
+        '    <div class="game-slitherlink-board-wrap">',
+        '      <div id="grid-slitherlink" aria-label="슬리더링크 퍼즐 보드"></div>',
+        '    </div>',
+        '    <aside class="game-slitherlink-side">',
+        '      <div class="game-slitherlink-stats">',
+        '        <div class="game-slitherlink-stat">',
+        '          <div class="game-slitherlink-stat-label">경과 시간</div>',
+        '          <div class="game-slitherlink-stat-value is-time" data-sl-timer>' + formatTimer(this.getCurrentElapsedMs()) + '</div>',
+        '        </div>',
+        '        <div class="game-slitherlink-stat">',
+        '          <div class="game-slitherlink-stat-label">충족 숫자</div>',
+        '          <div class="game-slitherlink-stat-value" data-sl-clues>0 / ' + this.puzzle.totalClues + '</div>',
+        '        </div>',
+        '        <div class="game-slitherlink-stat">',
+        '          <div class="game-slitherlink-stat-label">선택한 선</div>',
+        '          <div class="game-slitherlink-stat-value" data-sl-edge-count>0</div>',
+        '        </div>',
+        '      </div>',
+        '      <div>',
+        '        <div class="sl-section-label">보드 크기 선택 (크기별 최단 시간 순위)</div>',
+        '        <div class="sl-size-group">',
+        '          <button type="button" class="game-slitherlink-btn ' + (size === 6 ? 'primary' : '') + '" data-sl-size="6">6×6 연습</button>',
+        '          <button type="button" class="game-slitherlink-btn ' + (size === 8 ? 'primary' : '') + '" data-sl-size="8">8×8 보통</button>',
+        '          <button type="button" class="game-slitherlink-btn ' + (size === 10 ? 'primary' : '') + '" data-sl-size="10">10×10 도전</button>',
+        '        </div>',
+        '      </div>',
+        '      <div>',
+        '        <div class="sl-section-label">터치 · 클릭 도구 (PC 우클릭은 즉시 ×)</div>',
+        '        <div class="sl-mode-group">',
+        '          <button type="button" class="game-slitherlink-btn ' + lineBtnCls + '" data-sl-mode="line">✏️ 선 그리기</button>',
+        '          <button type="button" class="game-slitherlink-btn ' + crossBtnCls + '" data-sl-mode="cross">✕ 표시 모드</button>',
+        '        </div>',
+        '      </div>',
+        '      <div class="sl-controls-group">',
+        '        <button type="button" class="game-slitherlink-btn" data-sl-action="undo">↩ 되돌리기</button>',
+        '        <button type="button" class="game-slitherlink-btn warn" data-sl-action="hint">💡 힌트 (+15초)</button>',
+        '        <button type="button" class="game-slitherlink-btn primary" data-sl-action="check">✓ 정답 확인</button>',
+        '        <button type="button" class="game-slitherlink-btn" data-sl-action="clear">선 지우기</button>',
+        '        <button type="button" class="game-slitherlink-btn" data-sl-action="new">새 퍼즐</button>',
+        '        <button type="button" class="game-slitherlink-btn danger" data-sl-action="solution">정답 보기</button>',
+        '      </div>',
+        '      <div class="game-slitherlink-message" data-sl-message>숫자 주변의 변을 클릭해 끊기지 않는 하나의 닫힌 고리를 완성하세요. 완성 즉시 최단 시간이 명예의 전당에 등록됩니다.</div>',
+        '      <ul class="game-slitherlink-rules">',
+        '        <li>모든 퍼즐은 <strong>단일 루프를 먼저 그린 뒤</strong> 숫자를 계산해 항상 정답이 존재합니다.</li>',
+        '        <li>모든 숫자 조건과 단일 고리를 만족하면 자동으로 완주 판정되며 기록이 열립니다.</li>',
+        '        <li><strong>정답 보기</strong>를 사용하면 해당 판은 명예의 전당 등록에서 제외됩니다.</li>',
+        '      </ul>',
+        '    </aside>',
+        '  </div>',
+        '</div>'
+      ].join('');
+
+      this.renderBoard();
+      this.applyBoardSizing();
+      this.updateAllClueVisuals();
+      this.updateStats();
+      this.bindEvents();
+    },
+
+    renderBoard() {
+      const board = this.container.querySelector('#grid-slitherlink');
+      if (!board) return;
+      const size = this.puzzle.size;
+      const grid = size * 2 + 1;
+      const cells = [];
+
+      for (let r = 0; r < grid; r++) {
+        for (let c = 0; c < grid; c++) {
+          const isDot = r % 2 === 0 && c % 2 === 0;
+          const isHor = r % 2 === 0 && c % 2 === 1;
+          const isVer = r % 2 === 1 && c % 2 === 0;
+          if (isDot) {
+            cells.push('<div class="sl-cell sl-dot"></div>');
+          } else if (isHor) {
+            const id = 'h-' + (r / 2) + '-' + Math.floor(c / 2);
+            const cls =
+              (this.selectedEdges.has(id) ? ' is-selected' : '') +
+              (this.excludedEdges.has(id) ? ' is-excluded' : '') +
+              (this.lastHintEdge === id ? ' is-hint' : '');
+            cells.push('<button type="button" class="sl-cell sl-edge sl-edge-horizontal' + cls + '" data-edge-id="' + id + '" aria-label="가로선 ' + id + '"></button>');
+          } else if (isVer) {
+            const id = 'v-' + Math.floor(r / 2) + '-' + (c / 2);
+            const cls =
+              (this.selectedEdges.has(id) ? ' is-selected' : '') +
+              (this.excludedEdges.has(id) ? ' is-excluded' : '') +
+              (this.lastHintEdge === id ? ' is-hint' : '');
+            cells.push('<button type="button" class="sl-cell sl-edge sl-edge-vertical' + cls + '" data-edge-id="' + id + '" aria-label="세로선 ' + id + '"></button>');
+          } else {
+            const cr = Math.floor(r / 2);
+            const cc = Math.floor(c / 2);
+            const v = this.puzzle.clues[cr][cc];
+            const label = v == null ? '' : String(v);
+            cells.push('<div class="sl-cell sl-clue' + (label === '' ? ' sl-clue-empty' : '') + '" data-clue-cell="' + cr + '-' + cc + '">' + label + '</div>');
+          }
+        }
+      }
+      board.innerHTML = cells.join('');
+    },
+
+    getEdgeState(id) {
+      if (this.selectedEdges.has(id)) return 'on';
+      if (this.excludedEdges.has(id)) return 'off';
+      return 'none';
+    },
+
+    setEdgeState(id, nextState, recordUndo) {
+      const prev = this.getEdgeState(id);
+      if (prev === nextState) return;
+      if (recordUndo) this.undoStack.push({ id, prev });
+      this.selectedEdges.delete(id);
+      this.excludedEdges.delete(id);
+      if (nextState === 'on') this.selectedEdges.add(id);
+      else if (nextState === 'off') this.excludedEdges.add(id);
+
+      const btn = this.container.querySelector('[data-edge-id="' + id + '"]');
+      if (btn) {
+        btn.classList.toggle('is-selected', nextState === 'on');
+        btn.classList.toggle('is-excluded', nextState === 'off');
+      }
+      this.updateAllClueVisuals();
+      this.updateStats();
+    },
+
+    updateAllClueVisuals() {
+      if (!this.container || !this.puzzle) return { satisfied: 0, total: this.puzzle.totalClues };
+      const size = this.puzzle.size;
+      let satisfied = 0;
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const clue = this.puzzle.clues[r][c];
+          if (clue == null) continue;
+          const cnt = countCell(this.selectedEdges, r, c);
+          if (cnt === clue) satisfied++;
+          const el = this.container.querySelector('[data-clue-cell="' + r + '-' + c + '"]');
+          if (el) {
+            el.classList.toggle('is-satisfied', cnt === clue);
+            el.classList.toggle('is-overflow', cnt > clue);
+          }
+        }
+      }
+      const statEl = this.container.querySelector('[data-sl-clues]');
+      if (statEl) statEl.textContent = satisfied + ' / ' + this.puzzle.totalClues;
+      return { satisfied, total: this.puzzle.totalClues };
+    },
+
+    updateStats() {
+      if (!this.container) return;
+      const eEl = this.container.querySelector('[data-sl-edge-count]');
+      if (eEl) eEl.textContent = String(this.selectedEdges.size);
+      const undoBtn = this.container.querySelector('[data-sl-action="undo"]');
+      if (undoBtn) undoBtn.disabled = this.solved || this.undoStack.length === 0;
+      const hintBtn = this.container.querySelector('[data-sl-action="hint"]');
+      if (hintBtn) hintBtn.disabled = this.solved;
+      const checkBtn = this.container.querySelector('[data-sl-action="check"]');
+      if (checkBtn) checkBtn.disabled = this.solved;
+      const clearBtn = this.container.querySelector('[data-sl-action="clear"]');
+      if (clearBtn) clearBtn.disabled = this.solved;
+      const solBtn = this.container.querySelector('[data-sl-action="solution"]');
+      if (solBtn) solBtn.disabled = this.solved;
+    },
+
+    setMessage(text, type) {
+      if (!this.container) return;
+      const m = this.container.querySelector('[data-sl-message]');
+      if (!m) return;
+      m.textContent = text;
+      m.classList.remove('success', 'fail');
+      if (type) m.classList.add(type);
+    },
+
+    bindEvents() {
+      const root = this.container.querySelector('.game-slitherlink');
+      if (!root) return;
+      const board = root.querySelector('#grid-slitherlink');
+      if (board) {
+        board.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-edge-id]');
+          if (!btn || this.solved) return;
+          const id = btn.getAttribute('data-edge-id');
+          const cur = this.getEdgeState(id);
+          if (this.inputMode === 'cross') {
+            this.setEdgeState(id, cur === 'off' ? 'none' : 'off', true);
+          } else {
+            this.setEdgeState(id, cur === 'on' ? 'none' : 'on', true);
+            this.checkAutoSolved();
+          }
+        });
+        board.addEventListener('contextmenu', (e) => {
+          const btn = e.target.closest('[data-edge-id]');
+          if (!btn || this.solved) return;
+          e.preventDefault();
+          const id = btn.getAttribute('data-edge-id');
+          const cur = this.getEdgeState(id);
+          this.setEdgeState(id, cur === 'off' ? 'none' : 'off', true);
+        });
+      }
+
+      root.querySelectorAll('[data-sl-size]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const next = parseInt(b.getAttribute('data-sl-size'), 10);
+          this.setSize(next);
+        });
+      });
+
+      root.querySelectorAll('[data-sl-mode]').forEach((b) => {
+        b.addEventListener('click', () => {
+          this.inputMode = b.getAttribute('data-sl-mode');
+          root.querySelectorAll('[data-sl-mode]').forEach((mb) => {
+            const m = mb.getAttribute('data-sl-mode');
+            mb.classList.toggle('primary', m === 'line' && this.inputMode === 'line');
+            mb.classList.toggle('active-cross', m === 'cross' && this.inputMode === 'cross');
+          });
+        });
+      });
+
+      root.querySelector('[data-sl-action="undo"]')?.addEventListener('click', () => this.undo());
+      root.querySelector('[data-sl-action="hint"]')?.addEventListener('click', () => this.useHint());
+      root.querySelector('[data-sl-action="check"]')?.addEventListener('click', () => this.checkAnswer());
+      root.querySelector('[data-sl-action="clear"]')?.addEventListener('click', () => this.clearEdges());
+      root.querySelector('[data-sl-action="new"]')?.addEventListener('click', () => this.reset());
+      root.querySelector('[data-sl-action="solution"]')?.addEventListener('click', () => this.showSolution());
+    },
+
+    undo() {
+      if (this.solved || !this.undoStack.length) return;
+      const last = this.undoStack.pop();
+      this.setEdgeState(last.id, last.prev, false);
+      this.setMessage('방금 변경한 선을 되돌렸습니다.', '');
+    },
+
+    clearEdges() {
+      if (this.solved) return;
+      this.selectedEdges = new Set();
+      this.excludedEdges = new Set();
+      this.undoStack = [];
+      this.renderBoard();
+      this.applyBoardSizing();
+      this.updateAllClueVisuals();
+      this.updateStats();
+      this.setMessage('선택한 선과 × 표시를 모두 지웠습니다.', '');
+    },
+
+    pulseClueCell(r, c) {
+      const el = this.container.querySelector('[data-clue-cell="' + r + '-' + c + '"]');
+      if (!el) return;
+      el.classList.remove('is-pulse');
+      void el.offsetWidth;
+      el.classList.add('is-pulse');
+      setTimeout(() => el.classList.remove('is-pulse'), 1900);
+    },
+
+    highlightHintEdge(id) {
+      if (this.lastHintEdge) {
+        const prev = this.container.querySelector('[data-edge-id="' + this.lastHintEdge + '"]');
+        if (prev) prev.classList.remove('is-hint');
+      }
+      this.lastHintEdge = id;
+      const next = this.container.querySelector('[data-edge-id="' + id + '"]');
+      if (next) next.classList.add('is-hint');
+      clearTimeout(this.hintClearTimer);
+      this.hintClearTimer = setTimeout(() => {
+        if (!this.container || !this.lastHintEdge) return;
+        const cur = this.container.querySelector('[data-edge-id="' + this.lastHintEdge + '"]');
+        if (cur) cur.classList.remove('is-hint');
+        this.lastHintEdge = null;
+      }, 2600);
+    },
+
+    useHint() {
+      if (this.solved) return;
+      const sol = this.puzzle.solutionSet;
+      let targetId = null;
+      let action = '';
+
+      // 1순위: 잘못 그은 선 제거
+      for (const id of this.selectedEdges) {
+        if (!sol.has(id)) {
+          targetId = id;
+          action = 'wrong';
+          break;
+        }
+      }
+      // 2순위: 아직 안 그린 정답 선 하나 표시
+      if (!targetId) {
+        const missing = this.puzzle.solutionEdges.filter((id) => !this.selectedEdges.has(id));
+        if (missing.length) {
+          targetId = missing[Math.floor(Math.random() * missing.length)];
+          action = 'missing';
+        }
+      }
+
+      if (!targetId) {
+        this.checkAnswer();
+        return;
+      }
+
+      this.penaltyMs += 15000;
+      this.hintCount++;
+      this.updateTimerUI();
+
+      if (action === 'wrong') {
+        this.setEdgeState(targetId, 'off', true);
+        this.highlightHintEdge(targetId);
+        this.setMessage('힌트 사용 (+15초): 잘못 그은 선 1개를 ×로 지웠습니다.', '');
+      } else {
+        this.setEdgeState(targetId, 'on', true);
+        this.highlightHintEdge(targetId);
+        this.setMessage('힌트 사용 (+15초): 초록색으로 강조된 정답 선 1개를 표시했습니다.', '');
+        this.checkAutoSolved();
+      }
+    },
+
+    showSolution() {
+      if (this.solved) return;
+      this.usedSolution = true;
+      this.solved = true;
+      this.stopTimer();
+      this.elapsedFinalSec = Math.max(0.1, Math.round(this.getCurrentElapsedMs() / 100) / 10);
+      this.selectedEdges = new Set(this.puzzle.solutionEdges);
+      this.excludedEdges = new Set();
+      this.renderBoard();
+      this.applyBoardSizing();
+      this.updateAllClueVisuals();
+      this.updateStats();
+      this.syncRunnerScore(0);
+      this.setMessage('정답 루프를 표시했습니다.\n정답 보기를 사용한 판은 명예의 전당 등록에서 제외됩니다. [새 퍼즐]을 눌러 다시 도전해 보세요.', 'fail');
+    },
+
+    validateClues() {
+      const size = this.puzzle.size;
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const clue = this.puzzle.clues[r][c];
+          if (clue == null) continue;
+          const n = countCell(this.selectedEdges, r, c);
+          if (n !== clue) {
+            return {
+              ok: false,
+              r,
+              c,
+              message: '숫자 조건이 아직 맞지 않습니다.\n' + (r + 1) + '행 ' + (c + 1) + '열 숫자 ' + clue + ' 주변의 선택된 선은 현재 ' + n + '개입니다.'
+            };
+          }
+        }
+      }
+      return { ok: true };
+    },
+
+    checkAutoSolved() {
+      if (this.solved || this.selectedEdges.size === 0) return;
+      const clueCheck = this.validateClues();
+      if (!clueCheck.ok) return;
+      if (loopOK(Array.from(this.selectedEdges))) {
+        this.completePuzzle();
+      }
+    },
+
+    checkAnswer() {
+      if (this.solved) return;
+      const clueCheck = this.validateClues();
+      if (!clueCheck.ok) {
+        this.pulseClueCell(clueCheck.r, clueCheck.c);
+        this.setMessage(clueCheck.message, 'fail');
+        return;
+      }
+      if (this.selectedEdges.size === 0) {
+        this.setMessage('선택된 선이 없습니다. 숫자 주변의 변을 클릭해 루프를 그려 보세요.', 'fail');
+        return;
+      }
+      if (!loopOK(Array.from(this.selectedEdges))) {
+        this.setMessage('모든 숫자 조건은 맞지만 하나의 단일 닫힌 고리가 아닙니다.\n분리된 고리나 갈라진 선이 없는지 확인하세요.', 'fail');
+        return;
+      }
+      this.completePuzzle();
+    },
+
+    completePuzzle() {
+      if (this.solved) return;
+      this.solved = true;
+      const totalMs = Math.max(100, Date.now() - this.startTime + this.penaltyMs);
+      this.stopTimer();
+      this.elapsedFinalSec = Math.max(0.1, Math.round(totalMs / 100) / 10);
+      this.updateTimerUI();
+      this.updateStats();
+
+      const rankOpts = this.getRankOptions();
+      const hintNote = this.hintCount > 0 ? ' (힌트 ' + this.hintCount + '회, +' + (this.hintCount * 15) + '초 포함)' : '';
+      const timeText = formatRecordText(this.elapsedFinalSec);
+
+      if (this.usedSolution) {
+        this.setMessage('퍼즐을 완성했습니다! ' + timeText + '\n정답 보기를 사용해 명예의 전당 등록은 건너뜁니다.', 'success');
+        return;
+      }
+
+      this.syncRunnerScore(this.elapsedFinalSec);
+      this.setMessage(
+        '🎉 ' + this.size + '×' + this.size + ' 슬리더링크 완주!\n최종 기록: ' + timeText + hintNote + '\n잠시 후 명예의 전당 등록 창이 열립니다.',
+        'success'
+      );
+
+      setTimeout(() => {
+        if (!this.solved || this.usedSolution) return;
+        if (typeof window.showRankingModal === 'function') {
+          window.showRankingModal(rankOpts.appId, this.elapsedFinalSec, rankOpts);
+        }
+      }, 350);
+    }
+  };
+
+  window.SlitherlinkGame = SlitherlinkGame;
+  if (!window.MathLabGames || typeof window.MathLabGames.register !== 'function') {
+    return;
+  }
+  window.MathLabGames.register({
+    id: 'slitherlink',
+    title: '슬리더링크',
+    icon: '🔁',
+    sourceType: 'new',
+    mount(c, x) { SlitherlinkGame.mount(c, x); },
+    reset() { SlitherlinkGame.reset(); },
+    destroy() { SlitherlinkGame.destroy(); }
+  });
 })();
 </script>

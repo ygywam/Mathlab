@@ -18,6 +18,7 @@
 
   let currentApp = null;
   let currentScore = 0;
+  let currentRankOptions = null;
   let fitEnabled = false;
 
   function escapeHTML(str) {
@@ -238,13 +239,22 @@
           window.parent.MathLabFirebase.submitScore(gameName, nickname, score);
         }
       };
-      window.showRankingModal = function(appId, score) {
+      window.setRunnerScore = function(score, options) {
         try {
           if (window.parent && window.parent.__setRunnerScore) {
-            window.parent.__setRunnerScore(score);
+            window.parent.__setRunnerScore(score, options);
+          }
+        } catch(e) {}
+      };
+      window.showRankingModal = function(appId, score, options) {
+        try {
+          const targetId = appId || ${safeLaunchId};
+          const mergedOpts = Object.assign({ appId: targetId }, options || {});
+          if (window.parent && window.parent.__setRunnerScore) {
+            window.parent.__setRunnerScore(score, mergedOpts);
           }
           if (window.parent && typeof window.parent.showRankingModal === 'function') {
-            window.parent.showRankingModal(appId || ${safeLaunchId}, score);
+            window.parent.showRankingModal(targetId, score, options);
           }
         } catch(e) {}
       };
@@ -769,8 +779,11 @@
     return steps;
   }
 
-  window.__setRunnerScore = function (s) {
+  window.__setRunnerScore = function (s, opts) {
     currentScore = Number(s) || 0;
+    if (opts && typeof opts === 'object') {
+      currentRankOptions = opts;
+    }
   };
 
   window.__onRunnerMounted = function () {
@@ -859,6 +872,7 @@
       });
 
       resetBtn.addEventListener('click', () => {
+        currentScore = 0;
         try {
           const win = frame.contentWindow;
           if (win && win.MathLabGames) {
@@ -875,9 +889,11 @@
 
       rankBtn.addEventListener('click', () => {
         if (typeof window.showRankingModal === 'function') {
-          window.showRankingModal(app.launchId || app.id, currentScore, {
+          const targetId = (currentRankOptions && currentRankOptions.appId) || app.launchId || app.id;
+          const opts = Object.assign({
             title: `🏆 ${app.title} · 명예의 전당`
-          });
+          }, currentRankOptions || {});
+          window.showRankingModal(targetId, currentScore, opts);
         }
       });
 

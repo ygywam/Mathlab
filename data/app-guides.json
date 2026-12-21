@@ -1,4 +1,30 @@
 {
+  "slitherlink": [
+    {
+      "selector": "#grid-slitherlink",
+      "title": "🔁 1. 변을 눌러 단일 고리 만들기",
+      "body": "숫자는 그 칸을 둘러싼 4변 중 파란 선의 개수입니다. 변을 클릭해 선을 긋거나, PC 우클릭·[✕ 표시 모드]로 불가능한 변을 표시하세요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": ".sl-size-group",
+      "title": "📐 2. 보드 크기 선택 (기본 10×10)",
+      "body": "연습(6×6)·보통(8×8)·도전(10×10) 중 원하는 크기를 고르세요. 모든 퍼즐은 단일 고리를 먼저 그린 뒤 숫자를 계산해 항상 정답이 존재합니다.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": ".game-slitherlink-stats",
+      "title": "⏱️ 3. 실시간 최단 시간 측정",
+      "body": "경과 시간, 충족한 숫자 개수, 선택한 선 수가 실시간으로 표시됩니다. 모든 조건을 맞추면 자동으로 완주 판정됩니다.",
+      "noteColor": "mint"
+    },
+    {
+      "selector": ".sl-controls-group",
+      "title": "💡 4. 되돌리기 · 힌트 · 정답 확인",
+      "body": "막히면 [💡 힌트 (+15초)]로 오류 선 1개 제거 또는 정답 선 1개를 확인하세요. 완주 직후 크기별 최단 시간 명예의 전당이 자동으로 열립니다.",
+      "noteColor": "peach"
+    }
+  ],
   "monty-hall": [
     {
       "selector": "#monty-message, .highlight-msg",
