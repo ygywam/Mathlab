@@ -1,4 +1,30 @@
 {
+  "sequence-racing": [
+    {
+      "selector": "#sr-canvas",
+      "title": "🐢🐇 1. 3D 경기장에서 실시간 러닝 대결",
+      "body": "입체 3D 거북이와 토끼가 경기장을 실제로 달립니다! 문제를 3초 안에 맞히면 초고속 부스트(+8.5m/s)가 터지며 속도선과 함께 질주합니다.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": "#sr-topbar",
+      "title": "🏟️ 2. 경기장·모드 선택",
+      "body": "[👤 1인 (vs AI)]와 [👥 2인 대결], [🏃 직선 100m]와 [🏟️ 오벌 트랙] 경기장을 자유롭게 전환할 수 있습니다.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": "#sr-dock",
+      "title": "⌨️ 3. 수열 규칙 입력 (키보드 & 미니 키패드)",
+      "body": "PC는 키보드 숫자·Enter로 바로 입력하고, 전자칠판에서는 하단 컴팩트 2행 미니 키패드를 터치하세요. [💡 힌트]도 지원합니다.",
+      "noteColor": "mint"
+    },
+    {
+      "selector": "#sr-math-btn",
+      "title": "📐 4. 수열 공식 정리 & 명예의 전당",
+      "body": "등차·등비·제곱수·피보나치·계차수열 공식을 언제든 확인하고, 100m 완주 직후 명예의 전당에 기록을 등록하세요.",
+      "noteColor": "peach"
+    }
+  ],
   "vector-racing": [
     {
       "selector": "#vr-canvas",
