@@ -645,7 +645,8 @@
         '    <button type="button" class="rm-qc-move-btn" data-qcm="1,0">▶ 우</button>',
         '  </div>',
         '</div>',
-        '<div class="rm-qc-formula" id="rm-qc-formula">y = -0.050x² + 1.40x + 1.65</div>',
+        '<div class="rm-qc-formula" id="rm-qc-formula">y = -0.050x² + 1.40x + 2.50</div>',
+        '<div class="rm-qc-dmg hidden" id="rm-qc-dmg"></div>',
         '<div class="rm-qc-meta">',
         '  <div class="rm-qc-pill" id="rm-qc-peak">대칭축 -</div>',
         '  <div class="rm-qc-pill" id="rm-qc-ymax">최고점 -</div>',
@@ -739,12 +740,19 @@
     const thEl = document.getElementById('rm-qc-th');
     const aEl = document.getElementById('rm-qc-a');
     const bEl = document.getElementById('rm-qc-b');
-    if (thEl && activeEl !== thEl) thEl.value = String(thVal);
-    if (aEl && activeEl !== aEl) aEl.value = String(aVal);
-    if (bEl && activeEl !== bEl) bEl.value = String(bVal);
-    if (thEl) thEl.disabled = !isMyTurn;
-    if (aEl) aEl.disabled = !isMyTurn;
-    if (bEl) bEl.disabled = !isMyTurn;
+    const lim = st.limits || { thMin: -45, thMax: 45, aMin: -0.14, aMax: -0.02, bMin: 0.45, bMax: 2.4, dmgTag: '' };
+    if (thEl) { thEl.min = String(lim.thMin); thEl.max = String(lim.thMax); if (activeEl !== thEl) thEl.value = String(thVal); thEl.disabled = !isMyTurn; }
+    if (aEl) { aEl.min = String(lim.aMin); aEl.max = String(lim.aMax); if (activeEl !== aEl) aEl.value = String(aVal); aEl.disabled = !isMyTurn; }
+    if (bEl) { bEl.min = String(lim.bMin); bEl.max = String(lim.bMax); if (activeEl !== bEl) bEl.value = String(bVal); bEl.disabled = !isMyTurn; }
+
+    const dmgEl = document.getElementById('rm-qc-dmg');
+    if (dmgEl) {
+      const msgs = [];
+      if (lim.dmgTag) msgs.push('⚠️ ' + lim.dmgTag);
+      if ((st.atkBonusPct || 0) > 0) msgs.push(`🔥 위기 각성 +${st.atkBonusPct}%`);
+      if (msgs.length) { dmgEl.textContent = msgs.join(' · '); dmgEl.classList.remove('hidden'); }
+      else dmgEl.classList.add('hidden');
+    }
 
     document.getElementById('rm-qc-th-v').textContent = `${thVal >= 0 ? '+' : ''}${thVal}°`;
     document.getElementById('rm-qc-a-v').textContent = aVal.toFixed(3);
