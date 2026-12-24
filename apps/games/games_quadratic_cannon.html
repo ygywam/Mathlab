@@ -410,9 +410,11 @@
   .qc-ped-tag { font-size: 10.5px; font-weight: 900; color: #1d4ed8; }
   .qc-pedestal.p2 .qc-ped-tag { color: #b91c1c; }
   .qc-ped-name { font-size: 14.5px; font-weight: 900; color: #0f172a; }
-  .qc-sbar-row { display: flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 800; color: #475569; }
-  .qc-sbar-row > span:first-child { width: 28px; flex: 0 0 auto; }
-  .qc-sbar { flex: 1 1 auto; height: 5.5px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .qc-sbars-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; margin: 1px 0; }
+  .qc-sbar-row { display: flex; align-items: center; gap: 4px; font-size: 9.5px; font-weight: 800; color: #475569; white-space: nowrap; }
+  .qc-sbar-row > span:first-child { width: 22px; flex: 0 0 auto; }
+  .qc-sbar-row > span:last-child { min-width: 26px; text-align: right; flex: 0 0 auto; }
+  .qc-sbar { flex: 1 1 auto; height: 5px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
   .qc-sbar-fill { height: 100%; border-radius: 999px; }
   .qc-ped-trait { font-size: 10px; font-weight: 800; color: #3730a3; background: #eef2ff; border-radius: 6px; padding: 2px 6px; margin-top: 2px; line-height: 1.3; }
   .qc-vs-badge { display: flex; align-items: center; font-size: 15px; font-weight: 900; color: #64748b; }
@@ -492,47 +494,53 @@
     cannon: {
       id: 'cannon', name: '캐논볼', icon: '🔵', role: '밸런스·안정형',
       hp: 105, atk: 36, defense: 0.15, speed: 5.8, shellSpeed: 1.00,
-      windResist: 0.95, radius: 2.8, craterDepth: 1.25, dmgResist: 0.30,
-      trait: '안정 프레임: 부위 손상 저항 +30%',
+      windResist: 0.95, predictAcc: 75, radius: 2.8, craterDepth: 1.25, dmgResist: 0.30,
+      trait: '안정 프레임: 부위 손상 저항 +30% · 예측 75%',
       color: '#3b82f6', shade: '#1d4ed8', light: '#93c5fd'
     },
     crossbow: {
       id: 'crossbow', name: '우드보우', icon: '🏹', role: '고속 기동·선점형',
       hp: 90, atk: 35, defense: 0.08, speed: 9.2, shellSpeed: 1.28,
-      windResist: 0.65, radius: 2.3, craterDepth: 0.95,
-      trait: '고지 선점: 최고 기동력(9.2) · 고속 화살',
+      windResist: 0.65, predictAcc: 82, radius: 2.3, craterDepth: 0.95,
+      trait: '고지 선점: 기동력 9.2 · 고속 화살 · 예측 82%',
       color: '#d97706', shade: '#92400e', light: '#fcd34d'
     },
     gold: {
       id: 'gold', name: '황금슈퍼', icon: '👑', role: '최강 방어·대파괴형',
       hp: 135, atk: 34, defense: 0.32, speed: 4.0, shellSpeed: 0.90,
-      windResist: 0.80, radius: 3.9, craterDepth: 1.85, armorShield: 1,
-      trait: '황금 장갑: 피해 32% 경감 · 첫 손상 방어 · 초대형 패임',
+      windResist: 0.80, predictAcc: 62, radius: 3.9, craterDepth: 1.85, armorShield: 1,
+      trait: '황금 장갑: 피해 32% 경감 · 초대형 패임 · 예측 62%',
       color: '#eab308', shade: '#a16207', light: '#fef08a'
     },
     wind: {
       id: 'wind', name: '에어로블로', icon: '💨', role: '초고속 탄속·방풍형',
       hp: 95, atk: 35, defense: 0.12, speed: 7.4, shellSpeed: 1.55,
-      windResist: 0.28, radius: 2.6, craterDepth: 1.15,
-      trait: '초음속 탄속: 포탄 1.55배속 · 바람 영향 28%',
+      windResist: 0.28, predictAcc: 88, radius: 2.6, craterDepth: 1.15,
+      trait: '초음속 정밀: 탄속 ×1.55 · 바람 28% · 예측 88%',
       color: '#06b6d4', shade: '#0e7490', light: '#a5f3fc'
     },
     rocket: {
       id: 'rocket', name: '미사일버그', icon: '🚀', role: '초고화력·파손 특화',
       hp: 85, atk: 48, defense: 0.05, speed: 5.2, shellSpeed: 0.95,
-      windResist: 1.15, radius: 3.5, craterDepth: 1.75, breakBonus: 2,
-      trait: '폭렬 로켓: 최고 화력(48) · 상대 부위 손상 2배',
+      windResist: 1.15, predictAcc: 55, radius: 3.5, craterDepth: 1.75, breakBonus: 2,
+      trait: '폭렬 로켓: 최고 화력(48) · 파손 2배 · 예측 55%',
       color: '#ef4444', shade: '#b91c1c', light: '#fca5a5'
     },
     dragon: {
       id: 'dragon', name: '파이어드래곤', icon: '🐉', role: '위기 각성·역전형',
       hp: 110, atk: 36, defense: 0.18, speed: 6.2, shellSpeed: 1.10,
-      windResist: 0.85, radius: 3.2, craterDepth: 1.45, berserk: 0.45,
-      trait: '분노의 화염: 피해 입을수록 공격력 최대 +45%',
+      windResist: 0.85, predictAcc: 68, radius: 3.2, craterDepth: 1.45, berserk: 0.45,
+      trait: '분노의 화염: 공격 최대 +45% · 예측 68%',
       color: '#e11d48', shade: '#9f1239', light: '#fda4af'
     }
   };
   const TANK_ORDER = ['cannon', 'crossbow', 'gold', 'wind', 'rocket', 'dragon'];
+
+  function getSpreadRadius(tank) {
+    const acc = (tank && Number.isFinite(tank.predictAcc)) ? tank.predictAcc : 70;
+    return Number((1.0 + (100 - acc) * 0.13).toFixed(1));
+  }
+  function randInt(lo, hi) { return Math.floor(Math.random() * (hi - lo + 1)) + lo; }
 
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
   function lerp(a, b, t) { return a + (b - a) * t; }
@@ -862,7 +870,8 @@
     dustParticles: [], smokeParticles: [], hudMoveTick: 0,
     pickingSide: 0,
 
-    players: [], obstacles: [], wind: { x: 1.5, z: -0.8 },
+    players: [], obstacles: [], wind: { x: 1.5, z: -0.8 }, windTurnsLeft: 4,
+    predBias: { x: 0, z: 0, accurate: true },
     theta: 0, a: -0.050, b: 1.40, c: 2.5,
 
     hintUntil: 0, missile: null, impact: null, shake: 0,
@@ -1016,8 +1025,9 @@
       this.hintUntil = 0; this.shake = 0;
       this.resetOrbit(); this.resetMoveTimer();
       this.loadActiveAim(); this.rollWind();
-      this.lastMsg = `${this.players[0].label} 차례! 고지를 선점하면 c(발사 높이)가 높아집니다.`;
-      this.logs = ['새 전투! 포탄이 터지면 땅이 패이고 건물·나무가 파괴되며, 탱크 손상 시 각도/계수 범위가 줄어듭니다.'];
+      this.rollPredictionBias(TANKS[this.getActivePlayer().tankId]);
+      this.lastMsg = `${this.players[0].label} 차례! 바람은 ${this.windTurnsLeft}턴 동안 유지됩니다.`;
+      this.logs = [`새 전투! 바람은 ${this.windTurnsLeft}턴 동안 유지되며, 최고점 이후는 예측 확률 범위 내 궤적이 표시됩니다.`];
       this.snapCameraToTarget();
     },
 
@@ -1039,7 +1049,41 @@
     },
 
     rollWind() {
-      this.wind = { x: Math.round(randRange(-3.6, 3.6) * 2) / 2, z: Math.round(randRange(-3.6, 3.6) * 2) / 2 };
+      this.wind = { x: Math.round(randRange(-3.2, 3.2) * 2) / 2, z: Math.round(randRange(-3.2, 3.2) * 2) / 2 };
+      this.windTurnsLeft = randInt(3, 5);
+    },
+
+    rollPredictionBias(tank) {
+      const tk = tank || TANKS.cannon;
+      const spreadR = getSpreadRadius(tk);
+      const ang = Math.random() * Math.PI * 2;
+      const accurate = Math.random() < (tk.predictAcc / 100);
+      const errDist = accurate ? randRange(0, spreadR * 0.30) : randRange(spreadR * 0.45, spreadR * 0.85);
+      this.predBias = { x: Math.cos(ang) * errDist, z: Math.sin(ang) * errDist, accurate };
+    },
+
+    traceTrueLanding(src, frame, a, b, c, wind, windResist) {
+      const drv = this.getDerived(a, b, c);
+      const dMax = drv.dLand * 1.28 + 3;
+      let trueLand = null, dImpact = drv.dLand;
+      const steps = 48;
+      for (let i = 1; i <= steps; i++) {
+        const d = (dMax * i) / steps;
+        const wp = this.samplePoint(src, frame, a, b, c, wind, windResist, d);
+        const inW = Math.abs(wp.x - riverCenterX(wp.z)) < RIVER_HALF_W;
+        const gy = inW ? Math.max(WATER_Y, this.getGroundY(wp.x, wp.z)) : this.getGroundY(wp.x, wp.z);
+        if (d > 1.8 && wp.y <= gy) {
+          trueLand = { x: wp.x, y: gy, z: wp.z };
+          dImpact = d;
+          break;
+        }
+      }
+      if (!trueLand) {
+        const lp = this.samplePoint(src, frame, a, b, c, wind, windResist, drv.dLand);
+        trueLand = { x: lp.x, y: this.getGroundY(lp.x, lp.z), z: lp.z };
+        dImpact = drv.dLand;
+      }
+      return { trueLand, dImpact };
     },
 
     getActivePlayer() { return this.players[this.activeIdx]; },
@@ -1352,9 +1396,15 @@
       this.activeIdx = 1 - this.activeIdx;
       this.turnNum += 1;
       this.phase = 'aim';
-      this.rollWind(); this.resetOrbit(); this.resetMoveTimer();
+      this.windTurnsLeft -= 1;
+      if (this.windTurnsLeft <= 0) {
+        this.rollWind();
+        this.addLog(`💨 바람이 바뀌었습니다! (${this.windTurnsLeft}턴 동안 유지)`, 'water');
+      }
+      this.resetOrbit(); this.resetMoveTimer();
       this.loadActiveAim();
       const nextP = this.getActivePlayer();
+      this.rollPredictionBias(TANKS[nextP.tankId]);
       this.lastMsg = `${nextP.label}(${TANKS[nextP.tankId].name}) 차례!`;
       this.syncUI(); this.pushRemoteState(true);
       if (this.mode === 'ai' && this.activeIdx === 1) this.scheduleAiTurn();
@@ -1722,11 +1772,10 @@
     },
 
     drawBuilding3D(ctx, proj, ob) {
-      const by = this.getGroundY(ob.x, ob.z) - 0.08;
+      const by = this.getGroundY(ob.x, ob.z) - 0.1;
       const { x, z, rx, rz } = ob;
 
       if (ob.state === 'ruined') {
-        // 완파된 잔해 더미
         const rubble = [
           { ox: -0.6, oz: -0.4, w: 0.7, h: 0.55, c: '#78716c' },
           { ox: 0.5, oz: 0.3, w: 0.65, h: 0.7, c: '#57534e' },
@@ -1744,57 +1793,87 @@
         return;
       }
 
-      const h = ob.state === 'damaged' ? ob.h * 0.72 : ob.h;
-      const wh = h * 0.64;
+      const h = ob.state === 'damaged' ? ob.h * 0.74 : ob.h;
+      const wh = h * 0.62;
+      const wallC = ob.state === 'damaged' ? '#cbd5e1' : ob.wall;
+      const wallCD = ob.state === 'damaged' ? '#94a3b8' : ob.wallD;
+      const roofC = ob.state === 'damaged' ? '#9a3412' : ob.roof;
+      const roofCD = ob.state === 'damaged' ? '#7c2d12' : (ob.roof === '#ea580c' ? '#c2410c' : '#1d4ed8');
+      const strokeC = 'rgba(15,23,42,0.34)';
+
+      const drawIfFront = (pts, normal, fill, stroke, lw, extraCb) => {
+        const fc = pts.reduce((acc, p) => ({ x: acc.x + p.x / pts.length, y: acc.y + p.y / pts.length, z: acc.z + p.z / pts.length }), { x: 0, y: 0, z: 0 });
+        if (vecDot(normal, vecSub(proj.pos, fc)) < -0.02) return;
+        this.drawPoly(ctx, proj, pts, fill, stroke || strokeC, lw || 1);
+        if (extraCb) extraCb(fc);
+      };
+
+      // 1) 닫힌 벽체 박스 (정확한 외향 법선 백페이스 컬링)
       const v = [
         { x: x - rx, y: by, z: z - rz }, { x: x + rx, y: by, z: z - rz },
         { x: x + rx, y: by, z: z + rz }, { x: x - rx, y: by, z: z + rz },
         { x: x - rx, y: by + wh, z: z - rz }, { x: x + rx, y: by + wh, z: z - rz },
         { x: x + rx, y: by + wh, z: z + rz }, { x: x - rx, y: by + wh, z: z + rz }
       ];
-      const ridgeL = { x: x - rx - 0.16, y: by + h, z };
-      const ridgeR = { x: x + rx + 0.16, y: by + h - (ob.state === 'damaged' ? 0.55 : 0), z };
-      const wallC = ob.state === 'damaged' ? '#cbd5e1' : ob.wall;
-      const wallCD = ob.state === 'damaged' ? '#94a3b8' : ob.wallD;
-      const roofC = ob.state === 'damaged' ? '#9a3412' : ob.roof;
+      // 천장 캡을 먼저 그려 틈새를 원천 차단
+      this.drawPoly(ctx, proj, [v[4], v[5], v[6], v[7]], wallCD, null);
 
-      const sortByCentroid = (list) => {
-        list.sort((a, b) => {
-          const ca = a.pts.reduce((acc, p) => ({ x: acc.x + p.x / a.pts.length, y: acc.y + p.y / a.pts.length, z: acc.z + p.z / a.pts.length }), { x: 0, y: 0, z: 0 });
-          const cb = b.pts.reduce((acc, p) => ({ x: acc.x + p.x / b.pts.length, y: acc.y + p.y / b.pts.length, z: acc.z + p.z / b.pts.length }), { x: 0, y: 0, z: 0 });
-          return Math.hypot(cb.x - proj.pos.x, cb.y - proj.pos.y, cb.z - proj.pos.z) - Math.hypot(ca.x - proj.pos.x, ca.y - proj.pos.y, ca.z - proj.pos.z);
-        });
-      };
-
-      const walls = [
-        { pts: [v[0], v[1], v[5], v[4]], col: wallCD },
-        { pts: [v[1], v[2], v[6], v[5]], col: wallC },
-        { pts: [v[2], v[3], v[7], v[6]], col: wallC },
-        { pts: [v[3], v[0], v[4], v[7]], col: wallCD }
-      ];
-      sortByCentroid(walls);
-      walls.forEach((wl) => {
-        this.drawPoly(ctx, proj, wl.pts, wl.col, 'rgba(15,23,42,0.28)', 1);
-        const cx = (wl.pts[0].x + wl.pts[1].x) / 2, cz = (wl.pts[0].z + wl.pts[1].z) / 2;
-        const sp = proj.project({ x: cx, y: by + wh * 0.56, z: cz });
-        if (sp) {
-          const ws = clamp(sp.s * 0.46, 3, 10);
+      const drawWindowOrDoor = (fc, isDoor) => {
+        const sp = proj.project(isDoor ? { x: fc.x, y: by + wh * 0.34, z: fc.z } : { x: fc.x, y: by + wh * 0.56, z: fc.z });
+        if (!sp) return;
+        if (isDoor && ob.state === 'intact') {
+          const dw = clamp(sp.s * 0.44, 4, 11), dh = clamp(sp.s * 0.72, 6, 17);
+          ctx.fillStyle = '#78350f'; ctx.fillRect(sp.x - dw / 2, sp.y - dh / 2, dw, dh);
+          ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 1; ctx.strokeRect(sp.x - dw / 2, sp.y - dh / 2, dw, dh);
+        } else {
+          const ws = clamp(sp.s * 0.46, 3.5, 11);
           ctx.fillStyle = ob.state === 'damaged' ? '#1e293b' : '#38bdf8';
           ctx.fillRect(sp.x - ws / 2, sp.y - ws / 2, ws, ws);
-          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1; ctx.strokeRect(sp.x - ws / 2, sp.y - ws / 2, ws, ws);
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.1; ctx.strokeRect(sp.x - ws / 2, sp.y - ws / 2, ws, ws);
         }
-      });
+      };
 
-      const roofFaces = [
-        { pts: [v[4], v[5], ridgeR, ridgeL], col: roofC },
-        { pts: [v[6], v[7], ridgeL, ridgeR], col: roofC },
-        { pts: [v[5], v[6], ridgeR], col: wallC },
-        { pts: [v[7], v[4], ridgeL], col: wallCD }
-      ];
-      sortByCentroid(roofFaces);
-      roofFaces.forEach((rf) => this.drawPoly(ctx, proj, rf.pts, rf.col, 'rgba(15,23,42,0.3)', 1));
+      drawIfFront([v[0], v[1], v[5], v[4]], { x: 0, y: 0, z: -1 }, wallCD, strokeC, 1, (fc) => drawWindowOrDoor(fc, false));
+      drawIfFront([v[1], v[2], v[6], v[5]], { x: 1, y: 0, z: 0 }, wallC, strokeC, 1, (fc) => drawWindowOrDoor(fc, false));
+      drawIfFront([v[2], v[3], v[7], v[6]], { x: 0, y: 0, z: 1 }, wallC, strokeC, 1, (fc) => drawWindowOrDoor(fc, true));
+      drawIfFront([v[3], v[0], v[4], v[7]], { x: -1, y: 0, z: 0 }, wallCD, strokeC, 1, (fc) => drawWindowOrDoor(fc, false));
 
-      const topSp = proj.project({ x, y: by + h + 0.6, z });
+      // 2) 완전히 닫힌 볼록 삼각기둥 박공 지붕 (처마 돌출 + 정확한 외향 법선)
+      const ex = rx + 0.2, ez = rz + 0.24;
+      const ry0 = by + wh - 0.04;
+      const ry1 = by + h;
+      const tilt = ob.state === 'damaged' ? 0.35 : 0;
+      const r0 = { x: x - ex, y: ry0, z: z - ez }, r1 = { x: x + ex, y: ry0, z: z - ez };
+      const r2 = { x: x + ex, y: ry0, z: z + ez }, r3 = { x: x - ex, y: ry0, z: z + ez };
+      const rL = { x: x - ex, y: ry1, z }, rR = { x: x + ex, y: ry1 - tilt, z };
+      const rise = Math.max(0.2, ry1 - ry0);
+      const nBack = vecNorm({ x: 0, y: ez, z: -rise });
+      const nFront = vecNorm({ x: 0, y: ez, z: rise });
+
+      // 박공 밑면/양 끝 삼각형/경사 지붕면 모두 외향 법선으로 정확히 컬링
+      drawIfFront([r0, r3, r2, r1], { x: 0, y: -1, z: 0 }, '#78350f', strokeC, 0.8);
+      drawIfFront([r1, r2, rR], { x: 1, y: 0, z: 0 }, wallC, strokeC, 1);
+      drawIfFront([r3, r0, rL], { x: -1, y: 0, z: 0 }, wallCD, strokeC, 1);
+      drawIfFront([r0, r1, rR, rL], nBack, roofCD, strokeC, 1.1);
+      drawIfFront([r2, r3, rL, rR], nFront, roofC, strokeC, 1.1);
+
+      // 온전한 건물 작은 굴뚝
+      if (ob.state === 'intact') {
+        const chx = x - rx * 0.42, chz = z - rz * 0.32, cr = 0.24, cy0 = ry0 + rise * 0.45, cy1 = ry1 + 0.45;
+        const cv = [
+          { x: chx - cr, y: cy0, z: chz - cr }, { x: chx + cr, y: cy0, z: chz - cr },
+          { x: chx + cr, y: cy0, z: chz + cr }, { x: chx - cr, y: cy0, z: chz + cr },
+          { x: chx - cr, y: cy1, z: chz - cr }, { x: chx + cr, y: cy1, z: chz - cr },
+          { x: chx + cr, y: cy1, z: chz + cr }, { x: chx - cr, y: cy1, z: chz + cr }
+        ];
+        drawIfFront([cv[0], cv[1], cv[5], cv[4]], { x: 0, y: 0, z: -1 }, '#9a3412', strokeC, 0.8);
+        drawIfFront([cv[1], cv[2], cv[6], cv[5]], { x: 1, y: 0, z: 0 }, '#c2410c', strokeC, 0.8);
+        drawIfFront([cv[2], cv[3], cv[7], cv[6]], { x: 0, y: 0, z: 1 }, '#c2410c', strokeC, 0.8);
+        drawIfFront([cv[3], cv[0], cv[4], cv[7]], { x: -1, y: 0, z: 0 }, '#9a3412', strokeC, 0.8);
+        drawIfFront([cv[4], cv[5], cv[6], cv[7]], { x: 0, y: 1, z: 0 }, '#44403c', strokeC, 0.8);
+      }
+
+      const topSp = proj.project({ x, y: by + h + (ob.state === 'intact' ? 0.72 : 0.6), z });
       if (topSp) {
         ctx.font = '900 10px sans-serif'; ctx.textAlign = 'center';
         ctx.fillStyle = ob.state === 'damaged' ? '#b45309' : 'rgba(15,23,42,0.75)';
@@ -1957,71 +2036,91 @@
       }
 
       if (this.phase === 'aim') {
-        const upEnd = Math.min(drv.dPeak, maxSliceD);
+        const { trueLand, dImpact } = this.traceTrueLanding(p, frame, this.a, this.b, this.c, this.wind, tank.windResist);
+        const spreadR = getSpreadRadius(tank);
+
+        // 1) 전반부 (0 <= d <= dPeak): 100% 실제 바람 반영 궤적 (실선)
+        const upEnd = Math.min(drv.dPeak, dImpact);
         ctx.strokeStyle = p.slot === 'p1' ? '#2563eb' : '#ef4444'; ctx.lineWidth = 3.2; ctx.beginPath();
         let started = false;
-        for (let i = 0; i <= 26; i++) {
-          const d = (upEnd * i) / 26, y = this.a * d * d + this.b * d + this.c;
-          const sp = proj.project({ x: p.x + frame.fx * d, y, z: p.z + frame.fz * d });
+        for (let i = 0; i <= 28; i++) {
+          const d = (upEnd * i) / 28;
+          const wp = this.samplePoint(p, frame, this.a, this.b, this.c, this.wind, tank.windResist, d);
+          const sp = proj.project({ x: wp.x, y: wp.y, z: wp.z });
           if (!sp) continue;
           if (!started) { ctx.moveTo(sp.x, sp.y); started = true; } else ctx.lineTo(sp.x, sp.y);
         }
         ctx.stroke();
 
         if (!hintActive) {
-          const stubEnd = Math.min(drv.dPeak + 2.8, drv.dLand);
-          ctx.setLineDash([4, 5]); ctx.strokeStyle = 'rgba(100, 116, 139, 0.72)'; ctx.lineWidth = 2.2; ctx.beginPath();
-          let s2 = false, lastSp = null;
-          for (let i = 0; i <= 8; i++) {
-            const d = lerp(upEnd, stubEnd, i / 8), y = Math.max(0, this.a * d * d + this.b * d + this.c);
-            const sp = proj.project({ x: p.x + frame.fx * d, y, z: p.z + frame.fz * d });
+          // 2) 후반부 (dPeak < d <= dImpact): 탱크 예측 확률 기반 예상 하강 궤적 + 오차 범위 링
+          const bias = this.predBias || { x: 0, z: 0 };
+          const predLand = { x: trueLand.x + bias.x, z: trueLand.z + bias.z };
+          predLand.y = Math.max(Math.abs(predLand.x - riverCenterX(predLand.z)) < RIVER_HALF_W ? WATER_Y : -99, this.getGroundY(predLand.x, predLand.z));
+          const span = Math.max(0.5, dImpact - upEnd);
+
+          ctx.setLineDash([6, 5]); ctx.strokeStyle = '#d97706'; ctx.lineWidth = 2.6; ctx.beginPath();
+          let s2 = false;
+          for (let i = 0; i <= 24; i++) {
+            const u = i / 24;
+            const d = lerp(upEnd, dImpact, u);
+            const wp = this.samplePoint(p, frame, this.a, this.b, this.c, this.wind, tank.windResist, d);
+            const bx = wp.x + bias.x * (u * u);
+            const bz = wp.z + bias.z * (u * u);
+            const gy = this.getGroundY(bx, bz);
+            const sp = proj.project({ x: bx, y: Math.max(gy, wp.y), z: bz });
             if (!sp) continue;
             if (!s2) { ctx.moveTo(sp.x, sp.y); s2 = true; } else ctx.lineTo(sp.x, sp.y);
-            lastSp = sp;
-          }
-          ctx.stroke(); ctx.setLineDash([]);
-          if (lastSp) {
-            ctx.fillStyle = '#fef3c7'; ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.6;
-            ctx.beginPath(); ctx.arc(lastSp.x, lastSp.y, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = '#b45309'; ctx.font = '900 13px sans-serif'; ctx.textAlign = 'center';
-            ctx.fillText('?', lastSp.x, lastSp.y + 4.5);
-          }
-        } else {
-          ctx.setLineDash([6, 4]); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.8; ctx.beginPath();
-          let s3 = false;
-          for (let i = 0; i <= 26; i++) {
-            const d = lerp(drv.dPeak, drv.dLand, i / 26), y = Math.max(0, this.a * d * d + this.b * d + this.c);
-            const sp = proj.project({ x: p.x + frame.fx * d, y, z: p.z + frame.fz * d });
-            if (!sp) continue;
-            if (!s3) { ctx.moveTo(sp.x, sp.y); s3 = true; } else ctx.lineTo(sp.x, sp.y);
           }
           ctx.stroke();
 
-          ctx.strokeStyle = '#0ea5e9'; ctx.lineWidth = 2.4; ctx.beginPath();
-          let s4 = false, landPt = null;
-          for (let i = 0; i <= 38; i++) {
-            const d = (drv.dLand * 1.15 * i) / 38;
+          // 예측 착탄 오차 범위 링 (실제 낙하 지점은 항상 이 링 내부!)
+          const ringPts = [];
+          for (let i = 0; i < 24; i++) {
+            const ang = (i / 24) * Math.PI * 2;
+            const rx = predLand.x + Math.cos(ang) * spreadR;
+            const rz = predLand.z + Math.sin(ang) * spreadR;
+            ringPts.push({ x: rx, y: Math.max(Math.abs(rx - riverCenterX(rz)) < RIVER_HALF_W ? WATER_Y : -99, this.getGroundY(rx, rz)) + 0.12, z: rz });
+          }
+          this.drawPoly(ctx, proj, ringPts, 'rgba(245,158,11,0.16)', '#d97706', 2.2);
+          ctx.setLineDash([]);
+
+          const lSp = proj.project({ x: predLand.x, y: predLand.y + 1.05, z: predLand.z });
+          if (lSp) {
+            const pLbl = `예측 ${tank.predictAcc}% (±${spreadR}m)`;
+            ctx.font = '900 10.5px sans-serif'; ctx.textAlign = 'center';
+            const pw = ctx.measureText(pLbl).width + 12;
+            ctx.fillStyle = 'rgba(255,251,235,0.94)';
+            ctx.beginPath(); ctx.roundRect(lSp.x - pw / 2, lSp.y - 12, pw, 17, 6); ctx.fill();
+            ctx.strokeStyle = '#d97706'; ctx.lineWidth = 1.2; ctx.stroke();
+            ctx.fillStyle = '#92400e'; ctx.fillText(pLbl, lSp.x, lSp.y);
+          }
+        } else {
+          // 💡 정밀 힌트(4초): 100% 실제 바람 적용 하강 궤적 + 정확한 착탄 링
+          ctx.setLineDash([6, 4]); ctx.strokeStyle = '#0ea5e9'; ctx.lineWidth = 2.8; ctx.beginPath();
+          let s4 = false;
+          for (let i = 0; i <= 28; i++) {
+            const d = lerp(upEnd, dImpact, i / 28);
             const wp = this.samplePoint(p, frame, this.a, this.b, this.c, this.wind, tank.windResist, d);
             const gy = this.getGroundY(wp.x, wp.z);
             const sp = proj.project({ x: wp.x, y: Math.max(gy, wp.y), z: wp.z });
             if (!sp) continue;
             if (!s4) { ctx.moveTo(sp.x, sp.y); s4 = true; } else ctx.lineTo(sp.x, sp.y);
-            if (d > 2 && wp.y <= gy) { landPt = { x: wp.x, y: gy, z: wp.z }; break; }
           }
           ctx.stroke(); ctx.setLineDash([]);
-          if (!landPt) {
-            const lp = this.samplePoint(p, frame, this.a, this.b, this.c, this.wind, tank.windResist, drv.dLand);
-            landPt = { x: lp.x, y: this.getGroundY(lp.x, lp.z), z: lp.z };
-          }
+
           const ringPts = [];
           const pulse = tank.radius * (0.9 + Math.sin(this.timeSec * 8) * 0.1);
           for (let i = 0; i < 20; i++) {
-            const ang = (i / 20) * Math.PI * 2, rx = landPt.x + Math.cos(ang) * pulse, rz = landPt.z + Math.sin(ang) * pulse;
+            const ang = (i / 20) * Math.PI * 2, rx = trueLand.x + Math.cos(ang) * pulse, rz = trueLand.z + Math.sin(ang) * pulse;
             ringPts.push({ x: rx, y: this.getGroundY(rx, rz) + 0.12, z: rz });
           }
           this.drawPoly(ctx, proj, ringPts, 'rgba(14,165,233,0.22)', '#0284c7', 2.4);
-          const lSp = proj.project({ x: landPt.x, y: landPt.y + 0.85, z: landPt.z });
-          if (lSp) { ctx.fillStyle = '#0369a1'; ctx.font = '900 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('바람 반영 착탄 예상', lSp.x, lSp.y - 6); }
+          const lSp = proj.project({ x: trueLand.x, y: trueLand.y + 0.9, z: trueLand.z });
+          if (lSp) {
+            ctx.fillStyle = '#0369a1'; ctx.font = '900 11px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('100% 정밀 착탄', lSp.x, lSp.y - 6);
+          }
         }
       }
       ctx.restore();
@@ -2343,7 +2442,7 @@
                     </div>
                   </div>
                 </div>
-                <div class="qc-slider-note">※ <strong>대칭축(최고점)</strong>까지만 공개! 피해를 입으면 <strong>θ·a·b 범위</strong>가 좁아집니다.</div>
+                <div class="qc-slider-note" id="qc-slider-note">※ 최고점까진 실제 궤적, 이후는 예측 확률 범위 내 착탄!</div>
               </div>
 
               <div class="qc-card qc-action-card">
@@ -2437,11 +2536,14 @@
           info.innerHTML = `
             <div class="qc-ped-tag">${s === 0 ? '🔵 P1 (1번)' : (this.mode === 'ai' ? '🤖 AI' : '🔴 P2 (2번)')}</div>
             <div class="qc-ped-name">${tk.name} <small style="font-size:10.5px; color:#64748b;">${tk.role}</small></div>
-            <div class="qc-sbar-row"><span>HP</span><div class="qc-sbar"><div class="qc-sbar-fill" style="width:${Math.round(tk.hp / 140 * 100)}%; background:#22c55e;"></div></div><span>${tk.hp}</span></div>
-            <div class="qc-sbar-row"><span>공격</span><div class="qc-sbar"><div class="qc-sbar-fill" style="width:${Math.round(tk.atk / 50 * 100)}%; background:#ef4444;"></div></div><span>${tk.atk}</span></div>
-            <div class="qc-sbar-row"><span>방어</span><div class="qc-sbar"><div class="qc-sbar-fill" style="width:${Math.round(tk.defense / 0.35 * 100)}%; background:#f59e0b;"></div></div><span>${Math.round(tk.defense * 100)}%</span></div>
-            <div class="qc-sbar-row"><span>기동</span><div class="qc-sbar"><div class="qc-sbar-fill" style="width:${Math.round(tk.speed / 10 * 100)}%; background:#10b981;"></div></div><span>${tk.speed}</span></div>
-            <div class="qc-sbar-row"><span>탄속</span><div class="qc-sbar"><div class="qc-sbar-fill" style="width:${Math.round(tk.shellSpeed / 1.6 * 100)}%; background:#06b6d4;"></div></div><span>×${tk.shellSpeed.toFixed(2)}</span></div>
+            <div class="qc-sbars-grid">
+              <div class="qc-sbar-row"><span>HP</span><div class="qc-sbar"><div class="qc-sbar-fill" style="width:${Math.round(tk.hp / 140 * 100)}%; background:#22c55e;"></div></div><span>${tk.hp}</span></div>
+              <div class="qc-sbar-row"><span>공격</span><div class="qc-sbar"><div class="qc-sbar-fill" style="width:${Math.round(tk.atk / 50 * 100)}%; background:#ef4444;"></div></div><span>${tk.atk}</span></div>
+              <div class="qc-sbar-row"><span>방어</span><div class="qc-sbar"><div class="qc-sbar-fill" style="width:${Math.round(tk.defense / 0.35 * 100)}%; background:#f59e0b;"></div></div><span>${Math.round(tk.defense * 100)}%</span></div>
+              <div class="qc-sbar-row"><span>기동</span><div class="qc-sbar"><div class="qc-sbar-fill" style="width:${Math.round(tk.speed / 10 * 100)}%; background:#10b981;"></div></div><span>${tk.speed}</span></div>
+              <div class="qc-sbar-row"><span>탄속</span><div class="qc-sbar"><div class="qc-sbar-fill" style="width:${Math.round(tk.shellSpeed / 1.6 * 100)}%; background:#06b6d4;"></div></div><span>×${tk.shellSpeed.toFixed(2)}</span></div>
+              <div class="qc-sbar-row"><span>예측</span><div class="qc-sbar"><div class="qc-sbar-fill" style="width:${tk.predictAcc}%; background:#8b5cf6;"></div></div><span>${tk.predictAcc}%</span></div>
+            </div>
             <div class="qc-ped-trait">${tk.trait}</div>
           `;
         }
@@ -2644,7 +2746,8 @@
 
       const htTxt = Math.abs(windRel.headTail) < 0.2 ? '무풍' : (windRel.headTail > 0 ? `뒷바람 +${windRel.headTail.toFixed(1)}` : `앞바람 ${Math.abs(windRel.headTail).toFixed(1)}`);
       const crTxt = Math.abs(windRel.cross) < 0.2 ? '' : (windRel.cross > 0 ? ` · 우측풍 ${windRel.cross.toFixed(1)}` : ` · 좌측풍 ${Math.abs(windRel.cross).toFixed(1)}`);
-      r.querySelector('#qc-hud-wind').textContent = `💨 ${windRel.mag.toFixed(1)}m/s (${htTxt}${crTxt})`;
+      const wTurnTxt = this.windTurnsLeft <= 1 ? ' · 다음 턴 변경!' : ` · ${this.windTurnsLeft}턴 유지`;
+      r.querySelector('#qc-hud-wind').textContent = `💨 ${windRel.mag.toFixed(1)}m/s (${htTxt}${crTxt})${wTurnTxt}`;
 
       const banner = r.querySelector('#qc-impact-banner');
       if (this.phase === 'impact' && this.impact) { banner.innerHTML = escapeHTML(this.impact.label).replace(/\n/g, '<br>'); banner.className = `qc-impact-banner show ${this.impact.kind}`; }
@@ -2662,7 +2765,10 @@
       const bChip = r.querySelector('#qc-berserk-chip');
       if (bonusPct > 0) { bChip.textContent = `🔥 +${bonusPct}%`; bChip.classList.remove('hidden'); } else bChip.classList.add('hidden');
       this.syncFormulaCard();
-      r.querySelector('#qc-active-stats').textContent = `HP ${p.hp}/${p.maxHp} · 공${Math.round(tank.atk * (1 + bonusPct / 100))} · 방${Math.round(tank.defense * 100)}% · 속${tank.speed} · 탄×${tank.shellSpeed.toFixed(2)}`;
+      const spreadR = getSpreadRadius(tank);
+      r.querySelector('#qc-active-stats').textContent = `HP ${p.hp}/${p.maxHp} · 공${Math.round(tank.atk * (1 + bonusPct / 100))} · 방${Math.round(tank.defense * 100)}% · 속${tank.speed} · 탄×${tank.shellSpeed.toFixed(2)} · 예측${tank.predictAcc}%`;
+      const sNote = r.querySelector('#qc-slider-note');
+      if (sNote) sNote.innerHTML = `※ 최고점까진 <strong>실제 궤적</strong>, 이후는 <strong>예측 ${tank.predictAcc}% (±${spreadR}m)</strong> 범위 내 착탄!`;
 
       // 부위 손상 경고 & 동적 슬라이더 min/max 반영
       const dmgChip = r.querySelector('#qc-dmg-chip');
@@ -2708,6 +2814,9 @@
         theta: this.theta, a: Number(this.a.toFixed(3)), b: Number(this.b.toFixed(2)), c: this.c,
         dPeak: Number(drv.dPeak.toFixed(1)), yPeak: Number(drv.yPeak.toFixed(1)), dist: Number(frame.dist.toFixed(1)),
         wind: { mag: Number(windRel.mag.toFixed(1)), headTail: Number(windRel.headTail.toFixed(1)), cross: Number(windRel.cross.toFixed(1)) },
+        windTurnsLeft: this.windTurnsLeft,
+        predictAcc: TANKS[p.tankId].predictAcc,
+        spreadR: getSpreadRadius(TANKS[p.tankId]),
         limits: this.getAimLimits(p),
         atkBonusPct: Math.round(this.getBerserkBonus(p) * 100),
         moveTimeLeft: Number(this.moveTimeLeft.toFixed(1)), moveLocked: this.moveLocked,

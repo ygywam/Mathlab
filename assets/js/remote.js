@@ -733,7 +733,9 @@
     if (windEl) {
       const ht = Math.abs(wind.headTail) < 0.2 ? '무풍' : (wind.headTail > 0 ? `뒷${wind.headTail.toFixed(1)}` : `앞${Math.abs(wind.headTail).toFixed(1)}`);
       const cr = Math.abs(wind.cross) < 0.2 ? '' : (wind.cross > 0 ? `·우${wind.cross.toFixed(1)}` : `·좌${Math.abs(wind.cross).toFixed(1)}`);
-      windEl.textContent = `💨 ${Number(wind.mag || 0).toFixed(1)} (${ht}${cr})`;
+      const wTurns = Number.isFinite(Number(st.windTurnsLeft)) ? Number(st.windTurnsLeft) : 0;
+      const wTag = wTurns > 0 ? (wTurns === 1 ? ' · 다음턴 변경' : ` · ${wTurns}턴 유지`) : '';
+      windEl.textContent = `💨 ${Number(wind.mag || 0).toFixed(1)} (${ht}${cr})${wTag}`;
     }
 
     const activeEl = document.activeElement;
@@ -759,7 +761,8 @@
     document.getElementById('rm-qc-b-v').textContent = bVal.toFixed(2);
     document.getElementById('rm-qc-formula').textContent = `y = ${aVal.toFixed(3)}x² ${bVal >= 0 ? '+' : '−'} ${Math.abs(bVal).toFixed(2)}x + ${cVal.toFixed(2)}`;
     document.getElementById('rm-qc-peak').textContent = `대칭축 ${st.dPeak !== undefined ? st.dPeak : '-'}m`;
-    document.getElementById('rm-qc-ymax').textContent = `최고점 ${st.yPeak !== undefined ? st.yPeak : '-'}m`;
+    const predTxt = (st.predictAcc !== undefined && st.spreadR !== undefined) ? ` · 예측 ${st.predictAcc}%` : '';
+    document.getElementById('rm-qc-ymax').textContent = `최고점 ${st.yPeak !== undefined ? st.yPeak : '-'}m${predTxt}`;
 
     ctrlBody.querySelectorAll('[data-qccam]').forEach((btn) => {
       btn.classList.toggle('active', btn.getAttribute('data-qccam') === (st.camMode || 'aim'));
