@@ -1,6 +1,6 @@
 /* =========================================================
    MathLab Student QR Remote Controller (remote.js)
-   - 지원 앱: sequence-racing, vector-racing, kkomantle, function-mbti, yahtzee, galton-board, quadratic-cannon
+   - 지원 앱: sequence-racing, vector-racing, kkomantle, function-mbti, yahtzee, galton-board, quadratic-cannon, abacus-master
    - 교사가 전자칠판에서 앱을 바꾸면 화면이 자동 전환됨
    ========================================================= */
 (function () {
@@ -99,7 +99,7 @@
   function updateSlotButtonsFromMeta(meta) {
     const appId = meta && meta.appId;
     const isCrowd = meta && Array.isArray(meta.slots) && meta.slots.length === 1 && meta.slots[0] === 'crowd';
-    if (isCrowd || appId === 'kkomantle' || appId === 'function-mbti' || appId === 'galton-board') {
+    if (isCrowd || appId === 'kkomantle' || appId === 'function-mbti' || appId === 'galton-board' || appId === 'abacus-master') {
       slotWrap.classList.add('hidden');
       return;
     }
@@ -783,6 +783,153 @@
     }
   }
 
+  // 모바일 7자리 터치 주판 상태
+  const abState = {
+    problemId: '',
+    upper: [0, 0, 0, 0, 0, 0, 0],
+    lower: [0, 0, 0, 0, 0, 0, 0],
+    submitted: false,
+    feedback: ''
+  };
+  function abFormatCents(cents) {
+    const abs = Math.abs(Math.round(cents));
+    const w = Math.floor(abs / 100), f = abs % 100;
+    return f === 0 ? w.toLocaleString('ko-KR') : w.toLocaleString('ko-KR') + '.' + String(f).padStart(2, '0').replace(/0+$/, '');
+  }
+  function renderAbacusUI(st) {
+    const decMode = st.decimalMode !== false;
+    const weights = decMode ? [1000000, 100000, 10000, 1000, 100, 10, 1] : [100000000, 10000000, 1000000, 100000, 10000, 1000, 100];
+    const labels = decMode ? ['만', '천', '백', '십', '일●', '.1', '.01'] : ['백만', '십만', '만', '천', '백', '십', '일●'];
+    const unitIdx = decMode ? 4 : 6;
+
+    const getVal = () => abState.upper.reduce((acc, u, i) => acc + (u * 5 + abState.lower[i]) * weights[i], 0);
+    const updateBeadsDOM = () => {
+      const val = getVal();
+      const rd = document.getElementById('rm-ab-readout');
+      if (rd) rd.textContent = abFormatCents(val);
+      const dv = document.getElementById('rm-ab-div');
+      if (dv) dv.classList.toggle('hidden', !decMode);
+      const pl = document.getElementById('rm-ab-places');
+      if (pl) pl.innerHTML = labels.map((lb, i) => `<span class="${i === unitIdx ? 'unit' : (decMode && i > 4 ? 'dec' : '')}">${lb}</span>`).join('');
+      const dg = document.getElementById('rm-ab-digits');
+      if (dg) dg.innerHTML = abState.upper.map((u, i) => `<span>${u * 5 + abState.lower[i]}</span>`).join('');
+      for (let i = 0; i < 7; i++) {
+        const rod = document.getElementById('rm-ab-rod-' + i);
+        if (!rod) continue;
+        rod.classList.toggle('dec', decMode && i > 4);
+        const ub = rod.querySelector('[data-rmabu="' + i + '"]');
+        if (ub) ub.style.top = abState.upper[i] ? '67%' : '28%';
+        for (let b = 0; b < 4; b++) {
+          const lb = rod.querySelector('[data-rmabl="' + i + ',' + b + '"]');
+          if (lb) lb.style.top = (b < abState.lower[i]) ? `${13 + b * 17}%` : `${35 + b * 17}%`;
+        }
+      }
+    };
+
+    if (renderedAppId !== 'abacus-master') {
+      renderedAppId = 'abacus-master';
+      abState.problemId = st.problemId || '';
+      abState.upper = [0, 0, 0, 0, 0, 0, 0];
+      abState.lower = [0, 0, 0, 0, 0, 0, 0];
+      abState.submitted = false;
+      abState.feedback = '';
+
+      const rods = Array.from({ length: 7 }, (_, i) => `
+        <div class="rm-ab-rod" id="rm-ab-rod-${i}">
+          <div class="rm-ab-rod-line"></div>
+          <div class="rm-ab-uz"><button type="button" class="rm-ab-bead up" data-rmabu="${i}" aria-label="윗알 5"><span></span></button></div>
+          <div class="rm-ab-lz">${[0, 1, 2, 3].map((b) => `<button type="button" class="rm-ab-bead lo" data-rmabl="${i},${b}" aria-label="아래알"><span></span></button>`).join('')}</div>
+        </div>
+      `).join('');
+
+      ctrlBody.innerHTML = [
+        '<div class="rm-status" id="rm-ab-status">문제를 기다리는 중...</div>',
+        '<div class="rm-seq-box" id="rm-ab-expr" style="font-size:1.3rem;">자유 주판 연습</div>',
+        '<div id="rm-ab-tip" style="font-size:0.78rem; color:#78350f; background:#fffbeb; border:1px solid #fcd34d; border-radius:10px; padding:6px 9px; line-height:1.4;"></div>',
+        '<div class="rm-ab-readout" id="rm-ab-readout">0</div>',
+        '<div class="rm-ab-frame-out">',
+        '  <div class="rm-ab-places" id="rm-ab-places"></div>',
+        `  <div class="rm-ab-frame"><div class="rm-ab-beam"></div><div class="rm-ab-div" id="rm-ab-div"></div>${rods}</div>`,
+        '  <div class="rm-ab-digits" id="rm-ab-digits"></div>',
+        '</div>',
+        '<div style="display:grid; grid-template-columns:1.6fr 1fr; gap:8px;">',
+        '  <button type="button" class="rm-btn green" id="rm-ab-submit">🚀 정답 제출!</button>',
+        '  <button type="button" class="rm-btn warn" id="rm-ab-clear">🧹 털기</button>',
+        '</div>',
+        '<div id="rm-ab-fb" style="font-size:0.84rem; font-weight:900; text-align:center;"></div>'
+      ].join('');
+
+      ctrlBody.querySelectorAll('[data-rmabu]').forEach((btn) => {
+        btn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          const i = Number(btn.getAttribute('data-rmabu'));
+          abState.upper[i] = abState.upper[i] ? 0 : 1;
+          updateBeadsDOM();
+        });
+      });
+      ctrlBody.querySelectorAll('[data-rmabl]').forEach((btn) => {
+        btn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          const [ri, bi] = btn.getAttribute('data-rmabl').split(',').map(Number);
+          abState.lower[ri] = bi < abState.lower[ri] ? bi : bi + 1;
+          updateBeadsDOM();
+        });
+      });
+      ctrlBody.querySelector('#rm-ab-clear').addEventListener('click', () => {
+        abState.upper = [0, 0, 0, 0, 0, 0, 0];
+        abState.lower = [0, 0, 0, 0, 0, 0, 0];
+        updateBeadsDOM();
+      });
+      ctrlBody.querySelector('#rm-ab-submit').addEventListener('click', () => {
+        const cs = currentState || {};
+        if (!cs.hasProblem) return;
+        const val = getVal();
+        sendAction({ type: 'submit_abacus', valueCents: val, problemId: cs.problemId });
+        const fb = document.getElementById('rm-ab-fb');
+        if (val === cs.answerCents) {
+          abState.submitted = true;
+          abState.feedback = cs.firstSolver ? `✅ 정답 제출 완료! (${abFormatCents(val)})` : `🥇 정답! 칠판에서 1등 여부를 확인하세요!`;
+          if (fb) { fb.textContent = abState.feedback; fb.style.color = '#059669'; }
+        } else {
+          abState.feedback = `❌ 현재 ${abFormatCents(val)} · 다시 놓아 보세요!`;
+          if (fb) { fb.textContent = abState.feedback; fb.style.color = '#dc2626'; }
+        }
+      });
+    }
+
+    // 새 문제가 나오면 주판과 피드백 자동 초기화
+    if (st.problemId && st.problemId !== abState.problemId) {
+      abState.problemId = st.problemId;
+      abState.upper = [0, 0, 0, 0, 0, 0, 0];
+      abState.lower = [0, 0, 0, 0, 0, 0, 0];
+      abState.submitted = false;
+      abState.feedback = '';
+    }
+
+    const stEl = document.getElementById('rm-ab-status');
+    if (stEl) {
+      if (st.firstSolver) {
+        stEl.textContent = `🥇 1등 정답: ${st.firstSolver.nick} (${st.firstSolver.elapsedSec}초) · 총 ${st.totalSolved || 0}명`;
+        stEl.className = 'rm-status ok';
+      } else if (st.hasProblem) {
+        stEl.textContent = '주판알을 놓아 먼저 정답을 맞혀 보세요!';
+        stEl.className = 'rm-status';
+      } else {
+        stEl.textContent = '자유 주판 모드 (선생님 출제 대기 중)';
+        stEl.className = 'rm-status';
+      }
+    }
+    const exEl = document.getElementById('rm-ab-expr');
+    if (exEl) exEl.textContent = st.expr || '자유 주판 연습';
+    const tipEl = document.getElementById('rm-ab-tip');
+    if (tipEl) tipEl.textContent = st.tip ? '⚠️ ' + st.tip : '';
+    const subBtn = document.getElementById('rm-ab-submit');
+    if (subBtn) subBtn.disabled = !st.hasProblem;
+    const fbEl = document.getElementById('rm-ab-fb');
+    if (fbEl) fbEl.textContent = abState.feedback;
+    updateBeadsDOM();
+  }
+
   function renderCurrent() {
     const appId = (currentMeta && currentMeta.appId) || (currentState && currentState.appId) || '';
     appTitleEl.textContent = (currentMeta ? `${currentMeta.icon || '🎮'} ${currentMeta.title}` : '연결 대기 중');
@@ -794,9 +941,10 @@
     else if (appId === 'yahtzee') renderYahtzeeUI(st);
     else if (appId === 'galton-board') renderGaltonUI(st);
     else if (appId === 'quadratic-cannon') renderCannonUI(st);
+    else if (appId === 'abacus-master') renderAbacusUI(st);
     else {
       renderedAppId = appId;
-      ctrlBody.innerHTML = '<div class="rm-status">전자칠판에서 지원 앱(수열 규칙 레이싱 · 벡터 레이싱 · 꼬맨틀 · 나와 닮은 함수는 · 야추 다이스 · 갈톤 보드 구슬 드롭 · 이차함수 포물선 대포)이 열리면 자동으로 표시됩니다.</div>';
+      ctrlBody.innerHTML = '<div class="rm-status">전자칠판에서 지원 앱(수열 규칙 레이싱 · 벡터 레이싱 · 꼬맨틀 · 나와 닮은 함수는 · 야추 다이스 · 갈톤 보드 구슬 드롭 · 이차함수 포물선 대포 · 주산 마스터)이 열리면 자동으로 표시됩니다.</div>';
     }
   }
 

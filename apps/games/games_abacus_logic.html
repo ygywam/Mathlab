@@ -1,1126 +1,2005 @@
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;800;900&display=swap');
-  
-  .game-ab-master {
-    font-family: 'Pretendard', sans-serif;
-    background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
-    color: #0f172a;
-    min-height: 100vh;
-    padding: 24px;
+  .game-ab-master,
+  .game-ab-master * {
     box-sizing: border-box;
-    border-radius: 20px;
-    max-width: 900px;
+  }
+
+  .game-ab-master {
+    width: 100%;
+    max-width: 1420px;
     margin: 0 auto;
+    padding: 6px 10px 8px;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    color: #0f172a;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* 데스크탑·전자칠판: 스크롤 없는 풀-뷰포트 2열 레이아웃 (Fit ON/OFF 모두 대응) */
+  @media (min-width: 901px) {
+    .game-ab-master {
+      height: calc(100vh - 14px);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      overflow: hidden;
+    }
+    html:not(.ml-fit-mode) .game-ab-master {
+      height: calc(100vh - 58px);
+      min-height: 540px;
+    }
+  }
+
+  /* 1. 상단 1줄 컨트롤 바 */
+  .ab-topbar {
+    flex: 0 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 5px 10px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+  }
+  .ab-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .ab-mode-bar {
+    display: inline-flex;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .ab-mode-btn {
+    border: 0;
+    background: transparent;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 5px 11px;
+    border-radius: 7px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.14s ease, color 0.14s ease;
+  }
+  .ab-mode-btn:hover { background: rgba(255, 255, 255, 0.8); color: #0f172a; }
+  .ab-mode-btn.active { background: #0284c7; color: #ffffff; box-shadow: 0 2px 6px rgba(2, 132, 199, 0.28); }
+
+  .ab-chip-btn {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #1e293b;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 5px 9px;
+    border-radius: 9px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.1s ease, background-color 0.14s ease;
+  }
+  .ab-chip-btn:hover { background: #e2e8f0; }
+  .ab-chip-btn:active { transform: scale(0.97); }
+  .ab-chip-btn.dec { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+  .ab-chip-btn.dec.active { background: #f59e0b; border-color: #d97706; color: #ffffff; }
+  .ab-chip-btn.accent { background: #eef2ff; border-color: #c7d2fe; color: #3730a3; }
+  .ab-chip-btn.accent:hover { background: #e0e7ff; }
+  .ab-chip-btn.clear { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
+  .ab-chip-btn.clear:hover { background: #fee2e2; }
+
+  /* 2. 메인 2열 (좌: 9자리 주판 무대 / 우: 학습·퀴즈·QR 패널) */
+  .ab-main {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(320px, 390px);
+    gap: 8px;
+  }
+
+  .ab-left {
+    min-height: 0;
     display: flex;
     flex-direction: column;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    gap: 7px;
   }
-  .game-ab-master * { box-sizing: border-box; }
-  
-  /* Header */
-  .ab-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; background: #ffffff; padding: 18px 24px; border-radius: 18px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
-  .ab-title { display: flex; align-items: center; gap: 12px; }
-  .ab-title h2 { margin: 0; font-size: 1.85rem; font-weight: 900; background: linear-gradient(135deg, #0ea5e9, #eab308); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-  .ab-badge { background: #0284c7; color: #f0f9ff; padding: 5px 12px; border-radius: 12px; font-weight: 800; font-size: 0.9rem; letter-spacing: 0.5px; }
-  
-  .ab-header-btns { display: flex; gap: 10px; }
-  .ab-btn-head { background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; padding: 10px 18px; border-radius: 12px; font-weight: 800; cursor: pointer; transition: 0.2s; }
-  .ab-btn-head:hover { background: #e2e8f0; }
-  .ab-btn-home { background: #ef4444; color: #fff; border: none; padding: 10px 18px; border-radius: 12px; font-weight: 800; cursor: pointer; transition: 0.2s; box-shadow: 0 3px 0 #b91c1c; }
-  .ab-btn-home:active { transform: translateY(3px); box-shadow: 0 0 0 #b91c1c; }
 
-  /* Mode Bar */
-  .ab-mode-bar { display: flex; gap: 10px; margin-bottom: 16px; background: #ffffff; border-radius: 16px; padding: 8px; border: 1px solid #e2e8f0; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
-  .ab-mode-btn { flex: 1; padding: 14px; border: none; border-radius: 12px; font-size: 1.05rem; font-weight: 800; cursor: pointer; background: transparent; color: #64748b; transition: all 0.2s; }
-  .ab-mode-btn.active { background: #0ea5e9; color: #ffffff; box-shadow: 0 4px 12px rgba(14,165,233,0.3); }
-  
-  /* Stage Level Chips (20 Level Selector) */
-  .ab-level-selector { display: flex; gap: 6px; overflow-x: auto; padding: 6px 4px 12px 4px; margin-bottom: 12px; scrollbar-width: thin; }
-  .ab-lvl-chip { min-width: 40px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: #ffffff; border: 1px solid #cbd5e1; color: #475569; font-weight: 800; font-size: 0.85rem; cursor: pointer; transition: all 0.15s ease; user-select: none; }
-  .ab-lvl-chip:hover { border-color: #0ea5e9; color: #0ea5e9; }
-  .ab-lvl-chip.active { background: #0ea5e9; color: #ffffff; border-color: #0ea5e9; box-shadow: 0 2px 6px rgba(14,165,233,0.3); }
-
-  /* Display Box */
-  .ab-display-box {
+  /* 상단 현재 수 + 학급 1등 배너 */
+  .ab-display-card {
+    flex: 0 0 auto;
     background: #ffffff;
-    border: 3px solid #1e293b;
-    border-radius: 18px;
-    padding: 16px;
-    text-align: center;
-    font-size: 3.5rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 15px;
+    padding: 8px 14px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .ab-display-left { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+  .ab-display-lbl { font-size: 11px; font-weight: 800; color: #64748b; white-space: nowrap; }
+  .ab-display-val {
+    font-size: clamp(1.75rem, 3.2vw, 2.35rem);
     font-weight: 900;
-    color: #2563eb;
-    margin-bottom: 20px;
-    min-height: 85px;
-    box-shadow: inset 0 4px 8px rgba(0,0,0,0.05);
-    transition: 0.3s;
-    letter-spacing: 2px;
+    color: #0369a1;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.05;
   }
-  .ab-display-box.highlight {
-    background: #ecfdf5;
-    border-color: #10b981;
-    color: #059669;
+  .ab-display-val.masked { color: #94a3b8; letter-spacing: 0.14em; }
+  .ab-display-val.correct { color: #059669; }
+  .ab-first-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #fef3c7;
+    border: 1.5px solid #f59e0b;
+    color: #92400e;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 900;
+    white-space: nowrap;
   }
-  
-  /* Abacus Frame */
-  .ab-frame-wrapper {
-    background: #b45309;
-    padding: 24px 24px 14px 24px;
-    border-radius: 20px;
-    box-shadow: inset 0 6px 16px rgba(0,0,0,0.7), 0 12px 35px rgba(0,0,0,0.3);
-    border: 5px solid #78350f;
-    margin-bottom: 20px;
+  .ab-first-pill.hidden { display: none; }
+
+  /* 정교한 9자리 원목 주판 */
+  .ab-board-card {
+    flex: 1 1 auto;
+    min-height: 0;
+    background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+    border: 1px solid #fcd34d;
+    border-radius: 18px;
+    padding: 10px 14px 12px;
+    box-shadow: 0 8px 24px rgba(120, 53, 15, 0.08);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
     position: relative;
+  }
+
+  .ab-frame-outer {
+    flex: 1 1 auto;
+    min-height: 250px;
+    max-height: 410px;
+    width: 100%;
+    background: linear-gradient(180deg, #7c3f1c 0%, #5c2d12 50%, #431f0a 100%);
+    border-radius: 16px;
+    padding: 14px 14px 16px;
+    box-shadow:
+      inset 0 2px 3px rgba(255, 237, 213, 0.25),
+      inset 0 -3px 6px rgba(0, 0, 0, 0.45),
+      0 12px 26px rgba(69, 26, 3, 0.28);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    position: relative;
+  }
+
+  /* 자릿값 라벨 행 */
+  .ab-place-row {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 2px;
+    flex: 0 0 auto;
+    padding: 0 2px;
+  }
+  .ab-place-cell {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 900;
+    color: #fde68a;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    white-space: nowrap;
+  }
+  .ab-place-cell.unit { color: #fef08a; }
+  .ab-place-cell.dec { color: #7dd3fc; }
+  .ab-unit-badge {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #facc15;
+    box-shadow: 0 0 6px rgba(250, 204, 21, 0.9);
+  }
+
+  /* 주판 내부 창 */
+  .ab-frame {
+    flex: 1 1 auto;
+    min-height: 0;
+    background: linear-gradient(180deg, #fffdf5 0%, #fef3c7 52%, #fde68a 100%);
+    border-radius: 9px;
+    box-shadow: inset 0 5px 14px rgba(69, 26, 3, 0.36);
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    padding: 0 2px;
     overflow: hidden;
   }
-  .ab-frame-wrapper::before {
-    content: ''; position: absolute; top:0; left:0; right:0; bottom:0;
-    background: repeating-linear-gradient(0deg, transparent, transparent 4px, rgba(0,0,0,0.1) 4px, rgba(0,0,0,0.1) 8px);
-    pointer-events: none;
-  }
-  
-  .ab-frame {
-    background: #fef3c7; 
-    border: 6px solid #92400e;
-    border-radius: 10px;
-    display: flex;
-    justify-content: center;
-    padding: 0;
-    position: relative;
-    box-shadow: inset 0 0 25px rgba(0,0,0,0.25);
-  }
-  
-  /* The Beam */
+
+  /* 가름대 (Beam) — 윗알 1칸 : 아래알 4칸 비율 */
   .ab-beam {
     position: absolute;
     left: 0;
-    width: 100%;
-    background: #78350f;
-    z-index: 5;
-    box-shadow: 0 5px 8px rgba(0,0,0,0.5), inset 0 2px 3px rgba(255,255,255,0.15);
-    border-top: 1px solid #92400e;
-    border-bottom: 1px solid #451a03;
+    right: 0;
+    top: 29%;
+    height: 18px;
+    transform: translateY(-50%);
+    background: linear-gradient(180deg, #451a03 0%, #2a1002 52%, #1c0b01 100%);
+    z-index: 6;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.42), inset 0 1px 1px rgba(253, 230, 138, 0.25);
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    align-items: center;
+    pointer-events: none;
   }
-  
-  .ab-col {
+  .ab-beam-dot {
+    justify-self: center;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(254, 243, 199, 0.72);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  }
+  .ab-beam-dot.unit {
+    width: 9px;
+    height: 9px;
+    background: #facc15;
+    box-shadow: 0 0 8px rgba(250, 204, 21, 0.95);
+  }
+  .ab-beam-dot.empty { background: transparent; box-shadow: none; }
+
+  /* 소수점 세로 구분선 (일 자리와 .1 자리 사이) */
+  .ab-dec-divider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(7 / 9 * 100%);
+    width: 3px;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, rgba(245, 158, 11, 0.25) 0%, #f59e0b 50%, rgba(245, 158, 11, 0.25) 100%);
+    z-index: 4;
+    pointer-events: none;
+    box-shadow: 0 0 10px rgba(245, 158, 11, 0.6);
+  }
+  .ab-dec-divider.hidden { display: none; }
+
+  /* 각 자리 막대 (Rod) */
+  .ab-rod {
+    position: relative;
+    height: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
-    width: 16%;
-    max-width: 80px;
-    position: relative;
-    height: 100%;
+    transition: background-color 0.2s ease;
   }
-  
-  /* The Rod */
+  .ab-rod.hint-rod {
+    background: rgba(14, 165, 233, 0.14);
+    box-shadow: inset 0 0 0 2px rgba(14, 165, 233, 0.48);
+    border-radius: 6px;
+  }
   .ab-rod-line {
     position: absolute;
     top: 0;
+    bottom: 0;
     left: 50%;
-    transform: translateX(-50%);
     width: 6px;
-    height: 100%;
-    background: linear-gradient(90deg, #94a3b8, #e2e8f0, #64748b);
-    z-index: 1;
-    box-shadow: 3px 0 5px rgba(0,0,0,0.3);
-  }
-  
-  .ab-deck {
-    position: absolute;
-    left: 0; width: 100%;
-    display: flex; justify-content: center;
-    z-index: 10;
-  }
-  
-  /* Soroban Bead */
-  .ab-bead {
-    position: absolute;
-    width: 90%;
-    cursor: pointer;
-    transition: transform 0.15s cubic-bezier(0.2, 0.8, 0.4, 1);
-    z-index: 15;
-    filter: drop-shadow(0px 3px 3px rgba(0,0,0,0.4));
-  }
-  .ab-bead::before {
-    content: '';
-    position: absolute; top:0; left:0; right:0; bottom:0;
-    background: linear-gradient(to bottom, #ca8a04 0%, #fef08a 25%, #a16207 50%, #713f12 85%, #422006 100%);
-    clip-path: polygon(20% 0%, 80% 0%, 100% 50%, 80% 100%, 20% 100%, 0% 50%);
-  }
-  .ab-bead:hover { filter: brightness(1.15) drop-shadow(0px 5px 4px rgba(0,0,0,0.5)); }
-
-  .ab-unit-dot {
-    position: absolute;
-    top: -6px;
-    left: 50%;
     transform: translateX(-50%);
-    width: 8px; height: 8px;
-    border-radius: 50%;
-    background: #000;
-    z-index: 20;
-    box-shadow: inset -1px -1px 2px rgba(255,255,255,0.4);
+    background: linear-gradient(90deg, #78350f 0%, #fde68a 40%, #b45309 75%, #451a03 100%);
+    z-index: 1;
+    border-radius: 3px;
+    box-shadow: 1px 0 3px rgba(0, 0, 0, 0.22);
   }
-  
-  /* Labels Row */
-  .ab-labels-row {
-    display: flex;
-    justify-content: center;
-    margin-top: 12px;
+
+  /* 주판알 슬라이딩 영역 */
+  .ab-upper-zone {
     position: relative;
-    z-index: 10;
+    width: 100%;
+    height: 29%;
+    z-index: 3;
   }
-  .ab-label-col {
-    width: 16%;
-    max-width: 80px;
-    text-align: center;
+  .ab-lower-zone {
+    position: relative;
+    width: 100%;
+    height: 71%;
+    z-index: 3;
+  }
+
+  /* 정교한 마름모(주판알) 입체 조형 */
+  .ab-bead-btn {
+    position: absolute;
+    left: 50%;
+    width: 84%;
+    max-width: 72px;
+    height: 36px;
+    transform: translate(-50%, -50%);
+    border: 0;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: top 0.16s cubic-bezier(0.22, 0.9, 0.3, 1.05), filter 0.12s ease;
+    z-index: 3;
+  }
+  .ab-bead-btn:focus-visible { outline: 2px solid #0284c7; border-radius: 50%; }
+  .ab-bead-btn:hover .ab-bead-shape { filter: brightness(1.08); }
+  .ab-bead-btn:active .ab-bead-shape { transform: scale(0.95); }
+
+  .ab-bead-shape {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 46%;
+    clip-path: polygon(12% 0%, 88% 0%, 100% 50%, 88% 100%, 12% 100%, 0% 50%);
+    background: linear-gradient(180deg, #fcd34d 0%, #d97706 46%, #92400e 54%, #78350f 100%);
+    box-shadow: inset 0 3px 4px rgba(255, 255, 255, 0.5), inset 0 -4px 6px rgba(0, 0, 0, 0.38);
+    position: relative;
+    transition: transform 0.1s ease;
+  }
+  .ab-bead-shape::after {
+    content: '';
+    position: absolute;
+    left: 14%;
+    right: 14%;
+    top: 47%;
+    height: 2px;
+    background: rgba(255, 251, 235, 0.45);
+    border-radius: 2px;
+  }
+  /* 윗알 (5): 선명한 호박-루비 우드 */
+  .ab-bead-btn.upper .ab-bead-shape {
+    background: linear-gradient(180deg, #fca5a5 0%, #dc2626 46%, #991b1b 54%, #7f1d1d 100%);
+  }
+  /* 소수 자리 알 (.1, .01): 시원한 스카이 우드 */
+  .ab-rod.dec-rod .ab-bead-btn.lower .ab-bead-shape {
+    background: linear-gradient(180deg, #7dd3fc 0%, #0284c7 46%, #0369a1 54%, #0c4a6e 100%);
+  }
+  .ab-rod.dec-rod .ab-bead-btn.upper .ab-bead-shape {
+    background: linear-gradient(180deg, #c4b5fd 0%, #7c3aed 46%, #5b21b6 54%, #4c1d95 100%);
+  }
+  /* 활성화된 알(가름대에 붙은 알) 발광 테두리 느낌 */
+  .ab-bead-btn.active { filter: drop-shadow(0 3px 4px rgba(15, 23, 42, 0.35)) brightness(1.06); }
+  .ab-bead-btn.inactive { opacity: 0.92; filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.25)); }
+
+  /* 힌트 화살표 */
+  .ab-rod-arrow {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    font-size: 13px;
     font-weight: 900;
-    font-size: 1.15rem;
-    color: #fff;
-    text-shadow: 1px 2px 4px rgba(0,0,0,0.8);
-  }
-  
-  /* Controls */
-  .ab-controls { display: flex; justify-content: center; gap: 12px; margin-bottom: 24px; }
-  .ab-btn-reset {
-    background: #ef4444; color: #fff; padding: 14px 28px; border-radius: 14px;
-    font-size: 1.1rem; font-weight: 900; border: none; cursor: pointer;
-    box-shadow: 0 4px 0 #b91c1c; transition: 0.1s; letter-spacing: 0.5px;
-  }
-  .ab-btn-reset:active { transform: translateY(4px); box-shadow: 0 0 0 #b91c1c; }
-  
-  /* Tutorial Overlay */
-  .ab-tutor-overlay {
-    background: #ffffff;
-    border: 2px solid #0ea5e9;
-    border-radius: 18px;
-    padding: 20px 24px;
-    margin-bottom: 20px;
-    display: none;
+    color: #0284c7;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1.5px solid #38bdf8;
+    border-radius: 999px;
+    width: 22px;
+    height: 22px;
+    display: flex;
     align-items: center;
-    gap: 16px;
-    box-shadow: 0 8px 20px rgba(14,165,233,0.1);
+    justify-content: center;
+    z-index: 8;
+    pointer-events: none;
   }
-  .ab-tutor-avatar { font-size: 3.2rem; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1)); }
-  .ab-tutor-bubble {
-    background: #f8fafc; padding: 16px 20px; border-radius: 16px; font-weight: 700; color: #0f172a;
-    flex: 1; position: relative; font-size: 1.08rem; line-height: 1.6;
+
+  /* 하단 각 자리 숫자 행 */
+  .ab-digit-row {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 2px;
+    flex: 0 0 auto;
+    padding: 0 2px;
+  }
+  .ab-digit-cell {
+    text-align: center;
+    font-size: 13.5px;
+    font-weight: 900;
+    color: #ffffff;
+    background: rgba(15, 23, 42, 0.36);
+    border-radius: 6px;
+    padding: 2px 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .ab-digit-cell.dec { color: #bae6fd; background: rgba(14, 165, 233, 0.28); }
+  .ab-digit-cell.unit { color: #fef08a; background: rgba(234, 179, 8, 0.28); }
+  .ab-digit-row.masked .ab-digit-cell { color: transparent; text-shadow: 0 0 0 rgba(255,255,255,0.45); }
+
+  /* 하단 간편 도구 바 */
+  .ab-board-foot {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-size: 11px;
+    font-weight: 800;
+    color: #78350f;
+  }
+
+  /* 3. 우측 학습·퀴즈·QR 패널 */
+  .ab-side {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    overflow-y: auto;
+  }
+  .ab-card {
+    background: #ffffff;
     border: 1px solid #e2e8f0;
+    border-radius: 15px;
+    padding: 10px 12px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .ab-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 900;
+    color: #334155;
+    gap: 6px;
   }
 
-  .ab-finger-hint {
-    display: inline-flex; align-items: center; gap: 6px; background: #e0f2fe; color: #0369a1; padding: 3px 10px; border-radius: 8px; font-size: 0.85rem; font-weight: 800; margin-top: 6px;
+  /* 커리큘럼 트랙 & 단계 칩 */
+  .ab-track-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .ab-track-btn {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 5px 4px;
+    border-radius: 9px;
+    cursor: pointer;
+    white-space: nowrap;
   }
-  
-  /* Quiz Section */
-  .ab-quiz-section { display: none; margin-bottom: 24px; }
-  .ab-quiz-card { background: #ffffff; border-radius: 18px; padding: 24px; box-shadow: 0 8px 20px rgba(0,0,0,0.06); text-align: center; border: 1px solid #e2e8f0; }
-  .ab-quiz-target { font-size: 3.2rem; font-weight: 900; color: #2563eb; margin: 12px 0; letter-spacing: 2px; }
-  .ab-quiz-score { font-size: 1.15rem; font-weight: 800; color: #64748b; background: #f1f5f9; display: inline-block; padding: 6px 16px; border-radius: 20px; }
-  .ab-quiz-select-lvl { display: flex; justify-content: center; align-items: center; gap: 10px; margin-bottom: 12px; }
-  .ab-quiz-select-lvl select { padding: 8px 14px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 0.95rem; font-weight: 800; color: #0f172a; outline: none; background: #ffffff; }
+  .ab-track-btn.active { background: #0ea5e9; border-color: #0284c7; color: #ffffff; }
 
-  .ab-btn-submit { background: #10b981; color: #fff; border: none; padding: 14px 32px; border-radius: 14px; font-size: 1.15rem; font-weight: 800; cursor: pointer; margin-top: 12px; box-shadow: 0 4px 0 #059669; transition: 0.1s; }
-  .ab-btn-submit:active { transform: translateY(4px); box-shadow: 0 0 0 #059669; }
-  
-  /* Leaderboard */
-  .bottom-ranking-card { background: #ffffff; border-radius: 18px; padding: 24px; margin-top: 24px; border: 1px solid #e2e8f0; box-shadow: 0 4px 12px rgba(0,0,0,0.03); }
-  .ranking-title { font-size: 1.3rem; font-weight: 900; color: #d97706; margin-bottom: 15px; border-bottom: 2px solid #f1f5f9; padding-bottom: 12px; }
-  
-  /* Toast */
-  .ab-toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #0ea5e9; color: #ffffff; padding: 16px 32px; border-radius: 14px; font-weight: 900; font-size: 1.15rem; z-index: 999999; opacity: 0; transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); pointer-events: none; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
-  .ab-toast.show { opacity: 1; bottom: 60px; }
-  .ab-toast.error { background: #ef4444; color: #fff; }
-  .ab-toast.success { background: #10b981; color: #fff; }
-  
-  /* Modal Overlay & Box */
-  .ab-modal-overlay { position: fixed; top:0; left:0; right:0; bottom:0; background: rgba(15, 23, 42, 0.7); z-index: 99999; display: flex; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: 0.3s; backdrop-filter: blur(5px); }
-  .ab-modal-overlay.show { opacity: 1; pointer-events: auto; }
-  .ab-modal-box { position: relative; background: #ffffff; padding: 28px; border-radius: 24px; border: 1px solid #e2e8f0; max-width: 600px; width: 92%; text-align: center; transform: translateY(20px) scale(0.95); transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); color: #0f172a; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); max-height: 90vh; overflow-y: auto; }
-  .ab-modal-overlay.show .ab-modal-box { transform: translateY(0) scale(1); }
-  
-  .ab-modal-close-x {
-    position: absolute; top: 20px; right: 20px; width: 36px; height: 36px;
-    background: #f1f5f9; border: none; border-radius: 50%; color: #64748b;
-    font-size: 1.2rem; font-weight: 900; cursor: pointer; display: flex;
-    align-items: center; justify-content: center; transition: all 0.2s;
+  .ab-step-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .ab-step-chip {
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #475569;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 4px 7px;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
   }
-  .ab-modal-close-x:hover { background: #e2e8f0; color: #0f172a; transform: rotate(90deg); }
+  .ab-step-chip.active { background: #eef2ff; border-color: #4f46e5; color: #3730a3; }
+  .ab-step-chip.done { background: #ecfdf5; border-color: #6ee7b7; color: #047857; }
 
-  /* Slide Modal Styles */
-  .ab-slide-header { display: flex; justify-content: flex-start; align-items: center; gap: 12px; margin-bottom: 18px; border-bottom: 2px solid #f1f5f9; padding-bottom: 12px; padding-right: 40px; }
-  .ab-slide-stage-badge { background: #e0f2fe; color: #0369a1; padding: 5px 12px; border-radius: 10px; font-weight: 800; font-size: 0.9rem; }
-  .ab-slide-progress-text { font-size: 0.95rem; font-weight: 800; color: #64748b; }
-  .ab-slide-content { min-height: 240px; display: flex; flex-direction: column; justify-content: center; background: #f8fafc; border-radius: 16px; padding: 20px; border: 1px solid #e2e8f0; margin-bottom: 20px; }
-  .ab-slide-title { font-size: 1.35rem; font-weight: 900; color: #0f172a; margin-top: 0; margin-bottom: 12px; text-align: left; }
-  .ab-slide-body { text-align: left; font-size: 1.02rem; line-height: 1.6; color: #334155; }
-  .ab-slide-box { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 14px 18px; margin-top: 12px; }
-  .ab-slide-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-  .ab-slide-btn { background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; padding: 12px 20px; border-radius: 12px; font-weight: 800; cursor: pointer; transition: 0.2s; }
-  .ab-slide-btn:hover { background: #e2e8f0; }
-  .ab-slide-btn-primary { background: #0ea5e9; color: #ffffff; border: none; padding: 12px 24px; border-radius: 12px; font-weight: 900; cursor: pointer; box-shadow: 0 4px 0 #0284c7; transition: 0.1s; }
-  .ab-slide-btn-primary:active { transform: translateY(4px); box-shadow: 0 0 0 #0284c7; }
-  .ab-slide-dots { display: flex; gap: 8px; justify-content: center; }
-  .ab-slide-dot { width: 10px; height: 10px; border-radius: 50%; background: #cbd5e1; transition: 0.3s; cursor: pointer; }
-  .ab-slide-dot.active { background: #0ea5e9; width: 22px; border-radius: 10px; }
+  /* 문제 카드 */
+  .ab-prob-box {
+    background: linear-gradient(135deg, #f0f9ff 0%, #eff6ff 100%);
+    border: 1.5px solid #bae6fd;
+    border-radius: 12px;
+    padding: 10px 12px;
+    text-align: center;
+  }
+  .ab-prob-tag { font-size: 10.5px; font-weight: 900; color: #0369a1; margin-bottom: 3px; }
+  .ab-prob-expr {
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: #0f172a;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+  .ab-rep-dots { display: flex; justify-content: center; gap: 5px; margin-top: 6px; }
+  .ab-rep-dot {
+    width: 22px; height: 7px; border-radius: 999px; background: #cbd5e1;
+    transition: background-color 0.2s ease;
+  }
+  .ab-rep-dot.cur { background: #0284c7; }
+  .ab-rep-dot.ok { background: #10b981; }
+
+  /* 단계별 풀이 & 주의 포인트 */
+  .ab-tip-box {
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    border-radius: 10px;
+    padding: 7px 9px;
+    font-size: 11.5px;
+    line-height: 1.42;
+    color: #78350f;
+    word-break: keep-all;
+  }
+  .ab-steps-list {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    max-height: 108px;
+    overflow-y: auto;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 6px 8px;
+    font-size: 11.2px;
+    color: #334155;
+    line-height: 1.38;
+  }
+  .ab-step-line { padding: 2px 4px; border-radius: 5px; }
+  .ab-step-line.active { background: #e0f2fe; color: #0369a1; font-weight: 900; }
+
+  /* 퀴즈 테마 & 길이 */
+  .ab-quiz-opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .ab-qopt-btn {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 5px 3px;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .ab-qopt-btn.active { background: #4f46e5; border-color: #4338ca; color: #ffffff; }
+  .ab-stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+    text-align: center;
+  }
+  .ab-stat-pill {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    padding: 4px 6px;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #64748b;
+    font-variant-numeric: tabular-nums;
+  }
+  .ab-stat-pill strong { display: block; font-size: 13px; font-weight: 900; color: #0f172a; }
+
+  /* 액션 버튼 */
+  .ab-btn-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 6px; }
+  .ab-btn-primary {
+    border: 0;
+    border-radius: 11px;
+    padding: 9px 12px;
+    font-size: 13px;
+    font-weight: 900;
+    color: #ffffff;
+    background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+    box-shadow: 0 6px 14px rgba(37, 99, 235, 0.25);
+    cursor: pointer;
+  }
+  .ab-btn-primary:hover { filter: brightness(1.06); }
+  .ab-btn-primary:disabled { background: #cbd5e1; box-shadow: none; cursor: not-allowed; }
+  .ab-btn-sub {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #1e293b;
+    border-radius: 11px;
+    padding: 9px 10px;
+    font-size: 12px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  .ab-btn-sub:hover { background: #e2e8f0; }
+  .ab-btn-sub.demo { background: #eef2ff; border-color: #a5b4fc; color: #3730a3; }
+
+  /* 학급 QR 실시간 보드 */
+  .ab-qr-board {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 7px 9px;
+    font-size: 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .ab-qr-winner-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 2px 5px;
+    border-radius: 6px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .ab-qr-winner-row.first { background: #fef9c3; border-color: #facc15; color: #854d0e; }
+
+  /* 자유 주판 출제 입력 */
+  .ab-free-row { display: flex; gap: 5px; }
+  .ab-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 9px;
+    padding: 6px 9px;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #0f172a;
+    background: #f8fafc;
+    outline: none;
+  }
+  .ab-input:focus { border-color: #0284c7; background: #ffffff; }
+
+  /* 결과 토스트 & 모달 */
+  .ab-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%) translateY(20px);
+    background: #0f172a;
+    color: #ffffff;
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 900;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 980;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.25);
+  }
+  .ab-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .ab-toast.ok { background: #059669; }
+  .ab-toast.err { background: #dc2626; }
+
+  .ab-modal-backdrop {
+    position: fixed; inset: 0; z-index: 900; background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 14px;
+  }
+  .ab-modal-backdrop.active { display: flex; }
+  .ab-modal {
+    width: min(680px, 100%); max-height: 86vh; overflow-y: auto;
+    background: #ffffff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 18px 20px;
+    box-shadow: 0 24px 56px rgba(15, 23, 42, 0.24); color: #0f172a;
+  }
+  .ab-modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .ab-modal-head h3 { margin: 0; font-size: 17.5px; font-weight: 900; }
+  .ab-modal-close { border: 1px solid #cbd5e1; background: #f1f5f9; color: #334155; width: 32px; height: 32px; border-radius: 9px; font-weight: 900; cursor: pointer; }
+  .ab-math-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 9px 13px; margin: 7px 0; font-size: 12.5px; line-height: 1.55; }
+
+  /* 모바일 (390px) 반응형 */
+  @media (max-width: 900px) {
+    .game-ab-master { padding: 6px; height: auto; overflow: visible; }
+    .ab-main { grid-template-columns: 1fr; }
+    .ab-frame-outer { min-height: 250px; padding: 10px 6px 12px; }
+    .ab-place-cell { font-size: 9px; }
+    .ab-bead-btn { width: 92%; height: 30px; }
+    .ab-digit-cell { font-size: 11px; }
+    .ab-side { overflow: visible; }
+  }
 </style>
 
+<div id="ab-root"></div>
+
 <script>
-(function(){
+(function () {
   'use strict';
-  var APP_ID = 'game-abacus';
-  var APP_TITLE = '주산 마스터';
-  
-  var escapeHTML = function(str) {
-    if(!str) return '';
-    return str.replace(/[&<>'"]/g, function(tag) {
-      var charsToReplace = { '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' };
-      return charsToReplace[tag] || tag;
-    });
+
+  const APP_ID = 'game-abacus';
+  const APP_TITLE = '주산 마스터';
+  const MANIFEST_ID = 'abacus-master';
+  const ROD_COUNT = 9;
+
+  // 소수 포함 9자리: index 6 = 일(●), 7 = .1, 8 = .01 (정수 100배 스케일)
+  const DEC_LABELS = ['백만', '십만', '만', '천', '백', '십', '일', '.1', '.01'];
+  const DEC_WEIGHTS = [100000000, 10000000, 1000000, 100000, 10000, 1000, 100, 10, 1];
+  const INT_LABELS = ['억', '천만', '백만', '십만', '만', '천', '백', '십', '일'];
+  const INT_WEIGHTS = [10000000000, 1000000000, 100000000, 10000000, 1000000, 100000, 10000, 1000, 100];
+
+  function escapeHTML(str) {
+    return String(str || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
+  }
+  function rInt(lo, hi) { return Math.floor(Math.random() * (hi - lo + 1)) + lo; }
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function fmtCents(cents) {
+    const neg = cents < 0;
+    const abs = Math.abs(Math.round(cents));
+    const whole = Math.floor(abs / 100);
+    const frac = abs % 100;
+    const wStr = whole.toLocaleString('ko-KR');
+    if (frac === 0) return (neg ? '-' : '') + wStr;
+    const fStr = String(frac).padStart(2, '0').replace(/0+$/, '');
+    return (neg ? '-' : '') + wStr + '.' + fStr;
+  }
+
+  /* 나무 주판알 틱·털기 효과음 (Web Audio, 외부 파일 없음) */
+  const SFX = {
+    ctx: null, enabled: true,
+    ensure() {
+      if (!this.enabled) return null;
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        try { this.ctx = new AC(); } catch (e) { return null; }
+      }
+      if (this.ctx.state === 'suspended') { try { this.ctx.resume(); } catch (e) {} }
+      return this.ctx;
+    },
+    clack(isUpper) {
+      const ctx = this.ensure(); if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(isUpper ? 540 : 420, now);
+      osc.frequency.exponentialRampToValueAtTime(160, now + 0.045);
+      g.gain.setValueAtTime(0.18, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+      osc.connect(g); g.connect(ctx.destination); osc.start(now); osc.stop(now + 0.055);
+    },
+    clear() {
+      const ctx = this.ensure(); if (!ctx) return;
+      const now = ctx.currentTime;
+      [340, 420, 510].forEach((fr, i) => {
+        const osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = 'triangle'; osc.frequency.setValueAtTime(fr, now + i * 0.03);
+        osc.frequency.exponentialRampToValueAtTime(120, now + i * 0.03 + 0.05);
+        g.gain.setValueAtTime(0.11, now + i * 0.03); g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.03 + 0.055);
+        osc.connect(g); g.connect(ctx.destination); osc.start(now + i * 0.03); osc.stop(now + i * 0.03 + 0.06);
+      });
+    },
+    ok() {
+      const ctx = this.ensure(); if (!ctx) return;
+      const now = ctx.currentTime;
+      [523.25, 659.25, 783.99].forEach((fr, i) => {
+        const osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = 'sine'; osc.frequency.setValueAtTime(fr, now + i * 0.07);
+        g.gain.setValueAtTime(0.13, now + i * 0.07); g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.22);
+        osc.connect(g); g.connect(ctx.destination); osc.start(now + i * 0.07); osc.stop(now + i * 0.07 + 0.24);
+      });
+    },
+    err() {
+      const ctx = this.ensure(); if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(210, now); osc.frequency.linearRampToValueAtTime(140, now + 0.16);
+      g.gain.setValueAtTime(0.1, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      osc.connect(g); g.connect(ctx.destination); osc.start(now); osc.stop(now + 0.2);
+    }
   };
 
-  var AbacusApp = {
-    host: null,
-    mode: 'free',
-    cols: 5,
-    values: [0,0,0,0,0], // Index 0: 만(10000), 1: 천(1000), 2: 백(100), 3: 십(10), 4: 일(1)
-    labels: ['만', '천', '백', '십', '일'],
-    
-    tutorStep: 1,
-    quizLevel: 1,
-    quizTarget: 0,
-    quizTargetText: '',
-    quizScore: 0,
-    quizTotal: 10, // 레벨당 10문항 복습
-    quizCurrent: 0,
-    guideSlideIndex: 0,
-    
-    // 기획서 20단계 상세 인터랙티브 학습 슬라이드 데이터
-    guideSlides: [
-      {
-        stage: "Stage 1: 주판 기초",
-        title: "🧮 Lv.01~02: 주판 구조 & 기본 알 놓기",
-        content: `
-          <div class="ab-slide-body">
-            <b>1. 주판 기본 구조</b>
-            <ul style="margin:6px 0 12px 20px; padding:0;">
-              <li><b>윗알 (가름대 위)</b>: 1개당 숫자 <b>5</b>를 의미합니다 (검지로 조작).</li>
-              <li><b>아래알 (가름대 아래)</b>: 1개당 숫자 <b>1</b>을 의미합니다 (엄지로 올림/검지로 내림).</li>
-            </ul>
-            <b>2. 손가락 조작법 (운주법)</b>
-            <div class="ab-slide-box" style="background:#f0f9ff; border-color:#bae6fd;">
-              👍 <b>엄지손가락</b>: 아래알을 <b>위로 올릴 때</b> (덧셈)<br>
-              👇 <b>검지손가락</b>: 아래알을 <b>내릴 때</b> & 윗알을 <b>조작할 때</b>
-            </div>
-          </div>
-        `
-      },
-      {
-        stage: "Stage 1: 5의 보수",
-        title: "✋ Lv.03~04: 5의 보수 (덧셈과 뺄셈)",
-        content: `
-          <div class="ab-slide-body">
-            <b>5의 보수란?</b> 더해서 5가 되는 두 수의 짝 (1↔4, 2↔3)<br><br>
-            <div class="ab-slide-box" style="background:#fffbeb; border-color:#fde68a;">
-              <b>➕ 5의 보수 덧셈 (예: 4 + 1)</b><br>
-              👉 <b>"5를 내리고, 짝(4)을 뺀다"</b> (윗알 내려 5 만들고 아래알 4개 내림)<br><br>
-              <b>➖ 5의 보수 뺄셈 (예: 5 - 1)</b><br>
-              👉 <b>"짝(4)을 더하고, 5를 올려 뺀다"</b>
-            </div>
-          </div>
-        `
-      },
-      {
-        stage: "Stage 1: 10의 보수",
-        title: "🔟 Lv.05~06: 10의 보수 (덧셈과 뺄셈)",
-        content: `
-          <div class="ab-slide-body">
-            <b>10의 보수란?</b> 더해서 10이 되는 짝꿍 수 (1↔9, 2↔8, 3↔7, 4↔6, 5↔5)<br><br>
-            <div class="ab-slide-box" style="background:#f0fdf4; border-color:#86efac;">
-              <b>➕ 10의 보수 덧셈 (예: 9 + 1)</b><br>
-              👉 <b>"앞자리 1을 올리고, 짝(1)을 뺀다"</b><br><br>
-              <b>➖ 10의 보수 뺄셈 (예: 10 - 3)</b><br>
-              👉 <b>"앞자리 1을 내리고, 짝(7)을 더한다"</b>
-            </div>
-          </div>
-        `
-      },
-      {
-        stage: "Stage 2: 덧·뺄셈 확장",
-        title: "🔀 Lv.07~10: 혼합 보수 & 자릿수 확장",
-        content: `
-          <div class="ab-slide-body">
-            <b>1. 혼합 보수 (예: 6 + 7)</b><br>
-            7을 더할 때 아래알이 모자라면 <b>"5를 올려 빼고, 2를 넣은 후, 십의 자리 1을 올림"</b> 연산을 수행합니다.
-            <div class="ab-slide-box" style="background:#fefce8; border-color:#fde047; margin-top:10px;">
-              <b>2. 주산 계산 방향 원칙</b><br>
-              주산은 일반 필산과 달리 <b>높은 자릿수(왼쪽)부터 오른쪽으로</b> 순서대로 연산합니다! (십의 자리 → 일의 자리)
-            </div>
-          </div>
-        `
-      },
-      {
-        stage: "Stage 3: 곱셈 (Multiplication)",
-        title: "✖️ Lv.11~15: 주산 곱셈의 기본 원리",
-        content: `
-          <div class="ab-slide-body">
-            <b>곱셈의 자릿수 결정 공식:</b><br>
-            시작 자릿수 = (피승수 자릿수 + 승수 자릿수)<br>
-            예: 2자리 × 1자리 ➔ 3번째 자릿수(백의 자리)부터 누적 가산합니다.
-            <div class="ab-slide-box" style="margin-top:10px;">
-              <b>[예시: 43 × 6]</b><br>
-              1. 백의 자리에 40 × 6 = 240 놓기<br>
-              2. 십의 자리에 3 × 6 = 18 누적 가산하기 (총 258 완성!)
-            </div>
-          </div>
-        `
-      },
-      {
-        stage: "Stage 4: 나눗셈 (Division)",
-        title: "➗ Lv.16~20: 주산 나눗셈 (상제법)",
-        content: `
-          <div class="ab-slide-body">
-            <b>나눗셈 몫 자릿수 공식:</b><br>
-            몫의 자릿수 = (피제수 자릿수 - 제수 자릿수)<br>
-            왼쪽에 임시 몫을 세우고, (몫 × 나누는 수)를 피제수에서 차감합니다.
-            <div class="ab-slide-box" style="background:#fef2f2; border-color:#fca5a5; margin-top:10px;">
-              <b>[예시: 84 ÷ 4]</b><br>
-              십의 자리에 몫 2를 세워 80 차감 ➔ 일의 자리에 몫 1을 세워 4 차감 (최종 몫 21)
-            </div>
-          </div>
-        `
-      }
-    ],
-    
-    mount: function(container, context) {
-      let host = null;
-      if (typeof container === 'string') host = document.querySelector(container);
-      else if (container instanceof HTMLElement) host = container;
-      if (!host) host = window.MathLabUtils?.getMountContainer ? window.MathLabUtils.getMountContainer(container) : document.getElementById('mathlab-view');
-      if (!host || !(host instanceof HTMLElement)) host = document.getElementById('new-root') || document.getElementById('game-container') || document.getElementById('mathlab-view');
+  /* -------- 4트랙 · 24단계 정밀 커리큘럼 생성기 (단계당 5문항 반복 연습) -------- */
+  function makeAddStep(aC, bC, tip, detailSteps, decimalMode) {
+    return {
+      expr: `${fmtCents(aC)} + ${fmtCents(bC)}`,
+      answerCents: aC + bC,
+      decimalMode: !!decimalMode,
+      tip,
+      steps: detailSteps
+    };
+  }
+  function makeSubStep(aC, bC, tip, detailSteps, decimalMode) {
+    return {
+      expr: `${fmtCents(aC)} − ${fmtCents(bC)}`,
+      answerCents: aC - bC,
+      decimalMode: !!decimalMode,
+      tip,
+      steps: detailSteps
+    };
+  }
 
-      if (!host || !(host instanceof HTMLElement) || host === document.body) {
-        let createdHost = document.getElementById(APP_ID+'-force-host');
-        if (!createdHost) {
-          createdHost = document.createElement('div');
-          createdHost.id = APP_ID+'-force-host';
-          document.body.appendChild(createdHost);
-        }
-        host = createdHost;
-      }
-
-      host.style.display = '';
-      host.style.visibility = 'visible';
-      host.style.opacity = '1';
-
-      let parent = host.parentElement;
-      while (parent && parent !== document.body && parent !== document.documentElement) {
-        if (parent.style && parent.style.display === 'none') parent.style.display = 'block';
-        if (parent.style && parent.style.visibility === 'hidden') parent.style.visibility = 'visible';
-        parent = parent.parentElement;
-      }
-
-      document.querySelectorAll('header, .navbar, #app-header, .top-bar, #floating-home-btn, .floating-home').forEach(el => {
-        if (el && el.style && el.style.display === 'none') el.style.display = '';
-      });
-
-      this.host = host;
-      this.host.innerHTML = '';
-      this.renderUI();
-      this.attachEvents();
-      
-      var _this = this;
-      setTimeout(function(){ _this.resize(); }, 50);
-      window.addEventListener('resize', this._resizeHandler = function(){ _this.resize(); });
-      this.setMode('free');
-      this.renderBottomLeaderboard();
-    },
-    
-    renderUI: function() {
-      var h = '';
-      h += '<div class="game-ab-master">';
-      h += '  <div class="ab-header">';
-      h += '    <div class="ab-title"><h2>🧮 주산 마스터</h2><span class="ab-badge">20 Level 동적 퀴즈</span></div>';
-      h += '    <div class="ab-header-btns">';
-      h += '      <button class="ab-btn-head" id="ab-btn-guide">📖 이론 슬라이드</button>';
-      h += '      <button class="ab-btn-home" id="ab-btn-home">🏠 홈으로</button>';
-      h += '    </div>';
-      h += '  </div>';
-      
-      h += '  <div class="ab-mode-bar">';
-      h += '    <button class="ab-mode-btn active" data-mode="free">자유 연습</button>';
-      h += '    <button class="ab-mode-btn" data-mode="tutor">도구 학습 (Lv.01~20)</button>';
-      h += '    <button class="ab-mode-btn" data-mode="quiz">주산 퀴즈 (10문항)</button>';
-      h += '  </div>';
-
-      h += '  <div class="ab-level-selector" id="ab-lvl-selector" style="display:none;">';
-      for(var l=1; l<=20; l++) {
-        h += '  <div class="ab-lvl-chip ' + (l===1?'active':'') + '" data-lvl="' + l + '">Lv.' + (l<10?'0'+l:l) + '</div>';
-      }
-      h += '  </div>';
-      
-      h += '  <div class="ab-tutor-overlay" id="ab-tutor-box">';
-      h += '    <div class="ab-tutor-avatar">🦉</div>';
-      h += '    <div class="ab-tutor-bubble" id="ab-tutor-txt">튜토리얼을 시작합니다.</div>';
-      h += '  </div>';
-      
-      h += '  <div class="ab-quiz-section" id="ab-quiz-box">';
-      h += '    <div class="ab-quiz-card">';
-      h += '      <div class="ab-quiz-select-lvl">';
-      h += '        <label style="font-weight:800; color:#475569;">🎯 테스트 레벨 선택:</label>';
-      h += '        <select id="ab-quiz-lvl-select">';
-      for(var ql=1; ql<=20; ql++) {
-        h += '          <option value="' + ql + '">Lv.' + (ql<10?'0'+ql:ql) + ' 복습 퀴즈</option>';
-      }
-      h += '        </select>';
-      h += '      </div>';
-      h += '      <div class="ab-quiz-score" id="ab-quiz-progress">문제 1 / 10</div>';
-      h += '      <div style="font-size:1.1rem; color:#64748b; margin-top:10px; font-weight:600;">계산 결과를 주판에 만드세요:</div>';
-      h += '      <div class="ab-quiz-target" id="ab-quiz-target">0</div>';
-      h += '      <button class="ab-btn-submit" id="ab-btn-submit">정답 확인</button>';
-      h += '    </div>';
-      h += '  </div>';
-      
-      h += '  <div class="ab-display-box" id="ab-display">0</div>';
-      
-      h += '  <div class="ab-frame-wrapper">';
-      h += '    <div class="ab-frame" id="ab-frame">';
-      h += '      <div class="ab-beam" id="ab-beam"></div>';
-      for(var i=0; i<this.cols; i++) {
-        h += '    <div class="ab-col" data-col="'+i+'">';
-        h += '      <div class="ab-rod-line"></div>';
-        if(i === 4) h += '      <div class="ab-unit-dot"></div>'; // 일의 자리 점
-        h += '      <div class="ab-deck ab-upper-deck">';
-        h += '        <div class="ab-bead bead-5" data-val="5" onclick="window.AbacusApp.toggle5('+i+')"></div>';
-        h += '      </div>';
-        h += '      <div class="ab-deck ab-lower-deck">';
-        h += '        <div class="ab-bead bead-1" data-idx="3" data-val="1" onclick="window.AbacusApp.click1('+i+',3)"></div>';
-        h += '        <div class="ab-bead bead-1" data-idx="2" data-val="1" onclick="window.AbacusApp.click1('+i+',2)"></div>';
-        h += '        <div class="ab-bead bead-1" data-idx="1" data-val="1" onclick="window.AbacusApp.click1('+i+',1)"></div>';
-        h += '        <div class="ab-bead bead-1" data-idx="0" data-val="1" onclick="window.AbacusApp.click1('+i+',0)"></div>';
-        h += '      </div>';
-        h += '    </div>';
-      }
-      h += '    </div>';
-      
-      h += '    <div class="ab-labels-row">';
-      for(var i=0; i<this.cols; i++) {
-        h += '      <div class="ab-label-col">'+this.labels[i]+'</div>';
-      }
-      h += '    </div>';
-      
-      h += '  </div>';
-      
-      h += '  <div class="ab-controls">';
-      h += '    <button class="ab-btn-reset" id="ab-btn-reset">🔄 주판 털기 (초기화)</button>';
-      h += '  </div>';
-      
-      h += '  <div class="bottom-ranking-card" id="abacus-bottom-ranking-sec">';
-      h += '    <div class="ranking-header">';
-      h += '      <div class="ranking-title">🏆 명예의 전당 (실시간 랭킹 보드)</div>';
-      h += '    </div>';
-      h += '    <div id="board-game-abacus-bottom">';
-      h += '      <p style="text-align:center; color:#64748b; padding:12px 0;">랭킹 데이터를 불러오는 중...</p>';
-      h += '    </div>';
-      h += '  </div>';
-      
-      h += '</div>';
-      
-      h += '<div class="ab-toast" id="ab-toast"></div>';
-      h += '<div class="ab-modal-overlay" id="ab-modal">';
-      h += '  <div class="ab-modal-box" id="ab-modal-content"></div>';
-      h += '</div>';
-      
-      this.host.innerHTML = h;
-    },
-    
-    attachEvents: function() {
-      var _this = this;
-      var modes = this.host.querySelectorAll('.ab-mode-btn');
-      modes.forEach(function(btn) {
-        btn.onclick = function() {
-          _this.setMode(this.getAttribute('data-mode'));
-        };
-      });
-
-      var chips = this.host.querySelectorAll('.ab-lvl-chip');
-      chips.forEach(function(chip) {
-        chip.onclick = function() {
-          var lvl = parseInt(this.getAttribute('data-lvl'));
-          _this.tutorStep = lvl;
-          _this.updateLevelChipUI();
-          _this.runTutor();
-        };
-      });
-
-      var lvlSelect = this.host.querySelector('#ab-quiz-lvl-select');
-      if (lvlSelect) {
-        lvlSelect.onchange = function() {
-          _this.quizLevel = parseInt(this.value);
-          _this.startQuiz(_this.quizLevel);
-        };
-      }
-      
-      this.host.querySelector('#ab-btn-reset').onclick = function() { _this.resetBeads(); };
-      this.host.querySelector('#ab-btn-submit').onclick = function() { _this.checkQuiz(); };
-      
-      this.host.querySelector('#ab-btn-guide').onclick = function() { 
-        _this.guideSlideIndex = 0;
-        _this.showGuideModal(); 
-      };
-      this.host.querySelector('#ab-btn-home').onclick = function() { _this.goHome(); };
-    },
-
-    updateLevelChipUI: function() {
-      var chips = this.host.querySelectorAll('.ab-lvl-chip');
-      var _this = this;
-      chips.forEach(function(chip) {
-        var lvl = parseInt(chip.getAttribute('data-lvl'));
-        if(lvl === _this.tutorStep) chip.classList.add('active');
-        else chip.classList.remove('active');
-      });
-    },
-    
-    goHome: function() {
-      if (typeof window.LegacyBridge !== 'undefined' && typeof window.LegacyBridge.backHome === 'function') {
-        window.LegacyBridge.backHome();
-      } else if (typeof window.MathLabGames !== 'undefined' && window.MathLabGames.goHome) {
-        window.MathLabGames.goHome();
-      } else {
-        window.location.reload();
+  const CURRICULUM = [
+    // ===== 덧셈 트랙 (1~8) =====
+    {
+      id: 1, track: 'add', short: '수 놓기', title: '1. 한 자리 수 놓기 (1~9)',
+      tip: '윗알은 5, 아래알은 1입니다. 6~9는 윗알(5)과 아래알을 동시에 가름대에 붙이세요.',
+      gen() {
+        const n = rInt(1, 9);
+        const desc = n < 5 ? `일의 자리 아래알 ${n}개를 올립니다.` : (n === 5 ? '일의 자리 윗알(5) 1개를 내립니다.' : `윗알(5)과 아래알 ${n - 5}개를 함께 붙입니다.`);
+        return { expr: `수 놓기: ${n}`, answerCents: n * 100, decimalMode: true, tip: this.tip, steps: [{ label: `① 일의 자리: ${desc}`, valCents: n * 100, rod: 6 }] };
       }
     },
-    
-    showGuideModal: function() {
-      var _this = this;
-      var slide = this.guideSlides[this.guideSlideIndex];
-      var totalSlides = this.guideSlides.length;
-      
-      var h = '';
-      h += '<button class="ab-modal-close-x" id="guide-close-x" aria-label="닫기">✕</button>';
-      
-      h += '<div class="ab-slide-header">';
-      h += '  <span class="ab-slide-stage-badge">' + slide.stage + '</span>';
-      h += '  <span class="ab-slide-progress-text">' + (this.guideSlideIndex + 1) + ' / ' + totalSlides + '</span>';
-      h += '</div>';
-      
-      h += '<div class="ab-slide-content">';
-      h += '  <div class="ab-slide-title">' + slide.title + '</div>';
-      h +=    slide.content;
-      h += '</div>';
-      
-      h += '<div class="ab-slide-dots" style="margin-bottom:18px;">';
-      for(var i=0; i<totalSlides; i++) {
-        h += '<div class="ab-slide-dot ' + (i === this.guideSlideIndex ? 'active' : '') + '" data-idx="' + i + '"></div>';
+    {
+      id: 2, track: 'add', short: '큰수·소수', title: '2. 여러 자리·소수 놓기',
+      tip: '황금 점(●)이 일의 자리! 그 오른쪽은 .1(소수 첫째), .01(소수 둘째) 자리입니다.',
+      gen() {
+        const whole = rInt(12, 945);
+        const frac = pick([0, 10, 25, 50, 75, 40, 85, 30]);
+        const c = whole * 100 + frac;
+        const s = fmtCents(c);
+        return { expr: `수 놓기: ${s}`, answerCents: c, decimalMode: true, tip: this.tip, steps: [{ label: `① 정수부 ${whole} 놓기`, valCents: whole * 100, rod: 5 }, { label: `② 소수부 .${String(frac).padStart(2, '0')} 놓기`, valCents: c, rod: frac % 10 === 0 ? 7 : 8 }] };
       }
-      h += '</div>';
-      
-      h += '<div class="ab-slide-nav">';
-      if(this.guideSlideIndex > 0) {
-        h += '  <button class="ab-slide-btn" id="guide-prev">◀ 이전</button>';
-      } else {
-        h += '  <div></div>';
+    },
+    {
+      id: 3, track: 'add', short: '단순 덧셈', title: '3. 받아올림 없는 단순 덧셈',
+      tip: '아래알/윗알이 충분하면 그대로 올려 더합니다.',
+      gen() {
+        const a = rInt(1, 3), b = rInt(1, 4 - a);
+        const dA = Math.random() < 0.5 ? a : a + 5;
+        return makeAddStep(dA * 100, b * 100, this.tip, [
+          { label: `① ${dA} 놓기`, valCents: dA * 100, rod: 6 },
+          { label: `② 아래알 ${b}개 그대로 올리기 → ${dA + b}`, valCents: (dA + b) * 100, rod: 6 }
+        ], true);
       }
-      
-      if(this.guideSlideIndex < totalSlides - 1) {
-        h += '  <button class="ab-slide-btn-primary" id="guide-next">다음 ▶</button>';
-      } else {
-        h += '  <button class="ab-slide-btn-primary" id="guide-close" style="background:#10b981; box-shadow:0 4px 0 #059669;">실습 시작하기 🚀</button>';
+    },
+    {
+      id: 4, track: 'add', short: '5의보수+4', title: '4. 5의 보수 (+4 = +5 − 1)',
+      tip: '아래알이 4보다 모자라면 윗알(5)을 내리고 4의 짝꿍(1)을 뺍니다!',
+      gen() {
+        const a = rInt(1, 4);
+        return makeAddStep(a * 100, 400, this.tip, [
+          { label: `① ${a} 놓기`, valCents: a * 100, rod: 6 },
+          { label: `② +4는 못 올림 → 윗알(5) 내리기`, valCents: (a + 5) * 100, rod: 6 },
+          { label: `③ 짝꿍 1 빼기 → ${a + 4}`, valCents: (a + 4) * 100, rod: 6 }
+        ], true);
       }
-      h += '</div>';
-      
-      this.showModal(h, function(box, overlay) {
-        var prevBtn = box.querySelector('#guide-prev');
-        var nextBtn = box.querySelector('#guide-next');
-        var closeBtn = box.querySelector('#guide-close');
-        var closeX = box.querySelector('#guide-close-x');
-        var dots = box.querySelectorAll('.ab-slide-dot');
-        
-        var closeModal = function() {
-          overlay.classList.remove('show');
-          if(_this.mode !== 'tutor') {
-             _this.setMode('tutor');
-          }
-        };
+    },
+    {
+      id: 5, track: 'add', short: '5의보수+1~3', title: '5. 5의 보수 (+3, +2, +1)',
+      tip: '5를 만들려면 +3=+5−2, +2=+5−3, +1=+5−4 공식을 씁니다.',
+      gen() {
+        const b = pick([1, 2, 3]);
+        const a = rInt(5 - b, 4);
+        const comp = 5 - b;
+        return makeAddStep(a * 100, b * 100, this.tip, [
+          { label: `① ${a} 놓기`, valCents: a * 100, rod: 6 },
+          { label: `② +${b} = +5 − ${comp} (윗알 내리고 ${comp} 빼기) → ${a + b}`, valCents: (a + b) * 100, rod: 6 }
+        ], true);
+      }
+    },
+    {
+      id: 6, track: 'add', short: '10의보수+7~9', title: '6. 10의 보수 (+9, +8, +7)',
+      tip: '10이 넘으면 왼쪽(십의 자리)에 +10 올리고 10의 보수(1, 2, 3)를 뺍니다.',
+      gen() {
+        const b = pick([7, 8, 9]);
+        const comp = 10 - b;
+        const a = pick([comp, comp + 1, 9].filter((v) => v >= comp && v <= 9 && (v % 5) >= comp || v === 9));
+        const safeA = a || 9;
+        return makeAddStep(safeA * 100, b * 100, this.tip, [
+          { label: `① ${safeA} 놓기`, valCents: safeA * 100, rod: 6 },
+          { label: `② 십의 자리 +10 올리기`, valCents: (safeA + 10) * 100, rod: 5 },
+          { label: `③ 일의 자리에서 보수 ${comp} 빼기 → ${safeA + b}`, valCents: (safeA + b) * 100, rod: 6 }
+        ], true);
+      }
+    },
+    {
+      id: 7, track: 'add', short: '10의보수+1~6', title: '7. 10의 보수 (+6 ~ +1)',
+      tip: '+6=+10−4, +5=+10−5, +4=+10−6… 항상 앞자리에 1을 올리고 보수를 빼세요!',
+      gen() {
+        const pairs = [[6, 4], [7, 4], [8, 3], [9, 2], [9, 3], [8, 4], [7, 5], [6, 5], [9, 1], [5, 6]];
+        const [a, b] = pick(pairs);
+        const comp = 10 - b;
+        return makeAddStep(a * 100, b * 100, this.tip, [
+          { label: `① ${a} 놓기`, valCents: a * 100, rod: 6 },
+          { label: `② +${b} = +10 − ${comp} (십의 자리 +1, 일의 자리 −${comp}) → ${a + b}`, valCents: (a + b) * 100, rod: 5 }
+        ], true);
+      }
+    },
+    {
+      id: 8, track: 'add', short: '혼합·두자리', title: '8. 혼합 보수 & 두 자리 덧셈',
+      tip: '6+7처럼 10의 보수(−3)를 뺄 때 아래알이 부족하면 5의 보수(−5+2)를 섞어 씁니다!',
+      gen() {
+        const a = rInt(16, 68), b = rInt(17, 59);
+        const mid = a + Math.floor(b / 10) * 10;
+        return makeAddStep(a * 100, b * 100, this.tip, [
+          { label: `① ${a} 놓기`, valCents: a * 100, rod: 5 },
+          { label: `② 십의 자리 +${Math.floor(b / 10) * 10} → ${mid}`, valCents: mid * 100, rod: 5 },
+          { label: `③ 일의 자리 +${b % 10} (보수 확인) → ${a + b}`, valCents: (a + b) * 100, rod: 6 }
+        ], true);
+      }
+    },
 
-        if(prevBtn) prevBtn.onclick = function() {
-          _this.guideSlideIndex--;
-          _this.showGuideModal();
+    // ===== 뺄셈 트랙 (9~14) =====
+    {
+      id: 9, track: 'sub', short: '단순 뺄셈', title: '9. 받아내림 없는 단순 뺄셈',
+      tip: '아래알/윗알이 충분하면 그대로 밀어 뺍니다.',
+      gen() {
+        const a = pick([4, 3, 2, 7, 8, 9]);
+        const b = rInt(1, Math.min(3, a % 5 === 0 ? 1 : a % 5));
+        return makeSubStep(a * 100, b * 100, this.tip, [
+          { label: `① ${a} 놓기`, valCents: a * 100, rod: 6 },
+          { label: `② 아래알 ${b}개 내리기 → ${a - b}`, valCents: (a - b) * 100, rod: 6 }
+        ], true);
+      }
+    },
+    {
+      id: 10, track: 'sub', short: '5의보수−4', title: '10. 5의 보수 (−4 = −5 + 1)',
+      tip: '윗알(5)을 올리고(−5) 짝꿍 1을 아래알에 더합니다(+1).',
+      gen() {
+        const a = rInt(5, 8);
+        return makeSubStep(a * 100, 400, this.tip, [
+          { label: `① ${a} 놓기`, valCents: a * 100, rod: 6 },
+          { label: `② 윗알(5) 올리기(−5)`, valCents: (a - 5) * 100, rod: 6 },
+          { label: `③ 아래알 1 올리기(+1) → ${a - 4}`, valCents: (a - 4) * 100, rod: 6 }
+        ], true);
+      }
+    },
+    {
+      id: 11, track: 'sub', short: '5의보수−1~3', title: '11. 5의 보수 (−3, −2, −1)',
+      tip: '−3=−5+2, −2=−5+3, −1=−5+4! 윗알을 풀고 5의 보수를 올리세요.',
+      gen() {
+        const b = pick([1, 2, 3]);
+        const a = rInt(5, 5 + b - 1);
+        const comp = 5 - b;
+        return makeSubStep(a * 100, b * 100, this.tip, [
+          { label: `① ${a} 놓기`, valCents: a * 100, rod: 6 },
+          { label: `② −${b} = −5 + ${comp} → ${a - b}`, valCents: (a - b) * 100, rod: 6 }
+        ], true);
+      }
+    },
+    {
+      id: 12, track: 'sub', short: '10의보수−7~9', title: '12. 10의 보수 (−9, −8, −7)',
+      tip: '십의 자리에서 10을 빌려 빼고(−10), 일의 자리에 10의 보수(1, 2, 3)를 더합니다!',
+      gen() {
+        const b = pick([7, 8, 9]);
+        const comp = 10 - b;
+        const a = rInt(10, 10 + b - 1);
+        return makeSubStep(a * 100, b * 100, this.tip, [
+          { label: `① ${a} 놓기`, valCents: a * 100, rod: 5 },
+          { label: `② 십의 자리 −10 내리기`, valCents: (a - 10) * 100, rod: 5 },
+          { label: `③ 일의 자리에 보수 +${comp} → ${a - b}`, valCents: (a - b) * 100, rod: 6 }
+        ], true);
+      }
+    },
+    {
+      id: 13, track: 'sub', short: '10의보수−1~6', title: '13. 10의 보수 (−6 ~ −1)',
+      tip: '앞자리에서 10을 내리고 보수(4~9)를 더하세요. (예: 12−6 = 12−10+4)',
+      gen() {
+        const pairs = [[12, 6], [13, 6], [11, 5], [14, 5], [11, 4], [12, 4], [11, 3], [12, 5], [13, 4], [10, 6]];
+        const [a, b] = pick(pairs);
+        const comp = 10 - b;
+        return makeSubStep(a * 100, b * 100, this.tip, [
+          { label: `① ${a} 놓기`, valCents: a * 100, rod: 5 },
+          { label: `② −${b} = −10 + ${comp} → ${a - b}`, valCents: (a - b) * 100, rod: 6 }
+        ], true);
+      }
+    },
+    {
+      id: 14, track: 'sub', short: '혼합·소수뺄셈', title: '14. 혼합 보수 & 소수 뺄셈',
+      tip: '소수점(●) 위치를 맞춰 앞자리부터 차근차근 받아내림하세요!',
+      gen() {
+        const aC = rInt(42, 95) * 10 + pick([0, 5]);
+        const bC = rInt(15, 39) * 10 + pick([0, 5]);
+        const hi = Math.floor(bC / 100) * 100;
+        return makeSubStep(aC, bC, this.tip, [
+          { label: `① ${fmtCents(aC)} 놓기`, valCents: aC, rod: 5 },
+          { label: `② 정수부 −${fmtCents(hi)} → ${fmtCents(aC - hi)}`, valCents: aC - hi, rod: 6 },
+          { label: `③ 소수부 −${fmtCents(bC - hi)} → ${fmtCents(aC - bC)}`, valCents: aC - bC, rod: 7 }
+        ], true);
+      }
+    },
+
+    // ===== 곱셈 트랙 (15~19) =====
+    {
+      id: 15, track: 'mul', short: '1×1 자리', title: '15. 한 자리 × 한 자리',
+      tip: '주산 곱셈은 앞자리부터 구구단을 얹습니다. 10보다 작으면 한 칸 건너 일의 자리에!',
+      gen() {
+        const a = rInt(2, 9), b = rInt(2, 9);
+        const ans = a * b;
+        return {
+          expr: `${a} × ${b}`, answerCents: ans * 100, decimalMode: true, tip: this.tip,
+          steps: [{ label: `① ${a}×${b} = ${ans < 10 ? '0' + ans : ans} (${ans >= 10 ? '십·일 자리' : '일 자리'})`, valCents: ans * 100, rod: ans >= 10 ? 5 : 6 }]
         };
-        if(nextBtn) nextBtn.onclick = function() {
-          _this.guideSlideIndex++;
-          _this.showGuideModal();
+      }
+    },
+    {
+      id: 16, track: 'mul', short: '2×1 누적', title: '16. 두 자리 × 한 자리 (누적)',
+      tip: '(십의 자리 × b)를 먼저 십·백에 놓고, (일의 자리 × b)를 오른쪽 한 칸에 이어 더하세요.',
+      gen() {
+        const a1 = rInt(1, 4), a0 = rInt(1, 4), b = rInt(2, 4);
+        const a = a1 * 10 + a0;
+        const p1 = a1 * b * 10, p2 = a0 * b;
+        return {
+          expr: `${a} × ${b}`, answerCents: a * b * 100, decimalMode: true, tip: this.tip,
+          steps: [
+            { label: `① ${a1}0 × ${b} = ${p1} 놓기`, valCents: p1 * 100, rod: 5 },
+            { label: `② ${a0} × ${b} = ${p2} 이어 더하기 → ${a * b}`, valCents: a * b * 100, rod: 6 }
+          ]
         };
-        if(closeBtn) closeBtn.onclick = closeModal;
-        if(closeX) closeX.onclick = closeModal;
-        
-        dots.forEach(function(dot) {
-          dot.onclick = function() {
-            _this.guideSlideIndex = parseInt(this.getAttribute('data-idx'));
-            _this.showGuideModal();
+      }
+    },
+    {
+      id: 17, track: 'mul', short: '2×1 올림', title: '17. 두 자리 × 한 자리 (올림·보수)',
+      tip: '부분곱을 이어 더할 때 5·10의 보수 받아올림을 빠뜨리지 마세요!',
+      gen() {
+        const a = rInt(24, 96), b = rInt(4, 9);
+        const a1 = Math.floor(a / 10), a0 = a % 10;
+        const p1 = a1 * b * 10;
+        return {
+          expr: `${a} × ${b}`, answerCents: a * b * 100, decimalMode: true, tip: this.tip,
+          steps: [
+            { label: `① ${a1}0 × ${b} = ${p1} 놓기`, valCents: p1 * 100, rod: 4 },
+            { label: `② + (${a0} × ${b} = ${a0 * b}) 누적 → ${a * b}`, valCents: a * b * 100, rod: 5 }
+          ]
+        };
+      }
+    },
+    {
+      id: 18, track: 'mul', short: '3×1 곱셈', title: '18. 세 자리 × 한 자리',
+      tip: '백의 자리→십의 자리→일의 자리 순서로 한 칸씩 오른쪽으로 이동하며 더하세요.',
+      gen() {
+        const a = rInt(123, 456), b = rInt(2, 6);
+        const h = Math.floor(a / 100), t = Math.floor((a % 100) / 10), o = a % 10;
+        const p1 = h * b * 100, p2 = p1 + t * b * 10;
+        return {
+          expr: `${a} × ${b}`, answerCents: a * b * 100, decimalMode: true, tip: this.tip,
+          steps: [
+            { label: `① ${h}00 × ${b} = ${p1}`, valCents: p1 * 100, rod: 3 },
+            { label: `② + ${t}0 × ${b} = ${t * b * 10} → ${p2}`, valCents: p2 * 100, rod: 4 },
+            { label: `③ + ${o} × ${b} = ${o * b} → ${a * b}`, valCents: a * b * 100, rod: 6 }
+          ]
+        };
+      }
+    },
+    {
+      id: 19, track: 'mul', short: '2×2·소수', title: '19. 두 자리×두 자리 & 소수 곱셈',
+      tip: '소수 곱셈은 자연수처럼 곱한 뒤 소수점 자릿수만큼 오른쪽으로 밀어 놓습니다!',
+      gen() {
+        if (Math.random() < 0.5) {
+          const a = rInt(12, 34), b = rInt(11, 25);
+          const b1 = Math.floor(b / 10) * 10, b0 = b % 10;
+          return {
+            expr: `${a} × ${b}`, answerCents: a * b * 100, decimalMode: true, tip: this.tip,
+            steps: [
+              { label: `① ${a} × ${b1} = ${a * b1}`, valCents: a * b1 * 100, rod: 4 },
+              { label: `② + ${a} × ${b0} = ${a * b0} → ${a * b}`, valCents: a * b * 100, rod: 5 }
+            ]
           };
-        });
-      });
-    },
-    
-    resize: function() {
-      var frame = this.host.querySelector('#ab-frame');
-      var cols = this.host.querySelectorAll('.ab-col');
-      if(!frame || !cols.length) return;
-      
-      var col = cols[0];
-      var colW = col.offsetWidth;
-      var beadW = colW * 0.90; 
-      var beadH = beadW * 0.45; 
-      
-      var upperH = beadH * 2.2;
-      var lowerH = beadH * 5.2;
-      var beamH = 10;
-      
-      var beam = this.host.querySelector('#ab-beam');
-      if(beam) {
-        beam.style.top = upperH + 'px';
-        beam.style.height = beamH + 'px';
-      }
-      
-      var uDecks = this.host.querySelectorAll('.ab-upper-deck');
-      uDecks.forEach(function(d){ d.style.height = upperH + 'px'; d.style.top = '0px'; });
-      
-      var lDecks = this.host.querySelectorAll('.ab-lower-deck');
-      lDecks.forEach(function(d){ d.style.height = lowerH + 'px'; d.style.top = (upperH + beamH) + 'px'; });
-      
-      frame.style.height = (upperH + lowerH + beamH + 12) + 'px';
-      
-      var beads = this.host.querySelectorAll('.ab-bead');
-      beads.forEach(function(b) { b.style.height = beadH + 'px'; });
-      
-      var uDrop = upperH - beadH - 2; 
-      var lDrop = lowerH - (beadH * 4) - 2; 
-      
-      frame.style.setProperty('--u-drop', uDrop + 'px');
-      frame.style.setProperty('--l-drop', lDrop + 'px');
-      frame.style.setProperty('--bead-h', beadH + 'px');
-      
-      this.updateBeadsView();
-    },
-    
-    setMode: function(mode) {
-      this.mode = mode;
-      var modes = this.host.querySelectorAll('.ab-mode-btn');
-      modes.forEach(function(btn) {
-        if(btn.getAttribute('data-mode') === mode) btn.classList.add('active');
-        else btn.classList.remove('active');
-      });
-      
-      this.host.querySelector('#ab-lvl-selector').style.display = (mode==='tutor') ? 'flex' : 'none';
-      this.host.querySelector('#ab-tutor-box').style.display = (mode==='tutor') ? 'flex' : 'none';
-      this.host.querySelector('#ab-quiz-box').style.display = (mode==='quiz') ? 'block' : 'none';
-      
-      this.resetBeads();
-      var _this = this;
-      setTimeout(function(){ _this.resize(); }, 50);
-      
-      if(mode === 'tutor') {
-        this.tutorStep = 1;
-        this.updateLevelChipUI();
-        this.runTutor();
-      } else if(mode === 'quiz') {
-        this.startQuiz(this.quizLevel);
+        }
+        const aT = rInt(12, 48), b = rInt(2, 5);
+        const ansC = aT * b * 10;
+        return {
+          expr: `${fmtCents(aT * 10)} × ${b}`, answerCents: ansC, decimalMode: true, tip: this.tip,
+          steps: [
+            { label: `① 정수부 ${Math.floor(aT / 10)} × ${b} = ${Math.floor(aT / 10) * b}`, valCents: Math.floor(aT / 10) * b * 100, rod: 5 },
+            { label: `② + 0.${aT % 10} × ${b} = ${fmtCents((aT % 10) * b * 10)} → ${fmtCents(ansC)}`, valCents: ansC, rod: 7 }
+          ]
+        };
       }
     },
-    
-    runTutor: function() {
-      var txt = this.host.querySelector('#ab-tutor-txt');
-      var disp = this.host.querySelector('#ab-display');
-      disp.classList.remove('highlight');
-      
-      var steps = [
-        "<b>[Lv.01 주판 구조 & 1~4 놓기]</b><br>검지/엄지 구분 사용. 아래알 1개당 숫자 1을 의미합니다.<br>👉 주판의 일의 자리에 아래알 <b>4개</b>를 올리세요.<br><span class='ab-finger-hint'>👍 엄지손가락으로 아래알 4개 올리기</span>",
-        "<b>[Lv.02 윗알(5) 사용 및 5~9 만들기]</b><br>윗알 1개는 숫자 5를 의미합니다.<br>👉 윗알(5)과 아래알(4)을 모두 사용해 <b>9</b>를 만들어보세요.<br><span class='ab-finger-hint'>👇 검지로 윗알 내리고 👍 엄지로 아래알 올리기</span>",
-        "<b>[Lv.03 5의 보수 (덧셈)]</b><br>아래알이 모자랄 땐 5를 활용합니다. (5를 내리고 1의 짝 4를 뺀다)<br>👉 주판에 <b>4 + 1</b>을 계산해 결과값 <b>5</b>를 만드세요.<br><span class='ab-finger-hint'>👇 검지로 윗알(5) 내리고 아래알 4개 내리기</span>",
-        "<b>[Lv.04 5의 보수 (뺄셈)]</b><br>뺄 아래알이 부족할 땐 짝을 더하고 5를 올립니다.<br>👉 주판에 <b>5 - 1</b>을 계산해 결과값 <b>4</b>를 만드세요.<br><span class='ab-finger-hint'>👍 엄지로 아래알 4개 올리고 👇 검지로 윗알 올려 5 빼기</span>",
-        "<b>[Lv.05 10의 보수 (덧셈)]</b><br>더해서 10이 되는 짝을 이용해 앞자리로 올립니다.<br>👉 주판에 <b>8 + 5</b>를 계산해 <b>13</b>을 만드세요.<br><span class='ab-finger-hint'>십의 자리 +1, 일의 자리 -5</span>",
-        "<b>[Lv.06 10의 보수 (뺄셈)]</b><br>앞자리 1을 내리고 짝을 더합니다.<br>👉 주판에 <b>10 - 3</b>을 계산해 <b>7</b>을 만드세요.<br><span class='ab-finger-hint'>십의 자리 -1, 일의 자리 +7 (5+2)</span>",
-        "<b>[Lv.07 5와 10의 혼합 보수 (덧셈)]</b><br>5와 10의 보수를 동시에 연산합니다.<br>👉 주판에 <b>6 + 7</b>을 계산해 <b>13</b>을 만드세요.<br><span class='ab-finger-hint'>일의 자리 -5 +2 후 십의 자리 +1</span>",
-        "<b>[Lv.08 5와 10의 혼합 보수 (뺄셈)]</b><br>10을 내리고 5를 활용해 짝을 조정합니다.<br>👉 주판에 <b>13 - 7</b>을 계산해 <b>6</b>을 만드세요.<br><span class='ab-finger-hint'>십의 자리 -1, 일의 자리 +3(-5+2)</span>",
-        "<b>[Lv.09 2자리수 덧셈/뺄셈]</b><br>주산은 높은 자릿수(왼쪽)부터 차례대로 계산합니다.<br>👉 주판에 <b>24 + 35</b>를 계산해 <b>59</b>를 만드세요.",
-        "<b>[Lv.10 연속 계산 및 자릿수 확장]</b><br>3자리수 이상 연속 연산을 처리합니다.<br>👉 <b>123 + 456 - 289</b>를 계산해 <b>290</b>을 만드세요.",
-        "<b>[Lv.11 곱셈: 자리 정하기]</b><br>시작 자릿수 = (피승수 2자리 + 승수 1자리) = 3번째(백의 자리)<br>👉 2자리 × 1자리 곱셈 시작 위치 백의 자리에 <b>1</b>을 놓으세요.",
-        "<b>[Lv.12 (1자리) × (1자리) 구구단]</b><br>구구단 3 × 4 = 12 를 정확한 자릿수에 놓으세요.<br>👉 <b>3 × 4</b>를 계산해 <b>12</b>를 놓으세요.",
-        "<b>[Lv.13 (2자리) × (1자리)]</b><br>높은 자릿수부터 곱하여 주판에 누적 가산합니다.<br>👉 <b>43 × 6</b>을 계산해 <b>258</b>을 만드세요.",
-        "<b>[Lv.14 (3자리) × (1자리)]</b><br>자릿수 이동 흐름을 숙달합니다.<br>👉 <b>248 × 7</b>을 계산해 <b>1736</b>을 만드세요.",
-        "<b>[Lv.15 (2자리) × (2자리)]</b><br>피승수의 각 자리에 승수를 순차 곱하여 누적합니다.<br>👉 <b>35 × 24</b>를 계산해 <b>840</b>을 만드세요.",
-        "<b>[Lv.16 나눗셈: 몫 자리 정하기]</b><br>몫 자릿수 = (피제수 자릿수 - 제수 자릿수)<br>👉 몫을 놓을 십의 자리에 <b>2</b>를 놓으세요.",
-        "<b>[Lv.17 (2자리) ÷ (1자리)]</b><br>몫을 좌측에 놓고 곱하여 뺍니다 (상제법).<br>👉 <b>84 ÷ 4</b>를 계산해 몫 <b>21</b>을 만드세요.",
-        "<b>[Lv.18 (2자리) ÷ (1자리) 보수 연산]</b><br>뺄셈 과정에서 보수가 들어가는 나눗셈 연산입니다.<br>👉 <b>95 ÷ 5</b>를 계산해 몫 <b>19</b>를 만드세요.",
-        "<b>[Lv.19 (3자리) ÷ (1자리)]</b><br>연속으로 몫을 정하고 빼는 고급 작업입니다.<br>👉 <b>738 ÷ 6</b>을 계산해 몫 <b>123</b>을 만드세요.",
-        "<b>[Lv.20 (3자리) ÷ (2자리)]</b><br>가몫을 세우고 정밀 수정하는 주산 마스터 최상위 단계입니다.<br>👉 <b>864 ÷ 36</b>을 계산해 최종 몫 <b>24</b>를 완성하세요! 🎉"
-      ];
 
-      if (this.tutorStep <= 20) {
-        var badgeHTML = "<div style='margin-bottom:8px;'><span style='background:#0ea5e9; color:#fff; padding:4px 10px; border-radius:12px; font-size:0.85rem; font-weight:800; box-shadow:0 2px 4px rgba(14,165,233,0.3);'>Lv." + (this.tutorStep<10?'0'+this.tutorStep:this.tutorStep) + " / 20</span></div>";
-        txt.innerHTML = badgeHTML + steps[this.tutorStep - 1];
+    // ===== 나눗셈 트랙 (20~24) =====
+    {
+      id: 20, track: 'div', short: '1자리 몫', title: '20. 한 자리 나눗셈 (몫 세우기)',
+      tip: '나누는 수(b)가 몇 번 들어가는지 몫을 세우고 a − b×q = 0을 확인합니다.',
+      gen() {
+        const b = rInt(2, 9), q = rInt(2, 9), a = b * q;
+        return {
+          expr: `${a} ÷ ${b}`, answerCents: q * 100, decimalMode: true, tip: this.tip,
+          steps: [
+            { label: `① ${a} 안에 ${b}가 몇 번? → 몫 ${q}`, valCents: q * 100, rod: 6 },
+            { label: `② 검산: ${b} × ${q} = ${a} (나머지 0)`, valCents: q * 100, rod: 6 }
+          ]
+        };
+      }
+    },
+    {
+      id: 21, track: 'div', short: '2÷1 기본', title: '21. 두 자리 ÷ 한 자리 (기본)',
+      tip: '앞자리부터 몫을 세우고(십의 자리), 남은 수로 일의 자리 몫을 구합니다.',
+      gen() {
+        const b = pick([2, 3, 4]), q1 = rInt(1, Math.floor(9 / b)), q0 = rInt(1, Math.floor(9 / b));
+        const q = q1 * 10 + q0, a = q * b;
+        return {
+          expr: `${a} ÷ ${b}`, answerCents: q * 100, decimalMode: true, tip: this.tip,
+          steps: [
+            { label: `① 십의 자리 ${q1 * b} ÷ ${b} = ${q1}`, valCents: q1 * 1000, rod: 5 },
+            { label: `② 일의 자리 ${q0 * b} ÷ ${b} = ${q0} → ${q}`, valCents: q * 100, rod: 6 }
+          ]
+        };
+      }
+    },
+    {
+      id: 22, track: 'div', short: '2÷1 내림', title: '22. 두 자리 ÷ 한 자리 (내림 포함)',
+      tip: '십의 자리에서 빼고 남은 나머지를 일의 자리로 합쳐 두 번째 몫을 구하세요.',
+      gen() {
+        const b = rInt(3, 8), q = rInt(12, 28), a = b * q;
+        const q1 = Math.floor(q / 10), rem = a - q1 * 10 * b;
+        return {
+          expr: `${a} ÷ ${b}`, answerCents: q * 100, decimalMode: true, tip: this.tip,
+          steps: [
+            { label: `① 십의 자리 몫 ${q1} (${a} − ${q1 * 10 * b} = ${rem})`, valCents: q1 * 1000, rod: 5 },
+            { label: `② 남은 ${rem} ÷ ${b} = ${q % 10} → 최종 몫 ${q}`, valCents: q * 100, rod: 6 }
+          ]
+        };
+      }
+    },
+    {
+      id: 23, track: 'div', short: '3÷1 나눗셈', title: '23. 세 자리 ÷ 한 자리',
+      tip: '앞 두 자리 또는 백의 자리부터 몫을 하나씩 오른쪽으로 밀어 놓으세요.',
+      gen() {
+        const b = rInt(3, 9), q = rInt(24, 135), a = b * q;
+        const hi = Math.floor(q / 10) * 10;
+        return {
+          expr: `${a} ÷ ${b}`, answerCents: q * 100, decimalMode: true, tip: this.tip,
+          steps: [
+            { label: `① 앞자리 몫 ${hi} 세우기 (${b * hi} 빼기)`, valCents: hi * 100, rod: hi >= 100 ? 4 : 5 },
+            { label: `② 나머지 ${a - b * hi} ÷ ${b} = ${q % 10} → ${q}`, valCents: q * 100, rod: 6 }
+          ]
+        };
+      }
+    },
+    {
+      id: 24, track: 'div', short: '소수 나눗셈', title: '24. 소수 나눗셈 (.1 · .01 확장)',
+      tip: '정수 몫을 놓고도 나머지가 남으면 황금 점(●) 오른쪽 .1, .01 자리에 몫을 이어 놓으세요!',
+      gen() {
+        const items = [
+          { a: 5, b: 2, q: 250 }, { a: 7, b: 2, q: 350 }, { a: 9, b: 2, q: 450 },
+          { a: 5, b: 4, q: 125 }, { a: 7, b: 4, q: 175 }, { a: 9, b: 4, q: 225 },
+          { a: 11, b: 4, q: 275 }, { a: 13, b: 2, q: 650 }, { a: 15, b: 4, q: 375 },
+          { a: 3, b: 4, q: 75 }, { a: 1, b: 4, q: 25 }, { a: 6, b: 5, q: 120 }
+        ];
+        const it = pick(items);
+        const w = Math.floor(it.q / 100);
+        return {
+          expr: `${it.a} ÷ ${it.b}`, answerCents: it.q, decimalMode: true, tip: this.tip,
+          steps: [
+            { label: `① 정수 몫 ${w} 놓기 (나머지 ${it.a - w * it.b})`, valCents: w * 100, rod: 6 },
+            { label: `② 소수 자리로 이어 나누기 → ${fmtCents(it.q)}`, valCents: it.q, rod: it.q % 10 === 0 ? 7 : 8 }
+          ]
+        };
+      }
+    }
+  ];
+
+  const TRACKS = [
+    { id: 'add', label: '➕ 덧셈 8' },
+    { id: 'sub', label: '➖ 뺄셈 6' },
+    { id: 'mul', label: '✖️ 곱셈 5' },
+    { id: 'div', label: '➗ 나눗셈 5' }
+  ];
+
+  const QUIZ_THEMES = [
+    { id: 'mix', label: '🌟 종합' },
+    { id: 'add', label: '➕ 5·10보수' },
+    { id: 'sub', label: '➖ 받아내림' },
+    { id: 'mul', label: '✖️ 곱셈' },
+    { id: 'div', label: '➗ 나눗셈' },
+    { id: 'dec', label: '🔹 소수연산' }
+  ];
+
+  function genQuizProblem(theme) {
+    let t = theme;
+    if (t === 'mix') t = pick(['add', 'sub', 'mul', 'div', 'dec']);
+    if (t === 'add') {
+      const a = rInt(14, 189), b = rInt(15, 98);
+      const uA = a % 10, uB = b % 10;
+      const tip = uA + uB >= 10 ? `일의 자리 ${uA}+${uB}≥10 → 앞자리에 +10 올리고 보수 ${10 - uB} 빼기 주의!` : (uA < 5 && uA + uB >= 5 ? `5의 보수 주의! 윗알(5)을 내리고 짝꿍 ${5 - uB} 빼기` : '각 자릿값을 차례로 올려 더하세요.');
+      return { expr: `${a} + ${b}`, answerCents: (a + b) * 100, decimalMode: true, tip, badge: '덧셈·보수' };
+    }
+    if (t === 'sub') {
+      const a = rInt(42, 210), b = rInt(16, a - 5);
+      const uA = a % 10, uB = b % 10;
+      const tip = uA < uB ? `일의 자리 ${uA} < ${uB} → 앞자리에서 10을 내리고 보수 ${10 - uB} 더하기 주의!` : (uA >= 5 && uA - uB < 5 ? `5의 보수 주의! 윗알(5)을 풀고 짝꿍 ${5 - uB} 올리기` : '앞자리부터 차근차근 내려 빼세요.');
+      return { expr: `${a} − ${b}`, answerCents: (a - b) * 100, decimalMode: true, tip, badge: '뺄셈·내림' };
+    }
+    if (t === 'mul') {
+      const a = rInt(12, 89), b = rInt(3, 9);
+      return { expr: `${a} × ${b}`, answerCents: a * b * 100, decimalMode: true, tip: `자릿수 밀기 주의! ${Math.floor(a / 10)}0×${b}=${Math.floor(a / 10) * b * 10} 위에 ${a % 10}×${b}=${(a % 10) * b}를 이어 더하세요.`, badge: '주산 곱셈' };
+    }
+    if (t === 'div') {
+      const b = rInt(3, 9), q = rInt(12, 65), a = b * q;
+      return { expr: `${a} ÷ ${b}`, answerCents: q * 100, decimalMode: true, tip: `앞자리부터 몫을 세우고 (b×몫)을 빼며 나머지 자릿수를 놓치지 마세요!`, badge: '주산 나눗셈' };
+    }
+    // dec
+    const mode = pick(['add', 'sub', 'div']);
+    if (mode === 'add') {
+      const a = rInt(12, 95) * 10 + pick([5, 0, 25]);
+      const b = rInt(8, 45) * 10 + pick([5, 0, 75]);
+      return { expr: `${fmtCents(a)} + ${fmtCents(b)}`, answerCents: a + b, decimalMode: true, tip: '황금 점(●) 일의 자리 기준으로 .1·.01 소수 자리를 정확히 맞추세요!', badge: '소수 덧셈' };
+    }
+    if (mode === 'sub') {
+      const a = rInt(40, 120) * 10 + pick([25, 50, 0]);
+      const b = rInt(10, 35) * 10 + pick([75, 50, 25]);
+      return { expr: `${fmtCents(a)} − ${fmtCents(b)}`, answerCents: a - b, decimalMode: true, tip: '소수점 아래 받아내림 주의! 일의 자리 1 = 0.1 자리 10개입니다.', badge: '소수 뺄셈' };
+    }
+    const d = pick([{ a: 5, b: 2, q: 250 }, { a: 7, b: 4, q: 175 }, { a: 9, b: 4, q: 225 }, { a: 11, b: 4, q: 275 }, { a: 3, b: 4, q: 75 }, { a: 9, b: 2, q: 450 }]);
+    return { expr: `${d.a} ÷ ${d.b}`, answerCents: d.q, decimalMode: true, tip: '나머지가 남으면 정위점(●) 오른쪽 .1, .01 자리에 소수 몫을 세우세요!', badge: '소수 나눗셈' };
+  }
+
+  const AbacusApp = {
+    host: null, root: null,
+    mode: 'free',          // 'free' | 'step' | 'quiz'
+    decimalMode: true,
+    hideDigits: false,
+
+    // 9자리 주판 상태: upper[i] = 0|1, lower[i] = 0..4
+    upper: [0, 0, 0, 0, 0, 0, 0, 0, 0],
+    lower: [0, 0, 0, 0, 0, 0, 0, 0, 0],
+
+    // 커리큘럼 상태
+    trackId: 'add',
+    stepIdx: 0,            // 0..23
+    stepProblems: [],      // 현재 단계 5문항
+    repIdx: 0,             // 0..4
+    doneSteps: {},         // stepId -> true
+    demoTimers: [],
+    activeDemoLine: -1,
+    hintRod: -1,
+
+    // 퀴즈 상태
+    quizTheme: 'mix',
+    quizLen: 10,           // 10 | 20 | 0(무한)
+    quizIdx: 0,
+    quizScore: 0,
+    quizCombo: 0,
+    quizCorrect: 0,
+    quizDone: false,
+    quizProblem: null,
+    bestScore: 0,
+
+    // 자유 모드 학급 출제
+    freeProblem: null,
+
+    // QR 학급 참여 & 1등 추적
+    problemSeq: 0,
+    problemId: '',
+    problemStartTs: 0,
+    firstSolver: null,     // { nick, elapsedSec }
+    winnersTop3: [],       // [{ nick, elapsedSec }]
+    totalSolved: 0,
+    solvedByThisRound: {}, // playerId -> true
+    leaderboardMap: {},    // nick -> { nick, wins, correct, bestSec }
+
+    toastTimer: null,
+    keyHandler: null,
+
+    mount(container) {
+      this.destroy();
+      this.host = container;
+      this.clearAllBeads(false);
+      this.loadStep(0, false);
+      this.renderShell();
+      this.bindEvents();
+      this.registerRemote();
+      this.setMode('free', true);
+    },
+
+    getWeights() { return this.decimalMode ? DEC_WEIGHTS : INT_WEIGHTS; },
+    getLabels() { return this.decimalMode ? DEC_LABELS : INT_LABELS; },
+
+    getValueCents() {
+      const w = this.getWeights();
+      let sum = 0;
+      for (let i = 0; i < ROD_COUNT; i++) {
+        sum += (this.upper[i] * 5 + this.lower[i]) * w[i];
+      }
+      return sum;
+    },
+
+    setValueCents(cents) {
+      const target = Math.max(0, Math.round(cents));
+      const w = this.getWeights();
+      let rem = target;
+      for (let i = 0; i < ROD_COUNT; i++) {
+        const d = Math.min(9, Math.floor(rem / w[i]));
+        rem -= d * w[i];
+        this.upper[i] = d >= 5 ? 1 : 0;
+        this.lower[i] = d % 5;
+      }
+    },
+
+    clearDemoTimers() {
+      this.demoTimers.forEach((id) => window.clearTimeout(id));
+      this.demoTimers = [];
+      this.activeDemoLine = -1;
+      this.hintRod = -1;
+    },
+
+    clearAllBeads(withSfx) {
+      this.clearDemoTimers();
+      this.upper = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+      this.lower = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+      if (withSfx) SFX.clear();
+      if (this.root) this.updateAbacusDOM();
+    },
+
+    getCurrentProblem() {
+      if (this.mode === 'step') return this.stepProblems[this.repIdx] || null;
+      if (this.mode === 'quiz') return this.quizDone ? null : this.quizProblem;
+      return this.freeProblem;
+    },
+
+    bumpProblemId() {
+      this.problemSeq += 1;
+      this.problemId = 'ab_' + Date.now().toString(36) + '_' + this.problemSeq;
+      this.problemStartTs = performance.now();
+      this.firstSolver = null;
+      this.winnersTop3 = [];
+      this.totalSolved = 0;
+      this.solvedByThisRound = {};
+    },
+
+    setMode(newMode, silent) {
+      this.clearDemoTimers();
+      this.mode = newMode;
+      this.clearAllBeads(false);
+      if (newMode === 'step') {
+        this.decimalMode = true;
+        this.loadStep(this.stepIdx, true);
+      } else if (newMode === 'quiz') {
+        this.decimalMode = true;
+        this.startQuiz();
       } else {
-        disp.classList.add('highlight');
-        txt.innerHTML = "🎉 <b>주산 마스터 20단계 완수!</b><br>주산의 기본 원리부터 보수, 곱셈, 나눗셈까지 완벽히 마스터하셨습니다!<br>자유 연습이나 퀴즈 모드에서 실력을 마음껏 발휘해보세요.";
+        this.freeProblem = null;
+        this.bumpProblemId();
       }
-    },
-    
-    checkTutorProgress: function() {
-      if(this.mode !== 'tutor') return;
-      var val = this.getValue();
-      
-      var targets = [
-        4, 9, 5, 4, 13, 7, 13, 6, 59, 290,
-        100, 12, 258, 1736, 840, 20, 21, 19, 123, 24
-      ];
-
-      if(this.tutorStep <= 20 && val === targets[this.tutorStep - 1]) {
-        this.showToast('🎉 정답입니다! 다음 단계로 이동합니다.', 'success');
-        this.tutorStep++;
-        this.updateLevelChipUI();
-        var _this = this;
-        setTimeout(function() { 
-          _this.resetBeads();
-          _this.runTutor(); 
-        }, 600);
-      }
+      if (!silent) SFX.clear();
+      this.syncUI();
+      this.pushRemoteState(true);
     },
 
-    /* ==========================================================================
-       DYNAMIC RANDOM QUIZ ENGINE (Lv.01 ~ Lv.20 Level-based Generator)
-       ========================================================================== */
-    generateQuizProblem: function(level) {
-      var rand = function(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; };
-      var targetVal = 0;
-      var textDisplay = '';
-
-      switch(level) {
-        case 1: // 1~4 놓기
-          targetVal = rand(1, 4);
-          textDisplay = targetVal.toString();
-          break;
-        case 2: // 5~9 만들기
-          targetVal = rand(5, 9);
-          textDisplay = targetVal.toString();
-          break;
-        case 3: // 5의 보수 (덧셈): 4+1, 3+2, 2+4 등
-          var a3 = rand(2, 4);
-          var b3 = rand(5 - a3, 4);
-          targetVal = a3 + b3;
-          textDisplay = a3 + ' + ' + b3;
-          break;
-        case 4: // 5의 보수 (뺄셈): 5-1, 6-2, 7-3 등
-          var targetAns4 = rand(1, 4);
-          var minus4 = rand(1, 5 - targetAns4);
-          var start4 = targetAns4 + minus4;
-          targetVal = targetAns4;
-          textDisplay = start4 + ' - ' + minus4;
-          break;
-        case 5: // 10의 보수 (덧셈): 9+1, 8+5, 7+4 등
-          var a5 = rand(5, 9);
-          var b5 = rand(10 - a5, 9);
-          targetVal = a5 + b5;
-          textDisplay = a5 + ' + ' + b5;
-          break;
-        case 6: // 10의 보수 (뺄셈): 10-3, 12-4 등
-          var a6 = rand(10, 15);
-          var b6 = rand(a6 - 9, 9);
-          targetVal = a6 - b6;
-          textDisplay = a6 + ' - ' + b6;
-          break;
-        case 7: // 5와 10의 혼합 보수 (덧셈)
-          var pairs7 = [[6,7],[6,8],[7,6],[7,7],[8,6],[8,7]];
-          var p7 = pairs7[rand(0, pairs7.length - 1)];
-          targetVal = p7[0] + p7[1];
-          textDisplay = p7[0] + ' + ' + p7[1];
-          break;
-        case 8: // 5와 10의 혼합 보수 (뺄셈)
-          var pairs8 = [[13,7],[14,8],[12,6],[13,8],[14,7]];
-          var p8 = pairs8[rand(0, pairs8.length - 1)];
-          targetVal = p8[0] - p8[1];
-          textDisplay = p8[0] + ' - ' + p8[1];
-          break;
-        case 9: // 2자리수 덧셈/뺄셈
-          var isAdd9 = Math.random() > 0.5;
-          if (isAdd9) {
-            var a9 = rand(11, 45);
-            var b9 = rand(11, 50);
-            targetVal = a9 + b9;
-            textDisplay = a9 + ' + ' + b9;
-          } else {
-            var a9_2 = rand(50, 99);
-            var b9_2 = rand(11, 40);
-            targetVal = a9_2 - b9_2;
-            textDisplay = a9_2 + ' - ' + b9_2;
-          }
-          break;
-        case 10: // 연속 계산 (A + B - C)
-          var a10 = rand(100, 300);
-          var b10 = rand(100, 400);
-          var c10 = rand(50, 200);
-          targetVal = a10 + b10 - c10;
-          textDisplay = a10 + ' + ' + b10 + ' - ' + c10;
-          break;
-        case 11: // 곱셈 자리 정하기
-          targetVal = rand(1, 9) * 100;
-          textDisplay = '백의 자리에 ' + (targetVal / 100) + ' 놓기';
-          break;
-        case 12: // (1자리) × (1자리) 구구단
-          var a12 = rand(2, 9);
-          var b12 = rand(2, 9);
-          targetVal = a12 * b12;
-          textDisplay = a12 + ' × ' + b12;
-          break;
-        case 13: // (2자리) × (1자리)
-          var a13 = rand(12, 60);
-          var b13 = rand(3, 9);
-          targetVal = a13 * b13;
-          textDisplay = a13 + ' × ' + b13;
-          break;
-        case 14: // (3자리) × (1자리)
-          var a14 = rand(100, 300);
-          var b14 = rand(3, 8);
-          targetVal = a14 * b14;
-          textDisplay = a14 + ' × ' + b14;
-          break;
-        case 15: // (2자리) × (2자리)
-          var a15 = rand(12, 35);
-          var b15 = rand(12, 25);
-          targetVal = a15 * b15;
-          textDisplay = a15 + ' × ' + b15;
-          break;
-        case 16: // 나눗셈 몫 자릿수
-          targetVal = rand(1, 9) * 10;
-          textDisplay = '십의 자리에 몫 ' + (targetVal / 10) + ' 놓기';
-          break;
-        case 17: // (2자리) ÷ (1자리) 나누어떨어짐
-          var ans17 = rand(11, 35);
-          var div17 = rand(2, 5);
-          targetVal = ans17;
-          textDisplay = (ans17 * div17) + ' ÷ ' + div17;
-          break;
-        case 18: // (2자리) ÷ (1자리) 보수 연산
-          var ans18 = rand(14, 29);
-          var div18 = rand(4, 9);
-          targetVal = ans18;
-          textDisplay = (ans18 * div18) + ' ÷ ' + div18;
-          break;
-        case 19: // (3자리) ÷ (1자리)
-          var ans19 = rand(100, 250);
-          var div19 = rand(3, 6);
-          targetVal = ans19;
-          textDisplay = (ans19 * div19) + ' ÷ ' + div19;
-          break;
-        case 20: // (3자리) ÷ (2자리)
-          var ans20 = rand(12, 35);
-          var div20 = rand(12, 28);
-          targetVal = ans20;
-          textDisplay = (ans20 * div20) + ' ÷ ' + div20;
-          break;
-        default:
-          targetVal = rand(1, 99);
-          textDisplay = targetVal.toString();
+    loadStep(idx, resetBeads) {
+      this.clearDemoTimers();
+      this.stepIdx = Math.max(0, Math.min(CURRICULUM.length - 1, idx));
+      const spec = CURRICULUM[this.stepIdx];
+      this.trackId = spec.track;
+      // 서로 다른 5문항 생성
+      const list = [];
+      const seen = new Set();
+      for (let guard = 0; guard < 40 && list.length < 5; guard++) {
+        const p = spec.gen();
+        if (!seen.has(p.expr) || guard > 25) { seen.add(p.expr); list.push(p); }
       }
-
-      return { targetVal: targetVal, textDisplay: textDisplay };
+      this.stepProblems = list;
+      this.repIdx = 0;
+      this.decimalMode = true;
+      if (resetBeads) this.clearAllBeads(false);
+      this.bumpProblemId();
     },
-    
-    startQuiz: function(level) {
-      this.quizLevel = level || 1;
+
+    nextStepProblem() {
+      this.clearDemoTimers();
+      this.clearAllBeads(false);
+      if (this.repIdx < this.stepProblems.length - 1) {
+        this.repIdx += 1;
+      } else {
+        const cur = CURRICULUM[this.stepIdx];
+        this.doneSteps[cur.id] = true;
+        if (this.stepIdx < CURRICULUM.length - 1) {
+          this.loadStep(this.stepIdx + 1, false);
+          this.showToast(`🎉 ${cur.id}단계 완료! 다음 단계로 이동합니다.`, 'ok');
+        } else {
+          this.loadStep(this.stepIdx, false);
+          this.showToast('🏆 24단계 커리큘럼 완주! 새 세트를 시작합니다.', 'ok');
+        }
+      }
+      this.bumpProblemId();
+      this.syncUI();
+      this.pushRemoteState(true);
+    },
+
+    playDemo() {
+      const prob = this.getCurrentProblem();
+      if (!prob || !prob.steps || !prob.steps.length) return;
+      this.clearDemoTimers();
+      this.clearAllBeads(false);
+      this.updateAbacusDOM();
+
+      prob.steps.forEach((st, i) => {
+        const t = window.setTimeout(() => {
+          this.activeDemoLine = i;
+          this.hintRod = st.rod !== undefined ? st.rod : -1;
+          this.setValueCents(st.valCents);
+          SFX.clack(i % 2 === 0);
+          this.updateAbacusDOM();
+          this.syncSideDOM();
+        }, 480 + i * 980);
+        this.demoTimers.push(t);
+      });
+      const endT = window.setTimeout(() => {
+        this.activeDemoLine = -1;
+        this.hintRod = -1;
+        this.updateAbacusDOM();
+        this.syncSideDOM();
+      }, 480 + prob.steps.length * 980 + 800);
+      this.demoTimers.push(endT);
+    },
+
+    startQuiz() {
+      this.quizIdx = 0;
       this.quizScore = 0;
-      this.quizCurrent = 1;
-
-      var selectEl = this.host.querySelector('#ab-quiz-lvl-select');
-      if(selectEl) selectEl.value = this.quizLevel;
-
-      this.nextQuiz();
+      this.quizCombo = 0;
+      this.quizCorrect = 0;
+      this.quizDone = false;
+      this.quizProblem = genQuizProblem(this.quizTheme);
+      this.bumpProblemId();
+      this.clearAllBeads(false);
     },
 
-    nextQuiz: function() {
-      if(this.quizCurrent > this.quizTotal) {
-        this.endQuiz();
+    nextQuizProblem() {
+      if (this.quizLen > 0 && this.quizIdx + 1 >= this.quizLen) {
+        this.quizDone = true;
+        if (this.quizScore > this.bestScore) {
+          this.bestScore = this.quizScore;
+          if (typeof window.setRunnerScore === 'function') window.setRunnerScore(this.bestScore, { appId: MANIFEST_ID });
+        }
+        SFX.ok();
+        this.syncUI();
+        this.pushRemoteState(true);
         return;
       }
-      this.resetBeads();
-      this.host.querySelector('#ab-quiz-progress').textContent = 'Lv.' + (this.quizLevel<10?'0'+this.quizLevel:this.quizLevel) + ' 복습 - 문제 ' + this.quizCurrent + ' / ' + this.quizTotal;
-      
-      // Generate Level-specific random problem
-      var prob = this.generateQuizProblem(this.quizLevel);
-      this.quizTarget = prob.targetVal;
-      this.quizTargetText = prob.textDisplay;
-      
-      this.host.querySelector('#ab-quiz-target').textContent = this.quizTargetText;
+      this.quizIdx += 1;
+      this.quizProblem = genQuizProblem(this.quizTheme);
+      this.clearAllBeads(false);
+      this.bumpProblemId();
+      this.syncUI();
+      this.pushRemoteState(true);
     },
 
-    checkQuiz: function() {
-      var val = this.getValue();
-      if(val === this.quizTarget) {
-        this.showToast('🎉 정답입니다! +10점', 'success');
-        this.quizScore += 10;
-        this.quizCurrent++;
-        setTimeout(() => this.nextQuiz(), 700);
-      } else {
-        this.showToast('❌ 틀렸습니다! 다시 계산해보세요.', 'error');
-      }
-    },
-
-    endQuiz: function() {
-      var h = '';
-      h += '<button class="ab-modal-close-x" id="quiz-close-x" aria-label="닫기">✕</button>';
-      h += '<h2 style="color:#d97706; font-weight:900; margin-top:0;">🎉 Lv.' + this.quizLevel + ' 퀴즈 종료!</h2>';
-      h += '<p style="font-size:1.5rem; color:#2563eb; font-weight:900; margin-bottom: 24px;">최종 점수: ' + this.quizScore + '점 / 100점</p>';
-      h += '<input type="text" id="quiz-nick" placeholder="닉네임 입력" style="width:100%; padding:14px; margin-bottom:16px; border-radius:12px; border:2px solid #cbd5e1; font-size:1.15rem; text-align:center; background:#f8fafc; color:#0f172a; outline:none;">';
-      h += '<button id="quiz-submit" style="background:#10b981; color:#fff; border:none; padding:16px 20px; border-radius:14px; font-weight:900; font-size:1.2rem; cursor:pointer; width:100%; margin-bottom:12px; box-shadow: 0 4px 0 #059669; transition:0.1s;">명예의 전당 등록</button>';
-      h += '<button id="quiz-close" style="background:#64748b; color:#fff; border:none; padding:14px 20px; border-radius:14px; font-weight:800; font-size:1.1rem; cursor:pointer; width:100%; transition:0.2s;">닫기</button>';
-      
-      var _this = this;
-      this.showModal(h, function(box, overlay) {
-        box.querySelector('#quiz-submit').onclick = function() {
-          var nick = box.querySelector('#quiz-nick').value.trim() || '주산마스터';
-          _this.submitRanking(nick, _this.quizScore);
-          overlay.classList.remove('show');
-          _this.setMode('free');
-        };
-        box.querySelector('#quiz-close').onclick = function() {
-          overlay.classList.remove('show');
-          _this.setMode('free');
-        };
-        box.querySelector('#quiz-close-x').onclick = function() {
-          overlay.classList.remove('show');
-          _this.setMode('free');
-        };
-      });
-    },
-    
-    submitRanking: function(nick, score) {
-      if(typeof window.submitRanking === 'function') {
-        var arg = { value: nick, trim: function(){ return nick; } };
-        window.submitRanking(APP_TITLE, score, true, arg, 'board-game-abacus-bottom');
-      }
-      this.showToast('🏆 명예의 전당에 등록되었습니다!', 'success');
-      this.renderBottomLeaderboard();
-    },
-    
-    renderBottomLeaderboard: function() {
-      if (typeof loadGameLeaderboard === 'function') {
-        loadGameLeaderboard(APP_TITLE, true, 'board-game-abacus-bottom');
-      } else {
-        try {
-          var list = JSON.parse(localStorage.getItem('mathlab_lb_game-abacus') || '[]');
-          var bottomEl = this.host.querySelector('#board-game-abacus-bottom');
-          if (bottomEl) {
-            if (list.length === 0) {
-              bottomEl.innerHTML = '<p style="text-align:center; color:#64748b; padding:12px 0;">아직 등록된 기록이 없습니다. 첫 번째 도전을 완료해보세요!</p>';
-            } else {
-              bottomEl.innerHTML = list.slice(0, 5).map(function(item, idx) {
-                return '<div style="display:flex; justify-content:space-between; align-items:center; background:#f8fafc; padding:12px 16px; border-radius:12px; border:1px solid #e2e8f0; margin-bottom:8px;">' +
-                  '<span style="font-weight:800; color:' + (idx === 0 ? '#d97706' : '#334155') + ';">' + (idx === 0 ? '👑 1위' : (idx + 1) + '위') + ' - ' + escapeHTML(item.nickname) + '</span>' +
-                  '<span style="color:#2563eb; font-weight:900; font-size:1.1rem;">' + item.score + '점</span>' +
-                '</div>';
-              }).join('');
-            }
+    checkAnswer() {
+      const prob = this.getCurrentProblem();
+      if (!prob) return;
+      const cur = this.getValueCents();
+      if (cur === prob.answerCents) {
+        SFX.ok();
+        const disp = this.root.querySelector('#ab-display-val');
+        if (disp) { disp.classList.add('correct'); window.setTimeout(() => disp.classList.remove('correct'), 650); }
+        if (this.mode === 'step') {
+          this.showToast(`✅ 정답! (${fmtCents(prob.answerCents)})`, 'ok');
+          if (this.repIdx === this.stepProblems.length - 1) this.doneSteps[CURRICULUM[this.stepIdx].id] = true;
+          window.setTimeout(() => this.nextStepProblem(), 650);
+        } else if (this.mode === 'quiz') {
+          this.quizCombo += 1;
+          this.quizCorrect += 1;
+          this.quizScore += 100 + Math.min(50, this.quizCombo * 10);
+          if (this.quizScore > this.bestScore) {
+            this.bestScore = this.quizScore;
+            if (typeof window.setRunnerScore === 'function') window.setRunnerScore(this.bestScore, { appId: MANIFEST_ID });
           }
-        } catch(e) {}
-      }
-    },
-    
-    resetBeads: function() {
-      this.values = [0,0,0,0,0];
-      this.updateBeadsView();
-      this.updateDisplay();
-    },
-    
-    toggle5: function(colIdx) {
-      if (navigator.vibrate) { try { navigator.vibrate(15); } catch(e) {} }
-      if(this.values[colIdx] >= 5) this.values[colIdx] -= 5;
-      else this.values[colIdx] += 5;
-      this.updateBeadsView();
-      this.updateDisplay();
-      this.checkTutorProgress();
-    },
-    
-    click1: function(colIdx, beadIdx) {
-      if (navigator.vibrate) { try { navigator.vibrate(15); } catch(e) {} }
-      var currentOnes = this.values[colIdx] % 5;
-      var clickedPos = 4 - beadIdx; 
-      
-      if (clickedPos <= currentOnes) {
-        this.values[colIdx] -= (currentOnes - clickedPos + 1);
-      } else {
-        this.values[colIdx] += (clickedPos - currentOnes);
-      }
-      this.updateBeadsView();
-      this.updateDisplay();
-      this.checkTutorProgress();
-    },
-    
-    updateBeadsView: function() {
-      var _this = this;
-      var cols = this.host.querySelectorAll('.ab-col');
-      cols.forEach(function(col, idx) {
-        var val = _this.values[idx];
-        var has5 = val >= 5;
-        var ones = val % 5;
-        
-        var b5 = col.querySelector('.bead-5');
-        if(b5) {
-          b5.style.transform = has5 ? 'translateY(var(--u-drop))' : 'translateY(0)';
+          this.showToast(`✅ 정답! +${100 + Math.min(50, this.quizCombo * 10)}점 (${this.quizCombo}콤보)`, 'ok');
+          window.setTimeout(() => this.nextQuizProblem(), 650);
+        } else {
+          this.showToast(`🎉 정답입니다! (${fmtCents(prob.answerCents)})`, 'ok');
         }
-        
-        var b1s = col.querySelectorAll('.bead-1');
-        b1s.forEach(function(b1) {
-          var bIdx = parseInt(b1.getAttribute('data-idx')); 
-          var pos = 4 - bIdx; 
-          
-          if (pos <= ones) {
-            var yOffset = (pos - 1);
-            b1.style.transform = 'translateY(calc(var(--bead-h) * ' + yOffset + '))';
-          } else {
-            var yOffset = (pos - 1);
-            b1.style.transform = 'translateY(calc(var(--l-drop) + var(--bead-h) * ' + yOffset + '))';
-          }
+      } else {
+        SFX.err();
+        if (this.mode === 'quiz') this.quizCombo = 0;
+        this.showToast(`❌ 현재 ${fmtCents(cur)} · 목표와 달라요! 주의 포인트를 확인하세요.`, 'err');
+        this.syncSideDOM();
+      }
+    },
+
+    makeFreeProblem(customVal) {
+      if (customVal !== undefined && customVal !== '') {
+        const num = Number(customVal);
+        if (!Number.isFinite(num) || num < 0 || num > 9999999) {
+          this.showToast('0 ~ 9,999,999 사이의 수를 입력하세요.', 'err');
+          return;
+        }
+        const cents = Math.round(num * 100);
+        this.decimalMode = true;
+        this.freeProblem = {
+          expr: `수 놓기: ${fmtCents(cents)}`,
+          answerCents: cents,
+          decimalMode: true,
+          tip: '황금 점(●)이 일의 자리! 학생 스마트폰 주판으로 먼저 맞혀 보세요.'
+        };
+      } else {
+        this.decimalMode = true;
+        this.freeProblem = genQuizProblem('mix');
+      }
+      this.clearAllBeads(false);
+      this.bumpProblemId();
+      this.syncUI();
+      this.pushRemoteState(true);
+    },
+
+    toggleUpper(rodIdx) {
+      this.upper[rodIdx] = this.upper[rodIdx] ? 0 : 1;
+      SFX.clack(true);
+      this.updateAbacusDOM();
+    },
+
+    toggleLower(rodIdx, beadIdx) {
+      // beadIdx: 0(위쪽 알) ~ 3(맨 아래 알) — 실제 주판처럼 여러 알이 함께 이동
+      const cur = this.lower[rodIdx];
+      if (beadIdx < cur) {
+        this.lower[rodIdx] = beadIdx;
+      } else {
+        this.lower[rodIdx] = beadIdx + 1;
+      }
+      SFX.clack(false);
+      this.updateAbacusDOM();
+    },
+
+    /* ---------------- DOM 렌더링 ---------------- */
+    renderShell() {
+      const rodsHTML = Array.from({ length: ROD_COUNT }, (_, i) => `
+        <div class="ab-rod" data-rod="${i}" id="ab-rod-${i}">
+          <div class="ab-rod-line"></div>
+          <div class="ab-upper-zone">
+            <button type="button" class="ab-bead-btn upper" data-upper="${i}" aria-label="${i + 1}번째 자리 윗알 5"><span class="ab-bead-shape"></span></button>
+          </div>
+          <div class="ab-lower-zone">
+            ${[0, 1, 2, 3].map((b) => `<button type="button" class="ab-bead-btn lower" data-lower="${i},${b}" aria-label="${i + 1}번째 자리 아래알 ${b + 1}"><span class="ab-bead-shape"></span></button>`).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      this.host.innerHTML = `
+        <div class="game-ab-master">
+          <div class="ab-topbar" id="ab-topbar">
+            <div class="ab-group">
+              <div class="ab-mode-bar" role="tablist">
+                <button type="button" class="ab-mode-btn active" data-mode="free">🧮 자유 주판</button>
+                <button type="button" class="ab-mode-btn" data-mode="step">📚 24단계 커리큘럼</button>
+                <button type="button" class="ab-mode-btn" data-mode="quiz">⚡ 주산 퀴즈</button>
+              </div>
+              <button type="button" class="ab-chip-btn dec active" id="ab-dec-toggle">소수 포함 (● .1 .01)</button>
+            </div>
+            <div class="ab-group">
+              <button type="button" class="ab-chip-btn" id="ab-mask-btn">👁️ 숫자 숨기기</button>
+              <button type="button" class="ab-chip-btn" id="ab-sfx-btn">🔊</button>
+              <button type="button" class="ab-chip-btn accent" id="ab-math-btn">📐 주산 원리</button>
+              <button type="button" class="ab-chip-btn clear" id="ab-clear-btn">🧹 털기 (0)</button>
+            </div>
+          </div>
+
+          <div class="ab-main">
+            <div class="ab-left">
+              <div class="ab-display-card" id="ab-display">
+                <div class="ab-display-left">
+                  <span class="ab-display-lbl">현재 주판 수</span>
+                  <span class="ab-display-val" id="ab-display-val">0</span>
+                </div>
+                <div class="ab-first-pill hidden" id="ab-first-pill">🥇 1등 정답 대기 중</div>
+              </div>
+
+              <div class="ab-board-card">
+                <div class="ab-frame-outer" id="ab-frame">
+                  <div class="ab-place-row" id="ab-place-row"></div>
+                  <div class="ab-frame" id="ab-frame-inner">
+                    <div class="ab-beam" id="ab-beam"></div>
+                    <div class="ab-dec-divider" id="ab-dec-divider"></div>
+                    ${rodsHTML}
+                  </div>
+                  <div class="ab-digit-row" id="ab-digit-row"></div>
+                </div>
+                <div class="ab-board-foot">
+                  <span>💡 빨간 윗알 = 5 · 노란 아래알 = 1 · 파란/보라 알 = 소수(.1 / .01)</span>
+                  <span>키보드: Enter 정답 확인 · C 털기</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="ab-side" id="ab-side"></div>
+          </div>
+
+          <div class="ab-toast" id="ab-toast"></div>
+
+          <div class="ab-modal-backdrop" id="ab-math-modal">
+            <div class="ab-modal">
+              <div class="ab-modal-head">
+                <h3>📐 주산(소로반) 핵심 원리 & 보수 공식</h3>
+                <button type="button" class="ab-modal-close" data-close-modal="ab-math-modal">✕</button>
+              </div>
+              <div class="ab-math-box">
+                <strong>1. 5의 보수 (윗알 5 활용)</strong><br>
+                아래알이 부족할 때 윗알(5)을 내리고 짝꿍 수를 뺍니다:
+                $$+4 = +5 - 1, \\quad +3 = +5 - 2, \\quad +2 = +5 - 3, \\quad +1 = +5 - 4$$
+                뺄셈은 반대: $-4 = -5 + 1, \\; -3 = -5 + 2, \\; -2 = -5 + 3, \\; -1 = -5 + 4$
+              </div>
+              <div class="ab-math-box">
+                <strong>2. 10의 보수 (받아올림·받아내림)</strong><br>
+                합이 $10$ 이상이면 앞자리에 $+1$ 올리고 보수를 뺍니다:
+                $$+9 = +10 - 1, \\quad +8 = +10 - 2, \\quad +7 = +10 - 3, \\quad +6 = +10 - 4$$
+                뺄 때는 앞자리 $-1$ 내리고 보수를 더합니다($-9 = -10 + 1$).
+              </div>
+              <div class="ab-math-box">
+                <strong>3. 소수 정위점(●) & 곱셈·나눗셈</strong><br>
+                황금 점(●)이 <strong>일의 자리</strong>($10^0$)이며 오른쪽은 $0.1(10^{-1}),\\; 0.01(10^{-2})$ 자리입니다. 곱셈은 높은 자리 부분곱부터 차례로 더하고, 나눗셈은 나머지를 소수 자리로 이어 나누어 몫을 완성합니다!
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      this.root = this.host.querySelector('.game-ab-master');
+    },
+
+    updateAbacusDOM() {
+      const r = this.root; if (!r) return;
+      const labels = this.getLabels();
+      const unitIdx = this.decimalMode ? 6 : 8;
+
+      const placeRow = r.querySelector('#ab-place-row');
+      placeRow.innerHTML = labels.map((lb, i) => {
+        const cls = i === unitIdx ? 'unit' : (this.decimalMode && i > 6 ? 'dec' : '');
+        return `<div class="ab-place-cell ${cls}">${lb}${i === unitIdx ? ' <span class="ab-unit-badge"></span>' : ''}</div>`;
+      }).join('');
+
+      const beam = r.querySelector('#ab-beam');
+      beam.innerHTML = Array.from({ length: ROD_COUNT }, (_, i) => {
+        const isUnit = i === unitIdx;
+        const isDot = isUnit || (unitIdx - i) % 3 === 0;
+        return `<span class="ab-beam-dot${isUnit ? ' unit' : (isDot ? '' : ' empty')}"></span>`;
+      }).join('');
+
+      r.querySelector('#ab-dec-divider').classList.toggle('hidden', !this.decimalMode);
+
+      const digitRow = r.querySelector('#ab-digit-row');
+      digitRow.classList.toggle('masked', this.hideDigits);
+      digitRow.innerHTML = Array.from({ length: ROD_COUNT }, (_, i) => {
+        const v = this.upper[i] * 5 + this.lower[i];
+        const cls = i === unitIdx ? 'unit' : (this.decimalMode && i > 6 ? 'dec' : '');
+        return `<div class="ab-digit-cell ${cls}">${this.hideDigits ? '•' : v}</div>`;
+      }).join('');
+
+      for (let i = 0; i < ROD_COUNT; i++) {
+        const rodEl = r.querySelector(`#ab-rod-${i}`);
+        rodEl.classList.toggle('dec-rod', this.decimalMode && i > 6);
+        rodEl.classList.toggle('hint-rod', this.hintRod === i);
+
+        // 기존 힌트 화살표 제거
+        const oldArr = rodEl.querySelector('.ab-rod-arrow');
+        if (oldArr) oldArr.remove();
+        if (this.hintRod === i) {
+          const arr = document.createElement('div');
+          arr.className = 'ab-rod-arrow';
+          arr.textContent = '★';
+          rodEl.appendChild(arr);
+        }
+
+        // 윗알 위치 (비활성=위 30%, 활성=가름대 쪽 72%)
+        const uBtn = rodEl.querySelector(`[data-upper="${i}"]`);
+        const uOn = this.upper[i] === 1;
+        uBtn.style.top = uOn ? '67%' : '28%';
+        uBtn.classList.toggle('active', uOn);
+        uBtn.classList.toggle('inactive', !uOn);
+
+        // 아래알 4개 위치 (상단 가름대 쪽 붙음 vs 하단 바닥 쪽 붙음)
+        const lowCount = this.lower[i];
+        for (let b = 0; b < 4; b++) {
+          const lBtn = rodEl.querySelector(`[data-lower="${i},${b}"]`);
+          const isUp = b < lowCount;
+          lBtn.style.top = isUp ? `${13 + b * 17}%` : `${35 + b * 17}%`;
+          lBtn.classList.toggle('active', isUp);
+          lBtn.classList.toggle('inactive', !isUp);
+        }
+      }
+
+      const valEl = r.querySelector('#ab-display-val');
+      if (valEl) {
+        valEl.classList.toggle('masked', this.hideDigits);
+        valEl.textContent = this.hideDigits ? '• • •' : fmtCents(this.getValueCents());
+      }
+    },
+
+    renderQRBoardHTML() {
+      const lb = Object.values(this.leaderboardMap).sort((a, b) => b.wins - a.wins || b.correct - a.correct).slice(0, 5);
+      const wList = this.winnersTop3;
+      const winHTML = wList.length
+        ? wList.map((w, i) => `<div class="ab-qr-winner-row${i === 0 ? ' first' : ''}"><span>${['🥇', '🥈', '🥉'][i]} ${escapeHTML(w.nick)}</span><span>${w.elapsedSec.toFixed(1)}초</span></div>`).join('')
+        : '<div style="color:#94a3b8; font-size:10.5px;">상단 [📱 QR 리모컨]으로 학생들이 접속해 먼저 맞히면 여기에 표시됩니다!</div>';
+      const lbHTML = lb.length
+        ? `<div style="margin-top:3px; padding-top:4px; border-top:1px dashed #cbd5e1; font-size:10.5px; color:#475569; font-weight:800;">누적 1등: ${lb.map((x) => `${escapeHTML(x.nick)}(${x.wins}회)`).join(' · ')}</div>`
+        : '';
+      return `
+        <div class="ab-qr-board">
+          <div style="display:flex; justify-content:space-between; font-weight:900; color:#334155;">
+            <span>📱 학급 QR 실시간 정답자</span>
+            <span>총 ${this.totalSolved}명 정답</span>
+          </div>
+          ${winHTML}
+          ${lbHTML}
+        </div>
+      `;
+    },
+
+    syncSideDOM() {
+      const side = this.root && this.root.querySelector('#ab-side');
+      if (!side) return;
+      const firstPill = this.root.querySelector('#ab-first-pill');
+      if (this.firstSolver) {
+        firstPill.textContent = `🥇 1등 정답! ${this.firstSolver.nick} (${this.firstSolver.elapsedSec.toFixed(1)}초)`;
+        firstPill.classList.remove('hidden');
+      } else {
+        firstPill.classList.add('hidden');
+      }
+
+      if (this.mode === 'free') {
+        const fp = this.freeProblem;
+        side.innerHTML = `
+          <div class="ab-card">
+            <div class="ab-card-head"><span>🧮 자유 탐구 · 학급 문제 출제</span></div>
+            <div class="ab-free-row">
+              <input type="number" step="0.01" min="0" max="9999999" class="ab-input" id="ab-free-inp" placeholder="예: 123.45 (목표 수 입력)">
+              <button type="button" class="ab-btn-sub" id="ab-free-set">출제</button>
+            </div>
+            <div class="ab-btn-row">
+              <button type="button" class="ab-btn-primary" id="ab-free-rand">🎲 랜덤 학급 문제</button>
+              <button type="button" class="ab-btn-sub" id="ab-free-check" ${fp ? '' : 'disabled'}>✓ 정답 확인</button>
+            </div>
+            ${fp ? `
+              <div class="ab-prob-box">
+                <div class="ab-prob-tag">현재 출제 문제 (QR 동시 전송됨)</div>
+                <div class="ab-prob-expr">${escapeHTML(fp.expr)}</div>
+              </div>
+              <div class="ab-tip-box">⚠️ ${escapeHTML(fp.tip)}</div>
+            ` : '<div class="ab-tip-box">원하는 수를 주판에 자유롭게 놓아 보거나, 위 버튼으로 학급 QR 문제를 출제해 보세요!</div>'}
+          </div>
+          <div class="ab-card">${this.renderQRBoardHTML()}</div>
+        `;
+        side.querySelector('#ab-free-set').addEventListener('click', () => this.makeFreeProblem(side.querySelector('#ab-free-inp').value));
+        side.querySelector('#ab-free-rand').addEventListener('click', () => this.makeFreeProblem());
+        const ck = side.querySelector('#ab-free-check');
+        if (ck) ck.addEventListener('click', () => this.checkAnswer());
+        return;
+      }
+
+      if (this.mode === 'step') {
+        const spec = CURRICULUM[this.stepIdx];
+        const prob = this.stepProblems[this.repIdx];
+        const trackSteps = CURRICULUM.filter((s) => s.track === this.trackId);
+        const dotsHTML = this.stepProblems.map((_, i) => `<span class="ab-rep-dot${i < this.repIdx ? ' ok' : (i === this.repIdx ? ' cur' : '')}"></span>`).join('');
+        const stepsHTML = (prob.steps || []).map((st, i) => `<div class="ab-step-line${this.activeDemoLine === i ? ' active' : ''}">${escapeHTML(st.label)}</div>`).join('');
+
+        side.innerHTML = `
+          <div class="ab-card">
+            <div class="ab-card-head">
+              <span>📚 24단계 커리큘럼 (${spec.id}/24)</span>
+              <span style="color:#0284c7; font-size:11px;">반복 ${this.repIdx + 1}/5</span>
+            </div>
+            <div class="ab-track-tabs">
+              ${TRACKS.map((t) => `<button type="button" class="ab-track-btn${t.id === this.trackId ? ' active' : ''}" data-track="${t.id}">${t.label}</button>`).join('')}
+            </div>
+            <div class="ab-step-chips">
+              ${trackSteps.map((s) => {
+                const idx = CURRICULUM.indexOf(s);
+                return `<button type="button" class="ab-step-chip${idx === this.stepIdx ? ' active' : (this.doneSteps[s.id] ? ' done' : '')}" data-sidx="${idx}">${s.id}. ${s.short}</button>`;
+              }).join('')}
+            </div>
+            <div class="ab-prob-box">
+              <div class="ab-prob-tag">${escapeHTML(spec.title)}</div>
+              <div class="ab-prob-expr">${escapeHTML(prob.expr)}</div>
+              <div class="ab-rep-dots">${dotsHTML}</div>
+            </div>
+            <div class="ab-tip-box">💡 ${escapeHTML(prob.tip)}</div>
+            <div class="ab-steps-list">${stepsHTML}</div>
+            <div class="ab-btn-row">
+              <button type="button" class="ab-btn-primary" id="ab-step-check">✓ 정답 확인</button>
+              <button type="button" class="ab-btn-sub demo" id="ab-step-demo">🎬 시범 보기</button>
+            </div>
+            <div class="ab-btn-row">
+              <button type="button" class="ab-btn-sub" id="ab-step-next">다음 문제 →</button>
+              <button type="button" class="ab-btn-sub" id="ab-step-regen">🔄 새 세트</button>
+            </div>
+          </div>
+          <div class="ab-card">${this.renderQRBoardHTML()}</div>
+        `;
+        side.querySelectorAll('[data-track]').forEach((b) => b.addEventListener('click', () => {
+          const firstIdx = CURRICULUM.findIndex((s) => s.track === b.getAttribute('data-track'));
+          if (firstIdx >= 0) { this.loadStep(firstIdx, true); this.syncUI(); this.pushRemoteState(true); }
+        }));
+        side.querySelectorAll('[data-sidx]').forEach((b) => b.addEventListener('click', () => {
+          this.loadStep(Number(b.getAttribute('data-sidx')), true); this.syncUI(); this.pushRemoteState(true);
+        }));
+        side.querySelector('#ab-step-check').addEventListener('click', () => this.checkAnswer());
+        side.querySelector('#ab-step-demo').addEventListener('click', () => this.playDemo());
+        side.querySelector('#ab-step-next').addEventListener('click', () => this.nextStepProblem());
+        side.querySelector('#ab-step-regen').addEventListener('click', () => { this.loadStep(this.stepIdx, true); this.syncUI(); this.pushRemoteState(true); });
+        return;
+      }
+
+      // 퀴즈 모드
+      const prob = this.quizProblem;
+      side.innerHTML = `
+        <div class="ab-card">
+          <div class="ab-card-head">
+            <span>⚡ 주산 퀴즈 · 주의 포인트 훈련</span>
+            <span style="font-size:11px; color:#4f46e5;">${this.quizLen === 0 ? `${this.quizIdx + 1} / ∞` : `${Math.min(this.quizIdx + 1, this.quizLen)} / ${this.quizLen}`}</span>
+          </div>
+          <div class="ab-quiz-opts">
+            ${QUIZ_THEMES.map((t) => `<button type="button" class="ab-qopt-btn${t.id === this.quizTheme ? ' active' : ''}" data-qtheme="${t.id}">${t.label}</button>`).join('')}
+          </div>
+          <div class="ab-quiz-opts">
+            ${[10, 20, 0].map((len) => `<button type="button" class="ab-qopt-btn${len === this.quizLen ? ' active' : ''}" data-qlen="${len}">${len === 0 ? '∞ 무한' : len + '문항'}</button>`).join('')}
+          </div>
+          <div class="ab-stats-row">
+            <div class="ab-stat-pill">점수<strong>${this.quizScore}</strong></div>
+            <div class="ab-stat-pill">콤보<strong>${this.quizCombo}</strong></div>
+            <div class="ab-stat-pill">정답<strong>${this.quizCorrect}</strong></div>
+          </div>
+          ${this.quizDone ? `
+            <div class="ab-prob-box" style="background:#ecfdf5; border-color:#6ee7b7;">
+              <div class="ab-prob-tag" style="color:#047857;">🎉 퀴즈 완료!</div>
+              <div class="ab-prob-expr">${this.quizScore}점</div>
+              <div style="font-size:12px; font-weight:800; color:#065f46; margin-top:4px;">정답 ${this.quizCorrect} / ${this.quizLen}문항</div>
+            </div>
+            <div class="ab-btn-row">
+              <button type="button" class="ab-btn-primary" id="ab-quiz-rank">🏆 명예의 전당 등록</button>
+              <button type="button" class="ab-btn-sub" id="ab-quiz-restart">🔄 다시 도전</button>
+            </div>
+          ` : `
+            <div class="ab-prob-box">
+              <div class="ab-prob-tag">${escapeHTML(prob.badge || '사칙연산')}</div>
+              <div class="ab-prob-expr">${escapeHTML(prob.expr)}</div>
+            </div>
+            <div class="ab-tip-box"><strong>⚠️ 주의 포인트:</strong> ${escapeHTML(prob.tip)}</div>
+            <div class="ab-btn-row">
+              <button type="button" class="ab-btn-primary" id="ab-quiz-check">✓ 정답 확인</button>
+              <button type="button" class="ab-btn-sub" id="ab-quiz-skip">건너뛰기 →</button>
+            </div>
+          `}
+        </div>
+        <div class="ab-card">${this.renderQRBoardHTML()}</div>
+      `;
+      side.querySelectorAll('[data-qtheme]').forEach((b) => b.addEventListener('click', () => {
+        this.quizTheme = b.getAttribute('data-qtheme'); this.startQuiz(); this.syncUI(); this.pushRemoteState(true);
+      }));
+      side.querySelectorAll('[data-qlen]').forEach((b) => b.addEventListener('click', () => {
+        this.quizLen = Number(b.getAttribute('data-qlen')); this.startQuiz(); this.syncUI(); this.pushRemoteState(true);
+      }));
+      if (this.quizDone) {
+        side.querySelector('#ab-quiz-rank').addEventListener('click', () => {
+          if (typeof window.showRankingModal === 'function') window.showRankingModal(MANIFEST_ID, this.bestScore);
+        });
+        side.querySelector('#ab-quiz-restart').addEventListener('click', () => { this.startQuiz(); this.syncUI(); this.pushRemoteState(true); });
+      } else {
+        side.querySelector('#ab-quiz-check').addEventListener('click', () => this.checkAnswer());
+        side.querySelector('#ab-quiz-skip').addEventListener('click', () => this.nextQuizProblem());
+      }
+    },
+
+    syncUI() {
+      const r = this.root; if (!r) return;
+      r.querySelectorAll('.ab-mode-btn').forEach((b) => b.classList.toggle('active', b.getAttribute('data-mode') === this.mode));
+      const decBtn = r.querySelector('#ab-dec-toggle');
+      decBtn.classList.toggle('active', this.decimalMode);
+      decBtn.textContent = this.decimalMode ? '소수 포함 (● .1 .01)' : '정수 9자리 (억~일)';
+      r.querySelector('#ab-mask-btn').textContent = this.hideDigits ? '👀 숫자 보이기' : '👁️ 숫자 숨기기';
+      this.updateAbacusDOM();
+      this.syncSideDOM();
+    },
+
+    bindEvents() {
+      const r = this.root;
+      r.querySelectorAll('.ab-mode-btn').forEach((b) => b.addEventListener('click', () => this.setMode(b.getAttribute('data-mode'))));
+      r.querySelector('#ab-dec-toggle').addEventListener('click', () => {
+        const prob = this.getCurrentProblem();
+        if (prob && prob.answerCents % 100 !== 0 && this.decimalMode) {
+          this.showToast('소수 문제 풀이 중에는 소수 모드를 유지합니다.', 'err');
+          return;
+        }
+        this.decimalMode = !this.decimalMode;
+        this.clearAllBeads(false);
+        this.syncUI();
+        this.pushRemoteState(true);
+      });
+      r.querySelector('#ab-mask-btn').addEventListener('click', () => {
+        this.hideDigits = !this.hideDigits;
+        this.syncUI();
+      });
+      r.querySelector('#ab-sfx-btn').addEventListener('click', () => {
+        SFX.enabled = !SFX.enabled;
+        r.querySelector('#ab-sfx-btn').textContent = SFX.enabled ? '🔊' : '🔇';
+      });
+      r.querySelector('#ab-clear-btn').addEventListener('click', () => this.clearAllBeads(true));
+      r.querySelector('#ab-math-btn').addEventListener('click', () => {
+        const m = r.querySelector('#ab-math-modal');
+        m.classList.add('active');
+        if (typeof renderMathInElement === 'function') {
+          try {
+            renderMathInElement(m, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false });
+          } catch (e) {}
+        }
+      });
+      r.querySelectorAll('[data-close-modal]').forEach((b) => b.addEventListener('click', () => r.querySelector('#' + b.getAttribute('data-close-modal')).classList.remove('active')));
+      r.querySelector('#ab-math-modal').addEventListener('click', (e) => { if (e.target.id === 'ab-math-modal') e.target.classList.remove('active'); });
+
+      // 주판알 클릭/터치
+      r.querySelectorAll('[data-upper]').forEach((btn) => {
+        btn.addEventListener('pointerdown', (e) => { e.preventDefault(); this.toggleUpper(Number(btn.getAttribute('data-upper'))); });
+      });
+      r.querySelectorAll('[data-lower]').forEach((btn) => {
+        btn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          const [ri, bi] = btn.getAttribute('data-lower').split(',').map(Number);
+          this.toggleLower(ri, bi);
         });
       });
+
+      this.keyHandler = (e) => {
+        if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+        if (r.querySelector('.ab-modal-backdrop.active')) return;
+        if (e.code === 'Enter') { e.preventDefault(); this.checkAnswer(); }
+        else if (e.code === 'KeyC') { this.clearAllBeads(true); }
+      };
+      window.addEventListener('keydown', this.keyHandler);
     },
-    
-    getValue: function() {
-      var total = 0;
-      var multiplier = 10000;
-      for(var i=0; i<this.cols; i++) {
-        total += this.values[i] * multiplier;
-        multiplier /= 10;
+
+    /* ---------------- QR 리모컨 연동 (학급 참여 + 1등 정답자 표시) ---------------- */
+    getRemoteState() {
+      const prob = this.getCurrentProblem();
+      const lb = Object.values(this.leaderboardMap).sort((a, b) => b.wins - a.wins || b.correct - a.correct).slice(0, 5);
+      return {
+        appId: MANIFEST_ID,
+        mode: this.mode,
+        decimalMode: this.decimalMode,
+        problemId: this.problemId,
+        expr: prob ? prob.expr : '자유 주판 연습 중 (선생님이 문제를 출제하면 표시됩니다)',
+        tip: prob ? prob.tip : '모바일 주판으로 원하는 수를 만들어 보세요!',
+        hasProblem: !!prob,
+        answerCents: prob ? prob.answerCents : null,
+        firstSolver: this.firstSolver,
+        winnersTop3: this.winnersTop3,
+        totalSolved: this.totalSolved,
+        leaderboardTop5: lb
+      };
+    },
+
+    pushRemoteState(immediate) {
+      if (window.MathLabRemote && typeof window.MathLabRemote.pushState === 'function') {
+        window.MathLabRemote.pushState(this.getRemoteState(), !!immediate);
       }
-      return total;
     },
-    
-    updateDisplay: function() {
-      var disp = this.host.querySelector('#ab-display');
-      if(disp) {
-        disp.textContent = this.getValue().toLocaleString();
+
+    registerRemote() {
+      if (window.MathLabRemote && typeof window.MathLabRemote.registerAdapter === 'function') {
+        window.MathLabRemote.registerAdapter({
+          appId: MANIFEST_ID,
+          title: APP_TITLE,
+          icon: '🧮',
+          slots: ['crowd'],
+          getState: () => this.getRemoteState(),
+          onAction: (action) => this.handleRemoteAction(action)
+        });
       }
     },
-    
-    showToast: function(msg, type) {
-      var t = this.host.querySelector('#ab-toast');
-      if(!t) return;
+
+    handleRemoteAction(action) {
+      if (!action || action.type !== 'submit_abacus') return;
+      const prob = this.getCurrentProblem();
+      if (!prob || action.problemId !== this.problemId) return;
+      const val = Number(action.valueCents);
+      if (!Number.isFinite(val)) return;
+
+      if (val === prob.answerCents) {
+        const pid = action.playerId || action.nick || 'anon';
+        if (this.solvedByThisRound[pid]) return;
+        this.solvedByThisRound[pid] = true;
+        const nick = String(action.nick || '학생').slice(0, 12);
+        const elapsed = Math.max(0.1, (performance.now() - this.problemStartTs) / 1000);
+        this.totalSolved += 1;
+
+        if (!this.leaderboardMap[nick]) this.leaderboardMap[nick] = { nick, wins: 0, correct: 0, bestSec: 999 };
+        this.leaderboardMap[nick].correct += 1;
+        this.leaderboardMap[nick].bestSec = Math.min(this.leaderboardMap[nick].bestSec, elapsed);
+
+        if (!this.firstSolver) {
+          this.firstSolver = { nick, elapsedSec: Number(elapsed.toFixed(1)) };
+          this.leaderboardMap[nick].wins += 1;
+          SFX.ok();
+          this.showToast(`🥇 1등 정답! ${nick} (${elapsed.toFixed(1)}초)`, 'ok');
+          if (typeof window.showToast === 'function') window.showToast(`🥇 1등 정답! ${nick} (${elapsed.toFixed(1)}초)`, 'success');
+        }
+        if (this.winnersTop3.length < 3) {
+          this.winnersTop3.push({ nick, elapsedSec: Number(elapsed.toFixed(1)) });
+        }
+        this.syncSideDOM();
+        this.pushRemoteState(true);
+      }
+    },
+
+    showToast(msg, type) {
+      const t = this.root && this.root.querySelector('#ab-toast');
+      if (!t) return;
       t.textContent = msg;
-      t.className = 'ab-toast ' + (type||'info') + ' show';
-      clearTimeout(this.toastTimer);
-      this.toastTimer = setTimeout(function(){ t.className = 'ab-toast'; }, 2200);
+      t.className = 'ab-toast ' + (type || '') + ' show';
+      window.clearTimeout(this.toastTimer);
+      this.toastTimer = window.setTimeout(() => { t.className = 'ab-toast'; }, 2400);
     },
-    
-    showModal: function(html, cb) {
-      var overlay = this.host.querySelector('#ab-modal');
-      var box = this.host.querySelector('#ab-modal-content');
-      box.innerHTML = html;
-      overlay.classList.add('show');
-      if(typeof cb === 'function') cb(box, overlay);
+
+    reset() {
+      this.setMode(this.mode);
     },
-    
-    destroy: function() {
-      if(this._resizeHandler) window.removeEventListener('resize', this._resizeHandler);
-      if(this.host) this.host.innerHTML = '';
-      this.host = null;
+
+    destroy() {
+      this.clearDemoTimers();
+      window.clearTimeout(this.toastTimer);
+      if (this.keyHandler) { window.removeEventListener('keydown', this.keyHandler); this.keyHandler = null; }
+      if (this.host) this.host.innerHTML = '';
+      this.root = null;
     }
   };
 
@@ -1128,22 +2007,14 @@
     if (typeof window.MathLabGames !== 'undefined' && typeof window.MathLabGames.register === 'function') {
       if (!window.MathLabGames.get(APP_ID)) {
         try {
-          const gameObj = {
-            id: APP_ID,
-            title: APP_TITLE,
-            icon: '🧮',
-            sourceType: 'new',
-            players: '1인',
-            isMultiplayer: false,
-            mount: function(container, context) { AbacusApp.mount(container, context); },
-            reset: function() { AbacusApp.setMode('free'); },
-            destroy: function() { AbacusApp.destroy(); },
-            goHome: function() { AbacusApp.goHome(); }
-          };
-          window.MathLabGames.register(gameObj);
-        } catch (e) {
-          console.warn('my-app 안전 등록 방어:', e);
-        }
+          window.MathLabGames.register({
+            id: APP_ID, title: APP_TITLE, icon: '🧮', sourceType: 'new',
+            players: '1인 / 학급 QR', isMultiplayer: true,
+            mount: (container, context) => AbacusApp.mount(container, context),
+            reset: () => AbacusApp.reset(),
+            destroy: () => AbacusApp.destroy()
+          });
+        } catch (e) {}
       }
     }
   }
@@ -1152,24 +2023,15 @@
   window.addEventListener('DOMContentLoaded', registerMyApp);
   setTimeout(registerMyApp, 100);
   setTimeout(registerMyApp, 500);
-
   window.AbacusApp = AbacusApp;
-
-  window.initAbacusGame = function() {
+  window.initAbacusGame = function () {
     registerMyApp();
-    if (window.LegacyBridge && typeof window.LegacyBridge.hideAllLegacySections === 'function') {
-      window.LegacyBridge.hideAllLegacySections();
-      window.LegacyBridge.showNewRoot();
-    }
     if (typeof window.MathLabGames !== 'undefined' && typeof window.MathLabGames.mount === 'function') {
-      try { window.MathLabGames.mount(APP_ID); return; } catch(e) {}
+      try { window.MathLabGames.mount(APP_ID); return; } catch (e) {}
     }
-    const targetEl = document.getElementById('mathlab-view') || document.getElementById('new-root') || document.getElementById('game-container');
-    AbacusApp.mount(targetEl);
+    const el = document.getElementById('mathlab-view') || document.getElementById('new-root') || document.getElementById('game-container');
+    AbacusApp.mount(el);
   };
-
-  window.launchAbacusGame = function() {
-    window.initAbacusGame();
-  };
+  window.launchAbacusGame = window.initAbacusGame;
 })();
 </script>
