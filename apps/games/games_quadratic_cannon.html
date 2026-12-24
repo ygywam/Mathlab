@@ -111,8 +111,8 @@
   .qc-hp-wrap {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 3px 9px;
+    gap: 5px;
+    padding: 3px 8px;
     border-radius: 999px;
     border: 1.5px solid #e2e8f0;
     background: #f8fafc;
@@ -132,7 +132,7 @@
     box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.16);
   }
   .qc-hp-bar {
-    width: 48px;
+    width: 44px;
     height: 8px;
     background: #e2e8f0;
     border-radius: 999px;
@@ -144,12 +144,12 @@
     transition: width 0.25s ease;
   }
 
-  /* 2. 메인 2열 레이아웃 (좌: 3D 캔버스 / 우: 수식·계수·발사 패널) */
+  /* 2. 메인 2열 레이아웃 */
   .qc-main {
     flex: 1 1 auto;
     min-height: 0;
     display: grid;
-    grid-template-columns: minmax(0, 1.6fr) minmax(308px, 356px);
+    grid-template-columns: minmax(0, 1.62fr) minmax(308px, 356px);
     gap: 8px;
   }
 
@@ -174,16 +174,19 @@
     display: block;
     width: 100%;
     height: 100%;
+    touch-action: none;
+    cursor: grab;
   }
+  #qc-canvas.dragging { cursor: grabbing; }
 
   /* 캔버스 위 플로팅 HUD */
   .qc-hud-tl {
     position: absolute;
-    top: 10px;
-    left: 10px;
+    top: 9px;
+    left: 9px;
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 4px;
     pointer-events: none;
     z-index: 4;
   }
@@ -191,20 +194,124 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.92);
     backdrop-filter: blur(4px);
     border: 1px solid rgba(148, 163, 184, 0.45);
     border-radius: 999px;
-    padding: 4px 10px;
-    font-size: 11.5px;
+    padding: 3.5px 9px;
+    font-size: 11px;
     font-weight: 900;
     color: #0f172a;
     box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
     white-space: nowrap;
+    width: fit-content;
   }
   .qc-hud-pill.turn-p1 { border-color: #60a5fa; color: #1d4ed8; }
   .qc-hud-pill.turn-p2 { border-color: #f87171; color: #b91c1c; }
   .qc-hud-pill.fpv { border-color: #f59e0b; background: #fffbeb; color: #92400e; }
+  .qc-hud-pill.move { border-color: #34d399; color: #047857; gap: 7px; }
+  .qc-hud-pill.move.warn { border-color: #f59e0b; color: #b45309; background: #fffbeb; }
+  .qc-hud-pill.move.locked { border-color: #94a3b8; color: #475569; background: #f1f5f9; }
+  .qc-move-mini {
+    width: 46px;
+    height: 6px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .qc-move-mini-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #10b981, #34d399);
+    border-radius: 999px;
+    transition: width 0.08s linear;
+  }
+  .qc-hud-pill.move.warn .qc-move-mini-fill { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+  .qc-hud-pill.move.locked .qc-move-mini-fill { background: #94a3b8; }
+
+  /* 캔버스 좌하단 컴팩트 터치 방향패드 */
+  .qc-dpad {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    z-index: 5;
+    display: grid;
+    grid-template-columns: repeat(3, 30px);
+    grid-template-rows: repeat(2, 30px);
+    gap: 3px;
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(5px);
+    border: 1px solid rgba(148, 163, 184, 0.55);
+    border-radius: 12px;
+    padding: 4px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+  }
+  .qc-dpad-btn {
+    border: 1px solid #cbd5e1;
+    background: rgba(255, 255, 255, 0.94);
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 900;
+    color: #0f172a;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    touch-action: none;
+    transition: background-color 0.08s ease, transform 0.08s ease;
+  }
+  .qc-dpad-btn:active:not(:disabled),
+  .qc-dpad-btn.active {
+    background: #2563eb;
+    color: #ffffff;
+    border-color: #1d4ed8;
+    transform: scale(0.94);
+  }
+  .qc-dpad-btn:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+  }
+  .qc-dpad-up { grid-column: 2; grid-row: 1; }
+  .qc-dpad-left { grid-column: 1; grid-row: 2; }
+  .qc-dpad-down { grid-column: 2; grid-row: 2; }
+  .qc-dpad-right { grid-column: 3; grid-row: 2; }
+
+  /* 캔버스 우하단 시점 조작 안내 & 초기화 */
+  .qc-cam-hud {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .qc-cam-tip {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(4px);
+    border: 1px solid rgba(148, 163, 184, 0.45);
+    border-radius: 999px;
+    padding: 4px 9px;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #334155;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .qc-cam-reset-btn {
+    border: 1px solid #38bdf8;
+    background: rgba(224, 242, 254, 0.96);
+    color: #0369a1;
+    border-radius: 999px;
+    padding: 4px 9px;
+    font-size: 10.5px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(2, 132, 199, 0.2);
+    white-space: nowrap;
+  }
+  .qc-cam-reset-btn:hover { background: #bae6fd; }
+  .qc-cam-reset-btn.hidden { display: none; }
 
   .qc-impact-banner {
     position: absolute;
@@ -231,19 +338,20 @@
   }
   .qc-impact-banner.hit { border-color: #10b981; color: #065f46; }
   .qc-impact-banner.direct { border-color: #ef4444; color: #991b1b; }
+  .qc-impact-banner.water { border-color: #0ea5e9; color: #0369a1; }
 
   .qc-hint-badge {
     position: absolute;
-    bottom: 10px;
+    bottom: 48px;
     left: 50%;
     transform: translateX(-50%);
     z-index: 5;
     background: rgba(254, 243, 199, 0.95);
     border: 1.5px solid #f59e0b;
     color: #92400e;
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 900;
-    padding: 5px 12px;
+    padding: 4px 11px;
     border-radius: 999px;
     box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
     pointer-events: none;
@@ -282,7 +390,7 @@
   .qc-vic-btn.rank { background: #f59e0b; color: #ffffff; }
   .qc-vic-btn.retry { background: #2563eb; color: #ffffff; }
 
-  /* 3. 우측 조작 패널 (일반형 수식 + 계수 슬라이더 + 발사 액션) */
+  /* 3. 우측 조작 패널 */
   .qc-side {
     min-height: 0;
     display: flex;
@@ -493,36 +601,37 @@
   .qc-log-item:last-child { border-bottom: 0; }
   .qc-log-item.hit { color: #047857; font-weight: 800; }
   .qc-log-item.direct { color: #b91c1c; font-weight: 900; }
+  .qc-log-item.water { color: #0369a1; font-weight: 800; }
 
-  /* 모달 공통 (탱크 선택 / 이차함수 원리) */
+  /* 모달 공통 */
   .qc-modal-backdrop {
     position: fixed;
     inset: 0;
     z-index: 900;
-    background: rgba(15, 23, 42, 0.45);
+    background: rgba(15, 23, 42, 0.48);
     backdrop-filter: blur(4px);
     display: none;
     align-items: center;
     justify-content: center;
-    padding: 16px;
+    padding: 14px;
   }
   .qc-modal-backdrop.active { display: flex; }
   .qc-modal {
-    width: min(680px, 100%);
-    max-height: 86vh;
+    width: min(760px, 100%);
+    max-height: 88vh;
     overflow-y: auto;
     background: #ffffff;
     border: 1px solid #e2e8f0;
-    border-radius: 20px;
-    padding: 18px 20px;
-    box-shadow: 0 24px 56px rgba(15, 23, 42, 0.24);
+    border-radius: 22px;
+    padding: 16px 18px;
+    box-shadow: 0 24px 56px rgba(15, 23, 42, 0.28);
     color: #0f172a;
   }
   .qc-modal-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
   }
   .qc-modal-head h3 { margin: 0; font-size: 18px; font-weight: 900; }
   .qc-modal-close {
@@ -535,36 +644,123 @@
     font-weight: 900;
     cursor: pointer;
   }
-  .qc-tank-grid {
+
+  /* 포트리스 스타일 캐릭터 선택 쇼케이스 */
+  .qc-showcase {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: 1fr auto 1fr;
     gap: 10px;
+    align-items: center;
+    margin-bottom: 12px;
   }
-  .qc-tank-col-title {
-    font-size: 13px;
-    font-weight: 900;
-    margin: 0 0 8px;
-    padding: 5px 10px;
-    border-radius: 9px;
-  }
-  .qc-tank-col-title.p1 { background: #eff6ff; color: #1d4ed8; }
-  .qc-tank-col-title.p2 { background: #fef2f2; color: #b91c1c; }
-  .qc-tank-option {
-    width: 100%;
-    text-align: left;
+  .qc-pedestal {
     border: 2px solid #e2e8f0;
-    background: #f8fafc;
-    border-radius: 12px;
-    padding: 8px 10px;
-    margin-bottom: 7px;
+    border-radius: 16px;
+    padding: 10px 12px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
     cursor: pointer;
-    transition: border-color 0.14s ease, background-color 0.14s ease;
+    background: linear-gradient(180deg, #f8fafc 0%, #eff6ff 100%);
+    transition: box-shadow 0.14s ease, border-color 0.14s ease;
   }
-  .qc-tank-option:hover { background: #ffffff; }
-  .qc-tank-option.selected.p1 { border-color: #2563eb; background: #eff6ff; }
-  .qc-tank-option.selected.p2 { border-color: #ef4444; background: #fef2f2; }
-  .qc-tank-opt-top { display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; font-weight: 900; }
-  .qc-tank-opt-stats { font-size: 11px; color: #475569; margin-top: 3px; font-weight: 700; }
+  .qc-pedestal.p2 {
+    background: linear-gradient(180deg, #f8fafc 0%, #fef2f2 100%);
+  }
+  .qc-pedestal.editing.p1 {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+  }
+  .qc-pedestal.editing.p2 {
+    border-color: #ef4444;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
+  }
+  .qc-ped-canvas-box {
+    width: 112px;
+    height: 98px;
+    flex: 0 0 auto;
+    border-radius: 13px;
+    background: radial-gradient(circle at 50% 82%, rgba(59,130,246,0.22) 0%, rgba(255,255,255,0.85) 68%);
+    border: 1px solid #cbd5e1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .qc-pedestal.p2 .qc-ped-canvas-box {
+    background: radial-gradient(circle at 50% 82%, rgba(239,68,68,0.22) 0%, rgba(255,255,255,0.85) 68%);
+  }
+  .qc-ped-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .qc-ped-tag { font-size: 11px; font-weight: 900; color: #1d4ed8; }
+  .qc-pedestal.p2 .qc-ped-tag { color: #b91c1c; }
+  .qc-ped-name { font-size: 15px; font-weight: 900; color: #0f172a; }
+  .qc-sbar-row { display: flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 800; color: #475569; }
+  .qc-sbar-row > span:first-child { width: 32px; flex: 0 0 auto; }
+  .qc-sbar { flex: 1 1 auto; height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .qc-sbar-fill { height: 100%; border-radius: 999px; }
+  .qc-vs-badge { font-size: 15px; font-weight: 900; color: #64748b; }
+
+  .qc-side-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 9px;
+  }
+  .qc-side-tab {
+    flex: 1 1 0;
+    border: 2px solid #cbd5e1;
+    background: #f8fafc;
+    color: #475569;
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-size: 12.5px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  .qc-side-tab.active.p1 { border-color: #2563eb; background: #eff6ff; color: #1d4ed8; }
+  .qc-side-tab.active.p2 { border-color: #ef4444; background: #fef2f2; color: #b91c1c; }
+
+  .qc-roster-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .qc-roster-card {
+    position: relative;
+    border: 2px solid #e2e8f0;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    border-radius: 14px;
+    padding: 8px 6px 7px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    transition: transform 0.1s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+  }
+  .qc-roster-card:hover { transform: translateY(-2px); border-color: #94a3b8; }
+  .qc-roster-card.sel-p1 { border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.22); }
+  .qc-roster-card.sel-p2 { border-color: #ef4444; box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.22); }
+  .qc-roster-card.sel-both {
+    border-color: #7c3aed;
+    box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.25);
+  }
+  .qc-roster-badges {
+    position: absolute;
+    top: 5px;
+    right: 6px;
+    display: flex;
+    gap: 3px;
+  }
+  .qc-rbadge {
+    font-size: 9.5px;
+    font-weight: 900;
+    padding: 1px 5px;
+    border-radius: 999px;
+    color: #fff;
+  }
+  .qc-rbadge.p1 { background: #2563eb; }
+  .qc-rbadge.p2 { background: #ef4444; }
+  .qc-roster-name { font-size: 13px; font-weight: 900; color: #0f172a; }
+  .qc-roster-role { font-size: 10.5px; font-weight: 800; color: #64748b; }
 
   .qc-math-box {
     background: #f8fafc;
@@ -576,7 +772,7 @@
     line-height: 1.55;
   }
 
-  /* 모바일 (390px) 반응형 */
+  /* 모바일 (390px) 반응형 — 상단 배지와 우상단 미니맵 충돌 방지 */
   @media (max-width: 900px) {
     .game-quadratic-cannon {
       padding: 6px;
@@ -588,7 +784,7 @@
     }
     .qc-canvas-wrap {
       flex: 0 0 auto;
-      height: clamp(270px, 44vh, 340px);
+      height: clamp(276px, 46vh, 348px);
     }
     .qc-side {
       overflow: visible;
@@ -596,9 +792,30 @@
     .qc-log {
       max-height: 120px;
     }
-    .qc-tank-grid {
-      grid-template-columns: 1fr;
+    .qc-hud-tl {
+      top: 7px;
+      left: 7px;
+      gap: 3px;
     }
+    .qc-hud-pill {
+      font-size: 9.5px;
+      padding: 2.5px 7px;
+      max-width: calc(100vw - 134px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .qc-move-mini { width: 32px; }
+    .qc-cam-tip { display: none; }
+    .qc-dpad {
+      grid-template-columns: repeat(3, 28px);
+      grid-template-rows: repeat(2, 28px);
+      left: 7px;
+      bottom: 7px;
+      padding: 3px;
+    }
+    .qc-showcase { grid-template-columns: 1fr; }
+    .qc-vs-badge { text-align: center; }
+    .qc-roster-grid { grid-template-columns: repeat(2, 1fr); }
   }
 </style>
 
@@ -612,34 +829,52 @@
   const WORLD_X_MAX = 24;
   const WORLD_Z_MIN = -15;
   const WORLD_Z_MAX = 15;
-  const MUZZLE_C = 1.65; // 발사 높이 상수 c
+  const MUZZLE_C = 1.65;
   const WIND_DRIFT_COEF = 0.0022;
   const HINT_DURATION_MS = 4000;
   const HINTS_PER_PLAYER = 3;
+  const MOVE_LIMIT = 5.0; // 턴당 탱크 이동 제한시간 (초)
+  const MOVE_SPEED = 5.6;
+  const RIVER_HALF_W = 2.05;
 
+  function riverCenterX(z) {
+    return Math.sin(z * 0.19) * 2.35;
+  }
+
+  /* 6종 오리지널 포트리스풍 카툰 탱크 (독자 이름·레이어드 셀셰이딩 아트워크) */
   const TANKS = {
     cannon: {
-      id: 'cannon', name: '탱글이', icon: '🐢', role: '밸런스형',
-      hp: 100, atk: 36, radius: 2.8, windResist: 1.0,
-      color: '#3b82f6', shade: '#1d4ed8', light: '#93c5fd'
+      id: 'cannon', name: '캐논볼', icon: '🔵', role: '밸런스형',
+      hp: 100, atk: 36, radius: 2.8, windResist: 1.00,
+      color: '#3b82f6', shade: '#1d4ed8', light: '#93c5fd', accent: '#f59e0b'
+    },
+    crossbow: {
+      id: 'crossbow', name: '우드보우', icon: '🏹', role: '장거리 정밀형',
+      hp: 90, atk: 38, radius: 2.5, windResist: 0.80,
+      color: '#d97706', shade: '#92400e', light: '#fcd34d', accent: '#ef4444'
+    },
+    gold: {
+      id: 'gold', name: '황금슈퍼', icon: '👑', role: '고방어·광역형',
+      hp: 130, atk: 32, radius: 3.7, windResist: 0.75,
+      color: '#eab308', shade: '#a16207', light: '#fef08a', accent: '#facc15'
+    },
+    wind: {
+      id: 'wind', name: '에어로블로', icon: '💨', role: '방풍·정밀형',
+      hp: 95, atk: 34, radius: 2.7, windResist: 0.35,
+      color: '#06b6d4', shade: '#0e7490', light: '#a5f3fc', accent: '#38bdf8'
     },
     rocket: {
-      id: 'rocket', name: '로켓이', icon: '🚀', role: '고화력형',
+      id: 'rocket', name: '미사일버그', icon: '🚀', role: '초고화력형',
       hp: 85, atk: 46, radius: 2.4, windResist: 1.15,
-      color: '#ef4444', shade: '#b91c1c', light: '#fca5a5'
+      color: '#ef4444', shade: '#b91c1c', light: '#fca5a5', accent: '#84cc16'
     },
-    heavy: {
-      id: 'heavy', name: '뚱보탱', icon: '🛡️', role: '방어·광역형',
-      hp: 130, atk: 30, radius: 3.7, windResist: 0.75,
-      color: '#10b981', shade: '#047857', light: '#6ee7b7'
-    },
-    wing: {
-      id: 'wing', name: '윙탱크', icon: '🪽', role: '방풍·정밀형',
-      hp: 95, atk: 34, radius: 2.7, windResist: 0.45,
-      color: '#8b5cf6', shade: '#6d28d9', light: '#c4b5fd'
+    dragon: {
+      id: 'dragon', name: '파이어드래곤', icon: '🐉', role: '화염 스플래시',
+      hp: 105, atk: 40, radius: 3.2, windResist: 0.90,
+      color: '#e11d48', shade: '#9f1239', light: '#fda4af', accent: '#f59e0b'
     }
   };
-  const TANK_ORDER = ['cannon', 'rocket', 'heavy', 'wing'];
+  const TANK_ORDER = ['cannon', 'crossbow', 'gold', 'wind', 'rocket', 'dragon'];
 
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
   function lerp(a, b, t) { return a + (b - a) * t; }
@@ -655,7 +890,439 @@
     return (num >= 0 ? '+ ' : '− ') + abs;
   }
 
-  /* 간단한 Web Audio 효과음 합성 (외부 파일 없음) */
+  /* -------------------------------------------------------------
+     공통 셀셰이딩 카툰 탱크 렌더러 (3D 전장 & 선택 갤러리 겸용)
+     로컬 좌표계: 중심 x=0, 바닥(접지) y=0, 오른쪽(+x)이 정면/발사 방향
+     ------------------------------------------------------------- */
+  function rr(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x, y, w, h, r);
+    else {
+      ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+  }
+
+  function drawAnimeEye(ctx, cx, cy, rx, ry, opts) {
+    const lid = (opts && opts.lid) || 0; // 0 = 둥근 눈, 0.35 = 자신감 있는 반눈
+    const angry = (opts && opts.angry) || 0;
+    const iris = (opts && opts.iris) || '#1e293b';
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+    const g = ctx.createRadialGradient(cx - rx * 0.25, cy - ry * 0.25, rx * 0.1, cx, cy, ry * 1.1);
+    g.addColorStop(0, '#ffffff');
+    g.addColorStop(0.75, '#f1f5f9');
+    g.addColorStop(1, '#cbd5e1');
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+
+    ctx.clip();
+    // 눈동자
+    ctx.fillStyle = iris;
+    ctx.beginPath();
+    ctx.ellipse(cx + rx * 0.26, cy + ry * 0.05, rx * 0.46, ry * 0.56, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // 동공 하이라이트
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.ellipse(cx + rx * 0.31, cy + ry * 0.08, rx * 0.22, ry * 0.28, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // 캐치라이트
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(cx + rx * 0.06, cy - ry * 0.26, rx * 0.24, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(cx + rx * 0.44, cy + ry * 0.28, rx * 0.11, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 눈꺼풀
+    if (lid > 0 || angry !== 0) {
+      ctx.fillStyle = (opts && opts.lidColor) || '#334155';
+      ctx.beginPath();
+      ctx.moveTo(cx - rx - 4, cy - ry - 4);
+      ctx.lineTo(cx + rx + 4, cy - ry - 4);
+      ctx.lineTo(cx + rx + 4, cy - ry + ry * 2 * lid + angry * 6);
+      ctx.lineTo(cx - rx - 4, cy - ry + ry * 2 * lid - angry * 5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawTreads(ctx, x, y, w, h, wheelCount, phase, bodyCol, rimCol, tyreCol) {
+    ctx.save();
+    rr(ctx, x, y, w, h, h * 0.5);
+    const tg = ctx.createLinearGradient(0, y, 0, y + h);
+    tg.addColorStop(0, tyreCol || '#475569');
+    tg.addColorStop(0.5, '#1e293b');
+    tg.addColorStop(1, '#0f172a');
+    ctx.fillStyle = tg;
+    ctx.fill();
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2.8;
+    ctx.stroke();
+
+    const r = h * 0.34;
+    const span = w - h;
+    for (let i = 0; i < wheelCount; i++) {
+      const wx = x + h * 0.5 + (wheelCount === 1 ? span / 2 : (span * i) / (wheelCount - 1));
+      const wy = y + h * 0.5;
+      ctx.save();
+      ctx.translate(wx, wy);
+      ctx.rotate(phase);
+      ctx.fillStyle = rimCol || '#cbd5e1';
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = bodyCol || '#64748b';
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.45, 0, Math.PI * 2); ctx.fill();
+      // 회전 스포크
+      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(-r * 0.72, 0); ctx.lineTo(r * 0.72, 0); ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function drawSpokedWheel(ctx, cx, cy, r, phase) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(phase);
+    const wg = ctx.createRadialGradient(-r * 0.25, -r * 0.25, 2, 0, 0, r);
+    wg.addColorStop(0, '#c08457');
+    wg.addColorStop(0.7, '#8c5228');
+    wg.addColorStop(1, '#5c3114');
+    ctx.fillStyle = wg;
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.6; ctx.stroke();
+    // 테두리 쇠링
+    ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.76, 0, Math.PI * 2); ctx.stroke();
+    for (let i = 0; i < 4; i++) {
+      const a = (i * Math.PI) / 4;
+      ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-Math.cos(a) * r * 0.72, -Math.sin(a) * r * 0.72);
+      ctx.lineTo(Math.cos(a) * r * 0.72, Math.sin(a) * r * 0.72); ctx.stroke();
+    }
+    ctx.fillStyle = '#e2e8f0';
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.24, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawCartoonTank2D(ctx, tankId, opts) {
+    const o = opts || {};
+    const pitch = clamp(o.pitch !== undefined ? o.pitch : -0.45, -1.25, 0.3); // 음수 = 위로 들림
+    const recoil = o.recoil || 0;
+    const wheelPhase = o.wheelPhase || 0;
+    const bob = o.bob || 0;
+    const flash = o.flash || 0;
+    const teamColor = o.teamColor || null;
+    const time = o.time || 0;
+
+    ctx.save();
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.translate(0, bob);
+
+    if (tankId === 'cannon') {
+      // 1. 캐논볼: 둥근 파란 강철 대포 + 황동 림 + 큰 눈 + 3륜 궤도
+      drawTreads(ctx, -38, -18, 76, 20, 3, wheelPhase, '#3b82f6', '#fbbf24', '#64748b');
+
+      // 회전 포신 (뒤쪽 레이어)
+      ctx.save();
+      ctx.translate(2, -40);
+      ctx.rotate(pitch);
+      const rk = recoil * 10;
+      const bg = ctx.createLinearGradient(0, -13, 0, 13);
+      bg.addColorStop(0, '#93c5fd');
+      bg.addColorStop(0.35, '#3b82f6');
+      bg.addColorStop(1, '#1e3a8a');
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.moveTo(-4 - rk, -11); ctx.lineTo(36 - rk, -14); ctx.lineTo(36 - rk, 14); ctx.lineTo(-4 - rk, 11); ctx.closePath();
+      ctx.fill(); ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.8; ctx.stroke();
+      // 포구 황동 림
+      rr(ctx, 32 - rk, -16, 10, 32, 4);
+      const mg = ctx.createLinearGradient(0, -16, 0, 16);
+      mg.addColorStop(0, '#fef08a'); mg.addColorStop(0.5, '#f59e0b'); mg.addColorStop(1, '#b45309');
+      ctx.fillStyle = mg; ctx.fill(); ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.6; ctx.stroke();
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.ellipse(41 - rk, 0, 3.2, 10, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // 둥근 본체 돔
+      const hg = ctx.createRadialGradient(-10, -52, 6, 0, -34, 34);
+      hg.addColorStop(0, '#dbeafe');
+      hg.addColorStop(0.35, '#3b82f6');
+      hg.addColorStop(0.85, '#1d4ed8');
+      hg.addColorStop(1, '#1e3a8a');
+      ctx.fillStyle = hg;
+      ctx.beginPath();
+      ctx.arc(-2, -36, 26, Math.PI * 0.85, Math.PI * 2.15, false);
+      ctx.lineTo(28, -14); ctx.lineTo(-32, -14); ctx.closePath();
+      ctx.fill(); ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 3; ctx.stroke();
+
+      // 황동 띠 & 리벳
+      rr(ctx, -31, -22, 62, 7, 3);
+      ctx.fillStyle = '#fbbf24'; ctx.fill(); ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      ctx.beginPath(); ctx.ellipse(-12, -49, 10, 5, -0.5, 0, Math.PI * 2); ctx.fill();
+      drawAnimeEye(ctx, 8, -36, 11.5, 13.5, { lid: 0.08, iris: '#2563eb', lidColor: '#1d4ed8' });
+
+    } else if (tankId === 'crossbow') {
+      // 2. 우드보우: 나무 공성수레 + 화살통 + 큰 바퀴 + 석궁 활
+      // 뒤쪽 화살통 + 깃털 화살
+      ctx.save();
+      ctx.translate(-26, -34);
+      ctx.rotate(-0.42);
+      rr(ctx, -8, -22, 14, 30, 4);
+      ctx.fillStyle = '#92400e'; ctx.fill(); ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.4; ctx.stroke();
+      [[-4, '#ef4444'], [2, '#f97316'], [7, '#ef4444']].forEach(([ax, fc]) => {
+        ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(ax, -18); ctx.lineTo(ax, -32); ctx.stroke();
+        ctx.fillStyle = fc;
+        ctx.beginPath(); ctx.moveTo(ax, -34); ctx.lineTo(ax - 4, -27); ctx.lineTo(ax + 4, -27); ctx.closePath();
+        ctx.fill(); ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.2; ctx.stroke();
+      });
+      ctx.restore();
+
+      // 회전 석궁 팔 & 빛나는 화살
+      ctx.save();
+      ctx.translate(4, -36);
+      ctx.rotate(pitch);
+      const rk = recoil * 8;
+      // 활몸
+      ctx.strokeStyle = '#78350f'; ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.moveTo(-2 - rk, -26); ctx.quadraticCurveTo(18 - rk, 0, -2 - rk, 26); ctx.stroke();
+      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-2 - rk, -26); ctx.quadraticCurveTo(18 - rk, 0, -2 - rk, 26); ctx.stroke();
+      // 시위
+      ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-2 - rk, -25); ctx.lineTo(-14 - rk, 0); ctx.lineTo(-2 - rk, 25); ctx.stroke();
+      // 화살대
+      ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 4.5;
+      ctx.beginPath(); ctx.moveTo(-12 - rk, 0); ctx.lineTo(42 - rk, 0); ctx.stroke();
+      ctx.fillStyle = '#e0f2fe';
+      ctx.beginPath(); ctx.moveTo(49 - rk, 0); ctx.lineTo(35 - rk, -7); ctx.lineTo(38 - rk, 0); ctx.lineTo(35 - rk, 7); ctx.closePath();
+      ctx.fill(); ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.restore();
+
+      // 나무 차체 삼각 프레임
+      const wg = ctx.createLinearGradient(0, -48, 0, -10);
+      wg.addColorStop(0, '#f59e0b'); wg.addColorStop(0.55, '#b45309'); wg.addColorStop(1, '#78350f');
+      ctx.fillStyle = wg;
+      ctx.beginPath();
+      ctx.moveTo(-34, -14); ctx.lineTo(-16, -46); ctx.lineTo(20, -34); ctx.lineTo(36, -14); ctx.closePath();
+      ctx.fill(); ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.8; ctx.stroke();
+      // 나무 판자 줄
+      ctx.strokeStyle = 'rgba(69,26,3,0.45)'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(-24, -28); ctx.lineTo(26, -24); ctx.stroke();
+      // 앞쪽 쇠 방패 + 눈
+      drawAnimeEye(ctx, 2, -29, 10.5, 12.5, { lid: 0.25, angry: 0.4, iris: '#b45309', lidColor: '#92400e' });
+      // 큰 나무 바퀴 2개
+      drawSpokedWheel(ctx, -18, -14, 14, wheelPhase);
+      drawSpokedWheel(ctx, 18, -14, 14, wheelPhase);
+
+    } else if (tankId === 'gold') {
+      // 3. 황금슈퍼: 번쩍이는 황금 중장갑 탱크 + 반눈 + 트윈 캐논
+      drawTreads(ctx, -40, -18, 80, 20, 4, wheelPhase, '#f59e0b', '#fef08a', '#92400e');
+
+      // 트윈 황금 포신
+      ctx.save();
+      ctx.translate(10, -40);
+      ctx.rotate(pitch);
+      const rk = recoil * 9;
+      [-7, 5].forEach((oy) => {
+        const bg = ctx.createLinearGradient(0, oy - 6, 0, oy + 6);
+        bg.addColorStop(0, '#fef9c3'); bg.addColorStop(0.5, '#eab308'); bg.addColorStop(1, '#a16207');
+        rr(ctx, -2 - rk, oy - 5.5, 36, 11, 4);
+        ctx.fillStyle = bg; ctx.fill(); ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.4; ctx.stroke();
+      });
+      ctx.restore();
+
+      // 황금 중장갑 본체
+      const gg = ctx.createLinearGradient(-28, -68, 28, -12);
+      gg.addColorStop(0, '#fef9c3');
+      gg.addColorStop(0.32, '#facc15');
+      gg.addColorStop(0.7, '#eab308');
+      gg.addColorStop(1, '#a16207');
+      ctx.fillStyle = gg;
+      rr(ctx, -30, -60, 56, 46, 15);
+      ctx.fill(); ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 3; ctx.stroke();
+      // 상단 해치 & 뿔
+      rr(ctx, -18, -67, 28, 10, 5);
+      ctx.fillStyle = '#fef08a'; ctx.fill(); ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.2; ctx.stroke();
+      // 글로시 하이라이트
+      ctx.fillStyle = 'rgba(255,255,255,0.6)';
+      rr(ctx, -23, -53, 18, 9, 5); ctx.fill();
+      // 자신감 있는 황금 반눈
+      drawAnimeEye(ctx, 9, -38, 11.5, 11.5, { lid: 0.36, angry: 0.25, iris: '#b45309', lidColor: '#eab308' });
+      // 반짝임 스파클
+      const spA = 0.55 + 0.45 * Math.sin(time * 5);
+      ctx.save();
+      ctx.translate(-22, -62);
+      ctx.scale(spA, spA);
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(0, -8); ctx.lineTo(2.2, -2.2); ctx.lineTo(8, 0); ctx.lineTo(2.2, 2.2);
+      ctx.lineTo(0, 8); ctx.lineTo(-2.2, 2.2); ctx.lineTo(-8, 0); ctx.lineTo(-2.2, -2.2);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+
+    } else if (tankId === 'wind') {
+      // 4. 에어로블로: 공중에 뜨는 하늘색 터빈 호버 탱크 + 빛나는 윈드 코어
+      const hov = Math.sin(time * 4.5) * 4;
+      ctx.translate(0, -10 + hov);
+
+      // 하단 부유 추진 오라
+      const aura = ctx.createRadialGradient(0, 2, 4, 0, 4, 34);
+      aura.addColorStop(0, 'rgba(56,189,248,0.65)');
+      aura.addColorStop(1, 'rgba(56,189,248,0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath(); ctx.ellipse(0, 4, 32, 10, 0, 0, Math.PI * 2); ctx.fill();
+
+      // 뒷쪽 프로펠러 포드
+      rr(ctx, -38, -42, 18, 28, 7);
+      ctx.fillStyle = '#0284c7'; ctx.fill(); ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.6; ctx.stroke();
+      ctx.fillStyle = '#e0f2fe';
+      ctx.beginPath(); ctx.ellipse(-34, -28, 4, 10, 0, 0, Math.PI * 2); ctx.fill();
+
+      // 공기 대포 방출기
+      ctx.save();
+      ctx.translate(6, -34);
+      ctx.rotate(pitch);
+      const rk = recoil * 8;
+      const wg = ctx.createLinearGradient(0, -12, 0, 12);
+      wg.addColorStop(0, '#cffafe'); wg.addColorStop(0.5, '#06b6d4'); wg.addColorStop(1, '#0e7490');
+      rr(ctx, -2 - rk, -11, 36, 22, 8);
+      ctx.fillStyle = wg; ctx.fill(); ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.6; ctx.stroke();
+      // 에너지 코어 링
+      ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(34 - rk, 0, 4, 12, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+
+      // 유선형 메카 본체
+      const bg = ctx.createRadialGradient(-6, -46, 5, 0, -28, 30);
+      bg.addColorStop(0, '#e0f2fe'); bg.addColorStop(0.45, '#38bdf8'); bg.addColorStop(1, '#0369a1');
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.ellipse(-2, -28, 27, 22, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.8; ctx.stroke();
+
+      // 좌우 날개 지느러미
+      ctx.fillStyle = '#bae6fd';
+      ctx.beginPath(); ctx.moveTo(-18, -22); ctx.lineTo(-42, -8); ctx.lineTo(-10, -10); ctx.closePath();
+      ctx.fill(); ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.2; ctx.stroke();
+      drawAnimeEye(ctx, 10, -30, 11.5, 13, { lid: 0.14, iris: '#0284c7', lidColor: '#0ea5e9' });
+      // 하단 부유 패드
+      rr(ctx, -24, -10, 48, 9, 5);
+      ctx.fillStyle = '#1e293b'; ctx.fill();
+      ctx.fillStyle = '#7dd3fc';
+      [-12, 0, 12].forEach((px) => { ctx.beginPath(); ctx.arc(px, -5.5, 3, 0, Math.PI * 2); ctx.fill(); });
+
+    } else if (tankId === 'rocket') {
+      // 5. 미사일버그: 라임/주황 장갑 + 초대형 빨간/흰색 줄무늬 미사일
+      drawTreads(ctx, -38, -18, 76, 20, 3, wheelPhase, '#84cc16', '#f97316', '#334155');
+
+      // 초대형 줄무늬 로켓 (발사 각도 pitch에 맞춰 회전!)
+      ctx.save();
+      ctx.translate(-8, -42);
+      ctx.rotate(pitch);
+      const rk = recoil * 10;
+      // 꼬리 날개
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath(); ctx.moveTo(-20 - rk, -10); ctx.lineTo(-32 - rk, -22); ctx.lineTo(-6 - rk, -10); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-20 - rk, 10); ctx.lineTo(-32 - rk, 22); ctx.lineTo(-6 - rk, 10); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // 미사일 몸통
+      rr(ctx, -24 - rk, -12, 54, 24, 9);
+      ctx.fillStyle = '#ef4444'; ctx.fill(); ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.6; ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(-6 - rk, -10.5, 11, 21);
+      ctx.fillRect(14 - rk, -10.5, 9, 21);
+      // 뾰족 노즈콘
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath(); ctx.moveTo(26 - rk, -12); ctx.quadraticCurveTo(46 - rk, 0, 26 - rk, 12); ctx.closePath();
+      ctx.fill(); ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.6; ctx.stroke();
+      ctx.restore();
+
+      // 라임색 본체
+      const bg = ctx.createLinearGradient(0, -44, 0, -14);
+      bg.addColorStop(0, '#d9f99d'); bg.addColorStop(0.55, '#84cc16'); bg.addColorStop(1, '#4d7c0f');
+      ctx.fillStyle = bg;
+      rr(ctx, -28, -38, 56, 24, 12);
+      ctx.fill(); ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.8; ctx.stroke();
+      drawAnimeEye(ctx, 10, -26, 10.5, 11, { lid: 0.28, angry: 0.45, iris: '#dc2626', lidColor: '#65a30d' });
+
+    } else if (tankId === 'dragon') {
+      // 6. 파이어드래곤: 진홍·황금 용머리 전차 + 황금 갈기 + 화염포
+      drawSpokedWheel(ctx, -20, -12, 12.5, wheelPhase);
+      drawSpokedWheel(ctx, 18, -12, 12.5, wheelPhase);
+
+      // 화염포 주둥이
+      ctx.save();
+      ctx.translate(10, -34);
+      ctx.rotate(pitch);
+      const rk = recoil * 8;
+      const fg = ctx.createLinearGradient(0, -10, 0, 10);
+      fg.addColorStop(0, '#fde047'); fg.addColorStop(0.5, '#f97316'); fg.addColorStop(1, '#b91c1c');
+      ctx.fillStyle = fg;
+      ctx.beginPath(); ctx.moveTo(-2 - rk, -9); ctx.lineTo(32 - rk, -13); ctx.lineTo(38 - rk, 0); ctx.lineTo(32 - rk, 13); ctx.lineTo(-2 - rk, 9); ctx.closePath();
+      ctx.fill(); ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.6; ctx.stroke();
+      // 불꽃 팁
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath(); ctx.arc(34 - rk, 0, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // 황금 갈기 깃털 (뒤쪽)
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.moveTo(-22, -32); ctx.lineTo(-42, -52); ctx.lineTo(-26, -42); ctx.lineTo(-38, -28); ctx.lineTo(-20, -24); ctx.closePath();
+      ctx.fill(); ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.2; ctx.stroke();
+
+      // 진홍 용 배 차체
+      const dg = ctx.createLinearGradient(0, -56, 0, -12);
+      dg.addColorStop(0, '#fb7185'); dg.addColorStop(0.5, '#e11d48'); dg.addColorStop(1, '#881337');
+      ctx.fillStyle = dg;
+      ctx.beginPath();
+      ctx.moveTo(-36, -24); ctx.quadraticCurveTo(-28, -56, 4, -52); ctx.quadraticCurveTo(32, -48, 32, -22);
+      ctx.lineTo(26, -12); ctx.lineTo(-28, -12); ctx.closePath();
+      ctx.fill(); ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.8; ctx.stroke();
+      // 황금 뿔
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath(); ctx.moveTo(-8, -50); ctx.lineTo(-18, -68); ctx.lineTo(2, -52); ctx.closePath();
+      ctx.fill(); ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.2; ctx.stroke();
+      // 눈
+      drawAnimeEye(ctx, 11, -35, 11, 12.5, { lid: 0.28, angry: 0.5, iris: '#b91c1c', lidColor: '#be123c' });
+    }
+
+    // 작은 팀 컬러 배지 (2인 구분 용이)
+    if (teamColor) {
+      ctx.fillStyle = teamColor;
+      ctx.beginPath(); ctx.arc(-26, -16, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6; ctx.stroke();
+    }
+
+    // 피격 깜빡임
+    if (flash > 0) {
+      ctx.globalAlpha = clamp(flash, 0, 0.7);
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(0, -30, 42, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /* Web Audio 효과음 */
   const SFX = {
     ctx: null,
     enabled: true,
@@ -678,14 +1345,14 @@
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'triangle';
-      osc.frequency.setValueAtTime(170, now);
+      osc.frequency.setValueAtTime(190, now);
       osc.frequency.exponentialRampToValueAtTime(48, now + 0.24);
       gain.gain.setValueAtTime(0.24, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
       osc.connect(gain); gain.connect(ctx.destination);
       osc.start(now); osc.stop(now + 0.27);
     },
-    boom(isDirect) {
+    boom(isDirect, isWater) {
       const ctx = this.ensure();
       if (!ctx) return;
       const now = ctx.currentTime;
@@ -699,9 +1366,9 @@
       const noise = ctx.createBufferSource();
       noise.buffer = buf;
       const filter = ctx.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(isDirect ? 900 : 520, now);
-      filter.frequency.exponentialRampToValueAtTime(90, now + dur);
+      filter.type = isWater ? 'bandpass' : 'lowpass';
+      filter.frequency.setValueAtTime(isWater ? 1100 : (isDirect ? 920 : 520), now);
+      filter.frequency.exponentialRampToValueAtTime(isWater ? 260 : 90, now + dur);
       const gain = ctx.createGain();
       gain.gain.setValueAtTime(isDirect ? 0.3 : 0.2, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
@@ -725,7 +1392,7 @@
     }
   };
 
-  /* 3D 투시 카메라 수학 유틸 */
+  /* 3D 투시 수학 유틸 */
   function vecSub(a, b) { return { x: a.x - b.x, y: a.y - b.y, z: a.z - b.z }; }
   function vecCross(a, b) {
     return { x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x };
@@ -747,28 +1414,46 @@
     timeSec: 0,
     size: { w: 800, h: 480, dpr: 1 },
 
-    // 게임 상태
     mode: '2p',          // '2p' | 'ai'
     camMode: 'aim',      // 'aim' | 'overview'
     phase: 'aim',        // 'aim' | 'firing' | 'impact' | 'gameover'
-    activeIdx: 0,        // 0 = P1, 1 = P2/AI
+    activeIdx: 0,
     turnNum: 1,
     winnerIdx: -1,
     bestScore: 0,
+
+    // 마우스·터치 3D 시점 오빗/줌
+    orbitYaw: 0,
+    orbitPitch: 0,
+    orbitZoom: 1.0,
+    pointers: new Map(),
+    lastDrag: null,
+    pinchDist: 0,
+
+    // 턴당 5초 이동
+    moveTimeLeft: MOVE_LIMIT,
+    moveStarted: false,
+    moveLocked: false,
+    keysDown: new Set(),
+    padDir: { x: 0, z: 0 },
+    dustParticles: [],
+    hudMoveTick: 0,
+
+    // 캐릭터 선택 모달 편집 대상
+    pickingSide: 0,
 
     players: [],
     obstacles: [],
     wind: { x: 1.5, z: -0.8 },
 
-    // 활성 조준 일반형 계수 y = a d^2 + b d + c (θ 방위각 포함)
     theta: 0,
     a: -0.050,
     b: 1.40,
     c: MUZZLE_C,
 
     hintUntil: 0,
-    missile: null,       // { ownerIdx, d, dMax, speed, trail:[], pos, vel, tank, wind, fx, fz, a, b, c }
-    impact: null,        // { pos, timer, maxTimer, label, kind, particles:[], ringR }
+    missile: null,
+    impact: null,
     shake: 0,
     camCurrent: { pos: { x: -24, y: 11, z: 12 }, target: { x: 2, y: 2.5, z: 0 } },
     aiTimer: null,
@@ -777,17 +1462,18 @@
     logs: [],
     clouds: [],
 
-    keyHandler: null,
+    keyDownHandler: null,
+    keyUpHandler: null,
 
     mount(container) {
       this.destroy();
       this.container = container;
       this.clouds = [
-        { x: -18, y: 19, z: -24, s: 4.5 },
-        { x: 6, y: 22, z: -28, s: 5.5 },
-        { x: 24, y: 18, z: -21, s: 4.0 },
-        { x: -8, y: 20, z: 26, s: 4.8 },
-        { x: 16, y: 21, z: 25, s: 4.2 }
+        { x: -20, y: 20, z: -26, s: 4.8 },
+        { x: 5, y: 23, z: -30, s: 5.8 },
+        { x: 26, y: 19, z: -24, s: 4.2 },
+        { x: -10, y: 21, z: 27, s: 4.8 },
+        { x: 18, y: 22, z: 26, s: 4.4 }
       ];
       this.initMatch({ keepTanks: false });
       this.renderShell();
@@ -811,22 +1497,22 @@
       if (this.aiTimer) { window.clearTimeout(this.aiTimer); this.aiTimer = null; }
       const keepTanks = opts && opts.keepTanks && this.players.length === 2;
       const t0Id = keepTanks ? this.players[0].tankId : 'cannon';
-      const t1Id = keepTanks ? this.players[1].tankId : 'rocket';
+      const t1Id = keepTanks ? this.players[1].tankId : 'crossbow';
       const t0 = TANKS[t0Id] || TANKS.cannon;
-      const t1 = TANKS[t1Id] || TANKS.rocket;
+      const t1 = TANKS[t1Id] || TANKS.crossbow;
 
       this.players = [
         {
           slot: 'p1', label: 'P1', tankId: t0.id,
-          x: -14 + randRange(-1.5, 1.2), z: randRange(-5.5, 5.5),
+          x: -14 + randRange(-1.2, 1.0), z: randRange(-5.0, 5.0),
           hp: t0.hp, maxHp: t0.hp, score: 0, hintsLeft: HINTS_PER_PLAYER,
-          recoil: 0, aim: { theta: 0, a: -0.050, b: 1.40 }
+          recoil: 0, flash: 0, wheelPhase: 0, aim: { theta: 0, a: -0.050, b: 1.40 }
         },
         {
           slot: 'p2', label: this.mode === 'ai' ? 'AI' : 'P2', tankId: t1.id,
-          x: 14 + randRange(-1.2, 1.5), z: randRange(-5.5, 5.5),
+          x: 14 + randRange(-1.0, 1.2), z: randRange(-5.0, 5.0),
           hp: t1.hp, maxHp: t1.hp, score: 0, hintsLeft: HINTS_PER_PLAYER,
-          recoil: 0, aim: { theta: 0, a: -0.050, b: 1.40 }
+          recoil: 0, flash: 0, wheelPhase: 0, aim: { theta: 0, a: -0.050, b: 1.40 }
         }
       ];
 
@@ -837,31 +1523,45 @@
       this.winnerIdx = -1;
       this.missile = null;
       this.impact = null;
+      this.dustParticles = [];
       this.hintUntil = 0;
       this.shake = 0;
+      this.resetOrbit();
+      this.resetMoveTimer();
       this.loadActiveAim();
       this.rollWind();
-      this.lastMsg = `${this.players[0].label} 차례! 최고점까지만 보이는 궤적을 추측해 보세요.`;
-      this.logs = ['새 전투가 시작되었습니다! 대칭축 너머는 바람과 대칭성으로 계산하세요.'];
+      this.lastMsg = `${this.players[0].label} 차례! 방향키로 5초간 이동 후 발사하세요.`;
+      this.logs = ['새 전투 시작! 드래그로 3D 시점을 둘러보고, 방향키로 5초간 이동할 수 있습니다.'];
       this.snapCameraToTarget();
     },
 
+    resetOrbit() {
+      this.orbitYaw = 0;
+      this.orbitPitch = 0;
+      this.orbitZoom = 1.0;
+      this.syncOrbitResetBtn();
+    },
+
+    resetMoveTimer() {
+      this.moveTimeLeft = MOVE_LIMIT;
+      this.moveStarted = false;
+      this.moveLocked = false;
+      this.keysDown.clear();
+      this.padDir = { x: 0, z: 0 };
+    },
+
     generateObstacles() {
-      const obs = [];
-      const presets = [
-        { x: -4.2 + randRange(-1.4, 1.4), z: randRange(-5.5, -1.0), rx: 1.7, rz: 1.9, h: randRange(4.4, 6.4) },
-        { x: 0.2 + randRange(-1.8, 1.8), z: randRange(-1.4, 2.2), rx: 1.9, rz: 1.7, h: randRange(5.0, 7.2) },
-        { x: 4.5 + randRange(-1.4, 1.4), z: randRange(1.8, 6.0), rx: 1.65, rz: 1.8, h: randRange(4.0, 6.0) }
+      // 자연스러운 산·건물·소나무·참나무 배치 (강 주변과 각 탱크 스폰 구역 회피)
+      return [
+        { kind: 'mountain', x: -6.0 + randRange(-0.9, 0.9), z: -7.6 + randRange(-0.8, 0.8), r: 2.8, h: randRange(5.8, 7.2), colA: '#64748b', colB: '#475569' },
+        { kind: 'mountain', x: 6.2 + randRange(-0.9, 0.9), z: 6.6 + randRange(-0.8, 0.8), r: 2.6, h: randRange(5.2, 6.8), colA: '#6b7280', colB: '#4b5563' },
+        { kind: 'building', x: -6.8 + randRange(-0.6, 0.6), z: 4.8 + randRange(-0.6, 0.6), rx: 1.45, rz: 1.45, h: randRange(4.1, 4.9), wall: '#fef3c7', wallD: '#fde68a', roof: '#ea580c' },
+        { kind: 'building', x: 7.0 + randRange(-0.6, 0.6), z: -5.2 + randRange(-0.6, 0.6), rx: 1.45, rz: 1.45, h: randRange(4.2, 5.1), wall: '#e0f2fe', wallD: '#bae6fd', roof: '#2563eb' },
+        { kind: 'pine', x: -8.6 + randRange(-0.6, 0.6), z: -1.4 + randRange(-0.8, 0.8), r: 1.25, h: randRange(3.7, 4.6) },
+        { kind: 'oak', x: 9.2 + randRange(-0.6, 0.6), z: 1.4 + randRange(-0.8, 0.8), r: 1.35, h: randRange(3.5, 4.3) },
+        { kind: 'pine', x: -16.8 + randRange(-0.6, 0.6), z: -9.8, r: 1.25, h: 4.0 },
+        { kind: 'oak', x: 16.5 + randRange(-0.6, 0.6), z: 9.8, r: 1.35, h: 3.9 }
       ];
-      const colors = [
-        { side: '#cbd5e1', sideD: '#94a3b8', top: '#e2e8f0' },
-        { side: '#fed7aa', sideD: '#fdba74', top: '#ffedd5' },
-        { side: '#d6d3d1', sideD: '#a8a29e', top: '#e7e5e4' }
-      ];
-      presets.forEach((p, i) => {
-        obs.push(Object.assign({}, p, colors[i % colors.length], { label: `${p.h.toFixed(1)}m` }));
-      });
-      return obs;
     },
 
     rollWind() {
@@ -871,7 +1571,6 @@
     },
 
     getActivePlayer() { return this.players[this.activeIdx]; },
-    getOpponentPlayer() { return this.players[1 - this.activeIdx]; },
 
     getFiringFrame(pIdx, thetaDeg) {
       const src = this.players[pIdx];
@@ -880,15 +1579,14 @@
       const yaw = baseYaw + (Number(thetaDeg) * Math.PI / 180);
       const fx = Math.cos(yaw);
       const fz = Math.sin(yaw);
-      const rx = -fz; // 오른쪽 방향 (진행 방향 기준)
+      const rx = -fz;
       const rz = fx;
       return { baseYaw, yaw, fx, fz, rx, rz, dist: Math.hypot(dst.x - src.x, dst.z - src.z) };
     },
 
     getWindRelative(frame) {
-      // 앞(+)/뒷(-) 및 좌(-)/우(+) 바람 분해
-      const headTail = this.wind.x * frame.fx + this.wind.z * frame.fz; // +면 뒷바람(순풍)
-      const cross = this.wind.x * frame.rx + this.wind.z * frame.rz;    // +면 우측으로 미는 바람
+      const headTail = this.wind.x * frame.fx + this.wind.z * frame.fz;
+      const cross = this.wind.x * frame.rx + this.wind.z * frame.rz;
       const mag = Math.hypot(this.wind.x, this.wind.z);
       return { headTail, cross, mag };
     },
@@ -909,6 +1607,43 @@
         z: src.z + frame.fz * d + wind.z * wScale,
         y: a * d * d + b * d + c
       };
+    },
+
+    canTankStand(x, z, pIdx) {
+      if (x < WORLD_X_MIN + 1.8 || x > WORLD_X_MAX - 1.8 || z < WORLD_Z_MIN + 1.6 || z > WORLD_Z_MAX - 1.6) return false;
+      // 강(수변) 건너기 방지 — 각 팀은 강 좌/우 진영 안에서 이동
+      const rx = riverCenterX(z);
+      if (pIdx === 0 && x > rx - RIVER_HALF_W - 1.35) return false;
+      if (pIdx === 1 && x < rx + RIVER_HALF_W + 1.35) return false;
+      for (const ob of this.obstacles) {
+        if (ob.kind === 'building') {
+          if (Math.abs(x - ob.x) < ob.rx + 1.25 && Math.abs(z - ob.z) < ob.rz + 1.25) return false;
+        } else {
+          if (Math.hypot(x - ob.x, z - ob.z) < ob.r + 1.0) return false;
+        }
+      }
+      return true;
+    },
+
+    checkObstacleHit(pt) {
+      for (const ob of this.obstacles) {
+        if (ob.kind === 'mountain') {
+          const dist = Math.hypot(pt.x - ob.x, pt.z - ob.z);
+          if (dist < ob.r && pt.y <= ob.h * (1 - dist / ob.r)) return ob;
+        } else if (ob.kind === 'building') {
+          if (Math.abs(pt.x - ob.x) <= ob.rx && Math.abs(pt.z - ob.z) <= ob.rz) {
+            const ridgeH = ob.h;
+            const wallH = ob.h * 0.68;
+            const roofT = 1 - Math.abs(pt.z - ob.z) / ob.rz;
+            if (pt.y <= lerp(wallH, ridgeH, roofT)) return ob;
+          }
+        } else {
+          // 소나무·참나무 원뿔/수관 충돌
+          const dist = Math.hypot(pt.x - ob.x, pt.z - ob.z);
+          if (dist < ob.r * 0.9 && pt.y <= ob.h) return ob;
+        }
+      }
+      return null;
     },
 
     loadActiveAim() {
@@ -956,6 +1691,8 @@
       const frame = this.getFiringFrame(this.activeIdx, this.theta);
       const drv = this.getDerived(this.a, this.b, this.c);
 
+      this.keysDown.clear();
+      this.padDir = { x: 0, z: 0 };
       p.recoil = 1.0;
       this.hintUntil = 0;
       this.phase = 'firing';
@@ -990,13 +1727,14 @@
       this.pushRemoteState(true);
     },
 
-    resolveImpact(pos, reason, hitObstacle) {
+    resolveImpact(pos, reason, hitObs) {
       const m = this.missile;
       const shooter = this.players[m.ownerIdx];
       const target = this.players[1 - m.ownerIdx];
       const tank = m.tank;
       const distTarget = Math.hypot(pos.x - target.x, pos.z - target.z);
       const distSelf = Math.hypot(pos.x - shooter.x, pos.z - shooter.z);
+      const inRiver = reason === 'ground' && Math.abs(pos.x - riverCenterX(pos.z)) < RIVER_HALF_W;
 
       let label = '빗나감!';
       let kind = 'miss';
@@ -1004,50 +1742,63 @@
 
       if (reason === 'oob') {
         label = '전장 이탈! 빗나감';
-      } else if (hitObstacle) {
-        label = '🧱 바위 장애물 충돌!';
+      } else if (hitObs) {
+        if (hitObs.kind === 'mountain') label = '🏔️ 산봉우리에 가로막힘!';
+        else if (hitObs.kind === 'building') label = '🏠 건물 지붕에 충돌!';
+        else label = '🌲 나무에 걸림!';
         if (distTarget <= tank.radius + 0.6) {
           dmg = Math.round(tank.atk * 0.35);
           target.hp = Math.max(0, target.hp - dmg);
+          target.flash = 0.9;
           shooter.score += dmg * 3;
-          label = `🧱 스플래시! -${dmg}`;
+          label = `💥 스플래시! -${dmg} HP`;
           kind = 'hit';
         }
-      } else if (distTarget <= 1.65) {
+      } else if (distTarget <= 1.75) {
         dmg = tank.atk;
         target.hp = Math.max(0, target.hp - dmg);
+        target.flash = 1.0;
         shooter.score += dmg * 4 + 35;
         label = `💥 직격! -${dmg} HP`;
         kind = 'direct';
       } else if (distTarget <= tank.radius) {
-        const ratio = 1 - (distTarget - 1.65) / Math.max(0.5, tank.radius - 1.65);
+        const ratio = 1 - (distTarget - 1.75) / Math.max(0.5, tank.radius - 1.75);
         dmg = Math.max(8, Math.round(tank.atk * (0.42 + 0.53 * clamp(ratio, 0, 1))));
         target.hp = Math.max(0, target.hp - dmg);
+        target.flash = 0.75;
         shooter.score += dmg * 3;
         label = `🔥 명중! -${dmg} HP`;
         kind = 'hit';
+      } else if (inRiver) {
+        label = '💦 강물에 첨벙! 빗나감';
+        kind = 'water';
       } else if (distSelf <= tank.radius * 0.85 && m.d > 3.5) {
         dmg = Math.round(tank.atk * 0.35);
         shooter.hp = Math.max(0, shooter.hp - dmg);
+        shooter.flash = 0.8;
         label = `⚠️ 자폭 피해! -${dmg}`;
       } else {
         label = `빗나감 (목표까지 ${distTarget.toFixed(1)}m)`;
       }
 
-      SFX.boom(kind === 'direct');
+      SFX.boom(kind === 'direct', kind === 'water');
       this.shake = kind === 'direct' ? 0.9 : (kind === 'hit' ? 0.6 : 0.35);
 
       const particles = [];
-      const pCount = kind === 'direct' ? 32 : (kind === 'hit' ? 22 : 14);
-      const pal = kind === 'direct'
-        ? ['#ef4444', '#f97316', '#facc15', '#ffffff']
-        : (hitObstacle ? ['#cbd5e1', '#94a3b8', '#f59e0b'] : ['#f59e0b', '#fbbf24', '#86efac', '#e2e8f0']);
+      const pCount = kind === 'direct' ? 34 : (kind === 'hit' ? 24 : 18);
+      let pal = ['#f59e0b', '#fbbf24', '#86efac', '#e2e8f0'];
+      if (kind === 'direct') pal = ['#ef4444', '#f97316', '#facc15', '#ffffff'];
+      else if (inRiver) pal = ['#e0f2fe', '#7dd3fc', '#38bdf8', '#ffffff'];
+      else if (hitObs && (hitObs.kind === 'pine' || hitObs.kind === 'oak')) pal = ['#22c55e', '#15803d', '#86efac', '#92400e'];
+      else if (hitObs && hitObs.kind === 'building') pal = ['#fed7aa', '#ea580c', '#cbd5e1', '#ffffff'];
+      else if (hitObs && hitObs.kind === 'mountain') pal = ['#e2e8f0', '#94a3b8', '#64748b', '#ffffff'];
+
       for (let i = 0; i < pCount; i++) {
         const ang = Math.random() * Math.PI * 2;
-        const spd = randRange(3, kind === 'direct' ? 13 : 8);
+        const spd = randRange(2.8, kind === 'direct' ? 13 : 8.2);
         particles.push({
           x: pos.x, y: Math.max(0.3, pos.y), z: pos.z,
-          vx: Math.cos(ang) * spd, vy: randRange(3.5, 11), vz: Math.sin(ang) * spd,
+          vx: Math.cos(ang) * spd, vy: randRange(3.5, inRiver ? 12 : 10.5), vz: Math.sin(ang) * spd,
           r: randRange(0.18, 0.48), color: pal[i % pal.length],
           life: randRange(0.55, 1.25)
         });
@@ -1067,7 +1818,6 @@
       this.addLog(`${shooter.label} (${this.theta >= 0 ? '+' : ''}${this.theta}°, a=${this.a.toFixed(3)}, b=${this.b.toFixed(2)}) → ${label}`, kind);
       this.lastMsg = label;
 
-      // 최고 점수 갱신 (1인/2인 사람 플레이어)
       const humanBest = Math.max(
         this.players[0].score,
         this.mode === '2p' ? this.players[1].score : 0
@@ -1078,7 +1828,6 @@
           window.setRunnerScore(this.bestScore, { appId: 'quadratic-cannon' });
         }
       }
-
       this.syncUI();
       this.pushRemoteState(true);
     },
@@ -1109,14 +1858,15 @@
         return;
       }
 
-      // 다음 턴 전환
       this.activeIdx = 1 - this.activeIdx;
       this.turnNum += 1;
       this.phase = 'aim';
       this.rollWind();
+      this.resetOrbit();
+      this.resetMoveTimer();
       this.loadActiveAim();
       const nextP = this.getActivePlayer();
-      this.lastMsg = `${nextP.label}(${TANKS[nextP.tankId].name}) 차례! 바람이 바뀌었습니다.`;
+      this.lastMsg = `${nextP.label}(${TANKS[nextP.tankId].name}) 차례! 방향키로 5초간 이동 후 발사하세요.`;
       this.syncUI();
       this.pushRemoteState(true);
 
@@ -1134,7 +1884,6 @@
         const ai = this.players[1];
         const dst = this.players[0];
         const tank = TANKS[ai.tankId];
-        // AI가 간단한 그리드 탐색으로 최적 (theta, a, b) 근사 후 소량 오차 부여
         let best = { err: 1e9, theta: 0, a: -0.05, b: 1.4 };
         const aList = [-0.04, -0.055, -0.07];
         for (let th = -28; th <= 28; th += 4) {
@@ -1148,14 +1897,9 @@
             }
           }
         }
-        const noisyTheta = clamp(best.theta + randRange(-5, 5), -45, 45);
-        const noisyA = clamp(best.a + randRange(-0.008, 0.008), -0.14, -0.02);
-        const noisyB = clamp(best.b + randRange(-0.12, 0.12), 0.45, 2.40);
-        this.setAim(noisyTheta, noisyA, noisyB, false);
+        this.setAim(clamp(best.theta + randRange(-5, 5), -45, 45), clamp(best.a + randRange(-0.008, 0.008), -0.14, -0.02), clamp(best.b + randRange(-0.12, 0.12), 0.45, 2.40), false);
         this.aiTimer = window.setTimeout(() => {
-          if (this.phase === 'aim' && this.activeIdx === 1 && this.mode === 'ai') {
-            this.fireShot();
-          }
+          if (this.phase === 'aim' && this.activeIdx === 1 && this.mode === 'ai') this.fireShot();
         }, 550);
       }, 850);
     },
@@ -1165,10 +1909,9 @@
       if (this.logs.length > 18) this.logs.pop();
     },
 
-    /* ---------------- 3D 업데이트 ---------------- */
+    /* ---------------- 3D 카메라 + 오빗/줌 ---------------- */
     getDesiredCamera() {
       if (this.phase === 'firing' && this.missile) {
-        // 미사일 1인칭 추격 카메라
         const m = this.missile;
         const vn = vecNorm(m.vel);
         return {
@@ -1188,30 +1931,43 @@
         const ip = this.impact.pos;
         const side = this.activeIdx === 0 ? -1 : 1;
         return {
-          pos: { x: ip.x + side * 8, y: 8.5, z: ip.z + 11.5 },
-          target: { x: ip.x, y: 1.4, z: ip.z }
+          pos: { x: ip.x + side * 8.5, y: 8.8, z: ip.z + 12 },
+          target: { x: ip.x, y: 1.5, z: ip.z }
         };
       }
+
+      let basePos, pivot;
       if (this.camMode === 'overview') {
-        return {
-          pos: { x: 0, y: 24.5, z: 29.5 },
-          target: { x: 0, y: 1.6, z: 0 }
+        pivot = { x: 0, y: 1.6, z: 0 };
+        basePos = { x: 0, y: 24.5, z: 29.5 };
+      } else {
+        const p = this.getActivePlayer();
+        const fr = this.getFiringFrame(this.activeIdx, this.theta);
+        pivot = { x: p.x + fr.fx * 11.5, y: 3.4, z: p.z + fr.fz * 11.5 };
+        basePos = {
+          x: p.x - fr.fx * 10.5 + fr.rx * 3.6,
+          y: 8.8,
+          z: p.z - fr.fz * 10.5 + fr.rz * 3.6
         };
       }
-      // 조준 시점: 활성 탱크 뒤·위쪽에서 발사 방향과 단면도를 바라봄
-      const p = this.getActivePlayer();
-      const fr = this.getFiringFrame(this.activeIdx, this.theta);
+
+      // 마우스/터치 오빗 & 줌 적용
+      const off = vecSub(basePos, pivot);
+      const baseR = Math.hypot(off.x, off.y, off.z);
+      const baseYaw = Math.atan2(off.z, off.x);
+      const baseElev = Math.asin(clamp(off.y / Math.max(1, baseR), -0.95, 0.95));
+
+      const yaw = baseYaw + this.orbitYaw;
+      const elev = clamp(baseElev + this.orbitPitch, 0.10, 1.32);
+      const r = clamp(baseR * this.orbitZoom, 9.0, 56.0);
+
       return {
         pos: {
-          x: p.x - fr.fx * 11.5 + fr.rx * 3.8,
-          y: 9.2,
-          z: p.z - fr.fz * 11.5 + fr.rz * 3.8
+          x: pivot.x + Math.cos(elev) * Math.cos(yaw) * r,
+          y: Math.max(2.6, pivot.y + Math.sin(elev) * r),
+          z: pivot.z + Math.cos(elev) * Math.sin(yaw) * r
         },
-        target: {
-          x: p.x + fr.fx * 14.5,
-          y: 4.2,
-          z: p.z + fr.fz * 14.5
-        }
+        target: pivot
       };
     },
 
@@ -1221,12 +1977,92 @@
       this.camCurrent.target = Object.assign({}, d.target);
     },
 
+    applyMovementStep(dx, dz, isDtStep) {
+      if (this.phase !== 'aim' || this.moveLocked) return false;
+      if (this.mode === 'ai' && this.activeIdx === 1) return false;
+      const p = this.getActivePlayer();
+      if (!p) return false;
+      if (!this.moveStarted) this.moveStarted = true;
+
+      const nx = p.x + dx;
+      const nz = p.z + dz;
+      let moved = false;
+      if (this.canTankStand(nx, p.z, this.activeIdx)) { p.x = nx; moved = true; }
+      if (this.canTankStand(p.x, nz, this.activeIdx)) { p.z = nz; moved = true; }
+
+      if (moved) {
+        const dist = Math.hypot(dx, dz);
+        p.wheelPhase += dist * (this.activeIdx === 0 ? 1.8 : -1.8);
+        if (Math.random() < (isDtStep ? 0.5 : 1.0)) {
+          this.dustParticles.push({
+            x: p.x + randRange(-0.5, 0.5), y: 0.25, z: p.z + randRange(-0.5, 0.5),
+            vx: randRange(-1.2, 1.2), vy: randRange(1.0, 2.2), vz: randRange(-1.2, 1.2),
+            r: randRange(0.22, 0.42), life: 0.48
+          });
+        }
+        this.scheduleRemotePush();
+      }
+      return moved;
+    },
+
     update(dt) {
       this.timeSec += dt;
       this.shake = Math.max(0, this.shake - dt * 1.9);
       this.players.forEach((p) => {
         if (p.recoil > 0) p.recoil = Math.max(0, p.recoil - dt * 4.5);
+        if (p.flash > 0) p.flash = Math.max(0, p.flash - dt * 3.5);
       });
+
+      // 먼지 파티클 업데이트
+      for (let i = this.dustParticles.length - 1; i >= 0; i--) {
+        const d = this.dustParticles[i];
+        d.x += d.vx * dt; d.y += d.vy * dt; d.z += d.vz * dt;
+        d.life -= dt;
+        if (d.life <= 0) this.dustParticles.splice(i, 1);
+      }
+
+      // 턴당 5초 방향키 / 터치 D-pad 이동 처리
+      if (this.phase === 'aim' && !(this.mode === 'ai' && this.activeIdx === 1) && !this.moveLocked) {
+        let ix = this.padDir.x;
+        let iz = this.padDir.z;
+        if (this.keysDown.has('ArrowLeft') || this.keysDown.has('KeyA')) ix -= 1;
+        if (this.keysDown.has('ArrowRight') || this.keysDown.has('KeyD')) ix += 1;
+        if (this.keysDown.has('ArrowUp') || this.keysDown.has('KeyW')) iz += 1;
+        if (this.keysDown.has('ArrowDown') || this.keysDown.has('KeyS')) iz -= 1;
+
+        if (ix !== 0 || iz !== 0) {
+          const len = Math.hypot(ix, iz);
+          ix /= len; iz /= len;
+          // 현재 카메라 기준 XZ 평면 전진/우측 벡터로 자연스럽게 이동
+          const fwd = vecSub(this.camCurrent.target, this.camCurrent.pos);
+          fwd.y = 0;
+          const fn = vecNorm(fwd);
+          const rn = { x: -fn.z, y: 0, z: fn.x };
+          const vx = (fn.x * iz + rn.x * ix) * MOVE_SPEED * dt;
+          const vz = (fn.z * iz + rn.z * ix) * MOVE_SPEED * dt;
+          this.applyMovementStep(vx, vz, true);
+        }
+
+        if (this.moveStarted) {
+          this.moveTimeLeft = Math.max(0, this.moveTimeLeft - dt);
+          if (this.moveTimeLeft <= 0) {
+            this.moveLocked = true;
+            this.keysDown.clear();
+            this.padDir = { x: 0, z: 0 };
+            this.addLog(`${this.getActivePlayer().label}: ⏱️ 5초 이동 시간 종료! 계수를 조절해 발사하세요.`);
+            this.syncMoveHud();
+            this.syncDpadState();
+            this.pushRemoteState(true);
+          } else {
+            this.hudMoveTick += dt;
+            if (this.hudMoveTick >= 0.08) {
+              this.hudMoveTick = 0;
+              this.syncMoveHud();
+              this.syncTurnHudDist();
+            }
+          }
+        }
+      }
 
       // 미사일 물리 업데이트
       if (this.phase === 'firing' && this.missile) {
@@ -1243,38 +2079,27 @@
         m.trail.push(next);
         if (m.trail.length > 48) m.trail.shift();
 
-        // 탱크 직접 충돌 판정
         const dst = this.players[1 - m.ownerIdx];
         const dTank = Math.hypot(next.x - dst.x, next.z - dst.z);
-        if (dTank <= 1.55 && next.y <= 2.35) {
-          this.resolveImpact(next, 'hit', false);
+        if (dTank <= 1.7 && next.y <= 2.45) {
+          this.resolveImpact(next, 'hit', null);
         } else {
-          // 장애물 충돌 판정
-          let hitObs = false;
-          for (const ob of this.obstacles) {
-            if (next.y <= ob.h && Math.abs(next.x - ob.x) <= ob.rx && Math.abs(next.z - ob.z) <= ob.rz) {
-              hitObs = true;
-              break;
-            }
-          }
+          const hitObs = this.checkObstacleHit(next);
           if (hitObs) {
-            this.resolveImpact(next, 'obs', true);
+            this.resolveImpact(next, 'obs', hitObs);
           } else if (next.y <= 0) {
-            this.resolveImpact({ x: next.x, y: 0, z: next.z }, 'ground', false);
+            this.resolveImpact({ x: next.x, y: 0, z: next.z }, 'ground', null);
           } else if (next.x < WORLD_X_MIN - 8 || next.x > WORLD_X_MAX + 8 || next.z < WORLD_Z_MIN - 8 || next.z > WORLD_Z_MAX + 8 || m.d > m.dMax + 10) {
-            this.resolveImpact({ x: clamp(next.x, WORLD_X_MIN, WORLD_X_MAX), y: Math.max(0, next.y), z: clamp(next.z, WORLD_Z_MIN, WORLD_Z_MAX) }, 'oob', false);
+            this.resolveImpact({ x: clamp(next.x, WORLD_X_MIN, WORLD_X_MAX), y: Math.max(0, next.y), z: clamp(next.z, WORLD_Z_MIN, WORLD_Z_MAX) }, 'oob', null);
           }
         }
       }
 
-      // 폭발/충격 파티클 업데이트
       if (this.phase === 'impact' && this.impact) {
         this.impact.timer += dt;
         this.impact.ringR += dt * 7.2;
         for (const pt of this.impact.particles) {
-          pt.x += pt.vx * dt;
-          pt.y += pt.vy * dt;
-          pt.z += pt.vz * dt;
+          pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.z += pt.vz * dt;
           pt.vy -= 18 * dt;
           if (pt.y < 0.12) { pt.y = 0.12; pt.vy *= -0.35; pt.vx *= 0.72; pt.vz *= 0.72; }
           pt.life -= dt;
@@ -1285,17 +2110,13 @@
         }
       }
 
-      // 힌트 만료 시 UI 갱신
-      if (this.hintUntil > 0 && performance.now() > this.hintUntil) {
-        this.hintUntil = 0;
-        this.syncHintBadge();
-      } else if (this.hintUntil > 0) {
+      if (this.hintUntil > 0) {
+        if (performance.now() > this.hintUntil) this.hintUntil = 0;
         this.syncHintBadge();
       }
 
-      // 카메라 보간
       const des = this.getDesiredCamera();
-      const k = this.phase === 'firing' ? clamp(dt * 11, 0, 1) : clamp(dt * 5.2, 0, 1);
+      const k = this.phase === 'firing' ? clamp(dt * 11, 0, 1) : (this.pointers.size > 0 ? clamp(dt * 18, 0, 1) : clamp(dt * 5.6, 0, 1));
       this.camCurrent.pos.x = lerp(this.camCurrent.pos.x, des.pos.x, k);
       this.camCurrent.pos.y = lerp(this.camCurrent.pos.y, des.pos.y, k);
       this.camCurrent.pos.z = lerp(this.camCurrent.pos.z, des.pos.z, k);
@@ -1304,7 +2125,7 @@
       this.camCurrent.target.z = lerp(this.camCurrent.target.z, des.target.z, k);
     },
 
-    /* ---------------- 3D 소프트웨어 렌더링 ---------------- */
+    /* ---------------- 3D 투시 & 자연 환경 렌더링 ---------------- */
     makeProjector(w, h) {
       const shX = this.shake > 0 ? (Math.random() - 0.5) * this.shake * 1.1 : 0;
       const shY = this.shake > 0 ? (Math.random() - 0.5) * this.shake * 1.1 : 0;
@@ -1314,8 +2135,7 @@
         z: this.camCurrent.pos.z
       };
       const forward = vecNorm(vecSub(this.camCurrent.target, pos));
-      const worldUp = { x: 0, y: 1, z: 0 };
-      const right = vecNorm(vecCross(forward, worldUp));
+      const right = vecNorm(vecCross(forward, { x: 0, y: 1, z: 0 }));
       const up = vecCross(right, forward);
       const fovScale = Math.min(w, h) * 0.92;
       const cx = w * 0.5;
@@ -1328,11 +2148,9 @@
           const v = vecSub(p, pos);
           const cz = vecDot(v, forward);
           if (cz <= 0.35) return null;
-          const cxp = vecDot(v, right);
-          const cyp = vecDot(v, up);
           return {
-            x: cx + (cxp / cz) * fovScale,
-            y: cy - (cyp / cz) * fovScale,
+            x: cx + (vecDot(v, right) / cz) * fovScale,
+            y: cy - (vecDot(v, up) / cz) * fovScale,
             z: cz,
             s: fovScale / cz
           };
@@ -1355,50 +2173,260 @@
       if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineW || 1; ctx.stroke(); }
     },
 
-    drawBox(ctx, proj, cx, cy, cz, rx, ry, rz, cols, yaw) {
-      const c = yaw ? Math.cos(yaw) : 1;
-      const s = yaw ? Math.sin(yaw) : 0;
-      const rot = (lx, ly, lz) => ({
-        x: cx + lx * c - lz * s,
-        y: cy + ly,
-        z: cz + lx * s + lz * c
-      });
-      const v = [
-        rot(-rx, -ry, -rz), rot(rx, -ry, -rz), rot(rx, -ry, rz), rot(-rx, -ry, rz),
-        rot(-rx, ry, -rz),  rot(rx, ry, -rz),  rot(rx, ry, rz),  rot(-rx, ry, rz)
-      ];
-      const faces = [
-        { idx: [0, 1, 5, 4], col: cols.sideD || cols.side },
-        { idx: [1, 2, 6, 5], col: cols.side },
-        { idx: [2, 3, 7, 6], col: cols.side },
-        { idx: [3, 0, 4, 7], col: cols.sideD || cols.side },
-        { idx: [4, 5, 6, 7], col: cols.top }
-      ];
-      faces.sort((fa, fb) => {
-        const za = fa.idx.reduce((acc, k) => acc + Math.hypot(v[k].x - proj.pos.x, v[k].y - proj.pos.y, v[k].z - proj.pos.z), 0);
-        const zb = fb.idx.reduce((acc, k) => acc + Math.hypot(v[k].x - proj.pos.x, v[k].y - proj.pos.y, v[k].z - proj.pos.z), 0);
-        return zb - za;
-      });
-      faces.forEach((f) => {
-        this.drawPoly(ctx, proj, f.idx.map((k) => v[k]), f.col, cols.stroke || 'rgba(15,23,42,0.22)', 1);
+    drawHorizonMountains(ctx, w, h) {
+      ctx.save();
+      const baseY = h * 0.56;
+      ctx.fillStyle = '#93c5fd';
+      ctx.beginPath();
+      ctx.moveTo(0, baseY + 20);
+      for (let i = 0; i <= 12; i++) {
+        const px = (w * i) / 12;
+        const py = baseY - 24 - Math.abs(Math.sin(i * 1.15 + this.orbitYaw * 0.8)) * 42;
+        ctx.lineTo(px, py);
+      }
+      ctx.lineTo(w, baseY + 20);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#a7f3d0';
+      ctx.beginPath();
+      ctx.moveTo(0, baseY + 30);
+      for (let i = 0; i <= 10; i++) {
+        const px = (w * i) / 10;
+        const py = baseY - 8 - Math.abs(Math.cos(i * 1.4 + this.orbitYaw * 1.1)) * 24;
+        ctx.lineTo(px, py);
+      }
+      ctx.lineTo(w, baseY + 30);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    },
+
+    drawRiverAndBridge(ctx, proj) {
+      const segs = 18;
+      for (let i = 0; i < segs; i++) {
+        const z0 = lerp(WORLD_Z_MIN, WORLD_Z_MAX, i / segs);
+        const z1 = lerp(WORLD_Z_MIN, WORLD_Z_MAX, (i + 1) / segs);
+        const cx0 = riverCenterX(z0), cx1 = riverCenterX(z1);
+        // 모래 강변
+        this.drawPoly(ctx, proj, [
+          { x: cx0 - RIVER_HALF_W - 0.65, y: 0.02, z: z0 },
+          { x: cx0 + RIVER_HALF_W + 0.65, y: 0.02, z: z0 },
+          { x: cx1 + RIVER_HALF_W + 0.65, y: 0.02, z: z1 },
+          { x: cx1 - RIVER_HALF_W - 0.65, y: 0.02, z: z1 }
+        ], '#fde68a', 'rgba(217,119,6,0.2)', 0.7);
+        // 강물
+        const wc = (i % 2 === 0) ? '#38bdf8' : '#0ea5e9';
+        this.drawPoly(ctx, proj, [
+          { x: cx0 - RIVER_HALF_W, y: 0.03, z: z0 },
+          { x: cx0 + RIVER_HALF_W, y: 0.03, z: z0 },
+          { x: cx1 + RIVER_HALF_W, y: 0.03, z: z1 },
+          { x: cx1 - RIVER_HALF_W, y: 0.03, z: z1 }
+        ], wc, null);
+        // 흐르는 물결 반짝임
+        const flowZ = lerp(z0, z1, (this.timeSec * 0.9 + i * 0.37) % 1);
+        const fx = riverCenterX(flowZ) + Math.sin(i * 2.1) * 0.7;
+        const rp0 = proj.project({ x: fx - 0.45, y: 0.05, z: flowZ });
+        const rp1 = proj.project({ x: fx + 0.45, y: 0.05, z: flowZ + 0.25 });
+        if (rp0 && rp1) {
+          ctx.strokeStyle = 'rgba(255,255,255,0.68)';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(rp0.x, rp0.y); ctx.lineTo(rp1.x, rp1.y); ctx.stroke();
+        }
+      }
+
+      // 중앙 아치형 나무 다리 (시각적 랜드마크)
+      const bz = 0;
+      const bcx = riverCenterX(bz);
+      const bw = RIVER_HALF_W + 1.0;
+      const planks = 6;
+      for (let i = 0; i < planks; i++) {
+        const t0 = i / planks, t1 = (i + 1) / planks;
+        const x0 = bcx - bw + t0 * bw * 2;
+        const x1 = bcx - bw + t1 * bw * 2;
+        const y0 = 0.14 + Math.sin(t0 * Math.PI) * 0.65;
+        const y1 = 0.14 + Math.sin(t1 * Math.PI) * 0.65;
+        this.drawPoly(ctx, proj, [
+          { x: x0, y: y0, z: bz - 1.3 },
+          { x: x1, y: y1, z: bz - 1.3 },
+          { x: x1, y: y1, z: bz + 1.3 },
+          { x: x0, y: y0, z: bz + 1.3 }
+        ], i % 2 === 0 ? '#b45309' : '#d97706', '#451a03', 1);
+      }
+      // 다리 난간 기둥
+      [-1.25, 1.25].forEach((oz) => {
+        ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2.6;
+        const railPts = [];
+        for (let i = 0; i <= planks; i++) {
+          const t = i / planks;
+          const x = bcx - bw + t * bw * 2;
+          const y = 0.72 + Math.sin(t * Math.PI) * 0.65;
+          const sp = proj.project({ x, y, z: bz + oz });
+          if (sp) railPts.push(sp);
+        }
+        if (railPts.length > 1) {
+          ctx.beginPath(); ctx.moveTo(railPts[0].x, railPts[0].y);
+          for (let i = 1; i < railPts.length; i++) ctx.lineTo(railPts[i].x, railPts[i].y);
+          ctx.stroke();
+        }
       });
     },
 
+    drawMountain3D(ctx, proj, ob) {
+      const sides = 6;
+      const apex = { x: ob.x, y: ob.h, z: ob.z };
+      const snowY = ob.h * 0.64;
+      const faces = [];
+      for (let i = 0; i < sides; i++) {
+        const a0 = (i / sides) * Math.PI * 2 + 0.3;
+        const a1 = ((i + 1) / sides) * Math.PI * 2 + 0.3;
+        const p0 = { x: ob.x + Math.cos(a0) * ob.r, y: 0, z: ob.z + Math.sin(a0) * ob.r };
+        const p1 = { x: ob.x + Math.cos(a1) * ob.r, y: 0, z: ob.z + Math.sin(a1) * ob.r };
+        const s0 = { x: ob.x + Math.cos(a0) * ob.r * 0.36, y: snowY, z: ob.z + Math.sin(a0) * ob.r * 0.36 };
+        const s1 = { x: ob.x + Math.cos(a1) * ob.r * 0.36, y: snowY, z: ob.z + Math.sin(a1) * ob.r * 0.36 };
+        const mx = (p0.x + p1.x + apex.x) / 3, mz = (p0.z + p1.z + apex.z) / 3;
+        const dist = Math.hypot(mx - proj.pos.x, ob.h * 0.3 - proj.pos.y, mz - proj.pos.z);
+        const shade = Math.cos(a0 - 0.8) > 0;
+        faces.push({
+          dist, p0, p1, s0, s1,
+          bodyCol: shade ? '#64748b' : '#475569',
+          grassCol: shade ? '#22c55e' : '#16a34a',
+          snowCol: shade ? '#ffffff' : '#e2e8f0'
+        });
+      }
+      faces.sort((a, b) => b.dist - a.dist);
+      faces.forEach((f) => {
+        this.drawPoly(ctx, proj, [f.p0, f.p1, apex], f.bodyCol, 'rgba(15,23,42,0.22)', 0.9);
+        this.drawPoly(ctx, proj, [f.s0, f.s1, apex], f.snowCol, 'rgba(148,163,184,0.35)', 0.7);
+      });
+      const topSp = proj.project({ x: ob.x, y: ob.h + 0.65, z: ob.z });
+      if (topSp) {
+        ctx.font = '900 10px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(15,23,42,0.75)'; ctx.fillText(`🏔️ ${ob.h.toFixed(1)}m`, topSp.x, topSp.y);
+      }
+    },
+
+    drawBuilding3D(ctx, proj, ob) {
+      const { x, z, rx, rz, h } = ob;
+      const wh = h * 0.68;
+      const v = [
+        { x: x - rx, y: 0, z: z - rz }, { x: x + rx, y: 0, z: z - rz },
+        { x: x + rx, y: 0, z: z + rz }, { x: x - rx, y: 0, z: z + rz },
+        { x: x - rx, y: wh, z: z - rz }, { x: x + rx, y: wh, z: z - rz },
+        { x: x + rx, y: wh, z: z + rz }, { x: x - rx, y: wh, z: z + rz }
+      ];
+      const ridgeL = { x: x - rx - 0.18, y: h, z };
+      const ridgeR = { x: x + rx + 0.18, y: h, z };
+
+      const walls = [
+        { pts: [v[0], v[1], v[5], v[4]], col: ob.wallD, door: true },
+        { pts: [v[1], v[2], v[6], v[5]], col: ob.wall },
+        { pts: [v[2], v[3], v[7], v[6]], col: ob.wall, win: true },
+        { pts: [v[3], v[0], v[4], v[7]], col: ob.wallD }
+      ];
+      walls.sort((a, b) => {
+        const da = a.pts.reduce((acc, pt) => acc + Math.hypot(pt.x - proj.pos.x, pt.y - proj.pos.y, pt.z - proj.pos.z), 0);
+        const db = b.pts.reduce((acc, pt) => acc + Math.hypot(pt.x - proj.pos.x, pt.y - proj.pos.y, pt.z - proj.pos.z), 0);
+        return db - da;
+      });
+      walls.forEach((wl) => {
+        this.drawPoly(ctx, proj, wl.pts, wl.col, 'rgba(15,23,42,0.28)', 1);
+        // 작은 창문
+        const cx = (wl.pts[0].x + wl.pts[1].x) / 2;
+        const cz = (wl.pts[0].z + wl.pts[1].z) / 2;
+        const sp = proj.project({ x: cx, y: wh * 0.56, z: cz });
+        if (sp) {
+          const ws = clamp(sp.s * 0.48, 3, 10);
+          ctx.fillStyle = '#38bdf8';
+          ctx.fillRect(sp.x - ws / 2, sp.y - ws / 2, ws, ws);
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1; ctx.strokeRect(sp.x - ws / 2, sp.y - ws / 2, ws, ws);
+        }
+      });
+
+      // 박공 삼각 지붕
+      const roofFaces = [
+        { pts: [v[4], v[5], ridgeR, ridgeL], col: ob.roof },
+        { pts: [v[6], v[7], ridgeL, ridgeR], col: ob.roof },
+        { pts: [v[5], v[6], ridgeR], col: ob.wall },
+        { pts: [v[7], v[4], ridgeL], col: ob.wallD }
+      ];
+      roofFaces.sort((a, b) => {
+        const da = a.pts.reduce((acc, pt) => acc + Math.hypot(pt.x - proj.pos.x, pt.y - proj.pos.y, pt.z - proj.pos.z), 0);
+        const db = b.pts.reduce((acc, pt) => acc + Math.hypot(pt.x - proj.pos.x, pt.y - proj.pos.y, pt.z - proj.pos.z), 0);
+        return db - da;
+      });
+      roofFaces.forEach((rf) => this.drawPoly(ctx, proj, rf.pts, rf.col, 'rgba(15,23,42,0.3)', 1));
+
+      const topSp = proj.project({ x, y: h + 0.6, z });
+      if (topSp) {
+        ctx.font = '900 10px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(15,23,42,0.75)'; ctx.fillText(`${h.toFixed(1)}m`, topSp.x, topSp.y);
+      }
+    },
+
+    drawTree3D(ctx, proj, ob) {
+      // 나무 줄기
+      const t0 = proj.project({ x: ob.x, y: 0, z: ob.z });
+      const t1 = proj.project({ x: ob.x, y: ob.h * 0.42, z: ob.z });
+      if (!t0 || !t1) return;
+      ctx.save();
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = clamp(t0.s * 0.42, 4, 15);
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(t0.x, t0.y); ctx.lineTo(t1.x, t1.y); ctx.stroke();
+
+      if (ob.kind === 'pine') {
+        // 3단 원뿔 소나무
+        const tiers = [
+          { y0: ob.h * 0.25, y1: ob.h * 0.62, r: ob.r, col: '#15803d', hi: '#16a34a' },
+          { y0: ob.h * 0.45, y1: ob.h * 0.82, r: ob.r * 0.78, col: '#16a34a', hi: '#22c55e' },
+          { y0: ob.h * 0.66, y1: ob.h, r: ob.r * 0.52, col: '#22c55e', hi: '#4ade80' }
+        ];
+        tiers.forEach((tr) => {
+          const apex = proj.project({ x: ob.x, y: tr.y1, z: ob.z });
+          const base = proj.project({ x: ob.x, y: tr.y0, z: ob.z });
+          if (!apex || !base) return;
+          const rw = base.s * tr.r;
+          ctx.fillStyle = tr.col;
+          ctx.beginPath();
+          ctx.moveTo(apex.x, apex.y); ctx.lineTo(base.x - rw, base.y); ctx.lineTo(base.x + rw, base.y); ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = '#14532d'; ctx.lineWidth = 1.4; ctx.stroke();
+          ctx.fillStyle = tr.hi;
+          ctx.beginPath();
+          ctx.moveTo(apex.x, apex.y); ctx.lineTo(base.x - rw * 0.6, base.y); ctx.lineTo(base.x + rw * 0.15, base.y); ctx.closePath();
+          ctx.fill();
+        });
+      } else {
+        // 둥근 수관 참나무
+        const lobes = [
+          { ox: -0.55, oy: ob.h * 0.62, r: ob.r * 0.65, c: '#16a34a' },
+          { ox: 0.55, oy: ob.h * 0.64, r: ob.r * 0.62, c: '#15803d' },
+          { ox: 0, oy: ob.h * 0.78, r: ob.r * 0.72, c: '#22c55e' },
+          { ox: -0.2, oy: ob.h * 0.86, r: ob.r * 0.44, c: '#4ade80' }
+        ];
+        lobes.forEach((lb) => {
+          const lp = proj.project({ x: ob.x + lb.ox, y: lb.oy, z: ob.z });
+          if (!lp) return;
+          ctx.fillStyle = lb.c;
+          ctx.beginPath(); ctx.arc(lp.x, lp.y, clamp(lp.s * lb.r, 5, 36), 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = 'rgba(20,83,45,0.45)'; ctx.lineWidth = 1.2; ctx.stroke();
+        });
+      }
+      ctx.restore();
+    },
+
     drawTank(ctx, proj, p, isActive, frameForYaw) {
-      const tank = TANKS[p.tankId];
-      const recoilOff = p.recoil * 0.42;
       const yaw = frameForYaw.yaw;
       const fx = Math.cos(yaw), fz = Math.sin(yaw);
-      const bob = Math.sin(this.timeSec * 3.2 + (p.slot === 'p2' ? 1.5 : 0)) * 0.04;
-      const basePos = { x: p.x - fx * recoilOff, y: 0, z: p.z - fz * recoilOff };
 
       // 바닥 그림자
       const shPts = [];
       for (let i = 0; i < 12; i++) {
         const ang = (i / 12) * Math.PI * 2;
-        shPts.push({ x: p.x + Math.cos(ang) * 1.6, y: 0.04, z: p.z + Math.sin(ang) * 1.35 });
+        shPts.push({ x: p.x + Math.cos(ang) * 1.65, y: 0.04, z: p.z + Math.sin(ang) * 1.35 });
       }
-      this.drawPoly(ctx, proj, shPts, 'rgba(15,23,42,0.22)', null);
+      this.drawPoly(ctx, proj, shPts, 'rgba(15,23,42,0.24)', null);
 
       // 활성 턴 링
       if (isActive && this.phase === 'aim') {
@@ -1408,90 +2436,61 @@
           const r = 2.05 + Math.sin(this.timeSec * 5) * 0.1;
           ringPts.push({ x: p.x + Math.cos(ang) * r, y: 0.06, z: p.z + Math.sin(ang) * r });
         }
-        this.drawPoly(ctx, proj, ringPts, 'rgba(59,130,246,0.12)', p.slot === 'p1' ? '#2563eb' : '#ef4444', 2.4);
+        this.drawPoly(ctx, proj, ringPts, p.slot === 'p1' ? 'rgba(37,99,235,0.14)' : 'rgba(239,68,68,0.14)', p.slot === 'p1' ? '#2563eb' : '#ef4444', 2.4);
       }
 
-      // 좌우 캐터필러 바퀴(트레드)
-      const rx = -fz, rz = fx;
-      this.drawBox(ctx, proj, basePos.x + rx * 0.78, 0.34, basePos.z + rz * 0.78, 1.18, 0.34, 0.28, { side: '#334155', sideD: '#1e293b', top: '#475569' }, -yaw);
-      this.drawBox(ctx, proj, basePos.x - rx * 0.78, 0.34, basePos.z - rz * 0.78, 1.18, 0.34, 0.28, { side: '#334155', sideD: '#1e293b', top: '#475569' }, -yaw);
+      const baseSp = proj.project({ x: p.x, y: 0, z: p.z });
+      if (!baseSp) return;
+      const fwdSp = proj.project({ x: p.x + fx * 2.0, y: 0, z: p.z + fz * 2.0 });
+      const facing = (!fwdSp || fwdSp.x >= baseSp.x) ? 1 : -1;
 
-      // 귀여운 통통한 차체
-      this.drawBox(ctx, proj, basePos.x, 0.8 + bob, basePos.z, 1.05, 0.42, 0.88, { side: tank.color, sideD: tank.shade, top: tank.light }, -yaw);
-
-      // 회전 포탑 돔
-      this.drawBox(ctx, proj, basePos.x, 1.48 + bob, basePos.z, 0.72, 0.38, 0.66, { side: tank.color, sideD: tank.shade, top: '#ffffff' }, -yaw);
-
-      // 포신 (발사 기울기 b 반영)
-      const pitch = Math.atan(isActive ? this.b : p.aim.b);
-      const bStart = { x: basePos.x + fx * 0.45, y: 1.55 + bob, z: basePos.z + fz * 0.45 };
-      const bLen = 1.55;
-      const bEnd = {
-        x: bStart.x + fx * Math.cos(pitch) * bLen,
-        y: bStart.y + Math.sin(pitch) * bLen,
-        z: bStart.z + fz * Math.cos(pitch) * bLen
-      };
-      const sp0 = proj.project(bStart);
-      const sp1 = proj.project(bEnd);
-      if (sp0 && sp1) {
-        ctx.save();
-        ctx.lineCap = 'round';
-        ctx.strokeStyle = '#0f172a';
-        ctx.lineWidth = clamp(sp0.s * 0.32, 5, 16);
-        ctx.beginPath(); ctx.moveTo(sp0.x, sp0.y); ctx.lineTo(sp1.x, sp1.y); ctx.stroke();
-        ctx.strokeStyle = tank.light;
-        ctx.lineWidth = clamp(sp0.s * 0.16, 2.5, 8);
-        ctx.beginPath(); ctx.moveTo(sp0.x, sp0.y); ctx.lineTo(sp1.x, sp1.y); ctx.stroke();
-        ctx.restore();
+      const curB = isActive ? this.b : p.aim.b;
+      const tipSp = proj.project({ x: p.x + fx * 2.0, y: curB * 2.0, z: p.z + fz * 2.0 });
+      let screenPitch = -Math.atan(curB) * 0.85;
+      if (tipSp && fwdSp) {
+        const dx = Math.abs(tipSp.x - baseSp.x) + 8;
+        const dy = tipSp.y - baseSp.y;
+        screenPitch = clamp(Math.atan2(dy, dx), -1.15, 0.25);
       }
 
-      // 귀여운 눈 (포탑 전면)
-      const eyePositions = [
-        { x: basePos.x + fx * 0.76 + rx * 0.25, y: 1.52 + bob, z: basePos.z + fz * 0.76 + rz * 0.25 },
-        { x: basePos.x + fx * 0.76 - rx * 0.25, y: 1.52 + bob, z: basePos.z + fz * 0.76 - rz * 0.25 }
-      ];
-      eyePositions.forEach((ep) => {
-        const esp = proj.project(ep);
-        if (!esp) return;
-        const r = clamp(esp.s * 0.17, 2.2, 7.5);
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.arc(esp.x, esp.y, r, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1; ctx.stroke();
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath(); ctx.arc(esp.x + r * 0.12, esp.y, r * 0.52, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.arc(esp.x + r * 0.25, esp.y - r * 0.2, r * 0.2, 0, Math.PI * 2); ctx.fill();
+      const scale = clamp(baseSp.s * 0.036, 0.34, 1.38);
+      ctx.save();
+      ctx.translate(baseSp.x, baseSp.y);
+      ctx.scale(facing * scale, scale);
+      drawCartoonTank2D(ctx, p.tankId, {
+        pitch: screenPitch,
+        recoil: p.recoil,
+        wheelPhase: p.wheelPhase,
+        bob: Math.sin(this.timeSec * 3.5 + (p.slot === 'p2' ? 1.5 : 0)) * 1.5,
+        flash: p.flash,
+        teamColor: p.slot === 'p1' ? '#2563eb' : '#ef4444',
+        time: this.timeSec
       });
-
-      // 상단 라벨 & 미니 HP 바 (가려지지 않도록 최상단 패스에서 별도 그림)
+      ctx.restore();
     },
 
     drawTankBadge(ctx, proj, p) {
-      const headSp = proj.project({ x: p.x, y: 2.95, z: p.z });
-      if (headSp) {
-        const bw = clamp(headSp.s * 2.1, 44, 72);
-        const bh = 7;
-        const pct = clamp(p.hp / p.maxHp, 0, 1);
-        ctx.save();
-        ctx.font = '900 11px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillStyle = 'rgba(255,255,255,0.94)';
-        const tagW = 54;
-        ctx.beginPath();
-        ctx.roundRect(headSp.x - tagW / 2, headSp.y - 24, tagW, 15, 6);
-        ctx.fill();
-        ctx.strokeStyle = p.slot === 'p1' ? '#2563eb' : '#ef4444';
-        ctx.lineWidth = 1.4;
-        ctx.stroke();
-        ctx.fillStyle = p.slot === 'p1' ? '#1d4ed8' : '#b91c1c';
-        ctx.fillText(`${p.label} ${p.hp}`, headSp.x, headSp.y - 12.5);
+      const headSp = proj.project({ x: p.x, y: 3.1, z: p.z });
+      if (!headSp) return;
+      const bw = clamp(headSp.s * 2.1, 44, 72);
+      const bh = 7;
+      const pct = clamp(p.hp / p.maxHp, 0, 1);
+      ctx.save();
+      ctx.font = '900 11px sans-serif';
+      ctx.textAlign = 'center';
+      const tag = `${p.label} ${p.hp}`;
+      const tagW = Math.max(54, ctx.measureText(tag).width + 12);
+      ctx.fillStyle = 'rgba(255,255,255,0.95)';
+      ctx.beginPath(); ctx.roundRect(headSp.x - tagW / 2, headSp.y - 24, tagW, 15, 6); ctx.fill();
+      ctx.strokeStyle = p.slot === 'p1' ? '#2563eb' : '#ef4444'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = p.slot === 'p1' ? '#1d4ed8' : '#b91c1c';
+      ctx.fillText(tag, headSp.x, headSp.y - 12.5);
 
-        ctx.fillStyle = 'rgba(15,23,42,0.6)';
-        ctx.fillRect(headSp.x - bw / 2, headSp.y - 6, bw, bh);
-        ctx.fillStyle = pct > 0.5 ? '#22c55e' : (pct > 0.25 ? '#f59e0b' : '#ef4444');
-        ctx.fillRect(headSp.x - bw / 2 + 1, headSp.y - 5, (bw - 2) * pct, bh - 2);
-        ctx.restore();
-      }
+      ctx.fillStyle = 'rgba(15,23,42,0.6)';
+      ctx.fillRect(headSp.x - bw / 2, headSp.y - 6, bw, bh);
+      ctx.fillStyle = pct > 0.5 ? '#22c55e' : (pct > 0.25 ? '#f59e0b' : '#ef4444');
+      ctx.fillRect(headSp.x - bw / 2 + 1, headSp.y - 5, (bw - 2) * pct, bh - 2);
+      ctx.restore();
     },
 
     drawCrossSectionAndTrajectory(ctx, proj) {
@@ -1504,17 +2503,14 @@
       const maxSliceD = clamp(drv.dLand + 2, 16, 40);
       const maxSliceH = clamp(drv.yPeak + 2.5, 10, 26);
 
-      // 1) 발사 방향 수직 단면 평면 (반투명 유리 벽)
       const p0 = { x: p.x, y: 0, z: p.z };
       const p1 = { x: p.x + frame.fx * maxSliceD, y: 0, z: p.z + frame.fz * maxSliceD };
       const p2 = { x: p1.x, y: maxSliceH, z: p1.z };
       const p3 = { x: p0.x, y: maxSliceH, z: p0.z };
-      this.drawPoly(ctx, proj, [p0, p1, p2, p3], 'rgba(79, 70, 229, 0.085)', 'rgba(79, 70, 229, 0.42)', 1.6);
+      this.drawPoly(ctx, proj, [p0, p1, p2, p3], 'rgba(79, 70, 229, 0.08)', 'rgba(79, 70, 229, 0.42)', 1.5);
 
-      // 단면 격자선
       ctx.save();
-      ctx.strokeStyle = 'rgba(79, 70, 229, 0.20)';
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(79, 70, 229, 0.18)'; ctx.lineWidth = 1;
       for (let d = 5; d < maxSliceD; d += 5) {
         const a = proj.project({ x: p.x + frame.fx * d, y: 0, z: p.z + frame.fz * d });
         const b = proj.project({ x: p.x + frame.fx * d, y: maxSliceH, z: p.z + frame.fz * d });
@@ -1526,23 +2522,19 @@
         if (a && b) { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
       }
 
-      // 2) 대칭축 (x = -b / 2a) 세로 점선 + 최고점 꼭짓점 마커
       if (drv.dPeak > 0 && drv.dPeak <= maxSliceD) {
         const axBot = proj.project({ x: p.x + frame.fx * drv.dPeak, y: 0, z: p.z + frame.fz * drv.dPeak });
         const axTop = proj.project({ x: p.x + frame.fx * drv.dPeak, y: drv.yPeak, z: p.z + frame.fz * drv.dPeak });
         if (axBot && axTop) {
           ctx.setLineDash([5, 5]);
-          ctx.strokeStyle = '#7c3aed';
-          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#7c3aed'; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.moveTo(axBot.x, axBot.y); ctx.lineTo(axTop.x, axTop.y); ctx.stroke();
           ctx.setLineDash([]);
-
           ctx.fillStyle = '#7c3aed';
           ctx.beginPath(); ctx.arc(axTop.x, axTop.y, 5.5, 0, Math.PI * 2); ctx.fill();
           ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6; ctx.stroke();
 
-          ctx.font = '900 11px sans-serif';
-          ctx.textAlign = 'center';
+          ctx.font = '900 11px sans-serif'; ctx.textAlign = 'center';
           const lbl = `최고점 (${drv.dPeak.toFixed(1)}, ${drv.yPeak.toFixed(1)})`;
           const tw = ctx.measureText(lbl).width + 12;
           ctx.fillStyle = 'rgba(255,255,255,0.92)';
@@ -1553,16 +2545,14 @@
         }
       }
 
-      // 3) 포물선 궤적 (기본: 대칭축·최고점까지만 공개!)
       if (this.phase === 'aim') {
         const upEnd = Math.min(drv.dPeak, maxSliceD);
         ctx.strokeStyle = p.slot === 'p1' ? '#2563eb' : '#ef4444';
         ctx.lineWidth = 3.2;
         ctx.beginPath();
         let started = false;
-        const steps = 26;
-        for (let i = 0; i <= steps; i++) {
-          const d = (upEnd * i) / steps;
+        for (let i = 0; i <= 26; i++) {
+          const d = (upEnd * i) / 26;
           const y = this.a * d * d + this.b * d + this.c;
           const sp = proj.project({ x: p.x + frame.fx * d, y, z: p.z + frame.fz * d });
           if (!sp) continue;
@@ -1572,40 +2562,29 @@
         ctx.stroke();
 
         if (!hintActive) {
-          // 내려오는 부분은 짧은 '?' 점선만 보여주고 추측 유도!
           const stubEnd = Math.min(drv.dPeak + 2.8, drv.dLand);
           ctx.setLineDash([4, 5]);
-          ctx.strokeStyle = 'rgba(100, 116, 139, 0.72)';
-          ctx.lineWidth = 2.2;
+          ctx.strokeStyle = 'rgba(100, 116, 139, 0.72)'; ctx.lineWidth = 2.2;
           ctx.beginPath();
-          let s2 = false;
-          let lastSp = null;
+          let s2 = false, lastSp = null;
           for (let i = 0; i <= 8; i++) {
             const d = lerp(upEnd, stubEnd, i / 8);
             const y = Math.max(0, this.a * d * d + this.b * d + this.c);
             const sp = proj.project({ x: p.x + frame.fx * d, y, z: p.z + frame.fz * d });
             if (!sp) continue;
-            if (!s2) { ctx.moveTo(sp.x, sp.y); s2 = true; }
-            else ctx.lineTo(sp.x, sp.y);
+            if (!s2) { ctx.moveTo(sp.x, sp.y); s2 = true; } else ctx.lineTo(sp.x, sp.y);
             lastSp = sp;
           }
-          ctx.stroke();
-          ctx.setLineDash([]);
+          ctx.stroke(); ctx.setLineDash([]);
           if (lastSp) {
-            ctx.fillStyle = '#fef3c7';
-            ctx.strokeStyle = '#f59e0b';
-            ctx.lineWidth = 1.6;
+            ctx.fillStyle = '#fef3c7'; ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.6;
             ctx.beginPath(); ctx.arc(lastSp.x, lastSp.y, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = '#b45309';
-            ctx.font = '900 13px sans-serif';
-            ctx.textAlign = 'center';
+            ctx.fillStyle = '#b45309'; ctx.font = '900 13px sans-serif'; ctx.textAlign = 'center';
             ctx.fillText('?', lastSp.x, lastSp.y + 4.5);
           }
         } else {
-          // 💡 힌트 활성화: 단면 하강 궤적 + 바람 반영 실제 착탄 3D 링 공개
           ctx.setLineDash([6, 4]);
-          ctx.strokeStyle = '#f59e0b';
-          ctx.lineWidth = 2.8;
+          ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.8;
           ctx.beginPath();
           let s3 = false;
           for (let i = 0; i <= 26; i++) {
@@ -1613,14 +2592,11 @@
             const y = Math.max(0, this.a * d * d + this.b * d + this.c);
             const sp = proj.project({ x: p.x + frame.fx * d, y, z: p.z + frame.fz * d });
             if (!sp) continue;
-            if (!s3) { ctx.moveTo(sp.x, sp.y); s3 = true; }
-            else ctx.lineTo(sp.x, sp.y);
+            if (!s3) { ctx.moveTo(sp.x, sp.y); s3 = true; } else ctx.lineTo(sp.x, sp.y);
           }
           ctx.stroke();
 
-          // 바람 적용 3D 실제 곡선
-          ctx.strokeStyle = '#0ea5e9';
-          ctx.lineWidth = 2.4;
+          ctx.strokeStyle = '#0ea5e9'; ctx.lineWidth = 2.4;
           ctx.beginPath();
           let s4 = false;
           for (let i = 0; i <= 32; i++) {
@@ -1628,11 +2604,9 @@
             const wp = this.samplePoint(p, frame, this.a, this.b, this.c, this.wind, tank.windResist, d);
             const sp = proj.project({ x: wp.x, y: Math.max(0, wp.y), z: wp.z });
             if (!sp) continue;
-            if (!s4) { ctx.moveTo(sp.x, sp.y); s4 = true; }
-            else ctx.lineTo(sp.x, sp.y);
+            if (!s4) { ctx.moveTo(sp.x, sp.y); s4 = true; } else ctx.lineTo(sp.x, sp.y);
           }
-          ctx.stroke();
-          ctx.setLineDash([]);
+          ctx.stroke(); ctx.setLineDash([]);
 
           const landPt = this.samplePoint(p, frame, this.a, this.b, this.c, this.wind, tank.windResist, drv.dLand);
           const ringPts = [];
@@ -1642,11 +2616,9 @@
             ringPts.push({ x: landPt.x + Math.cos(ang) * pulse, y: 0.08, z: landPt.z + Math.sin(ang) * pulse });
           }
           this.drawPoly(ctx, proj, ringPts, 'rgba(14,165,233,0.22)', '#0284c7', 2.4);
-          const lSp = proj.project({ x: landPt.x, y: 0.8, z: landPt.z });
+          const lSp = proj.project({ x: landPt.x, y: 0.85, z: landPt.z });
           if (lSp) {
-            ctx.fillStyle = '#0369a1';
-            ctx.font = '900 11px sans-serif';
-            ctx.textAlign = 'center';
+            ctx.fillStyle = '#0369a1'; ctx.font = '900 11px sans-serif'; ctx.textAlign = 'center';
             ctx.fillText('바람 반영 착탄 예상', lSp.x, lSp.y - 6);
           }
         }
@@ -1665,24 +2637,20 @@
       const s1 = proj.project(tip);
       if (!s0 || !s1) return;
       ctx.save();
-      ctx.strokeStyle = '#0284c7';
-      ctx.fillStyle = '#0284c7';
-      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = '#0284c7'; ctx.fillStyle = '#0284c7'; ctx.lineWidth = 3.5;
       ctx.beginPath(); ctx.moveTo(s0.x, s0.y); ctx.lineTo(s1.x, s1.y); ctx.stroke();
       const ang = Math.atan2(s1.y - s0.y, s1.x - s0.x);
       ctx.beginPath();
       ctx.moveTo(s1.x, s1.y);
       ctx.lineTo(s1.x - 10 * Math.cos(ang - 0.5), s1.y - 10 * Math.sin(ang - 0.5));
       ctx.lineTo(s1.x - 10 * Math.cos(ang + 0.5), s1.y - 10 * Math.sin(ang + 0.5));
-      ctx.closePath();
-      ctx.fill();
-      ctx.font = '900 11px sans-serif';
-      ctx.textAlign = 'center';
+      ctx.closePath(); ctx.fill();
+
+      ctx.font = '900 11px sans-serif'; ctx.textAlign = 'center';
       const wLbl = `💨 ${wMag.toFixed(1)}m/s`;
-      const wx = (s0.x + s1.x) / 2;
-      const wy = (s0.y + s1.y) / 2 - 12;
+      const wx = (s0.x + s1.x) / 2, wy = (s0.y + s1.y) / 2 - 12;
       const ww = ctx.measureText(wLbl).width + 12;
-      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
       ctx.beginPath(); ctx.roundRect(wx - ww / 2, wy - 11, ww, 16, 6); ctx.fill();
       ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.2; ctx.stroke();
       ctx.fillStyle = '#0c4a6e';
@@ -1693,27 +2661,22 @@
     drawMissile(ctx, proj) {
       const m = this.missile;
       if (!m) return;
-      // 비행 연기 꼬리
       ctx.save();
       for (let i = 0; i < m.trail.length; i++) {
-        const tp = m.trail[i];
-        const sp = proj.project(tp);
+        const sp = proj.project(m.trail[i]);
         if (!sp) continue;
         const alpha = (i + 1) / m.trail.length;
         ctx.fillStyle = `rgba(255,255,255,${(alpha * 0.65).toFixed(2)})`;
         ctx.beginPath(); ctx.arc(sp.x, sp.y, clamp(sp.s * (0.28 + alpha * 0.25), 2, 12), 0, Math.PI * 2); ctx.fill();
       }
-      // 지면 수직 그림자
       const gSp = proj.project({ x: m.pos.x, y: 0.06, z: m.pos.z });
       if (gSp) {
         ctx.fillStyle = 'rgba(15,23,42,0.3)';
         ctx.beginPath(); ctx.ellipse(gSp.x, gSp.y, clamp(gSp.s * 0.6, 4, 18), clamp(gSp.s * 0.3, 2, 9), 0, 0, Math.PI * 2); ctx.fill();
       }
-      // 미사일 본체
       const mp = proj.project(m.pos);
       if (mp) {
         const r = clamp(mp.s * 0.55, 7, 22);
-        // 화염 꼬리
         ctx.fillStyle = '#facc15';
         ctx.beginPath(); ctx.arc(mp.x, mp.y + r * 0.55, r * 0.6, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#ef4444';
@@ -1722,6 +2685,15 @@
         ctx.beginPath(); ctx.arc(mp.x - r * 0.22, mp.y - r * 0.22, r * 0.28, 0, Math.PI * 2); ctx.fill();
       }
       ctx.restore();
+    },
+
+    drawDust(ctx, proj) {
+      this.dustParticles.forEach((d) => {
+        const sp = proj.project(d);
+        if (!sp) return;
+        ctx.fillStyle = `rgba(255,255,255,${clamp(d.life * 1.4, 0, 0.75).toFixed(2)})`;
+        ctx.beginPath(); ctx.arc(sp.x, sp.y, clamp(sp.s * d.r, 2, 9), 0, Math.PI * 2); ctx.fill();
+      });
     },
 
     drawImpact(ctx, proj) {
@@ -1733,7 +2705,9 @@
         ringPts.push({ x: ip.pos.x + Math.cos(ang) * ip.ringR, y: 0.12, z: ip.pos.z + Math.sin(ang) * ip.ringR });
       }
       const alpha = clamp(1 - ip.timer / ip.maxTimer, 0, 1);
-      this.drawPoly(ctx, proj, ringPts, `rgba(249,115,22,${(alpha * 0.32).toFixed(2)})`, `rgba(239,68,68,${(alpha * 0.85).toFixed(2)})`, 2.5);
+      const rc = ip.kind === 'water' ? `rgba(14,165,233,${(alpha * 0.35).toFixed(2)})` : `rgba(249,115,22,${(alpha * 0.32).toFixed(2)})`;
+      const rs = ip.kind === 'water' ? `rgba(2,132,199,${(alpha * 0.9).toFixed(2)})` : `rgba(239,68,68,${(alpha * 0.85).toFixed(2)})`;
+      this.drawPoly(ctx, proj, ringPts, rc, rs, 2.5);
       for (const pt of ip.particles) {
         if (pt.life <= 0) continue;
         const sp = proj.project(pt);
@@ -1744,76 +2718,82 @@
     },
 
     drawMinimap(ctx, w) {
-      const mw = 136, mh = 88;
-      const mx = w - mw - 10, my = 10;
+      const compact = w < 520;
+      const mw = compact ? 94 : 136;
+      const mh = compact ? 60 : 88;
+      const mx = w - mw - (compact ? 7 : 10);
+      const my = compact ? 7 : 10;
       const toMX = (x) => mx + ((x - WORLD_X_MIN) / (WORLD_X_MAX - WORLD_X_MIN)) * mw;
       const toMY = (z) => my + ((z - WORLD_Z_MIN) / (WORLD_Z_MAX - WORLD_Z_MIN)) * mh;
 
       ctx.save();
       ctx.fillStyle = 'rgba(255,255,255,0.9)';
-      ctx.strokeStyle = 'rgba(148,163,184,0.6)';
-      ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.roundRect(mx, my, mw, mh, 11); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = 'rgba(148,163,184,0.6)'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.roundRect(mx, my, mw, mh, compact ? 9 : 11); ctx.fill(); ctx.stroke();
 
       ctx.fillStyle = '#dcfce7';
-      ctx.fillRect(mx + 4, my + 4, mw - 8, mh - 8);
+      ctx.fillRect(mx + 3, my + 3, mw - 6, mh - 6);
+
+      // 미니맵 강줄기
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = compact ? 4 : 6;
+      ctx.beginPath();
+      for (let i = 0; i <= 12; i++) {
+        const z = lerp(WORLD_Z_MIN, WORLD_Z_MAX, i / 12);
+        const rx = riverCenterX(z);
+        if (i === 0) ctx.moveTo(toMX(rx), toMY(z)); else ctx.lineTo(toMX(rx), toMY(z));
+      }
+      ctx.stroke();
 
       // 장애물
       this.obstacles.forEach((ob) => {
-        ctx.fillStyle = '#94a3b8';
-        ctx.fillRect(toMX(ob.x - ob.rx), toMY(ob.z - ob.rz), (ob.rx * 2 / 48) * mw, (ob.rz * 2 / 30) * mh);
+        ctx.fillStyle = ob.kind === 'mountain' ? '#64748b' : (ob.kind === 'building' ? ob.roof : '#16a34a');
+        ctx.beginPath(); ctx.arc(toMX(ob.x), toMY(ob.z), compact ? 2.4 : 3.2, 0, Math.PI * 2); ctx.fill();
       });
 
-      // 발사 방향 단면선
       const p = this.getActivePlayer();
       if (p) {
         const fr = this.getFiringFrame(this.activeIdx, this.theta);
         const drv = this.getDerived(this.a, this.b, this.c);
-        ctx.strokeStyle = 'rgba(79,70,229,0.55)';
-        ctx.setLineDash([3, 3]);
-        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = 'rgba(79,70,229,0.58)';
+        ctx.setLineDash([3, 3]); ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.moveTo(toMX(p.x), toMY(p.z));
         ctx.lineTo(toMX(p.x + fr.fx * Math.min(drv.dPeak, 32)), toMY(p.z + fr.fz * Math.min(drv.dPeak, 32)));
-        ctx.stroke();
-        ctx.setLineDash([]);
+        ctx.stroke(); ctx.setLineDash([]);
 
         if (this.hintUntil > performance.now()) {
           const tank = TANKS[p.tankId];
           const lp = this.samplePoint(p, fr, this.a, this.b, this.c, this.wind, tank.windResist, drv.dLand);
           ctx.fillStyle = '#0284c7';
-          ctx.beginPath(); ctx.arc(toMX(lp.x), toMY(lp.z), 3.6, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(toMX(lp.x), toMY(lp.z), 3.2, 0, Math.PI * 2); ctx.fill();
         }
       }
 
-      // 탱크
       this.players.forEach((pl) => {
         ctx.fillStyle = pl.slot === 'p1' ? '#2563eb' : '#ef4444';
-        ctx.beginPath(); ctx.arc(toMX(pl.x), toMY(pl.z), 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(toMX(pl.x), toMY(pl.z), compact ? 3.4 : 4.4, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.2; ctx.stroke();
       });
 
-      // 미사일
       if (this.missile) {
         ctx.fillStyle = '#f59e0b';
-        ctx.beginPath(); ctx.arc(toMX(this.missile.pos.x), toMY(this.missile.pos.z), 3.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(toMX(this.missile.pos.x), toMY(this.missile.pos.z), 3.2, 0, Math.PI * 2); ctx.fill();
       }
 
-      // 미니맵 바람 나침반 (좌상단)
-      const cx = mx + 20, cy = my + 18;
-      ctx.fillStyle = 'rgba(224,242,254,0.9)';
-      ctx.beginPath(); ctx.arc(cx, cy, 11, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 1.2; ctx.stroke();
-      const wx = clamp(this.wind.x * 2.1, -9, 9);
-      const wz = clamp(this.wind.z * 2.1, -9, 9);
-      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + wx, cy + wz); ctx.stroke();
-      ctx.fillStyle = '#0369a1';
-      ctx.beginPath(); ctx.arc(cx + wx, cy + wz, 2, 0, Math.PI * 2); ctx.fill();
+      if (!compact) {
+        const cx = mx + 19, cy = my + 18;
+        ctx.fillStyle = 'rgba(224,242,254,0.9)';
+        ctx.beginPath(); ctx.arc(cx, cy, 11, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 1.2; ctx.stroke();
+        const wx = clamp(this.wind.x * 2.1, -9, 9);
+        const wz = clamp(this.wind.z * 2.1, -9, 9);
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + wx, cy + wz); ctx.stroke();
+        ctx.fillStyle = '#0369a1';
+        ctx.beginPath(); ctx.arc(cx + wx, cy + wz, 2, 0, Math.PI * 2); ctx.fill();
 
-      ctx.fillStyle = '#475569';
-      ctx.font = '800 9.5px sans-serif';
-      ctx.textAlign = 'right';
-      ctx.fillText('2D 레이더', mx + mw - 7, my + 14);
+        ctx.fillStyle = '#475569'; ctx.font = '800 9.5px sans-serif'; ctx.textAlign = 'right';
+        ctx.fillText('2D 레이더', mx + mw - 7, my + 14);
+      }
       ctx.restore();
     },
 
@@ -1824,7 +2804,6 @@
       ctx.save();
       ctx.scale(dpr, dpr);
 
-      // 1. 밝은 주간 하늘
       const sky = ctx.createLinearGradient(0, 0, 0, h * 0.65);
       sky.addColorStop(0, '#60a5fa');
       sky.addColorStop(0.55, '#bae6fd');
@@ -1832,7 +2811,10 @@
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, w, h);
 
-      // 바닥 먼 배경 채우기 (지평선 아래)
+      // 원경 산맥 실루엣
+      this.drawHorizonMountains(ctx, w, h);
+
+      // 지평선 아래 초원 배경
       ctx.fillStyle = '#86efac';
       ctx.fillRect(0, h * 0.56, w, h * 0.44);
 
@@ -1842,8 +2824,8 @@
       this.clouds.forEach((cl) => {
         const sp = proj.project({ x: cl.x + Math.sin(this.timeSec * 0.08 + cl.z) * 2, y: cl.y, z: cl.z });
         if (!sp) return;
-        const r = clamp(sp.s * cl.s * 0.38, 12, 56);
-        ctx.fillStyle = 'rgba(255,255,255,0.78)';
+        const r = clamp(sp.s * cl.s * 0.38, 12, 54);
+        ctx.fillStyle = 'rgba(255,255,255,0.82)';
         ctx.beginPath();
         ctx.arc(sp.x, sp.y, r, 0, Math.PI * 2);
         ctx.arc(sp.x + r * 0.8, sp.y + r * 0.14, r * 0.72, 0, Math.PI * 2);
@@ -1851,37 +2833,36 @@
         ctx.fill();
       });
 
-      // 2. 체커보드 초원 전장 바닥
+      // 체커보드 초원
       const tile = 4;
       for (let x = WORLD_X_MIN; x < WORLD_X_MAX; x += tile) {
         for (let z = WORLD_Z_MIN; z < WORLD_Z_MAX; z += tile) {
           const even = ((Math.round(x / tile) + Math.round(z / tile)) & 1) === 0;
-          const col = even ? '#86efac' : '#6ee7b7';
           this.drawPoly(ctx, proj, [
-            { x, y: 0, z },
-            { x: x + tile, y: 0, z },
-            { x: x + tile, y: 0, z: z + tile },
-            { x, y: 0, z: z + tile }
-          ], col, 'rgba(16,185,129,0.22)', 0.6);
+            { x, y: 0, z }, { x: x + tile, y: 0, z },
+            { x: x + tile, y: 0, z: z + tile }, { x, y: 0, z: z + tile }
+          ], even ? '#86efac' : '#6ee7b7', 'rgba(16,185,129,0.2)', 0.6);
         }
       }
 
+      // 굽이치는 강 & 아치형 나무 다리
+      this.drawRiverAndBridge(ctx, proj);
+
       // 전장 테두리
-      const borderPts = [
+      this.drawPoly(ctx, proj, [
         { x: WORLD_X_MIN, y: 0.05, z: WORLD_Z_MIN },
         { x: WORLD_X_MAX, y: 0.05, z: WORLD_Z_MIN },
         { x: WORLD_X_MAX, y: 0.05, z: WORLD_Z_MAX },
         { x: WORLD_X_MIN, y: 0.05, z: WORLD_Z_MAX }
-      ];
-      this.drawPoly(ctx, proj, borderPts, null, '#059669', 2);
+      ], null, '#059669', 2);
 
-      // 3. 단면도 평면과 포물선 궤적 (대칭축까지만 공개)
+      // 단면도 평면과 포물선 궤적 (대칭축까지만 공개)
       this.drawCrossSectionAndTrajectory(ctx, proj);
 
-      // 4. 장애물 & 탱크 깊이 정렬 (화가 알고리즘)
+      // 자연 지형 & 카툰 탱크 깊이 정렬
       const items = [];
       this.obstacles.forEach((ob) => {
-        const dist = Math.hypot(ob.x - proj.pos.x, ob.h * 0.5 - proj.pos.y, ob.z - proj.pos.z);
+        const dist = Math.hypot(ob.x - proj.pos.x, ob.h * 0.35 - proj.pos.y, ob.z - proj.pos.z);
         items.push({ kind: 'obs', dist, ob });
       });
       this.players.forEach((pl, idx) => {
@@ -1893,14 +2874,9 @@
       items.forEach((it) => {
         if (it.kind === 'obs') {
           const ob = it.ob;
-          this.drawBox(ctx, proj, ob.x, ob.h * 0.5, ob.z, ob.rx, ob.h * 0.5, ob.rz, { side: ob.side, sideD: ob.sideD, top: ob.top });
-          const topSp = proj.project({ x: ob.x, y: ob.h + 0.65, z: ob.z });
-          if (topSp) {
-            ctx.font = '800 10px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillStyle = 'rgba(15,23,42,0.72)';
-            ctx.fillText(ob.label, topSp.x, topSp.y);
-          }
+          if (ob.kind === 'mountain') this.drawMountain3D(ctx, proj, ob);
+          else if (ob.kind === 'building') this.drawBuilding3D(ctx, proj, ob);
+          else this.drawTree3D(ctx, proj, ob);
         } else {
           const isAct = it.idx === this.activeIdx;
           const fr = this.getFiringFrame(it.idx, isAct ? this.theta : it.pl.aim.theta);
@@ -1908,27 +2884,26 @@
         }
       });
 
-      // 5. 탱크 HP 배지(최상단), 바람 화살표, 미사일, 폭발
+      this.drawDust(ctx, proj);
       this.players.forEach((pl) => this.drawTankBadge(ctx, proj, pl));
       if (this.phase === 'aim') this.drawWindArrow3D(ctx, proj);
       this.drawMissile(ctx, proj);
       this.drawImpact(ctx, proj);
-
-      // 6. 우상단 2D 레이더 미니맵
       this.drawMinimap(ctx, w);
 
       ctx.restore();
     },
 
-    /* ---------------- DOM UI 및 이벤트 ---------------- */
+    /* ---------------- DOM UI & 캐릭터 선택 갤러리 ---------------- */
     renderShell() {
-      const tankOptHTML = (sideIdx) => TANK_ORDER.map((tid) => {
+      const rosterHTML = TANK_ORDER.map((tid) => {
         const t = TANKS[tid];
-        const cls = sideIdx === 0 ? 'p1' : 'p2';
         return `
-          <button type="button" class="qc-tank-option ${cls}" data-pick-side="${sideIdx}" data-pick-tank="${tid}">
-            <div class="qc-tank-opt-top"><span>${t.icon} ${t.name}</span><span style="font-size:11px; color:${t.color};">${t.role}</span></div>
-            <div class="qc-tank-opt-stats">HP ${t.hp} · ATK ${t.atk} · 폭발 ${t.radius}m · 바람영향 ${Math.round(t.windResist * 100)}%</div>
+          <button type="button" class="qc-roster-card" data-roster-tank="${tid}">
+            <div class="qc-roster-badges" id="qc-rb-${tid}"></div>
+            <canvas class="qc-roster-cv" data-cv-tank="${tid}" width="110" height="86" style="width:96px; height:75px;"></canvas>
+            <div class="qc-roster-name">${t.name}</div>
+            <div class="qc-roster-role">${t.role}</div>
           </button>
         `;
       }).join('');
@@ -1949,14 +2924,14 @@
             </div>
             <div class="qc-group">
               <div class="qc-hp-wrap p1" id="qc-hp-p1">
-                <span id="qc-lbl-p1">P1 🐢</span>
+                <span id="qc-lbl-p1">P1</span>
                 <div class="qc-hp-bar"><div class="qc-hp-fill" id="qc-bar-p1" style="background:#2563eb; width:100%;"></div></div>
                 <span id="qc-num-p1">100</span>
               </div>
               <div class="qc-hp-wrap p2" id="qc-hp-p2">
-                <span id="qc-lbl-p2">P2 🚀</span>
+                <span id="qc-lbl-p2">P2</span>
                 <div class="qc-hp-bar"><div class="qc-hp-fill" id="qc-bar-p2" style="background:#ef4444; width:100%;"></div></div>
-                <span id="qc-num-p2">85</span>
+                <span id="qc-num-p2">90</span>
               </div>
               <button type="button" class="qc-chip-btn" id="qc-sfx-btn" title="효과음">🔊</button>
               <button type="button" class="qc-chip-btn accent" id="qc-math-btn">📐 이차함수 원리</button>
@@ -1971,6 +2946,20 @@
                 <div class="qc-hud-tl">
                   <div class="qc-hud-pill" id="qc-hud-turn">턴 1 · P1 차례</div>
                   <div class="qc-hud-pill" id="qc-hud-wind">💨 바람 계산 중</div>
+                  <div class="qc-hud-pill move" id="qc-hud-move">
+                    <span id="qc-move-txt">⏱️ 이동 5.0초 (방향키)</span>
+                    <span class="qc-move-mini"><span class="qc-move-mini-fill" id="qc-move-fill" style="width:100%;"></span></span>
+                  </div>
+                </div>
+                <div class="qc-dpad" id="qc-dpad" aria-label="탱크 이동 방향패드">
+                  <button type="button" class="qc-dpad-btn qc-dpad-up" data-dir="0,1">▲</button>
+                  <button type="button" class="qc-dpad-btn qc-dpad-left" data-dir="-1,0">◀</button>
+                  <button type="button" class="qc-dpad-btn qc-dpad-down" data-dir="0,-1">▼</button>
+                  <button type="button" class="qc-dpad-btn qc-dpad-right" data-dir="1,0">▶</button>
+                </div>
+                <div class="qc-cam-hud">
+                  <span class="qc-cam-tip">🖱️/👆 드래그 시점 회전 · 휠 확대</span>
+                  <button type="button" class="qc-cam-reset-btn hidden" id="qc-cam-reset">🔄 시점 초기화</button>
                 </div>
                 <div class="qc-hint-badge hidden" id="qc-hint-badge">💡 전체 궤적 공개 중</div>
                 <div class="qc-impact-banner" id="qc-impact-banner"></div>
@@ -1989,12 +2978,12 @@
               <div class="qc-card" id="qc-formula-card">
                 <div class="qc-card-title">
                   <span>📐 일반형 이차함수 단면 궤적</span>
-                  <span class="qc-tank-chip" id="qc-active-tank">🐢 탱글이</span>
+                  <span class="qc-tank-chip" id="qc-active-tank">🔵 캐논볼</span>
                 </div>
                 <div class="qc-formula-box" id="qc-formula">y = -0.050x² + 1.40x + 1.65</div>
                 <div class="qc-derived-row">
                   <div class="qc-derived-item">대칭축 x = -b/(2a)<strong id="qc-d-peak">14.0 m</strong></div>
-                  <div class="qc-derived-item">최고점 y_max<strong id="qc-y-peak">11.5 m</strong></div>
+                  <div class="qc-derived-item">최고점 y_max<strong id="qc-y-peak">11.4 m</strong></div>
                 </div>
                 <div class="qc-stat-line" id="qc-active-stats">HP 100/100 · 공격력 36 · 바람영향 100%</div>
               </div>
@@ -2030,7 +3019,7 @@
                     </div>
                   </div>
                 </div>
-                <div class="qc-slider-note">※ 기본 궤적은 <strong>대칭축(최고점)</strong>까지만 공개됩니다. 내려오는 구간은 <strong>대칭성(2×x_꼭짓점)</strong>과 <strong>3D 바람</strong>으로 추측하세요!</div>
+                <div class="qc-slider-note">※ 기본 궤적은 <strong>대칭축(최고점)</strong>까지만 공개됩니다. 내려오는 구간은 <strong>대칭성</strong>과 <strong>3D 바람</strong>으로 추측하세요!</div>
               </div>
 
               <div class="qc-card qc-action-card">
@@ -2044,19 +3033,25 @@
           <div class="qc-modal-backdrop" id="qc-tank-modal">
             <div class="qc-modal">
               <div class="qc-modal-head">
-                <h3>🛡️ 탱크 선택 (능력치 비교)</h3>
+                <h3>🛡️ 포트리스풍 탱크 선택 (6종)</h3>
                 <button type="button" class="qc-modal-close" data-close-modal="qc-tank-modal">✕</button>
               </div>
-              <div class="qc-tank-grid">
-                <div>
-                  <div class="qc-tank-col-title p1">🔵 P1 (1번 팀)</div>
-                  ${tankOptHTML(0)}
+              <div class="qc-showcase">
+                <div class="qc-pedestal p1" id="qc-ped-0">
+                  <div class="qc-ped-canvas-box"><canvas id="qc-prev-0" width="128" height="106" style="width:106px; height:88px;"></canvas></div>
+                  <div class="qc-ped-info" id="qc-ped-info-0"></div>
                 </div>
-                <div>
-                  <div class="qc-tank-col-title p2" id="qc-p2-modal-lbl">🔴 P2 (2번 팀)</div>
-                  ${tankOptHTML(1)}
+                <div class="qc-vs-badge">VS</div>
+                <div class="qc-pedestal p2" id="qc-ped-1">
+                  <div class="qc-ped-canvas-box"><canvas id="qc-prev-1" width="128" height="106" style="width:106px; height:88px;"></canvas></div>
+                  <div class="qc-ped-info" id="qc-ped-info-1"></div>
                 </div>
               </div>
+              <div class="qc-side-tabs">
+                <button type="button" class="qc-side-tab p1 active" data-edit-side="0">🔵 P1 탱크 고르기</button>
+                <button type="button" class="qc-side-tab p2" data-edit-side="1" id="qc-tab-p2">🔴 P2 탱크 고르기</button>
+              </div>
+              <div class="qc-roster-grid">${rosterHTML}</div>
               <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
                 <button type="button" class="qc-vic-btn retry" id="qc-tank-apply">선택 적용 & 새 전투</button>
               </div>
@@ -2077,21 +3072,82 @@
               </div>
               <div class="qc-math-box">
                 <strong>2. 대칭축과 최고점(꼭짓점) 공식</strong><br>
-                일반형을 완전제곱식으로 정리하면 대칭축과 최고점 높이를 바로 계산할 수 있습니다.
                 $$d_{\\text{peak}} = -\\frac{b}{2a}, \\qquad y_{\\text{max}} = c - \\frac{b^2}{4a}$$
-                기본 화면은 <strong>대칭축까지만</strong> 궤적을 공개하므로, 낙하 지점 $d_{\\text{land}}$는 대칭성을 이용해 $d_{\\text{land}} \\approx 2 d_{\\text{peak}}$ (포구 높이 $c$ 때문에 약간 더 김)로 어림할 수 있습니다!
+                기본 화면은 <strong>대칭축까지만</strong> 궤적을 공개하므로, 낙하 지점은 대칭성을 이용해 $d_{\\text{land}} \\approx 2 d_{\\text{peak}}$로 어림할 수 있습니다!
               </div>
               <div class="qc-math-box">
                 <strong>3. 3D 바람 벡터와 편차</strong><br>
-                바람 $\\vec{w} = (w_x, w_z)$는 거리의 제곱($d^2$)에 비례하여 미사일을 앞·뒤(순풍/역풍)와 좌·우(측풍)로 휘게 합니다.
                 $$\\Delta\\vec{p}(d) = 0.0022 \\cdot r_{\\text{tank}} \\cdot d^2 \\cdot \\vec{w}$$
-                <strong>윙탱크</strong>는 바람 저항 계수($r_{\\text{tank}}=0.45$)가 작아 강한 바람에서도 정밀하게 맞힐 수 있습니다!
+                <strong>에어로블로</strong>는 바람 저항 계수($r_{\\text{tank}}=0.35$)가 가장 작아 강한 바람에서도 정밀하게 맞힐 수 있습니다!
               </div>
             </div>
           </div>
         </div>
       `;
       this.root = this.container.querySelector('.game-quadratic-cannon');
+    },
+
+    drawTankGalleryPortraits() {
+      const r = this.root;
+      if (!r) return;
+      const paint = (cv, tankId, facing, teamCol, scale) => {
+        if (!cv) return;
+        const c = cv.getContext('2d');
+        c.clearRect(0, 0, cv.width, cv.height);
+        c.save();
+        c.translate(cv.width * 0.5, cv.height * 0.84);
+        c.scale(facing * scale, scale);
+        drawCartoonTank2D(c, tankId, { pitch: -0.35, teamColor: teamCol, time: 0.4 });
+        c.restore();
+      };
+      // 쇼케이스 P1 / P2
+      paint(r.querySelector('#qc-prev-0'), this.players[0].tankId, 1, '#2563eb', 1.05);
+      paint(r.querySelector('#qc-prev-1'), this.players[1].tankId, -1, '#ef4444', 1.05);
+      // 6종 로스터 카드
+      r.querySelectorAll('[data-cv-tank]').forEach((cv) => {
+        paint(cv, cv.getAttribute('data-cv-tank'), 1, null, 0.86);
+      });
+    },
+
+    syncTankModalSelection() {
+      const r = this.root;
+      if (!r) return;
+      const p2Lbl = this.mode === 'ai' ? '🤖 AI 탱크 고르기' : '🔴 P2 탱크 고르기';
+      r.querySelector('#qc-tab-p2').textContent = p2Lbl;
+      r.querySelectorAll('[data-edit-side]').forEach((b) => {
+        b.classList.toggle('active', Number(b.getAttribute('data-edit-side')) === this.pickingSide);
+      });
+      [0, 1].forEach((s) => {
+        const ped = r.querySelector(`#qc-ped-${s}`);
+        if (ped) ped.classList.toggle('editing', s === this.pickingSide);
+        const tk = TANKS[this.players[s].tankId];
+        const info = r.querySelector(`#qc-ped-info-${s}`);
+        if (info && tk) {
+          const wrPct = Math.round((1.3 - tk.windResist) / 1.0 * 100);
+          info.innerHTML = `
+            <div class="qc-ped-tag">${s === 0 ? '🔵 P1 (1번)' : (this.mode === 'ai' ? '🤖 AI' : '🔴 P2 (2번)')}</div>
+            <div class="qc-ped-name">${tk.name} <small style="font-size:11px; color:#64748b;">${tk.role}</small></div>
+            <div class="qc-sbar-row"><span>HP</span><div class="qc-sbar"><div class="qc-sbar-fill" style="width:${Math.round(tk.hp / 135 * 100)}%; background:#22c55e;"></div></div><span>${tk.hp}</span></div>
+            <div class="qc-sbar-row"><span>공격</span><div class="qc-sbar"><div class="qc-sbar-fill" style="width:${Math.round(tk.atk / 48 * 100)}%; background:#ef4444;"></div></div><span>${tk.atk}</span></div>
+            <div class="qc-sbar-row"><span>폭발</span><div class="qc-sbar"><div class="qc-sbar-fill" style="width:${Math.round(tk.radius / 4.0 * 100)}%; background:#f59e0b;"></div></div><span>${tk.radius}m</span></div>
+            <div class="qc-sbar-row"><span>방풍</span><div class="qc-sbar"><div class="qc-sbar-fill" style="width:${clamp(wrPct, 12, 100)}%; background:#06b6d4;"></div></div><span>${Math.round(tk.windResist * 100)}%</span></div>
+          `;
+        }
+      });
+
+      r.querySelectorAll('[data-roster-tank]').forEach((card) => {
+        const tid = card.getAttribute('data-roster-tank');
+        const isP1 = this.players[0].tankId === tid;
+        const isP2 = this.players[1].tankId === tid;
+        card.classList.toggle('sel-both', isP1 && isP2);
+        card.classList.toggle('sel-p1', isP1 && !isP2);
+        card.classList.toggle('sel-p2', isP2 && !isP1);
+        const badges = r.querySelector(`#qc-rb-${tid}`);
+        if (badges) {
+          badges.innerHTML = (isP1 ? '<span class="qc-rbadge p1">P1</span>' : '') + (isP2 ? `<span class="qc-rbadge p2">${this.mode === 'ai' ? 'AI' : 'P2'}</span>` : '');
+        }
+      });
+      this.drawTankGalleryPortraits();
     },
 
     setupCanvas() {
@@ -2119,6 +3175,64 @@
         this.resizeObs.observe(wrap);
       }
       window.addEventListener('resize', this._onResize = updateSize);
+      this.bindCameraPointers();
+    },
+
+    bindCameraPointers() {
+      const cv = this.canvas;
+      if (!cv) return;
+      const getPinch = () => {
+        const arr = Array.from(this.pointers.values());
+        if (arr.length < 2) return 0;
+        return Math.hypot(arr[0].x - arr[1].x, arr[0].y - arr[1].y);
+      };
+      cv.addEventListener('pointerdown', (e) => {
+        if (this.phase === 'firing') return;
+        this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+        if (this.pointers.size === 1) {
+          this.lastDrag = { x: e.clientX, y: e.clientY };
+          cv.classList.add('dragging');
+        } else if (this.pointers.size === 2) {
+          this.pinchDist = getPinch();
+        }
+      });
+      cv.addEventListener('pointermove', (e) => {
+        if (!this.pointers.has(e.pointerId)) return;
+        this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (this.pointers.size === 1 && this.lastDrag) {
+          const dx = e.clientX - this.lastDrag.x;
+          const dy = e.clientY - this.lastDrag.y;
+          this.lastDrag = { x: e.clientX, y: e.clientY };
+          this.orbitYaw += dx * 0.0085;
+          this.orbitPitch = clamp(this.orbitPitch + dy * 0.006, -0.35, 0.72);
+          this.syncOrbitResetBtn();
+        } else if (this.pointers.size === 2) {
+          const nd = getPinch();
+          if (this.pinchDist > 10 && nd > 10) {
+            this.orbitZoom = clamp(this.orbitZoom * (this.pinchDist / nd), 0.60, 1.65);
+            this.syncOrbitResetBtn();
+          }
+          this.pinchDist = nd;
+        }
+      });
+      const endPtr = (e) => {
+        this.pointers.delete(e.pointerId);
+        if (this.pointers.size < 2) this.pinchDist = 0;
+        if (this.pointers.size === 0) {
+          this.lastDrag = null;
+          cv.classList.remove('dragging');
+        }
+      };
+      cv.addEventListener('pointerup', endPtr);
+      cv.addEventListener('pointercancel', endPtr);
+      cv.addEventListener('wheel', (e) => {
+        if (this.phase === 'firing') return;
+        e.preventDefault();
+        this.orbitZoom = clamp(this.orbitZoom * (e.deltaY > 0 ? 1.09 : 0.92), 0.60, 1.65);
+        this.syncOrbitResetBtn();
+      }, { passive: false });
+      cv.addEventListener('dblclick', () => this.resetOrbit());
     },
 
     bindEvents() {
@@ -2134,10 +3248,12 @@
       r.querySelectorAll('[data-cam]').forEach((b) => {
         b.addEventListener('click', () => {
           this.camMode = b.getAttribute('data-cam');
+          this.resetOrbit();
           this.syncUI();
           this.pushRemoteState(true);
         });
       });
+      r.querySelector('#qc-cam-reset').addEventListener('click', () => this.resetOrbit());
       r.querySelector('#qc-sfx-btn').addEventListener('click', () => {
         SFX.enabled = !SFX.enabled;
         r.querySelector('#qc-sfx-btn').textContent = SFX.enabled ? '🔊' : '🔇';
@@ -2164,22 +3280,30 @@
         }
       });
       r.querySelectorAll('[data-close-modal]').forEach((b) => {
-        b.addEventListener('click', () => {
-          r.querySelector('#' + b.getAttribute('data-close-modal')).classList.remove('active');
-        });
+        b.addEventListener('click', () => r.querySelector('#' + b.getAttribute('data-close-modal')).classList.remove('active'));
       });
       r.querySelectorAll('.qc-modal-backdrop').forEach((bd) => {
-        bd.addEventListener('click', (e) => {
-          if (e.target === bd) bd.classList.remove('active');
-        });
+        bd.addEventListener('click', (e) => { if (e.target === bd) bd.classList.remove('active'); });
       });
 
-      r.querySelectorAll('[data-pick-side]').forEach((b) => {
+      // 포트리스 스타일 탱크 선택 인터랙션
+      r.querySelectorAll('[data-edit-side]').forEach((b) => {
         b.addEventListener('click', () => {
-          const sIdx = Number(b.getAttribute('data-pick-side'));
-          const tid = b.getAttribute('data-pick-tank');
-          if (this.players[sIdx] && TANKS[tid]) {
-            this.players[sIdx].tankId = tid;
+          this.pickingSide = Number(b.getAttribute('data-edit-side'));
+          this.syncTankModalSelection();
+        });
+      });
+      [0, 1].forEach((s) => {
+        r.querySelector(`#qc-ped-${s}`).addEventListener('click', () => {
+          this.pickingSide = s;
+          this.syncTankModalSelection();
+        });
+      });
+      r.querySelectorAll('[data-roster-tank]').forEach((card) => {
+        card.addEventListener('click', () => {
+          const tid = card.getAttribute('data-roster-tank');
+          if (this.players[this.pickingSide] && TANKS[tid]) {
+            this.players[this.pickingSide].tankId = tid;
             this.syncTankModalSelection();
           }
         });
@@ -2189,6 +3313,25 @@
         this.initMatch({ keepTanks: true });
         this.syncUI();
         this.pushRemoteState(true);
+      });
+
+      // 캔버스 터치 D-pad
+      r.querySelectorAll('[data-dir]').forEach((btn) => {
+        const [dx, dz] = btn.getAttribute('data-dir').split(',').map(Number);
+        const start = (e) => {
+          if (btn.disabled) return;
+          e.preventDefault();
+          this.padDir = { x: dx, z: dz };
+          btn.classList.add('active');
+        };
+        const stop = () => {
+          if (this.padDir.x === dx && this.padDir.z === dz) this.padDir = { x: 0, z: 0 };
+          btn.classList.remove('active');
+        };
+        btn.addEventListener('pointerdown', start);
+        btn.addEventListener('pointerup', stop);
+        btn.addEventListener('pointerleave', stop);
+        btn.addEventListener('pointercancel', stop);
       });
 
       const slTheta = r.querySelector('#qc-sl-theta');
@@ -2221,29 +3364,69 @@
         }
       });
 
-      this.keyHandler = (e) => {
+      const moveKeys = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD']);
+      this.keyDownHandler = (e) => {
         if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
         if (r.querySelector('.qc-modal-backdrop.active')) return;
         if (this.phase === 'aim' && !(this.mode === 'ai' && this.activeIdx === 1)) {
-          if (e.code === 'Space' || e.code === 'Enter') {
+          if (moveKeys.has(e.code)) {
+            e.preventDefault();
+            this.keysDown.add(e.code);
+          } else if (e.code === 'Space' || e.code === 'Enter') {
             e.preventDefault();
             this.fireShot();
           }
         }
       };
-      window.addEventListener('keydown', this.keyHandler);
+      this.keyUpHandler = (e) => { this.keysDown.delete(e.code); };
+      window.addEventListener('keydown', this.keyDownHandler);
+      window.addEventListener('keyup', this.keyUpHandler);
     },
 
-    syncTankModalSelection() {
+    syncOrbitResetBtn() {
+      const btn = this.root && this.root.querySelector('#qc-cam-reset');
+      if (!btn) return;
+      const moved = Math.abs(this.orbitYaw) > 0.04 || Math.abs(this.orbitPitch) > 0.04 || Math.abs(this.orbitZoom - 1.0) > 0.04;
+      btn.classList.toggle('hidden', !moved);
+    },
+
+    syncMoveHud() {
       const r = this.root;
       if (!r) return;
-      const p2Lbl = r.querySelector('#qc-p2-modal-lbl');
-      if (p2Lbl) p2Lbl.textContent = this.mode === 'ai' ? '🤖 AI (상대 탱크)' : '🔴 P2 (2번 팀)';
-      r.querySelectorAll('[data-pick-side]').forEach((b) => {
-        const sIdx = Number(b.getAttribute('data-pick-side'));
-        const tid = b.getAttribute('data-pick-tank');
-        b.classList.toggle('selected', this.players[sIdx] && this.players[sIdx].tankId === tid);
-      });
+      const pill = r.querySelector('#qc-hud-move');
+      const txt = r.querySelector('#qc-move-txt');
+      const fill = r.querySelector('#qc-move-fill');
+      if (!pill || !txt || !fill) return;
+      const pct = clamp((this.moveTimeLeft / MOVE_LIMIT) * 100, 0, 100);
+      fill.style.width = `${pct}%`;
+      if (this.moveLocked || this.phase !== 'aim') {
+        pill.className = 'qc-hud-pill move locked';
+        txt.textContent = this.phase === 'aim' ? '🔒 이동 종료 · 계수 조절' : '이동 대기';
+      } else if (this.moveTimeLeft <= 1.8) {
+        pill.className = 'qc-hud-pill move warn';
+        txt.textContent = `⏱️ 이동 ${this.moveTimeLeft.toFixed(1)}초 남음!`;
+      } else {
+        pill.className = 'qc-hud-pill move';
+        txt.textContent = `⏱️ 이동 ${this.moveTimeLeft.toFixed(1)}초 (방향키)`;
+      }
+    },
+
+    syncDpadState() {
+      const r = this.root;
+      if (!r) return;
+      const isAi = this.mode === 'ai' && this.activeIdx === 1;
+      const disabled = this.phase !== 'aim' || isAi || this.moveLocked;
+      r.querySelectorAll('.qc-dpad-btn').forEach((b) => { b.disabled = disabled; });
+    },
+
+    syncTurnHudDist() {
+      const r = this.root;
+      if (!r || !this.players.length || this.phase !== 'aim') return;
+      const p = this.getActivePlayer();
+      const tank = TANKS[p.tankId];
+      const fr = this.getFiringFrame(this.activeIdx, this.theta);
+      const turnHud = r.querySelector('#qc-hud-turn');
+      if (turnHud) turnHud.textContent = `턴 ${this.turnNum} · ${p.label}(${tank.name}) 차례 · ${fr.dist.toFixed(1)}m`;
     },
 
     syncHintBadge() {
@@ -2277,7 +3460,7 @@
         const tk = TANKS[pl.tankId];
         const wrap = r.querySelector(`#qc-hp-p${i + 1}`);
         wrap.classList.toggle('active', i === this.activeIdx && this.phase !== 'gameover');
-        r.querySelector(`#qc-lbl-p${i + 1}`).textContent = `${pl.label} ${tk.icon}`;
+        r.querySelector(`#qc-lbl-p${i + 1}`).textContent = `${pl.label} ${tk.name}`;
         r.querySelector(`#qc-num-p${i + 1}`).textContent = pl.hp;
         r.querySelector(`#qc-bar-p${i + 1}`).style.width = `${clamp((pl.hp / pl.maxHp) * 100, 0, 100)}%`;
       });
@@ -2290,7 +3473,7 @@
         turnHud.textContent = '🏆 전투 종료';
         turnHud.className = 'qc-hud-pill';
       } else {
-        turnHud.textContent = `턴 ${this.turnNum} · ${p.label}(${tank.name}) 차례 · 거리 ${frame.dist.toFixed(1)}m`;
+        turnHud.textContent = `턴 ${this.turnNum} · ${p.label}(${tank.name}) 차례 · ${frame.dist.toFixed(1)}m`;
         turnHud.className = `qc-hud-pill turn-${p.slot}`;
       }
 
@@ -2311,7 +3494,7 @@
       if (this.phase === 'gameover' && this.winnerIdx >= 0) {
         const wP = this.players[this.winnerIdx];
         const wT = TANKS[wP.tankId];
-        r.querySelector('#qc-vic-title').textContent = `🏆 ${wP.label} (${wT.icon} ${wT.name}) 승리!`;
+        r.querySelector('#qc-vic-title').textContent = `🏆 ${wP.label} (${wT.name}) 승리!`;
         r.querySelector('#qc-vic-sub').textContent = `${this.players[0].label} ${this.players[0].score}점 (HP ${this.players[0].hp})  VS  ${this.players[1].label} ${this.players[1].score}점 (HP ${this.players[1].hp})`;
         vic.classList.add('show');
       } else {
@@ -2356,7 +3539,10 @@
         if (typeof it === 'string') return `<div class="qc-log-item">${escapeHTML(it)}</div>`;
         return `<div class="qc-log-item ${escapeHTML(it.kind)}">${escapeHTML(it.text)}</div>`;
       }).join('');
+      this.syncMoveHud();
+      this.syncDpadState();
       this.syncHintBadge();
+      this.syncOrbitResetBtn();
     },
 
     /* ---------------- QR 리모컨 연동 ---------------- */
@@ -2386,6 +3572,8 @@
           headTail: Number(windRel.headTail.toFixed(1)),
           cross: Number(windRel.cross.toFixed(1))
         },
+        moveTimeLeft: Number(this.moveTimeLeft.toFixed(1)),
+        moveLocked: this.moveLocked,
         hintLeft: p.hintsLeft,
         hintActive: this.hintUntil > performance.now(),
         lastMsg: this.lastMsg,
@@ -2429,7 +3617,17 @@
       const activeSlot = this.players[this.activeIdx].slot;
       if (slot !== activeSlot) return;
 
-      if (action.type === 'aim') {
+      if (action.type === 'move') {
+        const dx = clamp(Number(action.dx) || 0, -1, 1);
+        const dz = clamp(Number(action.dz) || 0, -1, 1);
+        const fr = this.getFiringFrame(this.activeIdx, 0);
+        // 조준 기준 앞/뒤(dz) 및 좌/우(dx)로 1.35m 이동
+        const stepX = (fr.fx * dz + fr.rx * dx) * 1.35;
+        const stepZ = (fr.fz * dz + fr.rz * dx) * 1.35;
+        this.applyMovementStep(stepX, stepZ, false);
+        this.syncUI();
+        this.pushRemoteState(true);
+      } else if (action.type === 'aim') {
         this.setAim(
           action.theta !== undefined ? Number(action.theta) : undefined,
           action.a !== undefined ? Number(action.a) : undefined,
@@ -2445,6 +3643,7 @@
         }
       } else if (action.type === 'cam' && (action.cam === 'aim' || action.cam === 'overview')) {
         this.camMode = action.cam;
+        this.resetOrbit();
         this.syncUI();
         this.pushRemoteState(true);
       }
@@ -2462,7 +3661,8 @@
       if (this.remotePushTimer) { window.clearTimeout(this.remotePushTimer); this.remotePushTimer = null; }
       if (this.resizeObs) { this.resizeObs.disconnect(); this.resizeObs = null; }
       if (this._onResize) { window.removeEventListener('resize', this._onResize); this._onResize = null; }
-      if (this.keyHandler) { window.removeEventListener('keydown', this.keyHandler); this.keyHandler = null; }
+      if (this.keyDownHandler) { window.removeEventListener('keydown', this.keyDownHandler); this.keyDownHandler = null; }
+      if (this.keyUpHandler) { window.removeEventListener('keyup', this.keyUpHandler); this.keyUpHandler = null; }
       if (this.container) this.container.innerHTML = '';
       this.root = null;
       this.canvas = null;

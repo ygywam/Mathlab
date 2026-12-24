@@ -636,6 +636,15 @@
         '  <div class="rm-qc-pill" id="rm-qc-hp">HP -</div>',
         '  <div class="rm-qc-pill" id="rm-qc-wind">💨 바람 -</div>',
         '</div>',
+        '<div class="rm-qc-move-wrap">',
+        '  <div class="rm-qc-move-head"><span>탱크 이동 (턴당 5초)</span><span id="rm-qc-move-t">5.0초</span></div>',
+        '  <div class="rm-qc-dpad">',
+        '    <button type="button" class="rm-qc-move-btn" data-qcm="-1,0">◀ 좌</button>',
+        '    <button type="button" class="rm-qc-move-btn" data-qcm="0,1">▲ 앞</button>',
+        '    <button type="button" class="rm-qc-move-btn" data-qcm="0,-1">▼ 뒤</button>',
+        '    <button type="button" class="rm-qc-move-btn" data-qcm="1,0">▶ 우</button>',
+        '  </div>',
+        '</div>',
         '<div class="rm-qc-formula" id="rm-qc-formula">y = -0.050x² + 1.40x + 1.65</div>',
         '<div class="rm-qc-meta">',
         '  <div class="rm-qc-pill" id="rm-qc-peak">대칭축 -</div>',
@@ -686,6 +695,12 @@
       });
       ctrlBody.querySelectorAll('[data-qccam]').forEach((btn) => {
         btn.addEventListener('click', () => sendAction({ type: 'cam', cam: btn.getAttribute('data-qccam') }));
+      });
+      ctrlBody.querySelectorAll('[data-qcm]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const parts = btn.getAttribute('data-qcm').split(',').map(Number);
+          sendAction({ type: 'move', dx: parts[0], dz: parts[1] });
+        });
       });
       ctrlBody.querySelector('#rm-qc-hint').addEventListener('click', () => sendAction({ type: 'hint' }));
       ctrlBody.querySelector('#rm-qc-fire').addEventListener('click', () => sendAction({ type: 'fire' }));
@@ -743,6 +758,13 @@
     });
     const fireBtn = document.getElementById('rm-qc-fire');
     if (fireBtn) fireBtn.disabled = !isMyTurn;
+    const mTime = Number.isFinite(Number(st.moveTimeLeft)) ? Number(st.moveTimeLeft) : 5.0;
+    const mLocked = !!st.moveLocked;
+    const moveTEl = document.getElementById('rm-qc-move-t');
+    if (moveTEl) moveTEl.textContent = mLocked ? '🔒 이동 종료' : `⏱️ ${mTime.toFixed(1)}초`;
+    ctrlBody.querySelectorAll('[data-qcm]').forEach((btn) => {
+      btn.disabled = !isMyTurn || mLocked;
+    });
     const hintBtn = document.getElementById('rm-qc-hint');
     if (hintBtn) {
       hintBtn.disabled = !isMyTurn || (st.hintLeft || 0) <= 0;
