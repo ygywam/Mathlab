@@ -1,6 +1,6 @@
 /* =========================================================
    MathLab Student QR Remote Controller (remote.js)
-   - 지원 앱: sequence-racing, vector-racing, kkomantle, function-mbti, yahtzee, galton-board
+   - 지원 앱: sequence-racing, vector-racing, kkomantle, function-mbti, yahtzee, galton-board, quadratic-cannon
    - 교사가 전자칠판에서 앱을 바꾸면 화면이 자동 전환됨
    ========================================================= */
 (function () {
@@ -113,6 +113,9 @@
     } else if (appId === 'yahtzee') {
       slotButtons[0].textContent = '🔵 P1 (1팀)';
       slotButtons[1].textContent = '🔴 P2 (2팀)';
+    } else if (appId === 'quadratic-cannon') {
+      slotButtons[0].textContent = '🔵 P1 탱크';
+      slotButtons[1].textContent = '🔴 P2 탱크';
     } else {
       slotButtons[0].textContent = 'P1 (1번)';
       slotButtons[1].textContent = 'P2 (2번)';
@@ -601,6 +604,152 @@
     if (obsBtn) obsBtn.disabled = sim;
   }
 
+  function renderCannonUI(st) {
+    const slot = effectiveSlot(currentMeta);
+    const isAiMySlot = st.mode === 'ai' && slot === 'p2';
+    const isMyTurn = !st.gameOver && !isAiMySlot && st.phase === 'aim' && st.activeSlot === slot;
+    const hpList = Array.isArray(st.hp) ? st.hp : [{ label: 'P1', icon: '🐢', hp: 100, maxHp: 100 }, { label: 'P2', icon: '🚀', hp: 85, maxHp: 85 }];
+    const wind = st.wind || { mag: 0, headTail: 0, cross: 0 };
+    const thVal = Number.isFinite(Number(st.theta)) ? Number(st.theta) : 0;
+    const aVal = Number.isFinite(Number(st.a)) ? Number(st.a) : -0.05;
+    const bVal = Number.isFinite(Number(st.b)) ? Number(st.b) : 1.4;
+    const cVal = Number.isFinite(Number(st.c)) ? Number(st.c) : 1.65;
+
+    if (renderedAppId !== 'quadratic-cannon') {
+      renderedAppId = 'quadratic-cannon';
+      let aimTimer = null;
+      const sendAimThrottled = () => {
+        if (aimTimer) return;
+        aimTimer = setTimeout(() => {
+          aimTimer = null;
+          const thEl = document.getElementById('rm-qc-th');
+          const aEl = document.getElementById('rm-qc-a');
+          const bEl = document.getElementById('rm-qc-b');
+          if (!thEl || !aEl || !bEl) return;
+          sendAction({ type: 'aim', theta: Number(thEl.value), a: Number(aEl.value), b: Number(bEl.value) });
+        }, 70);
+      };
+
+      ctrlBody.innerHTML = [
+        '<div class="rm-status" id="rm-qc-status">연결 중...</div>',
+        '<div class="rm-qc-meta">',
+        '  <div class="rm-qc-pill" id="rm-qc-hp">HP -</div>',
+        '  <div class="rm-qc-pill" id="rm-qc-wind">💨 바람 -</div>',
+        '</div>',
+        '<div class="rm-qc-formula" id="rm-qc-formula">y = -0.050x² + 1.40x + 1.65</div>',
+        '<div class="rm-qc-meta">',
+        '  <div class="rm-qc-pill" id="rm-qc-peak">대칭축 -</div>',
+        '  <div class="rm-qc-pill" id="rm-qc-ymax">최고점 -</div>',
+        '</div>',
+        '<div class="rm-qc-slider-box">',
+        '  <div class="rm-qc-slider-head"><span>방위각 θ (3D 방향)</span><span id="rm-qc-th-v" style="color:#0284c7;">0°</span></div>',
+        '  <input type="range" id="rm-qc-th" min="-45" max="45" step="1" value="0" style="accent-color:#0ea5e9;">',
+        '</div>',
+        '<div class="rm-qc-slider-box">',
+        '  <div class="rm-qc-slider-head"><span>계수 a (곡률)</span><span id="rm-qc-a-v" style="color:#7c3aed;">-0.050</span></div>',
+        '  <input type="range" id="rm-qc-a" min="-0.140" max="-0.020" step="0.002" value="-0.050" style="accent-color:#7c3aed;">',
+        '</div>',
+        '<div class="rm-qc-slider-box">',
+        '  <div class="rm-qc-slider-head"><span>계수 b (발사 기울기)</span><span id="rm-qc-b-v" style="color:#059669;">1.40</span></div>',
+        '  <input type="range" id="rm-qc-b" min="0.45" max="2.40" step="0.05" value="1.40" style="accent-color:#059669;">',
+        '</div>',
+        '<div class="rm-toggle">',
+        '  <button type="button" class="rm-tbtn active" data-qccam="aim">🎯 조준 시점</button>',
+        '  <button type="button" class="rm-tbtn" data-qccam="overview">🚁 3D 조감</button>',
+        '</div>',
+        '<div style="display:grid; grid-template-columns:1.6fr 1fr; gap:8px;">',
+        '  <button type="button" class="rm-btn" id="rm-qc-fire">🚀 미사일 발사!</button>',
+        '  <button type="button" class="rm-btn warn" id="rm-qc-hint">💡 힌트</button>',
+        '</div>'
+      ].join('');
+
+      const syncLocalLabels = () => {
+        const th = Number(document.getElementById('rm-qc-th').value);
+        const a = Number(document.getElementById('rm-qc-a').value);
+        const b = Number(document.getElementById('rm-qc-b').value);
+        const c = Number((currentState && currentState.c) || 1.65);
+        document.getElementById('rm-qc-th-v').textContent = `${th >= 0 ? '+' : ''}${th}°`;
+        document.getElementById('rm-qc-a-v').textContent = a.toFixed(3);
+        document.getElementById('rm-qc-b-v').textContent = b.toFixed(2);
+        document.getElementById('rm-qc-formula').textContent = `y = ${a.toFixed(3)}x² ${b >= 0 ? '+' : '−'} ${Math.abs(b).toFixed(2)}x + ${c.toFixed(2)}`;
+        const dp = Math.max(0, -b / (2 * a));
+        const yp = c - (b * b) / (4 * a);
+        document.getElementById('rm-qc-peak').textContent = `대칭축 ${dp.toFixed(1)}m`;
+        document.getElementById('rm-qc-ymax').textContent = `최고점 ${yp.toFixed(1)}m`;
+      };
+
+      ['rm-qc-th', 'rm-qc-a', 'rm-qc-b'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', () => {
+          syncLocalLabels();
+          sendAimThrottled();
+        });
+      });
+      ctrlBody.querySelectorAll('[data-qccam]').forEach((btn) => {
+        btn.addEventListener('click', () => sendAction({ type: 'cam', cam: btn.getAttribute('data-qccam') }));
+      });
+      ctrlBody.querySelector('#rm-qc-hint').addEventListener('click', () => sendAction({ type: 'hint' }));
+      ctrlBody.querySelector('#rm-qc-fire').addEventListener('click', () => sendAction({ type: 'fire' }));
+    }
+
+    const statusEl = document.getElementById('rm-qc-status');
+    if (st.gameOver) {
+      statusEl.textContent = `🏁 전투 종료! (${st.winnerSlot === slot ? '🏆 승리!' : '패배'})`;
+      statusEl.className = 'rm-status ok';
+    } else if (isAiMySlot) {
+      statusEl.textContent = 'AI 대결 모드입니다. P1 탱크로 입장해 주세요!';
+      statusEl.className = 'rm-status err';
+    } else if (st.phase === 'firing') {
+      statusEl.textContent = '🎥 전자칠판 1인칭 미사일 비행 중!';
+      statusEl.className = 'rm-status ok';
+    } else if (isMyTurn) {
+      statusEl.textContent = `🟢 내 차례! (턴 ${st.turnNum || 1} · 목표 거리 ${st.dist || '-'}m)`;
+      statusEl.className = 'rm-status ok';
+    } else {
+      statusEl.textContent = `⏳ 상대 차례입니다... (턴 ${st.turnNum || 1})`;
+      statusEl.className = 'rm-status';
+    }
+
+    const hpEl = document.getElementById('rm-qc-hp');
+    if (hpEl && hpList.length >= 2) {
+      hpEl.textContent = `${hpList[0].icon}${hpList[0].hp} vs ${hpList[1].icon}${hpList[1].hp}`;
+    }
+    const windEl = document.getElementById('rm-qc-wind');
+    if (windEl) {
+      const ht = Math.abs(wind.headTail) < 0.2 ? '무풍' : (wind.headTail > 0 ? `뒷${wind.headTail.toFixed(1)}` : `앞${Math.abs(wind.headTail).toFixed(1)}`);
+      const cr = Math.abs(wind.cross) < 0.2 ? '' : (wind.cross > 0 ? `·우${wind.cross.toFixed(1)}` : `·좌${Math.abs(wind.cross).toFixed(1)}`);
+      windEl.textContent = `💨 ${Number(wind.mag || 0).toFixed(1)} (${ht}${cr})`;
+    }
+
+    const activeEl = document.activeElement;
+    const thEl = document.getElementById('rm-qc-th');
+    const aEl = document.getElementById('rm-qc-a');
+    const bEl = document.getElementById('rm-qc-b');
+    if (thEl && activeEl !== thEl) thEl.value = String(thVal);
+    if (aEl && activeEl !== aEl) aEl.value = String(aVal);
+    if (bEl && activeEl !== bEl) bEl.value = String(bVal);
+    if (thEl) thEl.disabled = !isMyTurn;
+    if (aEl) aEl.disabled = !isMyTurn;
+    if (bEl) bEl.disabled = !isMyTurn;
+
+    document.getElementById('rm-qc-th-v').textContent = `${thVal >= 0 ? '+' : ''}${thVal}°`;
+    document.getElementById('rm-qc-a-v').textContent = aVal.toFixed(3);
+    document.getElementById('rm-qc-b-v').textContent = bVal.toFixed(2);
+    document.getElementById('rm-qc-formula').textContent = `y = ${aVal.toFixed(3)}x² ${bVal >= 0 ? '+' : '−'} ${Math.abs(bVal).toFixed(2)}x + ${cVal.toFixed(2)}`;
+    document.getElementById('rm-qc-peak').textContent = `대칭축 ${st.dPeak !== undefined ? st.dPeak : '-'}m`;
+    document.getElementById('rm-qc-ymax').textContent = `최고점 ${st.yPeak !== undefined ? st.yPeak : '-'}m`;
+
+    ctrlBody.querySelectorAll('[data-qccam]').forEach((btn) => {
+      btn.classList.toggle('active', btn.getAttribute('data-qccam') === (st.camMode || 'aim'));
+    });
+    const fireBtn = document.getElementById('rm-qc-fire');
+    if (fireBtn) fireBtn.disabled = !isMyTurn;
+    const hintBtn = document.getElementById('rm-qc-hint');
+    if (hintBtn) {
+      hintBtn.disabled = !isMyTurn || (st.hintLeft || 0) <= 0;
+      hintBtn.textContent = `💡 힌트 (${st.hintLeft || 0})`;
+    }
+  }
+
   function renderCurrent() {
     const appId = (currentMeta && currentMeta.appId) || (currentState && currentState.appId) || '';
     appTitleEl.textContent = (currentMeta ? `${currentMeta.icon || '🎮'} ${currentMeta.title}` : '연결 대기 중');
@@ -611,9 +760,10 @@
     else if (appId === 'function-mbti') renderMbtiUI(st);
     else if (appId === 'yahtzee') renderYahtzeeUI(st);
     else if (appId === 'galton-board') renderGaltonUI(st);
+    else if (appId === 'quadratic-cannon') renderCannonUI(st);
     else {
       renderedAppId = appId;
-      ctrlBody.innerHTML = '<div class="rm-status">전자칠판에서 지원 앱(수열 규칙 레이싱 · 벡터 레이싱 · 꼬맨틀 · 나와 닮은 함수는 · 야추 다이스 · 갈톤 보드 구슬 드롭)이 열리면 자동으로 표시됩니다.</div>';
+      ctrlBody.innerHTML = '<div class="rm-status">전자칠판에서 지원 앱(수열 규칙 레이싱 · 벡터 레이싱 · 꼬맨틀 · 나와 닮은 함수는 · 야추 다이스 · 갈톤 보드 구슬 드롭 · 이차함수 포물선 대포)이 열리면 자동으로 표시됩니다.</div>';
     }
   }
 

@@ -1077,8 +1077,8 @@
       "curriculumSubject": "수학3",
       "curriculumUnit": "이차함수와 그래프",
       "gradeLevel": "중학교",
-      "summary": "",
-      "description": "이차함수의 계수를 조절해 포물선 궤적으로 목표물을 맞히는 수학 게임",
+      "summary": "3D 턴제 포트리스 대포 — 일반형 이차함수 계수(a, b)와 방위각 θ, 3D 바람을 계산해 상대 탱크를 요격!",
+      "description": "귀여운 4종 탱크(탱글이·로켓이·뚱보탱·윙탱크) 중 선택해 3D 단면도 위 일반형 이차함수(y = ax² + bx + c)와 방위각 θ로 상대를 요격하는 턴제 포격 게임입니다. 대칭축(최고점)까지만 공개되는 포물선 궤적과 3D 바람, 장애물, 미사일 1인칭 추적 시점, 모바일 QR 리모컨을 지원합니다.",
       "concepts": [
         "이차함수",
         "포물선",
@@ -1090,21 +1090,27 @@
       "useCases": [],
       "difficulty": "보통",
       "duration": "10분",
-      "multiplayer": "1인",
+      "multiplayer": "1~2인",
       "tags": [
         "이차함수",
         "포물선",
-        "대포",
-        "그래프",
-        "꼭짓점",
-        "함수 게임"
+        "3D 대포",
+        "일반형",
+        "대칭축",
+        "2인 대결",
+        "QR 리모컨"
       ],
       "keywords": [
         "이차함수",
         "포물선",
+        "일반형",
+        "대칭축",
+        "꼭짓점",
+        "3D",
+        "포트리스",
         "대포",
-        "그래프",
-        "꼭짓점"
+        "바람",
+        "턴제"
       ],
       "fileName": "games_quadratic_cannon.html",
       "path": "apps/games/games_quadratic_cannon.html",

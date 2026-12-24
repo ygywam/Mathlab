@@ -1,851 +1,2474 @@
 <style>
-  .game-quadratic-cannon {
-    width: 100%;
-    min-height: 100%;
-    padding: 28px;
-    box-sizing: border-box;
-    color: #172033;
-    background: linear-gradient(135deg, #eef2ff 0%, #fef3c7 100%);
-    border-radius: 24px;
-    font-family: inherit;
-  }
-
+  .game-quadratic-cannon,
   .game-quadratic-cannon * {
     box-sizing: border-box;
   }
 
-  .qc-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 16px;
-    margin-bottom: 20px;
+  .game-quadratic-cannon {
+    width: 100%;
+    max-width: 1420px;
+    margin: 0 auto;
+    padding: 6px 10px 8px;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    color: #0f172a;
+    user-select: none;
+    -webkit-user-select: none;
   }
 
-  .qc-title h2 {
-    margin: 0 0 8px;
-    font-size: clamp(2rem, 4vw, 3rem);
-    line-height: 1.1;
-    color: #111827;
+  /* 데스크탑·전자칠판: 스크롤 없는 와이드 풀-뷰포트 배치 (Fit ON / OFF 모두 대응) */
+  @media (min-width: 901px) {
+    .game-quadratic-cannon {
+      height: calc(100vh - 14px);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow: hidden;
+    }
+    html:not(.ml-fit-mode) .game-quadratic-cannon {
+      height: calc(100vh - 58px);
+      min-height: 540px;
+    }
   }
 
-  .qc-title p {
-    margin: 0;
-    color: #4b5563;
-    line-height: 1.6;
-    font-size: 1.05rem;
-  }
-
-  .qc-badge {
+  /* 1. 상단 1줄 컴팩트 컨트롤 바 */
+  .qc-topbar {
     flex: 0 0 auto;
-    padding: 10px 14px;
-    border-radius: 999px;
-    color: #fff;
-    background: linear-gradient(135deg, #4f46e5, #7c3aed);
-    font-weight: 900;
-    box-shadow: 0 10px 22px rgba(79, 70, 229, 0.25);
-  }
-
-  .qc-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.75fr);
-    gap: 20px;
-    align-items: stretch;
-  }
-
-  .qc-card {
-    background: rgba(255, 255, 255, 0.94);
-    border: 1px solid rgba(99, 102, 241, 0.22);
-    border-radius: 22px;
-    padding: 22px;
-    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
-  }
-
-  .qc-canvas-wrap {
-    position: relative;
-    width: 100%;
-    border-radius: 20px;
-    overflow: hidden;
-    background: linear-gradient(180deg, #dbeafe 0%, #eff6ff 62%, #bbf7d0 62%, #86efac 100%);
-    border: 2px solid #c7d2fe;
-  }
-
-  .qc-canvas {
-    display: block;
-    width: 100%;
-    height: 430px;
-  }
-
-  .qc-formula {
-    margin-top: 16px;
-    padding: 18px;
-    border-radius: 18px;
-    background: #111827;
-    color: #fff;
-    text-align: center;
-    font-size: clamp(1.25rem, 3vw, 2rem);
-    font-weight: 900;
-    letter-spacing: 0.02em;
-  }
-
-  .qc-status {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 16px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 5px 10px;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.05);
+  }
+  .qc-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .qc-seg {
+    display: inline-flex;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .qc-seg-btn {
+    border: 0;
+    background: transparent;
+    color: #475569;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 5px 9px;
+    border-radius: 7px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.14s ease, color 0.14s ease;
+  }
+  .qc-seg-btn:hover { background: rgba(255, 255, 255, 0.8); color: #0f172a; }
+  .qc-seg-btn.active {
+    background: #2563eb;
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28);
+  }
+  .qc-seg-btn.cam.active {
+    background: #0ea5e9;
+    box-shadow: 0 2px 6px rgba(14, 165, 233, 0.28);
   }
 
-  .qc-pill {
-    padding: 10px 13px;
-    border-radius: 999px;
-    background: #ede9fe;
-    color: #5b21b6;
-    font-weight: 900;
+  .qc-chip-btn {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #1e293b;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 5px 9px;
+    border-radius: 9px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.1s ease, background-color 0.14s ease;
   }
-
-  .qc-pill.score {
-    background: #dcfce7;
-    color: #166534;
+  .qc-chip-btn:hover { background: #e2e8f0; }
+  .qc-chip-btn:active { transform: scale(0.97); }
+  .qc-chip-btn.accent {
+    background: #eef2ff;
+    border-color: #c7d2fe;
+    color: #3730a3;
   }
-
-  .qc-pill.target {
+  .qc-chip-btn.accent:hover { background: #e0e7ff; }
+  .qc-chip-btn.tank {
     background: #fef3c7;
+    border-color: #fcd34d;
     color: #92400e;
   }
+  .qc-chip-btn.tank:hover { background: #fde68a; }
 
-  .qc-controls {
-    display: grid;
-    gap: 16px;
-  }
-
-  .qc-control {
-    padding: 14px;
-    border-radius: 18px;
+  .qc-hp-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1.5px solid #e2e8f0;
     background: #f8fafc;
-    border: 1px solid #e5e7eb;
-  }
-
-  .qc-control label {
-    display: flex;
-    justify-content: space-between;
-    gap: 10px;
+    font-size: 11.5px;
     font-weight: 900;
-    color: #334155;
-    margin-bottom: 10px;
-  }
-
-  .qc-control input[type="range"] {
-  width: 100%;
-  accent-color: #4f46e5;
-  touch-action: none;
-  -webkit-user-select: none;
-  user-select: none;
-  cursor: grab;
-}
-
-.qc-control input[type="range"]:active {
-  cursor: grabbing;
-}
-
-  .qc-value {
-    color: #4f46e5;
+    white-space: nowrap;
     font-variant-numeric: tabular-nums;
   }
-
-  .qc-buttons {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-top: 16px;
+  .qc-hp-wrap.active.p1 {
+    background: #eff6ff;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16);
+  }
+  .qc-hp-wrap.active.p2 {
+    background: #fef2f2;
+    border-color: #ef4444;
+    box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.16);
+  }
+  .qc-hp-bar {
+    width: 48px;
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .qc-hp-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.25s ease;
   }
 
-  .qc-btn {
-    border: 0;
+  /* 2. 메인 2열 레이아웃 (좌: 3D 캔버스 / 우: 수식·계수·발사 패널) */
+  .qc-main {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(308px, 356px);
+    gap: 8px;
+  }
+
+  .qc-stage-card {
+    position: relative;
+    background: #bae6fd;
+    border: 1px solid #cbd5e1;
     border-radius: 16px;
-    padding: 14px 16px;
-    font-size: 1.05rem;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .qc-canvas-wrap {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 280px;
+    width: 100%;
+  }
+  #qc-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* 캔버스 위 플로팅 HUD */
+  .qc-hud-tl {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    pointer-events: none;
+    z-index: 4;
+  }
+  .qc-hud-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(4px);
+    border: 1px solid rgba(148, 163, 184, 0.45);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-weight: 900;
+    color: #0f172a;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+    white-space: nowrap;
+  }
+  .qc-hud-pill.turn-p1 { border-color: #60a5fa; color: #1d4ed8; }
+  .qc-hud-pill.turn-p2 { border-color: #f87171; color: #b91c1c; }
+  .qc-hud-pill.fpv { border-color: #f59e0b; background: #fffbeb; color: #92400e; }
+
+  .qc-impact-banner {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) scale(0.9);
+    z-index: 6;
+    background: rgba(255, 255, 255, 0.95);
+    border: 2px solid #f59e0b;
+    color: #0f172a;
+    padding: 10px 20px;
+    border-radius: 16px;
+    font-size: 18px;
+    font-weight: 900;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.22);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    text-align: center;
+  }
+  .qc-impact-banner.show {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  .qc-impact-banner.hit { border-color: #10b981; color: #065f46; }
+  .qc-impact-banner.direct { border-color: #ef4444; color: #991b1b; }
+
+  .qc-hint-badge {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5;
+    background: rgba(254, 243, 199, 0.95);
+    border: 1.5px solid #f59e0b;
+    color: #92400e;
+    font-size: 12px;
+    font-weight: 900;
+    padding: 5px 12px;
+    border-radius: 999px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .qc-hint-badge.hidden { display: none; }
+
+  /* 승리 오버레이 */
+  .qc-victory-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 12;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(5px);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+  .qc-victory-overlay.show { display: flex; }
+  .qc-vic-title { margin: 0; font-size: 24px; font-weight: 900; color: #0f172a; }
+  .qc-vic-sub { font-size: 14px; font-weight: 800; color: #334155; }
+  .qc-vic-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .qc-vic-btn {
+    border: 0;
+    border-radius: 11px;
+    padding: 10px 16px;
+    font-size: 13.5px;
     font-weight: 900;
     cursor: pointer;
-    color: #fff;
-    background: linear-gradient(135deg, #4f46e5, #7c3aed);
-    box-shadow: 0 10px 20px rgba(79, 70, 229, 0.22);
-    transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12);
   }
+  .qc-vic-btn.rank { background: #f59e0b; color: #ffffff; }
+  .qc-vic-btn.retry { background: #2563eb; color: #ffffff; }
 
-  .qc-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 14px 24px rgba(79, 70, 229, 0.3);
+  /* 3. 우측 조작 패널 (일반형 수식 + 계수 슬라이더 + 발사 액션) */
+  .qc-side {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    overflow: hidden;
   }
-
-  .qc-btn.secondary {
-    background: linear-gradient(135deg, #0f766e, #14b8a6);
-    box-shadow: 0 10px 20px rgba(20, 184, 166, 0.22);
+  .qc-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 9px 11px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
   }
-
-  .qc-btn.gray {
-    background: linear-gradient(135deg, #64748b, #334155);
-    box-shadow: 0 10px 20px rgba(51, 65, 85, 0.22);
-  }
-
-  .qc-message {
-    margin-top: 16px;
-    padding: 16px;
-    border-radius: 16px;
-    background: #eff6ff;
-    color: #1e40af;
-    font-weight: 800;
-    line-height: 1.55;
-    min-height: 78px;
-  }
-
-  .qc-message.hit {
-    background: #ecfdf5;
-    color: #047857;
-  }
-
-  .qc-message.miss {
-    background: #fff7ed;
-    color: #9a3412;
-  }
-
-  .qc-info h3 {
-    margin: 0 0 10px;
-    color: #111827;
-  }
-
-  .qc-info ul {
-    margin: 0;
-    padding-left: 20px;
-    color: #4b5563;
-    line-height: 1.7;
-  }
-
-  .qc-history {
-    max-height: 170px;
-    overflow: auto;
-    padding: 14px;
-    border-radius: 16px;
-    background: #f8fafc;
-    border: 1px solid #e5e7eb;
+  .qc-card-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    font-weight: 900;
     color: #475569;
+  }
+  .qc-tank-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 900;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #1e293b;
+  }
+  .qc-formula-box {
+    background: linear-gradient(135deg, #eff6ff 0%, #eef2ff 100%);
+    border: 1.5px solid #bfdbfe;
+    border-radius: 11px;
+    padding: 7px 10px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 900;
+    color: #1e3a8a;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+  .qc-derived-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+  .qc-derived-item {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    padding: 4px 7px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #475569;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .qc-derived-item strong {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 900;
+    color: #0f172a;
+    margin-top: 1px;
+  }
+  .qc-stat-line {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #64748b;
+    padding: 0 2px;
+  }
+
+  /* 슬라이더 (app-bridge 자동 ▶ 버튼 여백 확보) */
+  .qc-slider-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .qc-slider-row {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .qc-slider-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 11.5px;
+    font-weight: 900;
+    color: #1e293b;
+  }
+  .qc-slider-head small {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #64748b;
+  }
+  .qc-slider-val {
+    font-size: 12.5px;
+    font-weight: 900;
+    color: #2563eb;
+    font-variant-numeric: tabular-nums;
+  }
+  .qc-range-line {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .qc-range-line input[type="range"] {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
+    accent-color: #2563eb;
+    cursor: pointer;
+    height: 22px;
+    margin: 0;
+  }
+  .qc-range-line input[type="range"].theta { accent-color: #0ea5e9; }
+  .qc-range-line input[type="range"].coef-a { accent-color: #7c3aed; }
+  .qc-range-line input[type="range"].coef-b { accent-color: #059669; }
+  .qc-nudge-btn {
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: #f1f5f9;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 900;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0;
+  }
+  .qc-nudge-btn:hover:not(:disabled) { background: #e2e8f0; }
+  .qc-nudge-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .qc-slider-note {
+    font-size: 10.5px;
+    color: #64748b;
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 8px;
+    padding: 4px 8px;
+    line-height: 1.35;
+  }
+
+  /* 액션 버튼 카드 */
+  .qc-action-card {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .qc-fire-btn {
+    width: 100%;
+    border: 0;
+    border-radius: 12px;
+    padding: 11px 14px;
+    font-size: 14.5px;
+    font-weight: 900;
+    color: #ffffff;
+    background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.3);
+    cursor: pointer;
+    transition: transform 0.12s ease, filter 0.12s ease;
+  }
+  .qc-fire-btn.p2 {
+    background: linear-gradient(135deg, #ef4444 0%, #f97316 100%);
+    box-shadow: 0 8px 18px rgba(239, 68, 68, 0.3);
+  }
+  .qc-fire-btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); }
+  .qc-fire-btn:disabled { background: #cbd5e1; color: #64748b; box-shadow: none; cursor: not-allowed; }
+
+  .qc-hint-btn {
+    width: 100%;
+    border: 1.5px solid #fcd34d;
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-size: 12px;
+    font-weight: 900;
+    color: #92400e;
+    background: #fef3c7;
+    cursor: pointer;
+  }
+  .qc-hint-btn:hover:not(:disabled) { background: #fde68a; }
+  .qc-hint-btn:disabled { opacity: 0.48; cursor: not-allowed; }
+
+  .qc-log {
+    flex: 1 1 auto;
+    min-height: 44px;
+    max-height: 112px;
+    overflow-y: auto;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    padding: 5px 8px;
+    font-size: 11px;
+    line-height: 1.4;
+    color: #334155;
+  }
+  .qc-log-item { padding: 2px 0; border-bottom: 1px dashed #e2e8f0; }
+  .qc-log-item:last-child { border-bottom: 0; }
+  .qc-log-item.hit { color: #047857; font-weight: 800; }
+  .qc-log-item.direct { color: #b91c1c; font-weight: 900; }
+
+  /* 모달 공통 (탱크 선택 / 이차함수 원리) */
+  .qc-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 900;
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .qc-modal-backdrop.active { display: flex; }
+  .qc-modal {
+    width: min(680px, 100%);
+    max-height: 86vh;
+    overflow-y: auto;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    padding: 18px 20px;
+    box-shadow: 0 24px 56px rgba(15, 23, 42, 0.24);
+    color: #0f172a;
+  }
+  .qc-modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .qc-modal-head h3 { margin: 0; font-size: 18px; font-weight: 900; }
+  .qc-modal-close {
+    border: 1px solid #cbd5e1;
+    background: #f1f5f9;
+    color: #334155;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  .qc-tank-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .qc-tank-col-title {
+    font-size: 13px;
+    font-weight: 900;
+    margin: 0 0 8px;
+    padding: 5px 10px;
+    border-radius: 9px;
+  }
+  .qc-tank-col-title.p1 { background: #eff6ff; color: #1d4ed8; }
+  .qc-tank-col-title.p2 { background: #fef2f2; color: #b91c1c; }
+  .qc-tank-option {
+    width: 100%;
+    text-align: left;
+    border: 2px solid #e2e8f0;
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 8px 10px;
+    margin-bottom: 7px;
+    cursor: pointer;
+    transition: border-color 0.14s ease, background-color 0.14s ease;
+  }
+  .qc-tank-option:hover { background: #ffffff; }
+  .qc-tank-option.selected.p1 { border-color: #2563eb; background: #eff6ff; }
+  .qc-tank-option.selected.p2 { border-color: #ef4444; background: #fef2f2; }
+  .qc-tank-opt-top { display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; font-weight: 900; }
+  .qc-tank-opt-stats { font-size: 11px; color: #475569; margin-top: 3px; font-weight: 700; }
+
+  .qc-math-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin: 8px 0;
+    font-size: 13px;
     line-height: 1.55;
   }
 
+  /* 모바일 (390px) 반응형 */
   @media (max-width: 900px) {
     .game-quadratic-cannon {
-      padding: 18px;
-      border-radius: 18px;
+      padding: 6px;
+      height: auto;
+      overflow: visible;
     }
-
-    .qc-header,
-    .qc-layout {
-      display: block;
+    .qc-main {
+      grid-template-columns: 1fr;
     }
-
-    .qc-badge {
-      display: inline-block;
-      margin-top: 14px;
+    .qc-canvas-wrap {
+      flex: 0 0 auto;
+      height: clamp(270px, 44vh, 340px);
     }
-
-    .qc-card + .qc-card {
-      margin-top: 18px;
+    .qc-side {
+      overflow: visible;
     }
-
-    .qc-canvas {
-      height: 340px;
+    .qc-log {
+      max-height: 120px;
     }
-
-    .qc-buttons {
+    .qc-tank-grid {
       grid-template-columns: 1fr;
     }
   }
 </style>
 
+<div id="qc-root"></div>
+
 <script>
 (function () {
   'use strict';
 
-  if (!window.MathLabGames) {
-    console.error('[MathLab] MathLabGames registry not found: quadratic-cannon');
-    return;
+  const WORLD_X_MIN = -24;
+  const WORLD_X_MAX = 24;
+  const WORLD_Z_MIN = -15;
+  const WORLD_Z_MAX = 15;
+  const MUZZLE_C = 1.65; // 발사 높이 상수 c
+  const WIND_DRIFT_COEF = 0.0022;
+  const HINT_DURATION_MS = 4000;
+  const HINTS_PER_PLAYER = 3;
+
+  const TANKS = {
+    cannon: {
+      id: 'cannon', name: '탱글이', icon: '🐢', role: '밸런스형',
+      hp: 100, atk: 36, radius: 2.8, windResist: 1.0,
+      color: '#3b82f6', shade: '#1d4ed8', light: '#93c5fd'
+    },
+    rocket: {
+      id: 'rocket', name: '로켓이', icon: '🚀', role: '고화력형',
+      hp: 85, atk: 46, radius: 2.4, windResist: 1.15,
+      color: '#ef4444', shade: '#b91c1c', light: '#fca5a5'
+    },
+    heavy: {
+      id: 'heavy', name: '뚱보탱', icon: '🛡️', role: '방어·광역형',
+      hp: 130, atk: 30, radius: 3.7, windResist: 0.75,
+      color: '#10b981', shade: '#047857', light: '#6ee7b7'
+    },
+    wing: {
+      id: 'wing', name: '윙탱크', icon: '🪽', role: '방풍·정밀형',
+      hp: 95, atk: 34, radius: 2.7, windResist: 0.45,
+      color: '#8b5cf6', shade: '#6d28d9', light: '#c4b5fd'
+    }
+  };
+  const TANK_ORDER = ['cannon', 'rocket', 'heavy', 'wing'];
+
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function randRange(lo, hi) { return lo + Math.random() * (hi - lo); }
+  function escapeHTML(str) {
+    return String(str || '').replace(/[&<>"']/g, (m) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[m]);
+  }
+  function fmtSigned(v, dec) {
+    const num = Number(v);
+    const abs = Math.abs(num).toFixed(dec);
+    return (num >= 0 ? '+ ' : '− ') + abs;
   }
 
+  /* 간단한 Web Audio 효과음 합성 (외부 파일 없음) */
+  const SFX = {
+    ctx: null,
+    enabled: true,
+    ensure() {
+      if (!this.enabled) return null;
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        try { this.ctx = new AC(); } catch (e) { return null; }
+      }
+      if (this.ctx.state === 'suspended') {
+        try { this.ctx.resume(); } catch (e) {}
+      }
+      return this.ctx;
+    },
+    fire() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(170, now);
+      osc.frequency.exponentialRampToValueAtTime(48, now + 0.24);
+      gain.gain.setValueAtTime(0.24, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(now); osc.stop(now + 0.27);
+    },
+    boom(isDirect) {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const dur = isDirect ? 0.42 : 0.28;
+      const bufSize = Math.floor(ctx.sampleRate * dur);
+      const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufSize, 1.8);
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buf;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(isDirect ? 900 : 520, now);
+      filter.frequency.exponentialRampToValueAtTime(90, now + dur);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(isDirect ? 0.3 : 0.2, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      noise.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+      noise.start(now);
+    },
+    win() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + i * 0.09);
+        g.gain.setValueAtTime(0.14, now + i * 0.09);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.32);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(now + i * 0.09); osc.stop(now + i * 0.09 + 0.34);
+      });
+    }
+  };
+
+  /* 3D 투시 카메라 수학 유틸 */
+  function vecSub(a, b) { return { x: a.x - b.x, y: a.y - b.y, z: a.z - b.z }; }
+  function vecCross(a, b) {
+    return { x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x };
+  }
+  function vecNorm(v) {
+    const l = Math.hypot(v.x, v.y, v.z) || 1;
+    return { x: v.x / l, y: v.y / l, z: v.z / l };
+  }
+  function vecDot(a, b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+
   const QuadraticCannonGame = {
-  container: null,
-  canvas: null,
-  ctx: null,
-  state: null,
-  drawFrame: null,
-  drawPending: false,
-  canvasSize: { width: 0, height: 0, dpr: 1 },
+    container: null,
+    root: null,
+    canvas: null,
+    ctx: null,
+    resizeObs: null,
+    rafId: null,
+    lastTs: 0,
+    timeSec: 0,
+    size: { w: 800, h: 480, dpr: 1 },
 
-    mount(container, context) {
-      const view = document.getElementById('mathlab-view');
+    // 게임 상태
+    mode: '2p',          // '2p' | 'ai'
+    camMode: 'aim',      // 'aim' | 'overview'
+    phase: 'aim',        // 'aim' | 'firing' | 'impact' | 'gameover'
+    activeIdx: 0,        // 0 = P1, 1 = P2/AI
+    turnNum: 1,
+    winnerIdx: -1,
+    bestScore: 0,
 
-      if (container && typeof container.innerHTML !== 'undefined') { this.container = container; } else if (view) { this.container = view; } else {
-        console.error('[QuadraticCannon] 렌더링할 #mathlab-view를 찾을 수 없습니다.', container);
+    players: [],
+    obstacles: [],
+    wind: { x: 1.5, z: -0.8 },
+
+    // 활성 조준 일반형 계수 y = a d^2 + b d + c (θ 방위각 포함)
+    theta: 0,
+    a: -0.050,
+    b: 1.40,
+    c: MUZZLE_C,
+
+    hintUntil: 0,
+    missile: null,       // { ownerIdx, d, dMax, speed, trail:[], pos, vel, tank, wind, fx, fz, a, b, c }
+    impact: null,        // { pos, timer, maxTimer, label, kind, particles:[], ringR }
+    shake: 0,
+    camCurrent: { pos: { x: -24, y: 11, z: 12 }, target: { x: 2, y: 2.5, z: 0 } },
+    aiTimer: null,
+    remotePushTimer: null,
+    lastMsg: '조준해 발사하세요!',
+    logs: [],
+    clouds: [],
+
+    keyHandler: null,
+
+    mount(container) {
+      this.destroy();
+      this.container = container;
+      this.clouds = [
+        { x: -18, y: 19, z: -24, s: 4.5 },
+        { x: 6, y: 22, z: -28, s: 5.5 },
+        { x: 24, y: 18, z: -21, s: 4.0 },
+        { x: -8, y: 20, z: 26, s: 4.8 },
+        { x: 16, y: 21, z: 25, s: 4.2 }
+      ];
+      this.initMatch({ keepTanks: false });
+      this.renderShell();
+      this.bindEvents();
+      this.setupCanvas();
+      this.registerRemote();
+      this.syncUI();
+      this.pushRemoteState(true);
+      this.lastTs = performance.now();
+      const loop = (ts) => {
+        const dt = Math.min(0.05, Math.max(0.001, (ts - this.lastTs) / 1000));
+        this.lastTs = ts;
+        this.update(dt);
+        this.draw();
+        this.rafId = window.requestAnimationFrame(loop);
+      };
+      this.rafId = window.requestAnimationFrame(loop);
+    },
+
+    initMatch(opts) {
+      if (this.aiTimer) { window.clearTimeout(this.aiTimer); this.aiTimer = null; }
+      const keepTanks = opts && opts.keepTanks && this.players.length === 2;
+      const t0Id = keepTanks ? this.players[0].tankId : 'cannon';
+      const t1Id = keepTanks ? this.players[1].tankId : 'rocket';
+      const t0 = TANKS[t0Id] || TANKS.cannon;
+      const t1 = TANKS[t1Id] || TANKS.rocket;
+
+      this.players = [
+        {
+          slot: 'p1', label: 'P1', tankId: t0.id,
+          x: -14 + randRange(-1.5, 1.2), z: randRange(-5.5, 5.5),
+          hp: t0.hp, maxHp: t0.hp, score: 0, hintsLeft: HINTS_PER_PLAYER,
+          recoil: 0, aim: { theta: 0, a: -0.050, b: 1.40 }
+        },
+        {
+          slot: 'p2', label: this.mode === 'ai' ? 'AI' : 'P2', tankId: t1.id,
+          x: 14 + randRange(-1.2, 1.5), z: randRange(-5.5, 5.5),
+          hp: t1.hp, maxHp: t1.hp, score: 0, hintsLeft: HINTS_PER_PLAYER,
+          recoil: 0, aim: { theta: 0, a: -0.050, b: 1.40 }
+        }
+      ];
+
+      this.obstacles = this.generateObstacles();
+      this.phase = 'aim';
+      this.activeIdx = 0;
+      this.turnNum = 1;
+      this.winnerIdx = -1;
+      this.missile = null;
+      this.impact = null;
+      this.hintUntil = 0;
+      this.shake = 0;
+      this.loadActiveAim();
+      this.rollWind();
+      this.lastMsg = `${this.players[0].label} 차례! 최고점까지만 보이는 궤적을 추측해 보세요.`;
+      this.logs = ['새 전투가 시작되었습니다! 대칭축 너머는 바람과 대칭성으로 계산하세요.'];
+      this.snapCameraToTarget();
+    },
+
+    generateObstacles() {
+      const obs = [];
+      const presets = [
+        { x: -4.2 + randRange(-1.4, 1.4), z: randRange(-5.5, -1.0), rx: 1.7, rz: 1.9, h: randRange(4.4, 6.4) },
+        { x: 0.2 + randRange(-1.8, 1.8), z: randRange(-1.4, 2.2), rx: 1.9, rz: 1.7, h: randRange(5.0, 7.2) },
+        { x: 4.5 + randRange(-1.4, 1.4), z: randRange(1.8, 6.0), rx: 1.65, rz: 1.8, h: randRange(4.0, 6.0) }
+      ];
+      const colors = [
+        { side: '#cbd5e1', sideD: '#94a3b8', top: '#e2e8f0' },
+        { side: '#fed7aa', sideD: '#fdba74', top: '#ffedd5' },
+        { side: '#d6d3d1', sideD: '#a8a29e', top: '#e7e5e4' }
+      ];
+      presets.forEach((p, i) => {
+        obs.push(Object.assign({}, p, colors[i % colors.length], { label: `${p.h.toFixed(1)}m` }));
+      });
+      return obs;
+    },
+
+    rollWind() {
+      const wx = Math.round(randRange(-3.6, 3.6) * 2) / 2;
+      const wz = Math.round(randRange(-3.6, 3.6) * 2) / 2;
+      this.wind = { x: wx, z: wz };
+    },
+
+    getActivePlayer() { return this.players[this.activeIdx]; },
+    getOpponentPlayer() { return this.players[1 - this.activeIdx]; },
+
+    getFiringFrame(pIdx, thetaDeg) {
+      const src = this.players[pIdx];
+      const dst = this.players[1 - pIdx];
+      const baseYaw = Math.atan2(dst.z - src.z, dst.x - src.x);
+      const yaw = baseYaw + (Number(thetaDeg) * Math.PI / 180);
+      const fx = Math.cos(yaw);
+      const fz = Math.sin(yaw);
+      const rx = -fz; // 오른쪽 방향 (진행 방향 기준)
+      const rz = fx;
+      return { baseYaw, yaw, fx, fz, rx, rz, dist: Math.hypot(dst.x - src.x, dst.z - src.z) };
+    },
+
+    getWindRelative(frame) {
+      // 앞(+)/뒷(-) 및 좌(-)/우(+) 바람 분해
+      const headTail = this.wind.x * frame.fx + this.wind.z * frame.fz; // +면 뒷바람(순풍)
+      const cross = this.wind.x * frame.rx + this.wind.z * frame.rz;    // +면 우측으로 미는 바람
+      const mag = Math.hypot(this.wind.x, this.wind.z);
+      return { headTail, cross, mag };
+    },
+
+    getDerived(a, b, c) {
+      const safeA = Math.min(-0.005, Number(a));
+      const dPeak = -b / (2 * safeA);
+      const yPeak = c - (b * b) / (4 * safeA);
+      const disc = Math.max(0, b * b - 4 * safeA * c);
+      const dLand = (-b - Math.sqrt(disc)) / (2 * safeA);
+      return { dPeak: Math.max(0, dPeak), yPeak: Math.max(c, yPeak), dLand: Math.max(1, dLand) };
+    },
+
+    samplePoint(src, frame, a, b, c, wind, windResist, d) {
+      const wScale = WIND_DRIFT_COEF * windResist * d * d;
+      return {
+        x: src.x + frame.fx * d + wind.x * wScale,
+        z: src.z + frame.fz * d + wind.z * wScale,
+        y: a * d * d + b * d + c
+      };
+    },
+
+    loadActiveAim() {
+      const p = this.getActivePlayer();
+      if (!p) return;
+      this.theta = p.aim.theta;
+      this.a = p.aim.a;
+      this.b = p.aim.b;
+      this.c = MUZZLE_C;
+    },
+
+    saveActiveAim() {
+      const p = this.getActivePlayer();
+      if (!p) return;
+      p.aim.theta = this.theta;
+      p.aim.a = this.a;
+      p.aim.b = this.b;
+    },
+
+    setAim(theta, a, b, fromRemote) {
+      if (this.phase !== 'aim') return;
+      if (Number.isFinite(theta)) this.theta = clamp(Math.round(theta), -45, 45);
+      if (Number.isFinite(a)) this.a = clamp(Math.round(a * 500) / 500, -0.14, -0.02);
+      if (Number.isFinite(b)) this.b = clamp(Math.round(b * 20) / 20, 0.45, 2.40);
+      this.saveActiveAim();
+      this.syncUI();
+      if (!fromRemote) this.scheduleRemotePush();
+    },
+
+    triggerHint() {
+      if (this.phase !== 'aim') return;
+      const p = this.getActivePlayer();
+      if (!p || p.hintsLeft <= 0) return;
+      p.hintsLeft -= 1;
+      this.hintUntil = performance.now() + HINT_DURATION_MS;
+      this.addLog(`${p.label}: 💡 전체 궤적·바람 낙하 지점 힌트 사용 (4초 공개)`);
+      this.syncUI();
+      this.pushRemoteState(true);
+    },
+
+    fireShot() {
+      if (this.phase !== 'aim') return;
+      const p = this.getActivePlayer();
+      const tank = TANKS[p.tankId];
+      const frame = this.getFiringFrame(this.activeIdx, this.theta);
+      const drv = this.getDerived(this.a, this.b, this.c);
+
+      p.recoil = 1.0;
+      this.hintUntil = 0;
+      this.phase = 'firing';
+      this.shake = 0.25;
+      SFX.fire();
+
+      const startPos = {
+        x: p.x + frame.fx * 1.15,
+        y: this.c,
+        z: p.z + frame.fz * 1.15
+      };
+
+      this.missile = {
+        ownerIdx: this.activeIdx,
+        d: 0.4,
+        dMax: drv.dLand + 2.5,
+        speed: clamp(drv.dLand * 0.46, 12, 22),
+        pos: startPos,
+        vel: { x: frame.fx, y: this.b, z: frame.fz },
+        trail: [startPos],
+        frame,
+        a: this.a,
+        b: this.b,
+        c: this.c,
+        src: { x: p.x, z: p.z },
+        wind: { x: this.wind.x, z: this.wind.z },
+        tank
+      };
+
+      this.lastMsg = `🚀 ${p.label}(${tank.name}) 미사일 발사! 1인칭 추적 시점`;
+      this.syncUI();
+      this.pushRemoteState(true);
+    },
+
+    resolveImpact(pos, reason, hitObstacle) {
+      const m = this.missile;
+      const shooter = this.players[m.ownerIdx];
+      const target = this.players[1 - m.ownerIdx];
+      const tank = m.tank;
+      const distTarget = Math.hypot(pos.x - target.x, pos.z - target.z);
+      const distSelf = Math.hypot(pos.x - shooter.x, pos.z - shooter.z);
+
+      let label = '빗나감!';
+      let kind = 'miss';
+      let dmg = 0;
+
+      if (reason === 'oob') {
+        label = '전장 이탈! 빗나감';
+      } else if (hitObstacle) {
+        label = '🧱 바위 장애물 충돌!';
+        if (distTarget <= tank.radius + 0.6) {
+          dmg = Math.round(tank.atk * 0.35);
+          target.hp = Math.max(0, target.hp - dmg);
+          shooter.score += dmg * 3;
+          label = `🧱 스플래시! -${dmg}`;
+          kind = 'hit';
+        }
+      } else if (distTarget <= 1.65) {
+        dmg = tank.atk;
+        target.hp = Math.max(0, target.hp - dmg);
+        shooter.score += dmg * 4 + 35;
+        label = `💥 직격! -${dmg} HP`;
+        kind = 'direct';
+      } else if (distTarget <= tank.radius) {
+        const ratio = 1 - (distTarget - 1.65) / Math.max(0.5, tank.radius - 1.65);
+        dmg = Math.max(8, Math.round(tank.atk * (0.42 + 0.53 * clamp(ratio, 0, 1))));
+        target.hp = Math.max(0, target.hp - dmg);
+        shooter.score += dmg * 3;
+        label = `🔥 명중! -${dmg} HP`;
+        kind = 'hit';
+      } else if (distSelf <= tank.radius * 0.85 && m.d > 3.5) {
+        dmg = Math.round(tank.atk * 0.35);
+        shooter.hp = Math.max(0, shooter.hp - dmg);
+        label = `⚠️ 자폭 피해! -${dmg}`;
+      } else {
+        label = `빗나감 (목표까지 ${distTarget.toFixed(1)}m)`;
+      }
+
+      SFX.boom(kind === 'direct');
+      this.shake = kind === 'direct' ? 0.9 : (kind === 'hit' ? 0.6 : 0.35);
+
+      const particles = [];
+      const pCount = kind === 'direct' ? 32 : (kind === 'hit' ? 22 : 14);
+      const pal = kind === 'direct'
+        ? ['#ef4444', '#f97316', '#facc15', '#ffffff']
+        : (hitObstacle ? ['#cbd5e1', '#94a3b8', '#f59e0b'] : ['#f59e0b', '#fbbf24', '#86efac', '#e2e8f0']);
+      for (let i = 0; i < pCount; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = randRange(3, kind === 'direct' ? 13 : 8);
+        particles.push({
+          x: pos.x, y: Math.max(0.3, pos.y), z: pos.z,
+          vx: Math.cos(ang) * spd, vy: randRange(3.5, 11), vz: Math.sin(ang) * spd,
+          r: randRange(0.18, 0.48), color: pal[i % pal.length],
+          life: randRange(0.55, 1.25)
+        });
+      }
+
+      this.impact = {
+        pos: { x: pos.x, y: Math.max(0, pos.y), z: pos.z },
+        timer: 0,
+        maxTimer: 1.45,
+        label,
+        kind,
+        particles,
+        ringR: 0.4
+      };
+      this.missile = null;
+      this.phase = 'impact';
+      this.addLog(`${shooter.label} (${this.theta >= 0 ? '+' : ''}${this.theta}°, a=${this.a.toFixed(3)}, b=${this.b.toFixed(2)}) → ${label}`, kind);
+      this.lastMsg = label;
+
+      // 최고 점수 갱신 (1인/2인 사람 플레이어)
+      const humanBest = Math.max(
+        this.players[0].score,
+        this.mode === '2p' ? this.players[1].score : 0
+      );
+      if (humanBest > this.bestScore) {
+        this.bestScore = humanBest;
+        if (typeof window.setRunnerScore === 'function') {
+          window.setRunnerScore(this.bestScore, { appId: 'quadratic-cannon' });
+        }
+      }
+
+      this.syncUI();
+      this.pushRemoteState(true);
+    },
+
+    finishTurnOrGame() {
+      const p0Dead = this.players[0].hp <= 0;
+      const p1Dead = this.players[1].hp <= 0;
+      if (p0Dead || p1Dead) {
+        this.phase = 'gameover';
+        this.winnerIdx = p1Dead ? 0 : 1;
+        const winner = this.players[this.winnerIdx];
+        winner.score += 120 + winner.hp * 2;
+        const humanBest = Math.max(
+          this.players[0].score,
+          this.mode === '2p' ? this.players[1].score : 0
+        );
+        if (humanBest > this.bestScore) {
+          this.bestScore = humanBest;
+          if (typeof window.setRunnerScore === 'function') {
+            window.setRunnerScore(this.bestScore, { appId: 'quadratic-cannon' });
+          }
+        }
+        SFX.win();
+        this.lastMsg = `🏆 ${winner.label}(${TANKS[winner.tankId].name}) 승리!`;
+        this.addLog(`경기 종료: ${winner.label} 승리! 최종 점수 ${winner.score}점`, 'direct');
+        this.syncUI();
+        this.pushRemoteState(true);
         return;
       }
 
-      this.reset();
-      this.render();
+      // 다음 턴 전환
+      this.activeIdx = 1 - this.activeIdx;
+      this.turnNum += 1;
+      this.phase = 'aim';
+      this.rollWind();
+      this.loadActiveAim();
+      const nextP = this.getActivePlayer();
+      this.lastMsg = `${nextP.label}(${TANKS[nextP.tankId].name}) 차례! 바람이 바뀌었습니다.`;
+      this.syncUI();
+      this.pushRemoteState(true);
+
+      if (this.mode === 'ai' && this.activeIdx === 1) {
+        this.scheduleAiTurn();
+      }
     },
 
-    reset() {
-      this.state = {
-        a: -0.18,
-        h: 10,
-        k: 8,
-        score: 0,
-        round: 1,
-        shots: 0,
-        target: this.makeTarget(),
-        lastShot: null,
-        messageType: 'normal',
-        message: 'a, h, k 값을 조절해 포물선이 목표물을 지나가도록 만들어 보세요.',
-        history: []
-      };
+    scheduleAiTurn() {
+      if (this.aiTimer) window.clearTimeout(this.aiTimer);
+      this.lastMsg = '🤖 AI가 바람과 포물선 대칭축을 계산 중...';
+      this.syncUI();
+      this.aiTimer = window.setTimeout(() => {
+        if (this.phase !== 'aim' || this.activeIdx !== 1 || this.mode !== 'ai') return;
+        const ai = this.players[1];
+        const dst = this.players[0];
+        const tank = TANKS[ai.tankId];
+        // AI가 간단한 그리드 탐색으로 최적 (theta, a, b) 근사 후 소량 오차 부여
+        let best = { err: 1e9, theta: 0, a: -0.05, b: 1.4 };
+        const aList = [-0.04, -0.055, -0.07];
+        for (let th = -28; th <= 28; th += 4) {
+          const fr = this.getFiringFrame(1, th);
+          for (const a of aList) {
+            for (let b = 0.9; b <= 2.1; b += 0.12) {
+              const drv = this.getDerived(a, b, MUZZLE_C);
+              const land = this.samplePoint(ai, fr, a, b, MUZZLE_C, this.wind, tank.windResist, drv.dLand);
+              const err = Math.hypot(land.x - dst.x, land.z - dst.z);
+              if (err < best.err) best = { err, theta: th, a, b };
+            }
+          }
+        }
+        const noisyTheta = clamp(best.theta + randRange(-5, 5), -45, 45);
+        const noisyA = clamp(best.a + randRange(-0.008, 0.008), -0.14, -0.02);
+        const noisyB = clamp(best.b + randRange(-0.12, 0.12), 0.45, 2.40);
+        this.setAim(noisyTheta, noisyA, noisyB, false);
+        this.aiTimer = window.setTimeout(() => {
+          if (this.phase === 'aim' && this.activeIdx === 1 && this.mode === 'ai') {
+            this.fireShot();
+          }
+        }, 550);
+      }, 850);
     },
 
-    makeTarget() {
+    addLog(text, kind) {
+      this.logs.unshift({ text, kind: kind || '' });
+      if (this.logs.length > 18) this.logs.pop();
+    },
+
+    /* ---------------- 3D 업데이트 ---------------- */
+    getDesiredCamera() {
+      if (this.phase === 'firing' && this.missile) {
+        // 미사일 1인칭 추격 카메라
+        const m = this.missile;
+        const vn = vecNorm(m.vel);
+        return {
+          pos: {
+            x: m.pos.x - vn.x * 4.4,
+            y: Math.max(1.8, m.pos.y - vn.y * 2.2 + 1.85),
+            z: m.pos.z - vn.z * 4.4
+          },
+          target: {
+            x: m.pos.x + vn.x * 5.0,
+            y: Math.max(0.2, m.pos.y + vn.y * 2.5 - 0.35),
+            z: m.pos.z + vn.z * 5.0
+          }
+        };
+      }
+      if (this.phase === 'impact' && this.impact) {
+        const ip = this.impact.pos;
+        const side = this.activeIdx === 0 ? -1 : 1;
+        return {
+          pos: { x: ip.x + side * 8, y: 8.5, z: ip.z + 11.5 },
+          target: { x: ip.x, y: 1.4, z: ip.z }
+        };
+      }
+      if (this.camMode === 'overview') {
+        return {
+          pos: { x: 0, y: 24.5, z: 29.5 },
+          target: { x: 0, y: 1.6, z: 0 }
+        };
+      }
+      // 조준 시점: 활성 탱크 뒤·위쪽에서 발사 방향과 단면도를 바라봄
+      const p = this.getActivePlayer();
+      const fr = this.getFiringFrame(this.activeIdx, this.theta);
       return {
-        x: randInt(13, 19),
-        y: randInt(3, 11)
+        pos: {
+          x: p.x - fr.fx * 11.5 + fr.rx * 3.8,
+          y: 9.2,
+          z: p.z - fr.fz * 11.5 + fr.rz * 3.8
+        },
+        target: {
+          x: p.x + fr.fx * 14.5,
+          y: 4.2,
+          z: p.z + fr.fz * 14.5
+        }
       };
     },
 
-    render() {
-      if (!this.container || !this.state) return;
+    snapCameraToTarget() {
+      const d = this.getDesiredCamera();
+      this.camCurrent.pos = Object.assign({}, d.pos);
+      this.camCurrent.target = Object.assign({}, d.target);
+    },
 
-      const messageClass = this.state.messageType === 'hit'
-        ? 'qc-message hit'
-        : this.state.messageType === 'miss'
-          ? 'qc-message miss'
-          : 'qc-message';
+    update(dt) {
+      this.timeSec += dt;
+      this.shake = Math.max(0, this.shake - dt * 1.9);
+      this.players.forEach((p) => {
+        if (p.recoil > 0) p.recoil = Math.max(0, p.recoil - dt * 4.5);
+      });
+
+      // 미사일 물리 업데이트
+      if (this.phase === 'firing' && this.missile) {
+        const m = this.missile;
+        const prev = m.pos;
+        m.d += m.speed * dt;
+        const next = this.samplePoint(m.src, m.frame, m.a, m.b, m.c, m.wind, m.tank.windResist, m.d);
+        m.vel = {
+          x: (next.x - prev.x) / dt,
+          y: (next.y - prev.y) / dt,
+          z: (next.z - prev.z) / dt
+        };
+        m.pos = next;
+        m.trail.push(next);
+        if (m.trail.length > 48) m.trail.shift();
+
+        // 탱크 직접 충돌 판정
+        const dst = this.players[1 - m.ownerIdx];
+        const dTank = Math.hypot(next.x - dst.x, next.z - dst.z);
+        if (dTank <= 1.55 && next.y <= 2.35) {
+          this.resolveImpact(next, 'hit', false);
+        } else {
+          // 장애물 충돌 판정
+          let hitObs = false;
+          for (const ob of this.obstacles) {
+            if (next.y <= ob.h && Math.abs(next.x - ob.x) <= ob.rx && Math.abs(next.z - ob.z) <= ob.rz) {
+              hitObs = true;
+              break;
+            }
+          }
+          if (hitObs) {
+            this.resolveImpact(next, 'obs', true);
+          } else if (next.y <= 0) {
+            this.resolveImpact({ x: next.x, y: 0, z: next.z }, 'ground', false);
+          } else if (next.x < WORLD_X_MIN - 8 || next.x > WORLD_X_MAX + 8 || next.z < WORLD_Z_MIN - 8 || next.z > WORLD_Z_MAX + 8 || m.d > m.dMax + 10) {
+            this.resolveImpact({ x: clamp(next.x, WORLD_X_MIN, WORLD_X_MAX), y: Math.max(0, next.y), z: clamp(next.z, WORLD_Z_MIN, WORLD_Z_MAX) }, 'oob', false);
+          }
+        }
+      }
+
+      // 폭발/충격 파티클 업데이트
+      if (this.phase === 'impact' && this.impact) {
+        this.impact.timer += dt;
+        this.impact.ringR += dt * 7.2;
+        for (const pt of this.impact.particles) {
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.z += pt.vz * dt;
+          pt.vy -= 18 * dt;
+          if (pt.y < 0.12) { pt.y = 0.12; pt.vy *= -0.35; pt.vx *= 0.72; pt.vz *= 0.72; }
+          pt.life -= dt;
+        }
+        if (this.impact.timer >= this.impact.maxTimer) {
+          this.impact = null;
+          this.finishTurnOrGame();
+        }
+      }
+
+      // 힌트 만료 시 UI 갱신
+      if (this.hintUntil > 0 && performance.now() > this.hintUntil) {
+        this.hintUntil = 0;
+        this.syncHintBadge();
+      } else if (this.hintUntil > 0) {
+        this.syncHintBadge();
+      }
+
+      // 카메라 보간
+      const des = this.getDesiredCamera();
+      const k = this.phase === 'firing' ? clamp(dt * 11, 0, 1) : clamp(dt * 5.2, 0, 1);
+      this.camCurrent.pos.x = lerp(this.camCurrent.pos.x, des.pos.x, k);
+      this.camCurrent.pos.y = lerp(this.camCurrent.pos.y, des.pos.y, k);
+      this.camCurrent.pos.z = lerp(this.camCurrent.pos.z, des.pos.z, k);
+      this.camCurrent.target.x = lerp(this.camCurrent.target.x, des.target.x, k);
+      this.camCurrent.target.y = lerp(this.camCurrent.target.y, des.target.y, k);
+      this.camCurrent.target.z = lerp(this.camCurrent.target.z, des.target.z, k);
+    },
+
+    /* ---------------- 3D 소프트웨어 렌더링 ---------------- */
+    makeProjector(w, h) {
+      const shX = this.shake > 0 ? (Math.random() - 0.5) * this.shake * 1.1 : 0;
+      const shY = this.shake > 0 ? (Math.random() - 0.5) * this.shake * 1.1 : 0;
+      const pos = {
+        x: this.camCurrent.pos.x + shX,
+        y: this.camCurrent.pos.y + shY,
+        z: this.camCurrent.pos.z
+      };
+      const forward = vecNorm(vecSub(this.camCurrent.target, pos));
+      const worldUp = { x: 0, y: 1, z: 0 };
+      const right = vecNorm(vecCross(forward, worldUp));
+      const up = vecCross(right, forward);
+      const fovScale = Math.min(w, h) * 0.92;
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+
+      return {
+        pos,
+        forward,
+        project(p) {
+          const v = vecSub(p, pos);
+          const cz = vecDot(v, forward);
+          if (cz <= 0.35) return null;
+          const cxp = vecDot(v, right);
+          const cyp = vecDot(v, up);
+          return {
+            x: cx + (cxp / cz) * fovScale,
+            y: cy - (cyp / cz) * fovScale,
+            z: cz,
+            s: fovScale / cz
+          };
+        }
+      };
+    },
+
+    drawPoly(ctx, proj, pts, fill, stroke, lineW) {
+      const p2 = [];
+      for (let i = 0; i < pts.length; i++) {
+        const sp = proj.project(pts[i]);
+        if (!sp) return;
+        p2.push(sp);
+      }
+      ctx.beginPath();
+      ctx.moveTo(p2[0].x, p2[0].y);
+      for (let i = 1; i < p2.length; i++) ctx.lineTo(p2[i].x, p2[i].y);
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineW || 1; ctx.stroke(); }
+    },
+
+    drawBox(ctx, proj, cx, cy, cz, rx, ry, rz, cols, yaw) {
+      const c = yaw ? Math.cos(yaw) : 1;
+      const s = yaw ? Math.sin(yaw) : 0;
+      const rot = (lx, ly, lz) => ({
+        x: cx + lx * c - lz * s,
+        y: cy + ly,
+        z: cz + lx * s + lz * c
+      });
+      const v = [
+        rot(-rx, -ry, -rz), rot(rx, -ry, -rz), rot(rx, -ry, rz), rot(-rx, -ry, rz),
+        rot(-rx, ry, -rz),  rot(rx, ry, -rz),  rot(rx, ry, rz),  rot(-rx, ry, rz)
+      ];
+      const faces = [
+        { idx: [0, 1, 5, 4], col: cols.sideD || cols.side },
+        { idx: [1, 2, 6, 5], col: cols.side },
+        { idx: [2, 3, 7, 6], col: cols.side },
+        { idx: [3, 0, 4, 7], col: cols.sideD || cols.side },
+        { idx: [4, 5, 6, 7], col: cols.top }
+      ];
+      faces.sort((fa, fb) => {
+        const za = fa.idx.reduce((acc, k) => acc + Math.hypot(v[k].x - proj.pos.x, v[k].y - proj.pos.y, v[k].z - proj.pos.z), 0);
+        const zb = fb.idx.reduce((acc, k) => acc + Math.hypot(v[k].x - proj.pos.x, v[k].y - proj.pos.y, v[k].z - proj.pos.z), 0);
+        return zb - za;
+      });
+      faces.forEach((f) => {
+        this.drawPoly(ctx, proj, f.idx.map((k) => v[k]), f.col, cols.stroke || 'rgba(15,23,42,0.22)', 1);
+      });
+    },
+
+    drawTank(ctx, proj, p, isActive, frameForYaw) {
+      const tank = TANKS[p.tankId];
+      const recoilOff = p.recoil * 0.42;
+      const yaw = frameForYaw.yaw;
+      const fx = Math.cos(yaw), fz = Math.sin(yaw);
+      const bob = Math.sin(this.timeSec * 3.2 + (p.slot === 'p2' ? 1.5 : 0)) * 0.04;
+      const basePos = { x: p.x - fx * recoilOff, y: 0, z: p.z - fz * recoilOff };
+
+      // 바닥 그림자
+      const shPts = [];
+      for (let i = 0; i < 12; i++) {
+        const ang = (i / 12) * Math.PI * 2;
+        shPts.push({ x: p.x + Math.cos(ang) * 1.6, y: 0.04, z: p.z + Math.sin(ang) * 1.35 });
+      }
+      this.drawPoly(ctx, proj, shPts, 'rgba(15,23,42,0.22)', null);
+
+      // 활성 턴 링
+      if (isActive && this.phase === 'aim') {
+        const ringPts = [];
+        for (let i = 0; i < 20; i++) {
+          const ang = (i / 20) * Math.PI * 2;
+          const r = 2.05 + Math.sin(this.timeSec * 5) * 0.1;
+          ringPts.push({ x: p.x + Math.cos(ang) * r, y: 0.06, z: p.z + Math.sin(ang) * r });
+        }
+        this.drawPoly(ctx, proj, ringPts, 'rgba(59,130,246,0.12)', p.slot === 'p1' ? '#2563eb' : '#ef4444', 2.4);
+      }
+
+      // 좌우 캐터필러 바퀴(트레드)
+      const rx = -fz, rz = fx;
+      this.drawBox(ctx, proj, basePos.x + rx * 0.78, 0.34, basePos.z + rz * 0.78, 1.18, 0.34, 0.28, { side: '#334155', sideD: '#1e293b', top: '#475569' }, -yaw);
+      this.drawBox(ctx, proj, basePos.x - rx * 0.78, 0.34, basePos.z - rz * 0.78, 1.18, 0.34, 0.28, { side: '#334155', sideD: '#1e293b', top: '#475569' }, -yaw);
+
+      // 귀여운 통통한 차체
+      this.drawBox(ctx, proj, basePos.x, 0.8 + bob, basePos.z, 1.05, 0.42, 0.88, { side: tank.color, sideD: tank.shade, top: tank.light }, -yaw);
+
+      // 회전 포탑 돔
+      this.drawBox(ctx, proj, basePos.x, 1.48 + bob, basePos.z, 0.72, 0.38, 0.66, { side: tank.color, sideD: tank.shade, top: '#ffffff' }, -yaw);
+
+      // 포신 (발사 기울기 b 반영)
+      const pitch = Math.atan(isActive ? this.b : p.aim.b);
+      const bStart = { x: basePos.x + fx * 0.45, y: 1.55 + bob, z: basePos.z + fz * 0.45 };
+      const bLen = 1.55;
+      const bEnd = {
+        x: bStart.x + fx * Math.cos(pitch) * bLen,
+        y: bStart.y + Math.sin(pitch) * bLen,
+        z: bStart.z + fz * Math.cos(pitch) * bLen
+      };
+      const sp0 = proj.project(bStart);
+      const sp1 = proj.project(bEnd);
+      if (sp0 && sp1) {
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = clamp(sp0.s * 0.32, 5, 16);
+        ctx.beginPath(); ctx.moveTo(sp0.x, sp0.y); ctx.lineTo(sp1.x, sp1.y); ctx.stroke();
+        ctx.strokeStyle = tank.light;
+        ctx.lineWidth = clamp(sp0.s * 0.16, 2.5, 8);
+        ctx.beginPath(); ctx.moveTo(sp0.x, sp0.y); ctx.lineTo(sp1.x, sp1.y); ctx.stroke();
+        ctx.restore();
+      }
+
+      // 귀여운 눈 (포탑 전면)
+      const eyePositions = [
+        { x: basePos.x + fx * 0.76 + rx * 0.25, y: 1.52 + bob, z: basePos.z + fz * 0.76 + rz * 0.25 },
+        { x: basePos.x + fx * 0.76 - rx * 0.25, y: 1.52 + bob, z: basePos.z + fz * 0.76 - rz * 0.25 }
+      ];
+      eyePositions.forEach((ep) => {
+        const esp = proj.project(ep);
+        if (!esp) return;
+        const r = clamp(esp.s * 0.17, 2.2, 7.5);
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(esp.x, esp.y, r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(esp.x + r * 0.12, esp.y, r * 0.52, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(esp.x + r * 0.25, esp.y - r * 0.2, r * 0.2, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // 상단 라벨 & 미니 HP 바 (가려지지 않도록 최상단 패스에서 별도 그림)
+    },
+
+    drawTankBadge(ctx, proj, p) {
+      const headSp = proj.project({ x: p.x, y: 2.95, z: p.z });
+      if (headSp) {
+        const bw = clamp(headSp.s * 2.1, 44, 72);
+        const bh = 7;
+        const pct = clamp(p.hp / p.maxHp, 0, 1);
+        ctx.save();
+        ctx.font = '900 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(255,255,255,0.94)';
+        const tagW = 54;
+        ctx.beginPath();
+        ctx.roundRect(headSp.x - tagW / 2, headSp.y - 24, tagW, 15, 6);
+        ctx.fill();
+        ctx.strokeStyle = p.slot === 'p1' ? '#2563eb' : '#ef4444';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        ctx.fillStyle = p.slot === 'p1' ? '#1d4ed8' : '#b91c1c';
+        ctx.fillText(`${p.label} ${p.hp}`, headSp.x, headSp.y - 12.5);
+
+        ctx.fillStyle = 'rgba(15,23,42,0.6)';
+        ctx.fillRect(headSp.x - bw / 2, headSp.y - 6, bw, bh);
+        ctx.fillStyle = pct > 0.5 ? '#22c55e' : (pct > 0.25 ? '#f59e0b' : '#ef4444');
+        ctx.fillRect(headSp.x - bw / 2 + 1, headSp.y - 5, (bw - 2) * pct, bh - 2);
+        ctx.restore();
+      }
+    },
+
+    drawCrossSectionAndTrajectory(ctx, proj) {
+      const p = this.getActivePlayer();
+      if (!p) return;
+      const tank = TANKS[p.tankId];
+      const frame = this.getFiringFrame(this.activeIdx, this.theta);
+      const drv = this.getDerived(this.a, this.b, this.c);
+      const hintActive = this.hintUntil > performance.now();
+      const maxSliceD = clamp(drv.dLand + 2, 16, 40);
+      const maxSliceH = clamp(drv.yPeak + 2.5, 10, 26);
+
+      // 1) 발사 방향 수직 단면 평면 (반투명 유리 벽)
+      const p0 = { x: p.x, y: 0, z: p.z };
+      const p1 = { x: p.x + frame.fx * maxSliceD, y: 0, z: p.z + frame.fz * maxSliceD };
+      const p2 = { x: p1.x, y: maxSliceH, z: p1.z };
+      const p3 = { x: p0.x, y: maxSliceH, z: p0.z };
+      this.drawPoly(ctx, proj, [p0, p1, p2, p3], 'rgba(79, 70, 229, 0.085)', 'rgba(79, 70, 229, 0.42)', 1.6);
+
+      // 단면 격자선
+      ctx.save();
+      ctx.strokeStyle = 'rgba(79, 70, 229, 0.20)';
+      ctx.lineWidth = 1;
+      for (let d = 5; d < maxSliceD; d += 5) {
+        const a = proj.project({ x: p.x + frame.fx * d, y: 0, z: p.z + frame.fz * d });
+        const b = proj.project({ x: p.x + frame.fx * d, y: maxSliceH, z: p.z + frame.fz * d });
+        if (a && b) { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+      }
+      for (let y = 2; y < maxSliceH; y += 2) {
+        const a = proj.project({ x: p.x, y, z: p.z });
+        const b = proj.project({ x: p.x + frame.fx * maxSliceD, y, z: p.z + frame.fz * maxSliceD });
+        if (a && b) { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+      }
+
+      // 2) 대칭축 (x = -b / 2a) 세로 점선 + 최고점 꼭짓점 마커
+      if (drv.dPeak > 0 && drv.dPeak <= maxSliceD) {
+        const axBot = proj.project({ x: p.x + frame.fx * drv.dPeak, y: 0, z: p.z + frame.fz * drv.dPeak });
+        const axTop = proj.project({ x: p.x + frame.fx * drv.dPeak, y: drv.yPeak, z: p.z + frame.fz * drv.dPeak });
+        if (axBot && axTop) {
+          ctx.setLineDash([5, 5]);
+          ctx.strokeStyle = '#7c3aed';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(axBot.x, axBot.y); ctx.lineTo(axTop.x, axTop.y); ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = '#7c3aed';
+          ctx.beginPath(); ctx.arc(axTop.x, axTop.y, 5.5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6; ctx.stroke();
+
+          ctx.font = '900 11px sans-serif';
+          ctx.textAlign = 'center';
+          const lbl = `최고점 (${drv.dPeak.toFixed(1)}, ${drv.yPeak.toFixed(1)})`;
+          const tw = ctx.measureText(lbl).width + 12;
+          ctx.fillStyle = 'rgba(255,255,255,0.92)';
+          ctx.beginPath(); ctx.roundRect(axTop.x - tw / 2, axTop.y - 26, tw, 17, 6); ctx.fill();
+          ctx.strokeStyle = '#7c3aed'; ctx.lineWidth = 1.2; ctx.stroke();
+          ctx.fillStyle = '#5b21b6';
+          ctx.fillText(lbl, axTop.x, axTop.y - 13.5);
+        }
+      }
+
+      // 3) 포물선 궤적 (기본: 대칭축·최고점까지만 공개!)
+      if (this.phase === 'aim') {
+        const upEnd = Math.min(drv.dPeak, maxSliceD);
+        ctx.strokeStyle = p.slot === 'p1' ? '#2563eb' : '#ef4444';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        let started = false;
+        const steps = 26;
+        for (let i = 0; i <= steps; i++) {
+          const d = (upEnd * i) / steps;
+          const y = this.a * d * d + this.b * d + this.c;
+          const sp = proj.project({ x: p.x + frame.fx * d, y, z: p.z + frame.fz * d });
+          if (!sp) continue;
+          if (!started) { ctx.moveTo(sp.x, sp.y); started = true; }
+          else ctx.lineTo(sp.x, sp.y);
+        }
+        ctx.stroke();
+
+        if (!hintActive) {
+          // 내려오는 부분은 짧은 '?' 점선만 보여주고 추측 유도!
+          const stubEnd = Math.min(drv.dPeak + 2.8, drv.dLand);
+          ctx.setLineDash([4, 5]);
+          ctx.strokeStyle = 'rgba(100, 116, 139, 0.72)';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          let s2 = false;
+          let lastSp = null;
+          for (let i = 0; i <= 8; i++) {
+            const d = lerp(upEnd, stubEnd, i / 8);
+            const y = Math.max(0, this.a * d * d + this.b * d + this.c);
+            const sp = proj.project({ x: p.x + frame.fx * d, y, z: p.z + frame.fz * d });
+            if (!sp) continue;
+            if (!s2) { ctx.moveTo(sp.x, sp.y); s2 = true; }
+            else ctx.lineTo(sp.x, sp.y);
+            lastSp = sp;
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+          if (lastSp) {
+            ctx.fillStyle = '#fef3c7';
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.arc(lastSp.x, lastSp.y, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#b45309';
+            ctx.font = '900 13px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('?', lastSp.x, lastSp.y + 4.5);
+          }
+        } else {
+          // 💡 힌트 활성화: 단면 하강 궤적 + 바람 반영 실제 착탄 3D 링 공개
+          ctx.setLineDash([6, 4]);
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          let s3 = false;
+          for (let i = 0; i <= 26; i++) {
+            const d = lerp(drv.dPeak, drv.dLand, i / 26);
+            const y = Math.max(0, this.a * d * d + this.b * d + this.c);
+            const sp = proj.project({ x: p.x + frame.fx * d, y, z: p.z + frame.fz * d });
+            if (!sp) continue;
+            if (!s3) { ctx.moveTo(sp.x, sp.y); s3 = true; }
+            else ctx.lineTo(sp.x, sp.y);
+          }
+          ctx.stroke();
+
+          // 바람 적용 3D 실제 곡선
+          ctx.strokeStyle = '#0ea5e9';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          let s4 = false;
+          for (let i = 0; i <= 32; i++) {
+            const d = (drv.dLand * i) / 32;
+            const wp = this.samplePoint(p, frame, this.a, this.b, this.c, this.wind, tank.windResist, d);
+            const sp = proj.project({ x: wp.x, y: Math.max(0, wp.y), z: wp.z });
+            if (!sp) continue;
+            if (!s4) { ctx.moveTo(sp.x, sp.y); s4 = true; }
+            else ctx.lineTo(sp.x, sp.y);
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          const landPt = this.samplePoint(p, frame, this.a, this.b, this.c, this.wind, tank.windResist, drv.dLand);
+          const ringPts = [];
+          const pulse = tank.radius * (0.9 + Math.sin(this.timeSec * 8) * 0.1);
+          for (let i = 0; i < 20; i++) {
+            const ang = (i / 20) * Math.PI * 2;
+            ringPts.push({ x: landPt.x + Math.cos(ang) * pulse, y: 0.08, z: landPt.z + Math.sin(ang) * pulse });
+          }
+          this.drawPoly(ctx, proj, ringPts, 'rgba(14,165,233,0.22)', '#0284c7', 2.4);
+          const lSp = proj.project({ x: landPt.x, y: 0.8, z: landPt.z });
+          if (lSp) {
+            ctx.fillStyle = '#0369a1';
+            ctx.font = '900 11px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('바람 반영 착탄 예상', lSp.x, lSp.y - 6);
+          }
+        }
+      }
+      ctx.restore();
+    },
+
+    drawWindArrow3D(ctx, proj) {
+      const p = this.getActivePlayer();
+      if (!p) return;
+      const wMag = Math.hypot(this.wind.x, this.wind.z);
+      if (wMag < 0.15) return;
+      const base = { x: p.x, y: 5.5, z: p.z };
+      const tip = { x: base.x + this.wind.x * 1.15, y: 5.5, z: base.z + this.wind.z * 1.15 };
+      const s0 = proj.project(base);
+      const s1 = proj.project(tip);
+      if (!s0 || !s1) return;
+      ctx.save();
+      ctx.strokeStyle = '#0284c7';
+      ctx.fillStyle = '#0284c7';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(s0.x, s0.y); ctx.lineTo(s1.x, s1.y); ctx.stroke();
+      const ang = Math.atan2(s1.y - s0.y, s1.x - s0.x);
+      ctx.beginPath();
+      ctx.moveTo(s1.x, s1.y);
+      ctx.lineTo(s1.x - 10 * Math.cos(ang - 0.5), s1.y - 10 * Math.sin(ang - 0.5));
+      ctx.lineTo(s1.x - 10 * Math.cos(ang + 0.5), s1.y - 10 * Math.sin(ang + 0.5));
+      ctx.closePath();
+      ctx.fill();
+      ctx.font = '900 11px sans-serif';
+      ctx.textAlign = 'center';
+      const wLbl = `💨 ${wMag.toFixed(1)}m/s`;
+      const wx = (s0.x + s1.x) / 2;
+      const wy = (s0.y + s1.y) / 2 - 12;
+      const ww = ctx.measureText(wLbl).width + 12;
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      ctx.beginPath(); ctx.roundRect(wx - ww / 2, wy - 11, ww, 16, 6); ctx.fill();
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.fillStyle = '#0c4a6e';
+      ctx.fillText(wLbl, wx, wy + 1);
+      ctx.restore();
+    },
+
+    drawMissile(ctx, proj) {
+      const m = this.missile;
+      if (!m) return;
+      // 비행 연기 꼬리
+      ctx.save();
+      for (let i = 0; i < m.trail.length; i++) {
+        const tp = m.trail[i];
+        const sp = proj.project(tp);
+        if (!sp) continue;
+        const alpha = (i + 1) / m.trail.length;
+        ctx.fillStyle = `rgba(255,255,255,${(alpha * 0.65).toFixed(2)})`;
+        ctx.beginPath(); ctx.arc(sp.x, sp.y, clamp(sp.s * (0.28 + alpha * 0.25), 2, 12), 0, Math.PI * 2); ctx.fill();
+      }
+      // 지면 수직 그림자
+      const gSp = proj.project({ x: m.pos.x, y: 0.06, z: m.pos.z });
+      if (gSp) {
+        ctx.fillStyle = 'rgba(15,23,42,0.3)';
+        ctx.beginPath(); ctx.ellipse(gSp.x, gSp.y, clamp(gSp.s * 0.6, 4, 18), clamp(gSp.s * 0.3, 2, 9), 0, 0, Math.PI * 2); ctx.fill();
+      }
+      // 미사일 본체
+      const mp = proj.project(m.pos);
+      if (mp) {
+        const r = clamp(mp.s * 0.55, 7, 22);
+        // 화염 꼬리
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath(); ctx.arc(mp.x, mp.y + r * 0.55, r * 0.6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath(); ctx.arc(mp.x, mp.y, r * 0.85, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(mp.x - r * 0.22, mp.y - r * 0.22, r * 0.28, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    },
+
+    drawImpact(ctx, proj) {
+      if (!this.impact) return;
+      const ip = this.impact;
+      const ringPts = [];
+      for (let i = 0; i < 20; i++) {
+        const ang = (i / 20) * Math.PI * 2;
+        ringPts.push({ x: ip.pos.x + Math.cos(ang) * ip.ringR, y: 0.12, z: ip.pos.z + Math.sin(ang) * ip.ringR });
+      }
+      const alpha = clamp(1 - ip.timer / ip.maxTimer, 0, 1);
+      this.drawPoly(ctx, proj, ringPts, `rgba(249,115,22,${(alpha * 0.32).toFixed(2)})`, `rgba(239,68,68,${(alpha * 0.85).toFixed(2)})`, 2.5);
+      for (const pt of ip.particles) {
+        if (pt.life <= 0) continue;
+        const sp = proj.project(pt);
+        if (!sp) continue;
+        ctx.fillStyle = pt.color;
+        ctx.beginPath(); ctx.arc(sp.x, sp.y, clamp(sp.s * pt.r, 2, 12), 0, Math.PI * 2); ctx.fill();
+      }
+    },
+
+    drawMinimap(ctx, w) {
+      const mw = 136, mh = 88;
+      const mx = w - mw - 10, my = 10;
+      const toMX = (x) => mx + ((x - WORLD_X_MIN) / (WORLD_X_MAX - WORLD_X_MIN)) * mw;
+      const toMY = (z) => my + ((z - WORLD_Z_MIN) / (WORLD_Z_MAX - WORLD_Z_MIN)) * mh;
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      ctx.strokeStyle = 'rgba(148,163,184,0.6)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.roundRect(mx, my, mw, mh, 11); ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = '#dcfce7';
+      ctx.fillRect(mx + 4, my + 4, mw - 8, mh - 8);
+
+      // 장애물
+      this.obstacles.forEach((ob) => {
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(toMX(ob.x - ob.rx), toMY(ob.z - ob.rz), (ob.rx * 2 / 48) * mw, (ob.rz * 2 / 30) * mh);
+      });
+
+      // 발사 방향 단면선
+      const p = this.getActivePlayer();
+      if (p) {
+        const fr = this.getFiringFrame(this.activeIdx, this.theta);
+        const drv = this.getDerived(this.a, this.b, this.c);
+        ctx.strokeStyle = 'rgba(79,70,229,0.55)';
+        ctx.setLineDash([3, 3]);
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(toMX(p.x), toMY(p.z));
+        ctx.lineTo(toMX(p.x + fr.fx * Math.min(drv.dPeak, 32)), toMY(p.z + fr.fz * Math.min(drv.dPeak, 32)));
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        if (this.hintUntil > performance.now()) {
+          const tank = TANKS[p.tankId];
+          const lp = this.samplePoint(p, fr, this.a, this.b, this.c, this.wind, tank.windResist, drv.dLand);
+          ctx.fillStyle = '#0284c7';
+          ctx.beginPath(); ctx.arc(toMX(lp.x), toMY(lp.z), 3.6, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      // 탱크
+      this.players.forEach((pl) => {
+        ctx.fillStyle = pl.slot === 'p1' ? '#2563eb' : '#ef4444';
+        ctx.beginPath(); ctx.arc(toMX(pl.x), toMY(pl.z), 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.2; ctx.stroke();
+      });
+
+      // 미사일
+      if (this.missile) {
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath(); ctx.arc(toMX(this.missile.pos.x), toMY(this.missile.pos.z), 3.5, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // 미니맵 바람 나침반 (좌상단)
+      const cx = mx + 20, cy = my + 18;
+      ctx.fillStyle = 'rgba(224,242,254,0.9)';
+      ctx.beginPath(); ctx.arc(cx, cy, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 1.2; ctx.stroke();
+      const wx = clamp(this.wind.x * 2.1, -9, 9);
+      const wz = clamp(this.wind.z * 2.1, -9, 9);
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + wx, cy + wz); ctx.stroke();
+      ctx.fillStyle = '#0369a1';
+      ctx.beginPath(); ctx.arc(cx + wx, cy + wz, 2, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = '#475569';
+      ctx.font = '800 9.5px sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText('2D 레이더', mx + mw - 7, my + 14);
+      ctx.restore();
+    },
+
+    draw() {
+      const ctx = this.ctx;
+      const { w, h, dpr } = this.size;
+      if (!ctx || w < 10 || h < 10) return;
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      // 1. 밝은 주간 하늘
+      const sky = ctx.createLinearGradient(0, 0, 0, h * 0.65);
+      sky.addColorStop(0, '#60a5fa');
+      sky.addColorStop(0.55, '#bae6fd');
+      sky.addColorStop(1, '#f0f9ff');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, w, h);
+
+      // 바닥 먼 배경 채우기 (지평선 아래)
+      ctx.fillStyle = '#86efac';
+      ctx.fillRect(0, h * 0.56, w, h * 0.44);
+
+      const proj = this.makeProjector(w, h);
+
+      // 구름
+      this.clouds.forEach((cl) => {
+        const sp = proj.project({ x: cl.x + Math.sin(this.timeSec * 0.08 + cl.z) * 2, y: cl.y, z: cl.z });
+        if (!sp) return;
+        const r = clamp(sp.s * cl.s * 0.38, 12, 56);
+        ctx.fillStyle = 'rgba(255,255,255,0.78)';
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, r, 0, Math.PI * 2);
+        ctx.arc(sp.x + r * 0.8, sp.y + r * 0.14, r * 0.72, 0, Math.PI * 2);
+        ctx.arc(sp.x - r * 0.75, sp.y + r * 0.18, r * 0.68, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 2. 체커보드 초원 전장 바닥
+      const tile = 4;
+      for (let x = WORLD_X_MIN; x < WORLD_X_MAX; x += tile) {
+        for (let z = WORLD_Z_MIN; z < WORLD_Z_MAX; z += tile) {
+          const even = ((Math.round(x / tile) + Math.round(z / tile)) & 1) === 0;
+          const col = even ? '#86efac' : '#6ee7b7';
+          this.drawPoly(ctx, proj, [
+            { x, y: 0, z },
+            { x: x + tile, y: 0, z },
+            { x: x + tile, y: 0, z: z + tile },
+            { x, y: 0, z: z + tile }
+          ], col, 'rgba(16,185,129,0.22)', 0.6);
+        }
+      }
+
+      // 전장 테두리
+      const borderPts = [
+        { x: WORLD_X_MIN, y: 0.05, z: WORLD_Z_MIN },
+        { x: WORLD_X_MAX, y: 0.05, z: WORLD_Z_MIN },
+        { x: WORLD_X_MAX, y: 0.05, z: WORLD_Z_MAX },
+        { x: WORLD_X_MIN, y: 0.05, z: WORLD_Z_MAX }
+      ];
+      this.drawPoly(ctx, proj, borderPts, null, '#059669', 2);
+
+      // 3. 단면도 평면과 포물선 궤적 (대칭축까지만 공개)
+      this.drawCrossSectionAndTrajectory(ctx, proj);
+
+      // 4. 장애물 & 탱크 깊이 정렬 (화가 알고리즘)
+      const items = [];
+      this.obstacles.forEach((ob) => {
+        const dist = Math.hypot(ob.x - proj.pos.x, ob.h * 0.5 - proj.pos.y, ob.z - proj.pos.z);
+        items.push({ kind: 'obs', dist, ob });
+      });
+      this.players.forEach((pl, idx) => {
+        const dist = Math.hypot(pl.x - proj.pos.x, 1.0 - proj.pos.y, pl.z - proj.pos.z);
+        items.push({ kind: 'tank', dist, pl, idx });
+      });
+      items.sort((a, b) => b.dist - a.dist);
+
+      items.forEach((it) => {
+        if (it.kind === 'obs') {
+          const ob = it.ob;
+          this.drawBox(ctx, proj, ob.x, ob.h * 0.5, ob.z, ob.rx, ob.h * 0.5, ob.rz, { side: ob.side, sideD: ob.sideD, top: ob.top });
+          const topSp = proj.project({ x: ob.x, y: ob.h + 0.65, z: ob.z });
+          if (topSp) {
+            ctx.font = '800 10px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = 'rgba(15,23,42,0.72)';
+            ctx.fillText(ob.label, topSp.x, topSp.y);
+          }
+        } else {
+          const isAct = it.idx === this.activeIdx;
+          const fr = this.getFiringFrame(it.idx, isAct ? this.theta : it.pl.aim.theta);
+          this.drawTank(ctx, proj, it.pl, isAct, fr);
+        }
+      });
+
+      // 5. 탱크 HP 배지(최상단), 바람 화살표, 미사일, 폭발
+      this.players.forEach((pl) => this.drawTankBadge(ctx, proj, pl));
+      if (this.phase === 'aim') this.drawWindArrow3D(ctx, proj);
+      this.drawMissile(ctx, proj);
+      this.drawImpact(ctx, proj);
+
+      // 6. 우상단 2D 레이더 미니맵
+      this.drawMinimap(ctx, w);
+
+      ctx.restore();
+    },
+
+    /* ---------------- DOM UI 및 이벤트 ---------------- */
+    renderShell() {
+      const tankOptHTML = (sideIdx) => TANK_ORDER.map((tid) => {
+        const t = TANKS[tid];
+        const cls = sideIdx === 0 ? 'p1' : 'p2';
+        return `
+          <button type="button" class="qc-tank-option ${cls}" data-pick-side="${sideIdx}" data-pick-tank="${tid}">
+            <div class="qc-tank-opt-top"><span>${t.icon} ${t.name}</span><span style="font-size:11px; color:${t.color};">${t.role}</span></div>
+            <div class="qc-tank-opt-stats">HP ${t.hp} · ATK ${t.atk} · 폭발 ${t.radius}m · 바람영향 ${Math.round(t.windResist * 100)}%</div>
+          </button>
+        `;
+      }).join('');
 
       this.container.innerHTML = `
         <div class="game-quadratic-cannon">
-          <div class="qc-header">
-            <div class="qc-title">
-              <h2>☄️ 이차함수 포물선 대포</h2>
-              <p>이차함수의 계수를 조절해 포물선 궤적으로 목표물을 맞히는 게임입니다.</p>
+          <div class="qc-topbar" id="qc-topbar">
+            <div class="qc-group">
+              <div class="qc-seg" role="group" aria-label="대전 모드">
+                <button type="button" class="qc-seg-btn active" data-mode="2p">👥 2인 대결</button>
+                <button type="button" class="qc-seg-btn" data-mode="ai">🤖 AI 대결</button>
+              </div>
+              <div class="qc-seg" role="group" aria-label="시점 선택">
+                <button type="button" class="qc-seg-btn cam active" data-cam="aim">🎯 조준 시점</button>
+                <button type="button" class="qc-seg-btn cam" data-cam="overview">🚁 3D 조감</button>
+              </div>
+              <button type="button" class="qc-chip-btn tank" id="qc-open-tank">🛡️ 탱크 선택</button>
             </div>
-            <div class="qc-badge">신규 Registry 게임 · quadratic</div>
+            <div class="qc-group">
+              <div class="qc-hp-wrap p1" id="qc-hp-p1">
+                <span id="qc-lbl-p1">P1 🐢</span>
+                <div class="qc-hp-bar"><div class="qc-hp-fill" id="qc-bar-p1" style="background:#2563eb; width:100%;"></div></div>
+                <span id="qc-num-p1">100</span>
+              </div>
+              <div class="qc-hp-wrap p2" id="qc-hp-p2">
+                <span id="qc-lbl-p2">P2 🚀</span>
+                <div class="qc-hp-bar"><div class="qc-hp-fill" id="qc-bar-p2" style="background:#ef4444; width:100%;"></div></div>
+                <span id="qc-num-p2">85</span>
+              </div>
+              <button type="button" class="qc-chip-btn" id="qc-sfx-btn" title="효과음">🔊</button>
+              <button type="button" class="qc-chip-btn accent" id="qc-math-btn">📐 이차함수 원리</button>
+              <button type="button" class="qc-chip-btn" id="qc-new-btn">🔄 새 전투</button>
+            </div>
           </div>
 
-          <div class="qc-layout">
-            <div class="qc-card">
-              <div class="qc-status">
-                <div class="qc-pill score">점수: ${this.state.score}</div>
-                <div class="qc-pill">라운드: ${this.state.round}</div>
-                <div class="qc-pill">발사: ${this.state.shots}회</div>
-                <div class="qc-pill target">목표: (${this.state.target.x}, ${this.state.target.y})</div>
-              </div>
-
-              <div class="qc-canvas-wrap">
-                <canvas class="qc-canvas" data-qc-canvas></canvas>
-              </div>
-
-              <div class="qc-formula" data-qc-formula>
-  y = ${formatNumber(this.state.a)}(x - ${formatNumber(this.state.h)})² + ${formatNumber(this.state.k)}
-</div>
-
-              <div class="${messageClass}">
-                ${this.state.message}
+          <div class="qc-main">
+            <div class="qc-stage-card">
+              <div class="qc-canvas-wrap" id="qc-canvas-wrap">
+                <canvas id="qc-canvas"></canvas>
+                <div class="qc-hud-tl">
+                  <div class="qc-hud-pill" id="qc-hud-turn">턴 1 · P1 차례</div>
+                  <div class="qc-hud-pill" id="qc-hud-wind">💨 바람 계산 중</div>
+                </div>
+                <div class="qc-hint-badge hidden" id="qc-hint-badge">💡 전체 궤적 공개 중</div>
+                <div class="qc-impact-banner" id="qc-impact-banner"></div>
+                <div class="qc-victory-overlay" id="qc-victory-overlay">
+                  <h3 class="qc-vic-title" id="qc-vic-title">승리!</h3>
+                  <div class="qc-vic-sub" id="qc-vic-sub"></div>
+                  <div class="qc-vic-actions">
+                    <button type="button" class="qc-vic-btn rank" id="qc-vic-rank">🏆 명예의 전당 등록</button>
+                    <button type="button" class="qc-vic-btn retry" id="qc-vic-retry">🔄 다시 전투</button>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <div class="qc-card">
-              <div class="qc-controls">
-                <div class="qc-control">
-                  <label>
-                    <span>a : 아래로 열린 정도</span>
-                    <span class="qc-value" data-qc-a-value>${formatNumber(this.state.a)}</span>
-                  </label>
-                  <input data-qc-a type="range" min="-0.45" max="-0.05" step="0.01" value="${this.state.a}">
+            <div class="qc-side">
+              <div class="qc-card" id="qc-formula-card">
+                <div class="qc-card-title">
+                  <span>📐 일반형 이차함수 단면 궤적</span>
+                  <span class="qc-tank-chip" id="qc-active-tank">🐢 탱글이</span>
                 </div>
-
-                <div class="qc-control">
-                  <label>
-                    <span>h : 대칭축 x = h</span>
-                    <span class="qc-value" data-qc-h-value>${formatNumber(this.state.h)}</span>
-                  </label>
-                  <input data-qc-h type="range" min="4" max="16" step="0.5" value="${this.state.h}">
+                <div class="qc-formula-box" id="qc-formula">y = -0.050x² + 1.40x + 1.65</div>
+                <div class="qc-derived-row">
+                  <div class="qc-derived-item">대칭축 x = -b/(2a)<strong id="qc-d-peak">14.0 m</strong></div>
+                  <div class="qc-derived-item">최고점 y_max<strong id="qc-y-peak">11.5 m</strong></div>
                 </div>
-
-                <div class="qc-control">
-                  <label>
-                    <span>k : 꼭짓점의 높이</span>
-                    <span class="qc-value" data-qc-k-value>${formatNumber(this.state.k)}</span>
-                  </label>
-                  <input data-qc-k type="range" min="4" max="16" step="0.5" value="${this.state.k}">
-                </div>
+                <div class="qc-stat-line" id="qc-active-stats">HP 100/100 · 공격력 36 · 바람영향 100%</div>
               </div>
 
-              <div class="qc-buttons">
-                <button class="qc-btn" type="button" data-qc-fire>발사하기</button>
-                <button class="qc-btn secondary" type="button" data-qc-next>새 목표</button>
-                <button class="qc-btn gray" type="button" data-qc-reset>다시 시작</button>
-                <button class="qc-btn gray" type="button" data-qc-home>홈으로</button>
+              <div class="qc-card" id="qc-sliders-card">
+                <div class="qc-card-title">
+                  <span>🎚️ 3D 방향 · 일반형 계수 조절</span>
+                  <span id="qc-theta-badge" style="color:#0284c7;">θ = 0°</span>
+                </div>
+                <div class="qc-slider-group">
+                  <div class="qc-slider-row">
+                    <div class="qc-slider-head"><span>방위각 θ <small>(3D 단면 회전)</small></span><span class="qc-slider-val" id="qc-val-theta" style="color:#0284c7;">0°</span></div>
+                    <div class="qc-range-line">
+                      <button type="button" class="qc-nudge-btn" data-nudge="theta" data-d="-2">−</button>
+                      <input type="range" class="theta" id="qc-sl-theta" min="-45" max="45" step="1" value="0">
+                      <button type="button" class="qc-nudge-btn" data-nudge="theta" data-d="2">+</button>
+                    </div>
+                  </div>
+                  <div class="qc-slider-row">
+                    <div class="qc-slider-head"><span>계수 a <small>(곡률 · 음수일수록 급하강)</small></span><span class="qc-slider-val" id="qc-val-a" style="color:#7c3aed;">-0.050</span></div>
+                    <div class="qc-range-line">
+                      <button type="button" class="qc-nudge-btn" data-nudge="a" data-d="-0.004">−</button>
+                      <input type="range" class="coef-a" id="qc-sl-a" min="-0.140" max="-0.020" step="0.002" value="-0.050">
+                      <button type="button" class="qc-nudge-btn" data-nudge="a" data-d="0.004">+</button>
+                    </div>
+                  </div>
+                  <div class="qc-slider-row">
+                    <div class="qc-slider-head"><span>계수 b <small>(초기 기울기 · 발사 각도)</small></span><span class="qc-slider-val" id="qc-val-b" style="color:#059669;">1.40</span></div>
+                    <div class="qc-range-line">
+                      <button type="button" class="qc-nudge-btn" data-nudge="b" data-d="-0.05">−</button>
+                      <input type="range" class="coef-b" id="qc-sl-b" min="0.45" max="2.40" step="0.05" value="1.40">
+                      <button type="button" class="qc-nudge-btn" data-nudge="b" data-d="0.05">+</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="qc-slider-note">※ 기본 궤적은 <strong>대칭축(최고점)</strong>까지만 공개됩니다. 내려오는 구간은 <strong>대칭성(2×x_꼭짓점)</strong>과 <strong>3D 바람</strong>으로 추측하세요!</div>
               </div>
 
-              <div class="qc-info" style="margin-top:18px;">
-                <h3>수업 포인트</h3>
-                <ul>
-                  <li><strong>a</strong>는 포물선의 폭과 방향에 영향을 줍니다.</li>
-                  <li><strong>h</strong>는 대칭축의 위치를 바꿉니다.</li>
-                  <li><strong>k</strong>는 꼭짓점의 높이를 바꿉니다.</li>
-                  <li>목표물의 x값을 식에 대입해 y값을 예측할 수 있습니다.</li>
-                </ul>
+              <div class="qc-card qc-action-card">
+                <button type="button" class="qc-fire-btn" id="qc-fire-btn">🚀 P1 미사일 발사! (1인칭 추적)</button>
+                <button type="button" class="qc-hint-btn" id="qc-hint-btn">💡 전체 궤적 힌트 (4초 · 3회 남음)</button>
+                <div class="qc-log" id="qc-log"></div>
               </div>
+            </div>
+          </div>
 
-              <div style="margin-top:18px;">
-                <h3 style="margin:0 0 10px;">진행 기록</h3>
-                <div class="qc-history">${this.renderHistory()}</div>
+          <div class="qc-modal-backdrop" id="qc-tank-modal">
+            <div class="qc-modal">
+              <div class="qc-modal-head">
+                <h3>🛡️ 탱크 선택 (능력치 비교)</h3>
+                <button type="button" class="qc-modal-close" data-close-modal="qc-tank-modal">✕</button>
+              </div>
+              <div class="qc-tank-grid">
+                <div>
+                  <div class="qc-tank-col-title p1">🔵 P1 (1번 팀)</div>
+                  ${tankOptHTML(0)}
+                </div>
+                <div>
+                  <div class="qc-tank-col-title p2" id="qc-p2-modal-lbl">🔴 P2 (2번 팀)</div>
+                  ${tankOptHTML(1)}
+                </div>
+              </div>
+              <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+                <button type="button" class="qc-vic-btn retry" id="qc-tank-apply">선택 적용 & 새 전투</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="qc-modal-backdrop" id="qc-math-modal">
+            <div class="qc-modal">
+              <div class="qc-modal-head">
+                <h3>📐 3D 이차함수 포물선 포격의 수학 원리</h3>
+                <button type="button" class="qc-modal-close" data-close-modal="qc-math-modal">✕</button>
+              </div>
+              <div class="qc-math-box">
+                <strong>1. 일반형 이차함수와 수직 단면 평면</strong><br>
+                탱크가 방위각 $\\theta$ 방향으로 발사하면 3D 공간을 그 방향으로 자른 수직 단면 위에서 미사일의 높이는 다음 일반형 이차함수를 따릅니다.
+                $$y(d) = ad^2 + bd + c \\quad (a &lt; 0,\\; c = 1.65\\text{m})$$
+                여기서 $a$는 아래로 휘어지는 정도(중력 곡률), $b$는 발사 순간의 기울기($\\tan\\alpha$), $c$는 포구 높이입니다.
+              </div>
+              <div class="qc-math-box">
+                <strong>2. 대칭축과 최고점(꼭짓점) 공식</strong><br>
+                일반형을 완전제곱식으로 정리하면 대칭축과 최고점 높이를 바로 계산할 수 있습니다.
+                $$d_{\\text{peak}} = -\\frac{b}{2a}, \\qquad y_{\\text{max}} = c - \\frac{b^2}{4a}$$
+                기본 화면은 <strong>대칭축까지만</strong> 궤적을 공개하므로, 낙하 지점 $d_{\\text{land}}$는 대칭성을 이용해 $d_{\\text{land}} \\approx 2 d_{\\text{peak}}$ (포구 높이 $c$ 때문에 약간 더 김)로 어림할 수 있습니다!
+              </div>
+              <div class="qc-math-box">
+                <strong>3. 3D 바람 벡터와 편차</strong><br>
+                바람 $\\vec{w} = (w_x, w_z)$는 거리의 제곱($d^2$)에 비례하여 미사일을 앞·뒤(순풍/역풍)와 좌·우(측풍)로 휘게 합니다.
+                $$\\Delta\\vec{p}(d) = 0.0022 \\cdot r_{\\text{tank}} \\cdot d^2 \\cdot \\vec{w}$$
+                <strong>윙탱크</strong>는 바람 저항 계수($r_{\\text{tank}}=0.45$)가 작아 강한 바람에서도 정밀하게 맞힐 수 있습니다!
               </div>
             </div>
           </div>
         </div>
       `;
+      this.root = this.container.querySelector('.game-quadratic-cannon');
+    },
 
-      this.bindEvents();
-      this.drawScene();
+    setupCanvas() {
+      this.canvas = this.root.querySelector('#qc-canvas');
+      this.ctx = this.canvas.getContext('2d');
+      const wrap = this.root.querySelector('#qc-canvas-wrap');
+      const updateSize = () => {
+        if (!wrap || !this.canvas) return;
+        const rect = wrap.getBoundingClientRect();
+        const w = Math.max(240, Math.floor(rect.width));
+        const h = Math.max(200, Math.floor(rect.height));
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const pw = Math.floor(w * dpr);
+        const ph = Math.floor(h * dpr);
+        if (this.canvas.width !== pw || this.canvas.height !== ph || this.size.w !== w || this.size.h !== h) {
+          this.size = { w, h, dpr };
+          this.canvas.width = pw;
+          this.canvas.height = ph;
+          this.draw();
+        }
+      };
+      updateSize();
+      if (typeof ResizeObserver === 'function') {
+        this.resizeObs = new ResizeObserver(updateSize);
+        this.resizeObs.observe(wrap);
+      }
+      window.addEventListener('resize', this._onResize = updateSize);
     },
 
     bindEvents() {
-      const root =
-        this.container && typeof this.container.querySelector === 'function'
-          ? this.container.querySelector('.game-quadratic-cannon')
-          : document.querySelector('.game-quadratic-cannon');
-
-      const btnGuide = root.querySelector('#qc-btn-guide');
-      const btnCloseGuide = root.querySelector('#qc-close-guide');
-      const guideModal = root.querySelector('#qc-guide-modal');
-      if (btnGuide && guideModal) {
-        btnGuide.addEventListener('click', () => guideModal.style.display = 'flex');
-      }
-      if (btnCloseGuide && guideModal) {
-        btnCloseGuide.addEventListener('click', () => guideModal.style.display = 'none');
-      }
-
-      if (!root) {
-        console.error('[QuadraticCannon] .game-quadratic-cannon root를 찾을 수 없습니다.', this.container);
-        return;
-      }
-
-      this.canvas = root.querySelector('[data-qc-canvas]');
-      this.ctx = this.canvas ? this.canvas.getContext('2d') : null;
-
-      const aInput = root.querySelector('[data-qc-a]');
-      const hInput = root.querySelector('[data-qc-h]');
-      const kInput = root.querySelector('[data-qc-k]');
-
-      const updateFromInputs = () => {
-  this.state.a = Number(aInput.value);
-  this.state.h = Number(hInput.value);
-  this.state.k = Number(kInput.value);
-  this.state.lastShot = null;
-
-  this.updateLiveValues(root);
-  this.requestDraw();
-};
-
-      if (aInput) {
-  aInput.addEventListener('input', updateFromInputs);
-}
-
-if (hInput) {
-  hInput.addEventListener('input', updateFromInputs);
-}
-
-if (kInput) {
-  kInput.addEventListener('input', updateFromInputs);
-}
-
-      const fireButton = root.querySelector('[data-qc-fire]');
-      if (fireButton) {
-        fireButton.addEventListener('click', () => {
-          this.fire();
+      const r = this.root;
+      r.querySelectorAll('[data-mode]').forEach((b) => {
+        b.addEventListener('click', () => {
+          this.mode = b.getAttribute('data-mode');
+          this.initMatch({ keepTanks: true });
+          this.syncUI();
+          this.pushRemoteState(true);
         });
-      }
-
-      const nextButton = root.querySelector('[data-qc-next]');
-      if (nextButton) {
-        nextButton.addEventListener('click', () => {
-          this.nextTarget();
+      });
+      r.querySelectorAll('[data-cam]').forEach((b) => {
+        b.addEventListener('click', () => {
+          this.camMode = b.getAttribute('data-cam');
+          this.syncUI();
+          this.pushRemoteState(true);
         });
-      }
-
-      const resetButton = root.querySelector('[data-qc-reset]');
-      if (resetButton) {
-        resetButton.addEventListener('click', () => {
-          this.reset();
-          this.render();
-        });
-      }
-
-      const homeButton = root.querySelector('[data-qc-home]');
-      if (homeButton) {
-        homeButton.addEventListener('click', () => {
-          
-
-          if (typeof window.MathLabRenderLegacyDashboard === 'function') {
-            window.MathLabRenderLegacyDashboard();
-            return;
-          }
-
-          if (typeof window.MathLabRenderHome === 'function') {
-            window.MathLabRenderHome();
-            return;
-          }
-
-          if (typeof window.openApp === 'function') {
-            window.openApp('home');
-          }
-        });
-      }
-    },
-
-updateLiveValues(root) {
-  if (!root || !this.state) return;
-
-  const aValue = root.querySelector('[data-qc-a-value]');
-  const hValue = root.querySelector('[data-qc-h-value]');
-  const kValue = root.querySelector('[data-qc-k-value]');
-  const formula = root.querySelector('[data-qc-formula]');
-
-  if (aValue) aValue.textContent = formatNumber(this.state.a);
-  if (hValue) hValue.textContent = formatNumber(this.state.h);
-  if (kValue) kValue.textContent = formatNumber(this.state.k);
-
-  if (formula) {
-    formula.textContent =
-      `y = ${formatNumber(this.state.a)}(x - ${formatNumber(this.state.h)})² + ${formatNumber(this.state.k)}`;
-  }
-},
-
-requestDraw() {
-  if (this.drawPending) return;
-
-  this.drawPending = true;
-  this.drawFrame = window.requestAnimationFrame(() => {
-    this.drawPending = false;
-    this.drawFrame = null;
-    this.drawScene();
-  });
-},
-
-prepareCanvas(force) {
-  if (!this.canvas || !this.ctx) return null;
-
-  const rect = this.canvas.getBoundingClientRect();
-  const dpr = window.devicePixelRatio || 1;
-  const width = Math.max(1, Math.floor(rect.width));
-  const height = Math.max(1, Math.floor(rect.height));
-  const pixelWidth = Math.max(1, Math.floor(width * dpr));
-  const pixelHeight = Math.max(1, Math.floor(height * dpr));
-
-  const sizeChanged =
-    force ||
-    this.canvas.width !== pixelWidth ||
-    this.canvas.height !== pixelHeight ||
-    this.canvasSize.width !== pixelWidth ||
-    this.canvasSize.height !== pixelHeight ||
-    this.canvasSize.dpr !== dpr;
-
-  if (sizeChanged) {
-    this.canvas.width = pixelWidth;
-    this.canvas.height = pixelHeight;
-    this.canvasSize = { width: pixelWidth, height: pixelHeight, dpr: dpr };
-  }
-
-  this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-  return {
-    width: width,
-    height: height
-  };
-},
-
-    fire() {
-      const target = this.state.target;
-      const predictedY = this.getY(target.x);
-      const distance = Math.abs(predictedY - target.y);
-      const isHit = distance <= 1.1;
-
-      this.state.shots += 1;
-      this.state.lastShot = {
-        targetX: target.x,
-        predictedY: predictedY,
-        distance: distance,
-        hit: isHit
-      };
-
-      if (isHit) {
-        const bonus = Math.max(5, 20 - Math.round(distance * 8));
-        this.state.score += bonus;
-        this.state.messageType = 'hit';
-        this.state.message =
-          `명중! 목표 x=${target.x}에서 포물선의 y값은 약 ${formatNumber(predictedY)}입니다. 목표 높이 ${target.y}와의 차이는 ${formatNumber(distance)}입니다. +${bonus}점`;
-        this.state.history.unshift(
-          `라운드 ${this.state.round}: 명중 · y(${target.x}) ≈ ${formatNumber(predictedY)} · +${bonus}점`
-        );
-        this.state.round += 1;
-        this.state.target = this.makeTarget();
-      } else {
-        this.state.messageType = 'miss';
-        this.state.message =
-          `아쉽습니다. 목표 x=${target.x}에서 포물선의 y값은 약 ${formatNumber(predictedY)}입니다. 목표 높이 ${target.y}와 ${formatNumber(distance)}만큼 차이납니다.`;
-        this.state.history.unshift(
-          `라운드 ${this.state.round}: 실패 · y(${target.x}) ≈ ${formatNumber(predictedY)} · 차이 ${formatNumber(distance)}`
-        );
-      }
-
-      this.render();
-    },
-
-    nextTarget() {
-      this.state.round += 1;
-      this.state.target = this.makeTarget();
-      this.state.lastShot = null;
-      this.state.messageType = 'normal';
-      this.state.message = '새 목표가 나타났습니다. 그래프가 목표물을 지나가도록 계수를 조절하세요.';
-      this.render();
-    },
-
-    getY(x) {
-      return this.state.a * Math.pow(x - this.state.h, 2) + this.state.k;
-    },
-
-    drawScene() {
-  if (!this.canvas || !this.ctx) return;
-
-  const size = this.prepareCanvas(false);
-  if (!size) return;
-
-  const width = size.width;
-  const height = size.height;
-  const ctx = this.ctx;
-
-  ctx.clearRect(0, 0, width, height);
-
-  this.drawGrid(ctx, width, height);
-  this.drawAxes(ctx, width, height);
-  this.drawTarget(ctx, width, height);
-  this.drawCannon(ctx, width, height);
-  this.drawParabola(ctx, width, height);
-},
-
-    drawGrid(ctx, width, height) {
-      ctx.save();
-      ctx.strokeStyle = 'rgba(99, 102, 241, 0.16)';
-      ctx.lineWidth = 1;
-
-      for (let x = 0; x <= 20; x += 1) {
-        const px = this.toCanvasX(x, width);
-        ctx.beginPath();
-        ctx.moveTo(px, 0);
-        ctx.lineTo(px, height);
-        ctx.stroke();
-      }
-
-      for (let y = 0; y <= 16; y += 1) {
-        const py = this.toCanvasY(y, height);
-        ctx.beginPath();
-        ctx.moveTo(0, py);
-        ctx.lineTo(width, py);
-        ctx.stroke();
-      }
-
-      ctx.restore();
-    },
-
-    drawAxes(ctx, width, height) {
-      ctx.save();
-      ctx.strokeStyle = 'rgba(15, 23, 42, 0.42)';
-      ctx.lineWidth = 2;
-
-      const xAxisY = this.toCanvasY(0, height);
-      ctx.beginPath();
-      ctx.moveTo(0, xAxisY);
-      ctx.lineTo(width, xAxisY);
-      ctx.stroke();
-
-      const yAxisX = this.toCanvasX(0, width);
-      ctx.beginPath();
-      ctx.moveTo(yAxisX, 0);
-      ctx.lineTo(yAxisX, height);
-      ctx.stroke();
-
-      ctx.fillStyle = '#334155';
-      ctx.font = '700 12px sans-serif';
-
-      for (let x = 0; x <= 20; x += 5) {
-        ctx.fillText(String(x), this.toCanvasX(x, width) + 4, xAxisY - 6);
-      }
-
-      for (let y = 0; y <= 16; y += 4) {
-        ctx.fillText(String(y), yAxisX + 6, this.toCanvasY(y, height) - 4);
-      }
-
-      ctx.restore();
-    },
-
-    drawTarget(ctx, width, height) {
-      const target = this.state.target;
-      const x = this.toCanvasX(target.x, width);
-      const y = this.toCanvasY(target.y, height);
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(x, y, 19, 0, Math.PI * 2);
-      ctx.fillStyle = '#ef4444';
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.arc(x, y, 12, 0, Math.PI * 2);
-      ctx.fillStyle = '#fff';
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.arc(x, y, 6, 0, Math.PI * 2);
-      ctx.fillStyle = '#ef4444';
-      ctx.fill();
-
-      ctx.fillStyle = '#111827';
-      ctx.font = '900 13px sans-serif';
-      ctx.fillText(`(${target.x}, ${target.y})`, x - 24, y - 26);
-      ctx.restore();
-    },
-
-    drawCannon(ctx, width, height) {
-      const baseX = this.toCanvasX(0.8, width);
-      const baseY = this.toCanvasY(0, height);
-
-      ctx.save();
-      ctx.fillStyle = '#334155';
-      ctx.fillRect(baseX - 16, baseY - 20, 32, 20);
-
-      ctx.translate(baseX + 12, baseY - 18);
-      ctx.rotate(-0.45);
-      ctx.fillStyle = '#111827';
-      ctx.fillRect(0, -7, 54, 14);
-      ctx.restore();
-
-      ctx.save();
-      ctx.font = '28px sans-serif';
-      ctx.fillText('💥', baseX - 18, baseY - 28);
-      ctx.restore();
-    },
-
-    drawParabola(ctx, width, height) {
-      ctx.save();
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = '#4f46e5';
-      ctx.beginPath();
-
-      let started = false;
-
-      for (let x = 0; x <= 20; x += 0.1) {
-        const y = this.getY(x);
-        const px = this.toCanvasX(x, width);
-        const py = this.toCanvasY(y, height);
-
-        if (!started) {
-          ctx.moveTo(px, py);
-          started = true;
-        } else {
-          ctx.lineTo(px, py);
+      });
+      r.querySelector('#qc-sfx-btn').addEventListener('click', () => {
+        SFX.enabled = !SFX.enabled;
+        r.querySelector('#qc-sfx-btn').textContent = SFX.enabled ? '🔊' : '🔇';
+      });
+      r.querySelector('#qc-new-btn').addEventListener('click', () => {
+        this.initMatch({ keepTanks: true });
+        this.syncUI();
+        this.pushRemoteState(true);
+      });
+      r.querySelector('#qc-open-tank').addEventListener('click', () => {
+        this.syncTankModalSelection();
+        r.querySelector('#qc-tank-modal').classList.add('active');
+      });
+      r.querySelector('#qc-math-btn').addEventListener('click', () => {
+        const m = r.querySelector('#qc-math-modal');
+        m.classList.add('active');
+        if (typeof renderMathInElement === 'function') {
+          try {
+            renderMathInElement(m, {
+              delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }],
+              throwOnError: false
+            });
+          } catch (e) {}
         }
-      }
+      });
+      r.querySelectorAll('[data-close-modal]').forEach((b) => {
+        b.addEventListener('click', () => {
+          r.querySelector('#' + b.getAttribute('data-close-modal')).classList.remove('active');
+        });
+      });
+      r.querySelectorAll('.qc-modal-backdrop').forEach((bd) => {
+        bd.addEventListener('click', (e) => {
+          if (e.target === bd) bd.classList.remove('active');
+        });
+      });
 
-      ctx.stroke();
+      r.querySelectorAll('[data-pick-side]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const sIdx = Number(b.getAttribute('data-pick-side'));
+          const tid = b.getAttribute('data-pick-tank');
+          if (this.players[sIdx] && TANKS[tid]) {
+            this.players[sIdx].tankId = tid;
+            this.syncTankModalSelection();
+          }
+        });
+      });
+      r.querySelector('#qc-tank-apply').addEventListener('click', () => {
+        r.querySelector('#qc-tank-modal').classList.remove('active');
+        this.initMatch({ keepTanks: true });
+        this.syncUI();
+        this.pushRemoteState(true);
+      });
 
-      ctx.setLineDash([8, 6]);
-      ctx.strokeStyle = 'rgba(124, 58, 237, 0.55)';
-      const axisX = this.toCanvasX(this.state.h, width);
-      ctx.beginPath();
-      ctx.moveTo(axisX, 0);
-      ctx.lineTo(axisX, height);
-      ctx.stroke();
+      const slTheta = r.querySelector('#qc-sl-theta');
+      const slA = r.querySelector('#qc-sl-a');
+      const slB = r.querySelector('#qc-sl-b');
+      slTheta.addEventListener('input', () => this.setAim(Number(slTheta.value), undefined, undefined, false));
+      slA.addEventListener('input', () => this.setAim(undefined, Number(slA.value), undefined, false));
+      slB.addEventListener('input', () => this.setAim(undefined, undefined, Number(slB.value), false));
 
-      ctx.setLineDash([]);
-      ctx.fillStyle = '#7c3aed';
-      const vertexX = this.toCanvasX(this.state.h, width);
-      const vertexY = this.toCanvasY(this.state.k, height);
-      ctx.beginPath();
-      ctx.arc(vertexX, vertexY, 6, 0, Math.PI * 2);
-      ctx.fill();
+      r.querySelectorAll('[data-nudge]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const k = b.getAttribute('data-nudge');
+          const d = Number(b.getAttribute('data-d'));
+          if (k === 'theta') this.setAim(this.theta + d, undefined, undefined, false);
+          if (k === 'a') this.setAim(undefined, this.a + d, undefined, false);
+          if (k === 'b') this.setAim(undefined, undefined, this.b + d, false);
+        });
+      });
 
-      ctx.fillStyle = '#312e81';
-      ctx.font = '900 13px sans-serif';
-      ctx.fillText(`꼭짓점 (${formatNumber(this.state.h)}, ${formatNumber(this.state.k)})`, vertexX + 8, vertexY - 8);
+      r.querySelector('#qc-fire-btn').addEventListener('click', () => this.fireShot());
+      r.querySelector('#qc-hint-btn').addEventListener('click', () => this.triggerHint());
+      r.querySelector('#qc-vic-retry').addEventListener('click', () => {
+        this.initMatch({ keepTanks: true });
+        this.syncUI();
+        this.pushRemoteState(true);
+      });
+      r.querySelector('#qc-vic-rank').addEventListener('click', () => {
+        if (typeof window.showRankingModal === 'function') {
+          window.showRankingModal('quadratic-cannon', this.bestScore);
+        }
+      });
 
-      if (this.state.lastShot) {
-        const targetX = this.state.lastShot.targetX;
-        const shotY = this.state.lastShot.predictedY;
-        const px = this.toCanvasX(targetX, width);
-        const py = this.toCanvasY(shotY, height);
-
-        ctx.beginPath();
-        ctx.arc(px, py, 9, 0, Math.PI * 2);
-        ctx.fillStyle = this.state.lastShot.hit ? '#22c55e' : '#f97316';
-        ctx.fill();
-
-        ctx.fillStyle = '#111827';
-        ctx.font = '900 13px sans-serif';
-        ctx.fillText(`y≈${formatNumber(shotY)}`, px + 10, py + 4);
-      }
-
-      ctx.restore();
+      this.keyHandler = (e) => {
+        if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+        if (r.querySelector('.qc-modal-backdrop.active')) return;
+        if (this.phase === 'aim' && !(this.mode === 'ai' && this.activeIdx === 1)) {
+          if (e.code === 'Space' || e.code === 'Enter') {
+            e.preventDefault();
+            this.fireShot();
+          }
+        }
+      };
+      window.addEventListener('keydown', this.keyHandler);
     },
 
-    toCanvasX(x, width) {
-      return (x / 20) * width;
+    syncTankModalSelection() {
+      const r = this.root;
+      if (!r) return;
+      const p2Lbl = r.querySelector('#qc-p2-modal-lbl');
+      if (p2Lbl) p2Lbl.textContent = this.mode === 'ai' ? '🤖 AI (상대 탱크)' : '🔴 P2 (2번 팀)';
+      r.querySelectorAll('[data-pick-side]').forEach((b) => {
+        const sIdx = Number(b.getAttribute('data-pick-side'));
+        const tid = b.getAttribute('data-pick-tank');
+        b.classList.toggle('selected', this.players[sIdx] && this.players[sIdx].tankId === tid);
+      });
     },
 
-    toCanvasY(y, height) {
-      return height - (y / 16) * height;
+    syncHintBadge() {
+      const b = this.root && this.root.querySelector('#qc-hint-badge');
+      if (!b) return;
+      const rem = this.hintUntil - performance.now();
+      if (rem > 0) {
+        b.textContent = `💡 하강 궤적 + 바람 낙하 링 공개 (${(rem / 1000).toFixed(1)}초)`;
+        b.classList.remove('hidden');
+      } else {
+        b.classList.add('hidden');
+      }
     },
 
-    renderHistory() {
-      if (!this.state.history.length) {
-        return '아직 발사 기록이 없습니다.';
+    syncUI() {
+      const r = this.root;
+      if (!r || !this.players.length) return;
+      const p = this.getActivePlayer();
+      const tank = TANKS[p.tankId];
+      const frame = this.getFiringFrame(this.activeIdx, this.theta);
+      const windRel = this.getWindRelative(frame);
+      const drv = this.getDerived(this.a, this.b, this.c);
+      const isAiTurn = this.mode === 'ai' && this.activeIdx === 1;
+      const canAct = this.phase === 'aim' && !isAiTurn;
+
+      r.querySelectorAll('[data-mode]').forEach((b) => b.classList.toggle('active', b.getAttribute('data-mode') === this.mode));
+      r.querySelectorAll('[data-cam]').forEach((b) => b.classList.toggle('active', b.getAttribute('data-cam') === this.camMode));
+
+      [0, 1].forEach((i) => {
+        const pl = this.players[i];
+        const tk = TANKS[pl.tankId];
+        const wrap = r.querySelector(`#qc-hp-p${i + 1}`);
+        wrap.classList.toggle('active', i === this.activeIdx && this.phase !== 'gameover');
+        r.querySelector(`#qc-lbl-p${i + 1}`).textContent = `${pl.label} ${tk.icon}`;
+        r.querySelector(`#qc-num-p${i + 1}`).textContent = pl.hp;
+        r.querySelector(`#qc-bar-p${i + 1}`).style.width = `${clamp((pl.hp / pl.maxHp) * 100, 0, 100)}%`;
+      });
+
+      const turnHud = r.querySelector('#qc-hud-turn');
+      if (this.phase === 'firing') {
+        turnHud.textContent = '🎥 미사일 1인칭 추적 시점!';
+        turnHud.className = 'qc-hud-pill fpv';
+      } else if (this.phase === 'gameover') {
+        turnHud.textContent = '🏆 전투 종료';
+        turnHud.className = 'qc-hud-pill';
+      } else {
+        turnHud.textContent = `턴 ${this.turnNum} · ${p.label}(${tank.name}) 차례 · 거리 ${frame.dist.toFixed(1)}m`;
+        turnHud.className = `qc-hud-pill turn-${p.slot}`;
       }
 
-      return this.state.history
-        .slice(0, 7)
-        .map((item, index) => `<div><strong>${index + 1}.</strong> ${item}</div>`)
-        .join('');
+      const windHud = r.querySelector('#qc-hud-wind');
+      const htTxt = Math.abs(windRel.headTail) < 0.2 ? '무풍' : (windRel.headTail > 0 ? `뒷바람 +${windRel.headTail.toFixed(1)}` : `앞바람 ${Math.abs(windRel.headTail).toFixed(1)}`);
+      const crTxt = Math.abs(windRel.cross) < 0.2 ? '' : (windRel.cross > 0 ? ` · 우측풍 ${windRel.cross.toFixed(1)}` : ` · 좌측풍 ${Math.abs(windRel.cross).toFixed(1)}`);
+      windHud.textContent = `💨 ${windRel.mag.toFixed(1)}m/s (${htTxt}${crTxt})`;
+
+      const banner = r.querySelector('#qc-impact-banner');
+      if (this.phase === 'impact' && this.impact) {
+        banner.textContent = this.impact.label;
+        banner.className = `qc-impact-banner show ${this.impact.kind}`;
+      } else {
+        banner.className = 'qc-impact-banner';
+      }
+
+      const vic = r.querySelector('#qc-victory-overlay');
+      if (this.phase === 'gameover' && this.winnerIdx >= 0) {
+        const wP = this.players[this.winnerIdx];
+        const wT = TANKS[wP.tankId];
+        r.querySelector('#qc-vic-title').textContent = `🏆 ${wP.label} (${wT.icon} ${wT.name}) 승리!`;
+        r.querySelector('#qc-vic-sub').textContent = `${this.players[0].label} ${this.players[0].score}점 (HP ${this.players[0].hp})  VS  ${this.players[1].label} ${this.players[1].score}점 (HP ${this.players[1].hp})`;
+        vic.classList.add('show');
+      } else {
+        vic.classList.remove('show');
+      }
+
+      r.querySelector('#qc-active-tank').textContent = `${tank.icon} ${tank.name}`;
+      r.querySelector('#qc-formula').textContent = `y = ${this.a.toFixed(3)}x² ${fmtSigned(this.b, 2)}x + ${this.c.toFixed(2)}`;
+      r.querySelector('#qc-d-peak').textContent = `${drv.dPeak.toFixed(1)} m`;
+      r.querySelector('#qc-y-peak').textContent = `${drv.yPeak.toFixed(1)} m`;
+      r.querySelector('#qc-active-stats').textContent = `HP ${p.hp}/${p.maxHp} · 공격력 ${tank.atk} · 폭발 ${tank.radius}m · 바람영향 ${Math.round(tank.windResist * 100)}%`;
+
+      r.querySelector('#qc-theta-badge').textContent = `θ = ${this.theta >= 0 ? '+' : ''}${this.theta}°`;
+      r.querySelector('#qc-val-theta').textContent = `${this.theta >= 0 ? '+' : ''}${this.theta}°`;
+      r.querySelector('#qc-val-a').textContent = this.a.toFixed(3);
+      r.querySelector('#qc-val-b').textContent = this.b.toFixed(2);
+
+      const slTheta = r.querySelector('#qc-sl-theta');
+      const slA = r.querySelector('#qc-sl-a');
+      const slB = r.querySelector('#qc-sl-b');
+      slTheta.value = String(this.theta);
+      slA.value = String(this.a);
+      slB.value = String(this.b);
+      slTheta.disabled = !canAct;
+      slA.disabled = !canAct;
+      slB.disabled = !canAct;
+      r.querySelectorAll('[data-nudge]').forEach((b) => { b.disabled = !canAct; });
+
+      const fireBtn = r.querySelector('#qc-fire-btn');
+      fireBtn.className = `qc-fire-btn ${p.slot}`;
+      fireBtn.disabled = !canAct;
+      fireBtn.textContent = this.phase === 'firing'
+        ? '🎥 미사일 비행 중...'
+        : (isAiTurn ? '🤖 AI 조준 중...' : `🚀 ${p.label} 미사일 발사! (1인칭 추적)`);
+
+      const hintBtn = r.querySelector('#qc-hint-btn');
+      hintBtn.disabled = !canAct || p.hintsLeft <= 0;
+      hintBtn.textContent = `💡 전체 궤적 힌트 (4초 · ${p.hintsLeft}회 남음)`;
+
+      const logBox = r.querySelector('#qc-log');
+      logBox.innerHTML = this.logs.map((it) => {
+        if (typeof it === 'string') return `<div class="qc-log-item">${escapeHTML(it)}</div>`;
+        return `<div class="qc-log-item ${escapeHTML(it.kind)}">${escapeHTML(it.text)}</div>`;
+      }).join('');
+      this.syncHintBadge();
+    },
+
+    /* ---------------- QR 리모컨 연동 ---------------- */
+    getRemoteState() {
+      const p = this.getActivePlayer() || { slot: 'p1', label: 'P1', hintsLeft: 0 };
+      const frame = this.getFiringFrame(this.activeIdx, this.theta);
+      const windRel = this.getWindRelative(frame);
+      const drv = this.getDerived(this.a, this.b, this.c);
+      return {
+        appId: 'quadratic-cannon',
+        mode: this.mode,
+        phase: this.phase,
+        activeSlot: p.slot,
+        turnNum: this.turnNum,
+        camMode: this.camMode,
+        hp: this.players.map((pl) => ({ hp: pl.hp, maxHp: pl.maxHp, label: pl.label, icon: TANKS[pl.tankId].icon, name: TANKS[pl.tankId].name })),
+        scores: this.players.map((pl) => pl.score),
+        theta: this.theta,
+        a: Number(this.a.toFixed(3)),
+        b: Number(this.b.toFixed(2)),
+        c: this.c,
+        dPeak: Number(drv.dPeak.toFixed(1)),
+        yPeak: Number(drv.yPeak.toFixed(1)),
+        dist: Number(frame.dist.toFixed(1)),
+        wind: {
+          mag: Number(windRel.mag.toFixed(1)),
+          headTail: Number(windRel.headTail.toFixed(1)),
+          cross: Number(windRel.cross.toFixed(1))
+        },
+        hintLeft: p.hintsLeft,
+        hintActive: this.hintUntil > performance.now(),
+        lastMsg: this.lastMsg,
+        gameOver: this.phase === 'gameover',
+        winnerSlot: this.winnerIdx >= 0 ? this.players[this.winnerIdx].slot : null
+      };
+    },
+
+    scheduleRemotePush() {
+      if (this.remotePushTimer) return;
+      this.remotePushTimer = window.setTimeout(() => {
+        this.remotePushTimer = null;
+        this.pushRemoteState(false);
+      }, 90);
+    },
+
+    pushRemoteState(immediate) {
+      if (window.MathLabRemote && typeof window.MathLabRemote.pushState === 'function') {
+        window.MathLabRemote.pushState(this.getRemoteState(), !!immediate);
+      }
+    },
+
+    registerRemote() {
+      if (window.MathLabRemote && typeof window.MathLabRemote.registerAdapter === 'function') {
+        window.MathLabRemote.registerAdapter({
+          appId: 'quadratic-cannon',
+          title: '이차함수 포물선 대포',
+          icon: '🚀',
+          slots: ['p1', 'p2'],
+          getState: () => this.getRemoteState(),
+          onAction: (action) => this.handleRemoteAction(action)
+        });
+      }
+    },
+
+    handleRemoteAction(action) {
+      if (!action) return;
+      const slot = action.slot === 'p2' ? 'p2' : 'p1';
+      if (this.mode === 'ai' && slot === 'p2') return;
+      if (this.phase !== 'aim') return;
+      const activeSlot = this.players[this.activeIdx].slot;
+      if (slot !== activeSlot) return;
+
+      if (action.type === 'aim') {
+        this.setAim(
+          action.theta !== undefined ? Number(action.theta) : undefined,
+          action.a !== undefined ? Number(action.a) : undefined,
+          action.b !== undefined ? Number(action.b) : undefined,
+          true
+        );
+      } else if (action.type === 'hint') {
+        this.triggerHint();
+      } else if (action.type === 'fire') {
+        this.fireShot();
+        if (typeof window.showToast === 'function' && action.nick) {
+          window.showToast(`🚀 ${action.nick} 발사!`, 'info');
+        }
+      } else if (action.type === 'cam' && (action.cam === 'aim' || action.cam === 'overview')) {
+        this.camMode = action.cam;
+        this.syncUI();
+        this.pushRemoteState(true);
+      }
+    },
+
+    reset() {
+      this.initMatch({ keepTanks: true });
+      this.syncUI();
+      this.pushRemoteState(true);
     },
 
     destroy() {
-  if (this.drawFrame) {
-    window.cancelAnimationFrame(this.drawFrame);
-    this.drawFrame = null;
-  }
-  this.drawPending = false;
-  this.canvasSize = { width: 0, height: 0, dpr: 1 };
-
-  if (this.container) {
-    this.container.innerHTML = '';
-  }
-  this.container = null;
-  this.canvas = null;
-  this.ctx = null;
-  this.state = null;
-}
+      if (this.rafId) { window.cancelAnimationFrame(this.rafId); this.rafId = null; }
+      if (this.aiTimer) { window.clearTimeout(this.aiTimer); this.aiTimer = null; }
+      if (this.remotePushTimer) { window.clearTimeout(this.remotePushTimer); this.remotePushTimer = null; }
+      if (this.resizeObs) { this.resizeObs.disconnect(); this.resizeObs = null; }
+      if (this._onResize) { window.removeEventListener('resize', this._onResize); this._onResize = null; }
+      if (this.keyHandler) { window.removeEventListener('keydown', this.keyHandler); this.keyHandler = null; }
+      if (this.container) this.container.innerHTML = '';
+      this.root = null;
+      this.canvas = null;
+      this.ctx = null;
+    }
   };
-
-  function randInt(min, max) {
-    return Math.floor(Math.random() * (max - min + 1)) + min;
-  }
-
-  function formatNumber(value) {
-    const number = Number(value);
-    if (!Number.isFinite(number)) return String(value);
-    return Number.isInteger(number) ? String(number) : number.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
-  }
 
   window.MathLabGames.register({
     id: 'quadratic-cannon',
@@ -856,12 +2479,9 @@ prepareCanvas(force) {
     mount(container, context) {
       QuadraticCannonGame.mount(container, context);
     },
-
     reset() {
       QuadraticCannonGame.reset();
-      QuadraticCannonGame.render();
     },
-
     destroy() {
       QuadraticCannonGame.destroy();
     }
