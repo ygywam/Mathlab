@@ -1,6 +1,6 @@
 /* =========================================================
    MathLab Student QR Remote Controller (remote.js)
-   - 지원 앱: sequence-racing, vector-racing, kkomantle, function-mbti
+   - 지원 앱: sequence-racing, vector-racing, kkomantle, function-mbti, yahtzee, galton-board
    - 교사가 전자칠판에서 앱을 바꾸면 화면이 자동 전환됨
    ========================================================= */
 (function () {
@@ -99,7 +99,7 @@
   function updateSlotButtonsFromMeta(meta) {
     const appId = meta && meta.appId;
     const isCrowd = meta && Array.isArray(meta.slots) && meta.slots.length === 1 && meta.slots[0] === 'crowd';
-    if (isCrowd || appId === 'kkomantle' || appId === 'function-mbti') {
+    if (isCrowd || appId === 'kkomantle' || appId === 'function-mbti' || appId === 'galton-board') {
       slotWrap.classList.add('hidden');
       return;
     }
@@ -110,6 +110,9 @@
     } else if (appId === 'vector-racing') {
       slotButtons[0].textContent = '🏎️ P1 레드';
       slotButtons[1].textContent = '🚙 P2 블루';
+    } else if (appId === 'yahtzee') {
+      slotButtons[0].textContent = '🔵 P1 (1팀)';
+      slotButtons[1].textContent = '🔴 P2 (2팀)';
     } else {
       slotButtons[0].textContent = 'P1 (1번)';
       slotButtons[1].textContent = 'P2 (2번)';
@@ -452,6 +455,152 @@
     if (optB) { optB.textContent = 'B. ' + q.options[1].text; optB.disabled = false; }
   }
 
+  function renderYahtzeeUI(st) {
+    const slot = effectiveSlot(currentMeta);
+    const slotIdx = slot === 'p2' ? 1 : 0;
+    const faces = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+    const players = Array.isArray(st.players) ? st.players : ['1팀', '2팀'];
+    const totals = Array.isArray(st.totals) ? st.totals : [0, 0];
+    const dice = Array.isArray(st.dice) ? st.dice : [1, 2, 3, 4, 5];
+    const held = Array.isArray(st.held) ? st.held : [false, false, false, false, false];
+    const isAiMySlot = st.mode === 'ai' && slotIdx === 1;
+    const isMyTurn = !st.gameOver && !isAiMySlot && st.currentPlayer === slotIdx;
+    const canInteract = isMyTurn && !st.isRolling;
+    const rollCount = Number(st.rollCount || 0);
+    const left = Math.max(0, 3 - rollCount);
+
+    if (renderedAppId !== 'yahtzee') {
+      renderedAppId = 'yahtzee';
+      ctrlBody.innerHTML = [
+        '<div class="rm-status" id="rm-yz-status">대기 중...</div>',
+        '<div style="display:flex; justify-content:space-between; font-size:0.86rem; font-weight:900; color:#334155;" id="rm-yz-scores"></div>',
+        '<div class="rm-yz-dice" id="rm-yz-dice"></div>',
+        '<button type="button" class="rm-btn" id="rm-yz-roll">🎲 주사위 굴리기</button>',
+        '<div style="font-size:0.8rem; font-weight:800; color:#475569;">점수 칸 선택 (초록색 ★ 추천)</div>',
+        '<div class="rm-yz-cats" id="rm-yz-cats"></div>'
+      ].join('');
+      ctrlBody.querySelector('#rm-yz-roll').addEventListener('click', () => sendAction({ type: 'roll' }));
+    }
+
+    const statusEl = document.getElementById('rm-yz-status');
+    if (st.gameOver) {
+      statusEl.textContent = `🏁 경기 종료! (${totals[0]} vs ${totals[1]})`;
+      statusEl.className = 'rm-status ok';
+    } else if (isAiMySlot) {
+      statusEl.textContent = 'AI 대결 모드입니다. P1(1팀)으로 입장해 주세요!';
+      statusEl.className = 'rm-status err';
+    } else if (isMyTurn) {
+      statusEl.textContent = st.isRolling ? '🎲 주사위가 굴러갑니다...' : `🟢 내 차례! (${players[slotIdx]} · 굴림 ${rollCount}/3)`;
+      statusEl.className = 'rm-status ok';
+    } else {
+      statusEl.textContent = `⏳ 상대 차례입니다... (${players[st.currentPlayer || 0]})`;
+      statusEl.className = 'rm-status';
+    }
+    const scEl = document.getElementById('rm-yz-scores');
+    if (scEl) scEl.textContent = `🔵 ${players[0]} ${totals[0]}점  VS  ${st.mode === 'ai' ? '' : '🔴 '}${players[1]} ${totals[1]}점`;
+
+    const diceBox = document.getElementById('rm-yz-dice');
+    if (diceBox) {
+      diceBox.innerHTML = dice.map((v, i) =>
+        `<button type="button" class="rm-yz-die${held[i] ? ' held' : ''}" data-hi="${i}" ${(!canInteract || rollCount === 0) ? 'disabled' : ''}>${faces[v] || v}<small>${held[i] ? '🔒고정' : '유지'}</small></button>`
+      ).join('');
+      diceBox.querySelectorAll('[data-hi]').forEach((b) => {
+        b.addEventListener('click', () => sendAction({ type: 'hold', index: Number(b.getAttribute('data-hi')) }));
+      });
+    }
+
+    const rollBtn = document.getElementById('rm-yz-roll');
+    if (rollBtn) {
+      rollBtn.disabled = !canInteract || left === 0;
+      rollBtn.textContent = left === 0 ? '점수 칸을 선택하세요' : `🎲 주사위 굴리기 (${left}회 남음)`;
+    }
+
+    const catsBox = document.getElementById('rm-yz-cats');
+    if (catsBox) {
+      const avail = Array.isArray(st.available) ? st.available : [];
+      if (!canInteract || rollCount === 0 || !avail.length) {
+        catsBox.innerHTML = '<div style="grid-column:1/-1; text-align:center; font-size:0.8rem; color:#94a3b8; padding:8px 0;">내 차례에 주사위를 굴리면 선택 가능한 점수가 표시됩니다.</div>';
+      } else {
+        const sorted = avail.slice().sort((a, b) => (b.isRec ? 1 : 0) - (a.isRec ? 1 : 0) || b.score - a.score);
+        catsBox.innerHTML = sorted.map((c) =>
+          `<button type="button" class="rm-yz-cat${c.isRec ? ' rec' : (c.score === 0 ? ' zero' : '')}" data-cid="${escapeHTML(c.id)}"><span>${c.isRec ? '★ ' : ''}${escapeHTML(c.name)}</span><span>${c.score}</span></button>`
+        ).join('');
+        catsBox.querySelectorAll('[data-cid]').forEach((b) => {
+          b.addEventListener('click', () => sendAction({ type: 'score', categoryId: b.getAttribute('data-cid') }));
+        });
+      }
+    }
+  }
+
+  function renderGaltonUI(st) {
+    const bins = Array.isArray(st.bins) ? st.bins : [];
+    const selBin = Number.isFinite(Number(st.predictedBin)) ? Number(st.predictedBin) : 0;
+    const asset = Number(st.asset || 0);
+    const bet = Number(st.betAmount || 100);
+    const sim = !!st.isSimulating;
+
+    if (renderedAppId !== 'galton-board') {
+      renderedAppId = 'galton-board';
+      ctrlBody.innerHTML = [
+        '<div class="rm-status" id="rm-gb-status">예측 칸을 골라 3D 구슬을 떨어뜨려 보세요!</div>',
+        '<div style="display:flex; justify-content:space-between; font-size:0.84rem; font-weight:900; color:#334155;" id="rm-gb-info"></div>',
+        '<div class="rm-toggle">',
+        '  <button type="button" class="rm-tbtn active" data-gcam="fpv">🎢 1인칭</button>',
+        '  <button type="button" class="rm-tbtn" data-gcam="overview">🔭 전체 보드</button>',
+        '</div>',
+        '<div style="font-size:0.8rem; font-weight:800; color:#475569;">도착 칸 선택 (확률이 낮을수록 고배당)</div>',
+        '<div class="rm-gb-bins" id="rm-gb-bins"></div>',
+        '<div class="rm-gb-chips">',
+        '  <button type="button" class="rm-gb-chip" data-gamt="50">50 P</button>',
+        '  <button type="button" class="rm-gb-chip" data-gamt="100">100 P</button>',
+        '  <button type="button" class="rm-gb-chip" data-gamt="250">250 P</button>',
+        '  <button type="button" class="rm-gb-chip" data-gamt="all">올인</button>',
+        '</div>',
+        '<button type="button" class="rm-btn green" id="rm-gb-drop">🚀 1인칭 3D 드롭</button>',
+        '<button type="button" class="rm-btn warn" id="rm-gb-obs">📈 1000개 관찰 (무료)</button>'
+      ].join('');
+
+      ctrlBody.querySelectorAll('[data-gcam]').forEach((b) => {
+        b.addEventListener('click', () => sendAction({ type: 'set_cam', cam: b.getAttribute('data-gcam') }));
+      });
+      ctrlBody.querySelectorAll('[data-gamt]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const curA = Number((currentState && currentState.asset) || 0);
+          const v = b.getAttribute('data-gamt');
+          sendAction({ type: 'set_bet', amount: v === 'all' ? Math.max(1, curA) : Number(v) });
+        });
+      });
+      ctrlBody.querySelector('#rm-gb-drop').addEventListener('click', () => {
+        const s = currentState || {};
+        sendAction({ type: 'drop_bet', bin: s.predictedBin, amount: s.betAmount });
+      });
+      ctrlBody.querySelector('#rm-gb-obs').addEventListener('click', () => sendAction({ type: 'drop_obs' }));
+    }
+
+    const stEl = document.getElementById('rm-gb-status');
+    stEl.textContent = sim ? '🎢 구슬이 굴러 내려가고 있습니다...' : `예측 #${selBin} 칸 · 베팅 ${bet.toLocaleString()} P`;
+    stEl.className = sim ? 'rm-status ok' : 'rm-status';
+    const infoEl = document.getElementById('rm-gb-info');
+    if (infoEl) infoEl.textContent = `💰 ${asset.toLocaleString()} P · ${st.rows || 8}단 (p=${Number(st.probRight || 0.5).toFixed(2)})`;
+    ctrlBody.querySelectorAll('[data-gcam]').forEach((b) => {
+      b.classList.toggle('active', b.getAttribute('data-gcam') === (st.camMode || 'fpv'));
+    });
+
+    const binBox = document.getElementById('rm-gb-bins');
+    if (binBox) {
+      binBox.innerHTML = bins.map((b) =>
+        `<button type="button" class="rm-gb-bin${b.k === selBin ? ' selected' : ''}" data-gb="${b.k}" ${sim ? 'disabled' : ''}><span>#${b.k}</span><span>${b.prob}%</span><small>×${Number(b.mult).toFixed(1)}</small></button>`
+      ).join('');
+      binBox.querySelectorAll('[data-gb]').forEach((btn) => {
+        btn.addEventListener('click', () => sendAction({ type: 'select_bin', bin: Number(btn.getAttribute('data-gb')) }));
+      });
+    }
+    const dropBtn = document.getElementById('rm-gb-drop');
+    if (dropBtn) dropBtn.disabled = sim || asset <= 0;
+    const obsBtn = document.getElementById('rm-gb-obs');
+    if (obsBtn) obsBtn.disabled = sim;
+  }
+
   function renderCurrent() {
     const appId = (currentMeta && currentMeta.appId) || (currentState && currentState.appId) || '';
     appTitleEl.textContent = (currentMeta ? `${currentMeta.icon || '🎮'} ${currentMeta.title}` : '연결 대기 중');
@@ -460,9 +609,11 @@
     else if (appId === 'vector-racing') renderVectorUI(st);
     else if (appId === 'kkomantle') renderKkomantleUI(st);
     else if (appId === 'function-mbti') renderMbtiUI(st);
+    else if (appId === 'yahtzee') renderYahtzeeUI(st);
+    else if (appId === 'galton-board') renderGaltonUI(st);
     else {
       renderedAppId = appId;
-      ctrlBody.innerHTML = '<div class="rm-status">전자칠판에서 지원 앱(수열 규칙 레이싱 · 벡터 레이싱 · 꼬맨틀 · 나와 닮은 함수는)이 열리면 자동으로 표시됩니다.</div>';
+      ctrlBody.innerHTML = '<div class="rm-status">전자칠판에서 지원 앱(수열 규칙 레이싱 · 벡터 레이싱 · 꼬맨틀 · 나와 닮은 함수는 · 야추 다이스 · 갈톤 보드 구슬 드롭)이 열리면 자동으로 표시됩니다.</div>';
     }
   }
 

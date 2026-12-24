@@ -130,6 +130,40 @@
       background: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%); border: 2px solid #93c5fd;
       border-radius: 18px; padding: 20px 16px; text-align: center; display: flex; flex-direction: column; gap: 6px;
     }
+    .rm-yz-dice { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .rm-yz-die {
+      aspect-ratio: 1; border-radius: 12px; border: 2px solid #cbd5e1; background: #ffffff;
+      font-size: 1.9rem; line-height: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: #0f172a; cursor: pointer; touch-action: manipulation; padding: 0;
+    }
+    .rm-yz-die small { font-size: 0.62rem; font-weight: 900; color: #64748b; margin-top: 1px; }
+    .rm-yz-die.held { border-color: #f59e0b; background: #fffbeb; }
+    .rm-yz-die.held small { color: #b45309; }
+    .rm-yz-die:disabled { opacity: 0.55; cursor: not-allowed; }
+    .rm-yz-cats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; max-height: 220px; overflow-y: auto; }
+    .rm-yz-cat {
+      border: 1.5px solid #cbd5e1; background: #f8fafc; color: #0f172a; border-radius: 10px;
+      padding: 8px 9px; font-size: 0.82rem; font-weight: 800; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .rm-yz-cat.rec {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      border-color: #facc15; color: #ffffff;
+    }
+    .rm-yz-cat.zero { opacity: 0.6; border-style: dashed; }
+    .rm-gb-bins { display: grid; grid-template-columns: repeat(auto-fit, minmax(54px, 1fr)); gap: 5px; }
+    .rm-gb-bin {
+      border: 1.5px solid #cbd5e1; background: #f8fafc; border-radius: 10px; padding: 6px 3px;
+      text-align: center; cursor: pointer; font-weight: 800; color: #0f172a; font-size: 0.78rem;
+      display: flex; flex-direction: column; gap: 1px;
+    }
+    .rm-gb-bin.selected { border-color: #4f46e5; background: #eef2ff; color: #312e81; box-shadow: 0 0 0 2px rgba(79,70,229,0.2); }
+    .rm-gb-bin small { font-size: 0.68rem; color: #059669; font-weight: 900; }
+    .rm-gb-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .rm-gb-chip {
+      border: 1px solid #cbd5e1; background: #f1f5f9; border-radius: 8px; padding: 7px 4px;
+      font-size: 0.8rem; font-weight: 800; color: #334155; cursor: pointer;
+    }
     .hidden { display: none !important; }
   </style>
 </head>

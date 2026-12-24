@@ -1030,8 +1030,8 @@
       "curriculumSubject": "확률과 통계",
       "curriculumUnit": "확률",
       "gradeLevel": "고등학교",
-      "summary": "",
-      "description": "주사위를 굴리고 점수판을 채우며 확률과 전략을 겨루는 턴제 수학 게임",
+      "summary": "실제 3D 주사위 굴림, 가로 2열 점수판, 최적 점수 추천(★)과 QR 리모컨·명예의 전당을 지원하는 턴제 확률 게임",
+      "description": "5개의 입체 3D 주사위를 개별 슬롯에서 굴려 고정하고, 가로 2열 점수판의 ★ 추천 점수를 보며 확률과 전략을 겨루는 턴제 수학 보드게임입니다. 1팀 vs 2팀, AI 대결, 스마트폰 QR 리모컨을 지원합니다.",
       "concepts": [
         "확률",
         "기대값",
@@ -1043,7 +1043,7 @@
       "useCases": [],
       "difficulty": "보통",
       "duration": "15분",
-      "multiplayer": "1인",
+      "multiplayer": "1~2인",
       "tags": [
         "야추",
         "주사위",

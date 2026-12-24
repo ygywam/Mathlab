@@ -1,506 +1,856 @@
 <style>
-.game-yahtzee {
-  width: 100%;
-  max-width: 980px;
-  margin: 0 auto;
-  padding: 20px;
-  box-sizing: border-box;
-  color: #1f2937;
-}
-
-.game-yahtzee * {
-  box-sizing: border-box;
-}
-
-.game-yahtzee .yahtzee-header {
-  margin-bottom: 18px;
-  padding: 18px;
-  border-radius: 20px;
-  background: linear-gradient(135deg, #fef3c7, #fee2e2);
-  border: 1px solid rgba(251, 191, 36, 0.4);
-}
-
-.game-yahtzee .yahtzee-title {
-  margin: 0 0 8px;
-  font-size: 28px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-}
-
-.game-yahtzee .yahtzee-desc {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.6;
-  color: #4b5563;
-}
-
-/* AI 모드 선택 버튼 스타일 */
-.game-yahtzee .yahtzee-modes {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  margin-bottom: 18px;
-  flex-wrap: wrap;
-}
-
-.game-yahtzee .mode-btn {
-  background: #ffffff;
-  border: 2px solid #e2e8f0;
-  padding: 10px 20px;
-  border-radius: 14px;
-  font-weight: 800;
-  font-size: 15px;
-  color: #475569;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  touch-action: manipulation;
-  user-select: none;
-}
-
-.game-yahtzee .mode-btn:hover {
-  border-color: #cbd5e1;
-  background: #f8fafc;
-}
-
-.game-yahtzee .mode-btn.active {
-  border-color: #f59e0b;
-  background: #fffbeb;
-  color: #b45309;
-  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.15);
-}
-
-/* AI 턴 전광판 스타일 */
-.game-yahtzee .turn-board {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-bottom: 18px;
-  padding: 14px;
-  background: #f8fafc;
-  border-radius: 16px;
-  border: 1px solid #e2e8f0;
-}
-
-.game-yahtzee .players-badge {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  justify-content: center;
-  margin-top: 8px;
-}
-
-.game-yahtzee .p-tag {
-  padding: 6px 16px;
-  border-radius: 9999px;
-  font-weight: 800;
-  font-size: 14px;
-  background: #e2e8f0;
-  color: #64748b;
-  transition: all 0.3s ease;
-}
-
-.game-yahtzee .p-tag.p1.active {
-  background: #3b82f6;
-  color: #ffffff;
-  box-shadow: 0 4px 10px rgba(59, 130, 246, 0.35);
-}
-
-.game-yahtzee .p-tag.p2.active {
-  background: #ef4444;
-  color: #ffffff;
-  box-shadow: 0 4px 10px rgba(239, 68, 68, 0.35);
-}
-
-.game-yahtzee .ai-status-text {
-  color: #ef4444;
-  font-weight: 700;
-  font-size: 14px;
-  margin-top: 8px;
-  min-height: 20px;
-}
-
-.game-yahtzee .yahtzee-panel {
-  display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
-  gap: 16px;
-  align-items: start;
-}
-
-.game-yahtzee .yahtzee-card {
-  border: 1px solid #e5e7eb;
-  border-radius: 18px;
-  background: #ffffff;
-  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
-  padding: 16px;
-}
-
-.game-yahtzee .turn-box {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  align-items: center;
-  margin-bottom: 14px;
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: #f9fafb;
-}
-
-.game-yahtzee .turn-player {
-  font-weight: 800;
-  font-size: 18px;
-}
-
-.game-yahtzee .roll-count {
-  font-size: 14px;
-  color: #6b7280;
-}
-
-.game-yahtzee .dice-area {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(52px, 1fr));
-  gap: 10px;
-  margin: 16px 0;
-}
-
-.game-yahtzee .die {
-  min-height: 64px;
-  border: 2px solid #e5e7eb;
-  border-radius: 16px;
-  background: #ffffff;
-  font-size: 34px;
-  font-weight: 900;
-  cursor: pointer;
-  transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
-  touch-action: manipulation;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.game-yahtzee .die:hover {
-  transform: translateY(-2px);
-}
-
-.game-yahtzee .die.is-held {
-  border-color: #f59e0b;
-  background: #fffbeb;
-  box-shadow: inset 0 0 0 2px rgba(245, 158, 11, 0.15);
-}
-
-.game-yahtzee .die:disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
-}
-
-.game-yahtzee .actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.game-yahtzee .yahtzee-btn {
-  border: 0;
-  border-radius: 999px;
-  padding: 11px 16px;
-  font-weight: 800;
-  cursor: pointer;
-  background: #111827;
-  color: #ffffff;
-  touch-action: manipulation;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.game-yahtzee .yahtzee-btn.secondary {
-  background: #e5e7eb;
-  color: #111827;
-}
-
-.game-yahtzee .yahtzee-btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.game-yahtzee .notice {
-  margin-top: 12px;
-  min-height: 24px;
-  color: #b45309;
-  font-weight: 700;
-  font-size: 14px;
-}
-
-.game-yahtzee .score-table {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0 8px;
-}
-
-.game-yahtzee .score-table th {
-  font-size: 13px;
-  color: #6b7280;
-  text-align: center;
-  padding: 4px;
-}
-
-.game-yahtzee .score-table th:first-child {
-  text-align: left;
-}
-
-.game-yahtzee .score-row td {
-  background: #f9fafb;
-  padding: 9px 8px;
-  text-align: center;
-  border-top: 1px solid #e5e7eb;
-  border-bottom: 1px solid #e5e7eb;
-}
-
-.game-yahtzee .score-row td:first-child {
-  border-left: 1px solid #e5e7eb;
-  border-radius: 12px 0 0 12px;
-  text-align: left;
-  font-weight: 800;
-}
-
-.game-yahtzee .score-row td:last-child {
-  border-right: 1px solid #e5e7eb;
-  border-radius: 0 12px 12px 0;
-}
-
-.game-yahtzee .score-cell {
-  min-width: 52px;
-  border: 0;
-  border-radius: 10px;
-  padding: 7px 8px;
-  background: #ffffff;
-  color: #111827;
-  font-weight: 800;
-  cursor: pointer;
-  touch-action: manipulation;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.game-yahtzee .score-cell.available {
-  outline: 2px solid #f59e0b;
-  background: #fffbeb;
-}
-
-.game-yahtzee .score-cell.used {
-  background: transparent;
-  cursor: default;
-}
-
-.game-yahtzee .score-cell:disabled {
-  cursor: not-allowed;
-}
-
-.game-yahtzee .total-box {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-top: 12px;
-}
-
-.game-yahtzee .total-item {
-  padding: 12px;
-  border-radius: 14px;
-  background: #f3f4f6;
-  text-align: center;
-}
-
-.game-yahtzee .total-label {
-  font-size: 13px;
-  color: #6b7280;
-}
-
-.game-yahtzee .total-score {
-  font-size: 24px;
-  font-weight: 900;
-}
-
-.game-yahtzee .rule-list {
-  margin: 12px 0 0;
-  padding-left: 18px;
-  color: #4b5563;
-  line-height: 1.6;
-  font-size: 14px;
-}
-
-.game-yahtzee .yahtzee-guide {
-  margin-top: 14px;
-  border: 1px solid #fde68a;
-  border-radius: 16px;
-  background: #fffbeb;
-  overflow: hidden;
-}
-
-.game-yahtzee .yahtzee-guide summary {
-  padding: 13px 14px;
-  font-weight: 900;
-  cursor: pointer;
-  color: #92400e;
-  touch-action: manipulation;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.game-yahtzee .guide-content {
-  padding: 0 14px 14px;
-  color: #374151;
-  font-size: 14px;
-  line-height: 1.7;
-}
-
-.game-yahtzee .guide-content h3 {
-  margin: 16px 0 6px;
-  font-size: 16px;
-  color: #111827;
-}
-
-.game-yahtzee .guide-content p {
-  margin: 6px 0;
-}
-
-.game-yahtzee .guide-content ol,
-.game-yahtzee .guide-content ul {
-  margin: 8px 0;
-  padding-left: 20px;
-}
-
-.game-yahtzee .guide-content table {
-  width: 100%;
-  margin-top: 8px;
-  border-collapse: collapse;
-  font-size: 13px;
-  background: #ffffff;
-}
-
-.game-yahtzee .guide-content th,
-.game-yahtzee .guide-content td {
-  border: 1px solid #f3e8c3;
-  padding: 8px;
-  vertical-align: top;
-  text-align: left;
-}
-
-.game-yahtzee .guide-content th {
-  background: #fef3c7;
-  color: #78350f;
-}
-
-@media (max-width: 760px) {
-  .game-yahtzee .guide-content table {
-    display: block;
-    overflow-x: auto;
-    white-space: nowrap;
+  .game-yahtzee,
+  .game-yahtzee * {
+    box-sizing: border-box;
   }
 
   .game-yahtzee {
-    padding: 14px;
+    --d-size: 68px;
+    --d-half: 34px;
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 6px 10px 8px;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    color: #0f172a;
+    user-select: none;
+    -webkit-user-select: none;
   }
 
-  .game-yahtzee .yahtzee-panel {
-    grid-template-columns: 1fr;
+  /* 데스크탑·전자칠판: 스크롤 없는 와이드 풀-뷰포트 배치 */
+  @media (min-width: 901px) {
+    .game-yahtzee {
+      height: calc(100vh - 14px);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow: hidden;
+    }
+    html:not(.ml-fit-mode) .game-yahtzee {
+      height: calc(100vh - 58px);
+      min-height: 540px;
+    }
   }
 
-  .game-yahtzee .yahtzee-title {
-    font-size: 24px;
-  }
-
-  .game-yahtzee .dice-area {
+  /* 1. 상단 1줄 컴팩트 바 */
+  .yz-topbar {
+    flex: 0 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
     gap: 8px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 6px 10px;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.05);
+  }
+  .yz-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .yz-seg {
+    display: inline-flex;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .yz-seg-btn {
+    border: 0;
+    background: transparent;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 5px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.14s ease, color 0.14s ease;
+  }
+  .yz-seg-btn:hover { background: rgba(255, 255, 255, 0.72); color: #0f172a; }
+  .yz-seg-btn.active {
+    background: #4f46e5;
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(79, 70, 229, 0.28);
+  }
+  .yz-round-pill {
+    font-size: 12px;
+    font-weight: 900;
+    color: #334155;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    padding: 4px 10px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
   }
 
-  .game-yahtzee .die {
-    min-height: 56px;
-    font-size: 28px;
+  .yz-team-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 900;
+    border: 1.5px solid #e2e8f0;
+    background: #f8fafc;
+    color: #475569;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  }
+  .yz-team-pill.t1.active {
+    background: #eff6ff;
+    border-color: #2563eb;
+    color: #1d4ed8;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+    transform: scale(1.03);
+  }
+  .yz-team-pill.t2.active {
+    background: #fff1f2;
+    border-color: #e11d48;
+    color: #be123c;
+    box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.16);
+    transform: scale(1.03);
+  }
+  .yz-vs {
+    font-size: 11px;
+    font-weight: 900;
+    color: #94a3b8;
   }
 
-  .game-yahtzee .score-table {
+  .yz-pill-btn {
+    border: 1px solid #c7d2fe;
+    background: #eef2ff;
+    color: #3730a3;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 5px 10px;
+    border-radius: 9px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .yz-pill-btn:hover { background: #e0e7ff; }
+  .yz-pill-btn.neutral {
+    border-color: #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+  }
+  .yz-pill-btn.neutral:hover { background: #e2e8f0; }
+
+  /* 2. 3D 주사위 아레나 스테이지 */
+  .yz-stage {
+    flex: 0 0 auto;
+    position: relative;
+    background: linear-gradient(180deg, #ecfdf5 0%, #f0fdfa 52%, #e0f2fe 100%);
+    border: 1.5px solid #99f6e4;
+    border-radius: 18px;
+    padding: 12px 14px 10px;
+    box-shadow: inset 0 2px 12px rgba(15, 118, 110, 0.08), 0 8px 22px rgba(15, 23, 42, 0.06);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow: hidden;
+  }
+  .yz-dice-row {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    align-items: center;
+    padding: 16px 6px 4px;
+    perspective: 900px;
+  }
+  .yz-slot {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 18px 4px 8px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.58);
+    border: 1.5px dashed rgba(15, 118, 110, 0.25);
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    touch-action: manipulation;
+    min-height: 118px;
+  }
+  .yz-slot:hover:not(.is-locked-turn) {
+    background: rgba(255, 255, 255, 0.85);
+    border-color: #6366f1;
+  }
+  .yz-slot.is-held {
+    background: #fffbeb;
+    border: 2px solid #f59e0b;
+    box-shadow: 0 8px 18px rgba(245, 158, 11, 0.2);
+  }
+  .yz-slot.is-locked-turn { cursor: default; }
+
+  .yz-cube-stage {
+    position: relative;
+    width: var(--d-size);
+    height: var(--d-size);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform-style: preserve-3d;
+  }
+  .yz-shadow {
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    width: calc(var(--d-size) * 0.88);
+    height: 13px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.28) 0%, rgba(15, 23, 42, 0) 72%);
+    transform: translateX(-50%) scale(1);
+    pointer-events: none;
+  }
+
+  /* 진짜 CSS 3D 6면 주사위 */
+  .yz-cube {
+    position: relative;
+    width: var(--d-size);
+    height: var(--d-size);
+    transform-style: preserve-3d;
+    transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg);
+    will-change: transform;
+  }
+  .yz-face {
+    position: absolute;
+    inset: 0;
+    width: var(--d-size);
+    height: var(--d-size);
+    border-radius: 13px;
+    background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%);
+    border: 2px solid #cbd5e1;
+    box-shadow: inset 0 0 10px rgba(15, 23, 42, 0.08);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    padding: 9px;
+    gap: 2px;
+    backface-visibility: hidden;
+  }
+  .yz-slot.is-held .yz-face {
+    background: linear-gradient(145deg, #fffdf4 0%, #fef3c7 100%);
+    border-color: #f59e0b;
+  }
+  .yz-face-1 { transform: rotateY(0deg) translateZ(var(--d-half)); }
+  .yz-face-6 { transform: rotateY(180deg) translateZ(var(--d-half)); }
+  .yz-face-3 { transform: rotateY(90deg) translateZ(var(--d-half)); }
+  .yz-face-4 { transform: rotateY(-90deg) translateZ(var(--d-half)); }
+  .yz-face-2 { transform: rotateX(90deg) translateZ(var(--d-half)); }
+  .yz-face-5 { transform: rotateX(-90deg) translateZ(var(--d-half)); }
+
+  .yz-pip {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #475569 0%, #0f172a 70%);
+    align-self: center;
+    justify-self: center;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+  }
+  .yz-pip.red {
+    width: 15px;
+    height: 15px;
+    background: radial-gradient(circle at 35% 35%, #f87171 0%, #dc2626 70%);
+  }
+
+  .yz-slot-tag {
+    font-size: 11px;
+    font-weight: 800;
+    color: #475569;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    padding: 2px 9px;
+    white-space: nowrap;
+  }
+  .yz-slot.is-held .yz-slot-tag {
+    background: #f59e0b;
+    border-color: #d97706;
+    color: #ffffff;
+  }
+
+  /* 주사위 하단 액션 + 실시간 추천 바 */
+  .yz-action-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid #cbd5e1;
+    border-radius: 13px;
+    padding: 7px 12px;
+  }
+  .yz-turn-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 190px;
+  }
+  .yz-turn-line {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13.5px;
+    font-weight: 900;
+    color: #0f172a;
+  }
+  .yz-dots {
+    display: inline-flex;
+    gap: 4px;
+  }
+  .yz-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #cbd5e1;
+  }
+  .yz-dot.used { background: #4f46e5; }
+  .yz-msg {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #475569;
+  }
+
+  .yz-rec-banner {
+    flex: 1 1 220px;
+    border: 1.5px solid #34d399;
+    background: linear-gradient(135deg, #ecfdf5 0%, #fef9c3 100%);
+    color: #065f46;
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 12.5px;
+    font-weight: 900;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.18);
+    transition: transform 0.12s ease;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .yz-rec-banner:hover:not(:disabled) { transform: translateY(-1px); }
+  .yz-rec-banner:disabled {
+    cursor: default;
+    opacity: 0.75;
+    background: #f8fafc;
+    border-color: #e2e8f0;
+    color: #64748b;
+    box-shadow: none;
+  }
+
+  .yz-roll-btn {
+    border: 0;
+    border-radius: 11px;
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: 900;
+    color: #ffffff;
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+    box-shadow: 0 6px 16px rgba(79, 70, 229, 0.32);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.12s ease, filter 0.12s ease;
+  }
+  .yz-roll-btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); }
+  .yz-roll-btn:disabled { background: #cbd5e1; color: #64748b; box-shadow: none; cursor: not-allowed; }
+
+  /* 게임 종료 오버레이 */
+  .yz-finish-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 15;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(4px);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+  .yz-finish-overlay.show { display: flex; }
+  .yz-finish-title { font-size: 22px; font-weight: 900; color: #0f172a; margin: 0; }
+  .yz-finish-scores { font-size: 16px; font-weight: 900; color: #3730a3; }
+  .yz-finish-actions { display: flex; gap: 8px; }
+  .yz-fin-btn {
+    border: 0;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 13.5px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  .yz-fin-btn.rank { background: #f59e0b; color: #ffffff; }
+  .yz-fin-btn.retry { background: #4f46e5; color: #ffffff; }
+
+  /* 3. 가로 2열 대칭 점수판 (상단 7줄 | 하단 7줄) */
+  .yz-score-grid {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .yz-score-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 8px 10px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .yz-score-table {
+    width: 100%;
+    height: 100%;
+    border-collapse: separate;
+    border-spacing: 0 4px;
+    table-layout: fixed;
+  }
+  .yz-score-table th {
+    font-size: 12px;
+    font-weight: 900;
+    color: #475569;
+    padding: 4px 6px 5px;
+    border-bottom: 1.5px solid #e2e8f0;
+    text-align: center;
+  }
+  .yz-score-table th:first-child {
+    text-align: left;
+    width: 54%;
+    color: #0f172a;
+  }
+  .yz-score-table th.col-t1.active {
+    color: #1d4ed8;
+    background: #eff6ff;
+    border-bottom-color: #2563eb;
+    border-radius: 8px 8px 0 0;
+  }
+  .yz-score-table th.col-t2.active {
+    color: #be123c;
+    background: #fff1f2;
+    border-bottom-color: #e11d48;
+    border-radius: 8px 8px 0 0;
+  }
+  .yz-score-table td {
+    padding: 3px 5px;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: center;
+    vertical-align: middle;
+  }
+  .yz-score-table td:first-child {
+    border-left: 1px solid #e2e8f0;
+    border-radius: 9px 0 0 9px;
+    text-align: left;
+    padding-left: 9px;
+  }
+  .yz-score-table td:last-child {
+    border-right: 1px solid #e2e8f0;
+    border-radius: 0 9px 9px 0;
+  }
+  .yz-score-table td.col-t1.active { background: #eff6ff; }
+  .yz-score-table td.col-t2.active { background: #fff1f2; }
+
+  .yz-cat-name {
     font-size: 13px;
+    font-weight: 900;
+    color: #0f172a;
+    line-height: 1.15;
+    display: flex;
+    align-items: center;
+    gap: 5px;
   }
-}
+  .yz-cat-desc {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #64748b;
+    line-height: 1.15;
+    margin-top: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .yz-bonus-row td {
+    background: #fefce8 !important;
+    border-top-color: #fde68a;
+    border-bottom-color: #fde68a;
+  }
+  .yz-bonus-row td:first-child { border-left-color: #fde68a; }
+  .yz-bonus-row td:last-child { border-right-color: #fde68a; }
+  .yz-bonus-pill {
+    font-size: 11.5px;
+    font-weight: 900;
+    color: #92400e;
+    font-variant-numeric: tabular-nums;
+  }
+  .yz-bonus-pill.done { color: #059669; }
+
+  .yz-cell-btn {
+    width: 100%;
+    min-height: 31px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 13px;
+    font-weight: 900;
+    cursor: default;
+    font-variant-numeric: tabular-nums;
+    transition: transform 0.12s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+    padding: 2px 4px;
+    white-space: nowrap;
+  }
+  .yz-cell-btn.available {
+    background: #eef2ff;
+    border-color: #a5b4fc;
+    color: #312e81;
+    cursor: pointer;
+  }
+  .yz-cell-btn.available:hover {
+    background: #c7d2fe;
+    transform: scale(1.04);
+  }
+  .yz-cell-btn.available.is-zero {
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    color: #94a3b8;
+  }
+  .yz-cell-btn.available.is-recommended {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    border: 2px solid #facc15;
+    color: #ffffff;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25), 0 4px 10px rgba(16, 185, 129, 0.28);
+    animation: yzPulse 1.5s ease-in-out infinite;
+  }
+  .yz-cell-btn.available.is-recommended:hover {
+    filter: brightness(1.05);
+    transform: scale(1.05);
+  }
+  .yz-cell-btn.used {
+    background: #ffffff;
+    border-color: #e2e8f0;
+    color: #0f172a;
+    cursor: default;
+  }
+  .yz-cell-btn.used.just-scored {
+    background: #dbeafe;
+    border-color: #3b82f6;
+    color: #1e3a8a;
+  }
+  @keyframes yzPulse {
+    0%, 100% { box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.24), 0 4px 10px rgba(16, 185, 129, 0.25); }
+    50% { box-shadow: 0 0 0 5px rgba(250, 204, 21, 0.36), 0 6px 14px rgba(16, 185, 129, 0.35); }
+  }
+
+  /* 족보·확률 원리 KaTeX 모달 */
+  .yz-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(15, 23, 42, 0.48);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .yz-modal-overlay.active { display: flex; }
+  .yz-modal-card {
+    width: min(580px, 100%);
+    max-height: 88vh;
+    overflow-y: auto;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    padding: 20px 22px;
+    color: #0f172a;
+    box-shadow: 0 24px 54px rgba(15, 23, 42, 0.24);
+  }
+  .yz-modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .yz-modal-head h3 { margin: 0; font-size: 18px; font-weight: 900; color: #312e81; }
+  .yz-modal-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  .yz-eq-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 11px 14px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .yz-eq-box > strong { color: #3730a3; display: block; margin-bottom: 4px; }
+  .yz-eq-formula { text-align: center; padding: 4px; font-size: 14.5px; overflow-x: auto; }
+
+  /* 모바일 세로 대응 */
+  @media (max-width: 900px) {
+    .game-yahtzee {
+      --d-size: 48px;
+      --d-half: 24px;
+      height: auto;
+      overflow: visible;
+      padding: 6px 8px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .yz-dice-row { gap: 6px; padding: 10px 2px 2px; }
+    .yz-slot { min-height: 92px; padding: 12px 2px 6px; }
+    .yz-face { padding: 6px; border-radius: 10px; }
+    .yz-pip { width: 8px; height: 8px; }
+    .yz-pip.red { width: 11px; height: 11px; }
+    .yz-slot-tag { font-size: 9.5px; padding: 2px 5px; }
+    .yz-score-grid { grid-template-columns: 1fr; }
+    .yz-rec-banner { white-space: normal; }
+    .yz-roll-btn { width: 100%; }
+  }
 </style>
 
 <script>
 (function () {
-  window.YahtzeeGame = {
+  'use strict';
 
+  const UPPER_CATS = [
+    { id: 'ones', name: '1의 합', icon: '⚀', desc: '1의 눈만 모두 더하기' },
+    { id: 'twos', name: '2의 합', icon: '⚁', desc: '2의 눈만 모두 더하기' },
+    { id: 'threes', name: '3의 합', icon: '⚂', desc: '3의 눈만 모두 더하기' },
+    { id: 'fours', name: '4의 합', icon: '⚃', desc: '4의 눈만 모두 더하기' },
+    { id: 'fives', name: '5의 합', icon: '⚄', desc: '5의 눈만 모두 더하기' },
+    { id: 'sixes', name: '6의 합', icon: '⚅', desc: '6의 눈만 모두 더하기' }
+  ];
+  const LOWER_CATS = [
+    { id: 'threeKind', name: '트리플', icon: '✨', desc: '같은 눈 3개+ → 전체 합' },
+    { id: 'fourKind', name: '포카드', icon: '🔥', desc: '같은 눈 4개+ → 전체 합' },
+    { id: 'fullHouse', name: '풀하우스', icon: '🏠', desc: '3개 + 2개 → 25점' },
+    { id: 'smallStraight', name: '스몰 스트레이트', icon: '📏', desc: '연속 4개 → 30점' },
+    { id: 'largeStraight', name: '라지 스트레이트', icon: '🌈', desc: '연속 5개 → 40점' },
+    { id: 'yahtzee', name: '야추', icon: '👑', desc: '같은 눈 5개 → 50점' },
+    { id: 'chance', name: '찬스', icon: '🍀', desc: '조건 없이 전체 합' }
+  ];
+  const ALL_CATS = UPPER_CATS.concat(LOWER_CATS);
+  const SACRIFICE_ORDER = ['ones', 'twos', 'yahtzee', 'threes', 'fours', 'fourKind', 'largeStraight', 'fullHouse', 'smallStraight', 'threeKind', 'fives', 'sixes', 'chance'];
+
+  // CSS 3D 정육면체 각 눈을 정면(+Z)에 두는 정확한 회전각 (반대면 합=7)
+  const TARGET_ROT = {
+    1: { rx: 0, ry: 0 },
+    2: { rx: -90, ry: 0 },
+    3: { rx: 0, ry: -90 },
+    4: { rx: 0, ry: 90 },
+    5: { rx: 90, ry: 0 },
+    6: { rx: 0, ry: 180 }
+  };
+
+  // 3×3 격자 위 주사위 점 위치
+  const PIP_GRID = {
+    1: [5],
+    2: [1, 9],
+    3: [1, 5, 9],
+    4: [1, 3, 7, 9],
+    5: [1, 3, 5, 7, 9],
+    6: [1, 3, 4, 6, 7, 9]
+  };
+
+  function buildFaceHTML(val) {
+    const active = PIP_GRID[val] || [5];
+    let out = '';
+    for (let cell = 1; cell <= 9; cell++) {
+      if (active.includes(cell)) {
+        out += `<span class="yz-pip${val === 1 ? ' red' : ''}"></span>`;
+      } else {
+        out += '<span></span>';
+      }
+    }
+    return `<div class="yz-face yz-face-${val}">${out}</div>`;
+  }
+
+  /* Web Audio 나무 주사위 효과음 */
+  let audioCtx = null;
+  let soundOn = true;
+
+  function ensureAudio() {
+    if (!soundOn) return null;
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    } catch (e) { return null; }
+  }
+
+  function playDiceClatter(count) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      const ticks = Math.max(3, Math.min(8, count * 2));
+      for (let i = 0; i < ticks; i++) {
+        const t = now + i * 0.068 + Math.random() * 0.025;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        const f = 180 + Math.random() * 190;
+        osc.frequency.setValueAtTime(f, t);
+        osc.frequency.exponentialRampToValueAtTime(f * 0.48, t + 0.04);
+        gain.gain.setValueAtTime(0.065, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.055);
+      }
+    } catch (e) {}
+  }
+
+  function playScoreChime(isHigh) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      const notes = isHigh ? [523.25, 659.25, 783.99, 1046.5] : [440, 554.37];
+      notes.forEach((f, idx) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, now + idx * 0.06);
+        g.gain.setValueAtTime(0.07, now + idx * 0.06);
+        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.28);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now + idx * 0.06);
+        osc.stop(now + idx * 0.06 + 0.3);
+      });
+    } catch (e) {}
+  }
+
+  function escapeHTML(str) {
+    return String(str || '').replace(/[&<>"']/g, (m) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[m]);
+  }
+
+  const YahtzeeGame = {
     container: null,
-    dice: [1, 1, 1, 1, 1],
+    root: null,
+    dice: [1, 2, 3, 4, 5],
     held: [false, false, false, false, false],
+    rot: [
+      { rx: 0, ry: 0 },
+      { rx: -90, ry: 0 },
+      { rx: 0, ry: -90 },
+      { rx: 0, ry: 90 },
+      { rx: 90, ry: 0 }
+    ],
     rollCount: 0,
     currentPlayer: 0,
     players: ['1팀', '2팀'],
-    message: '',
+    message: '주사위를 굴려 게임을 시작하세요.',
     gameOver: false,
-    mode: 'single', // 'single': 1팀 vs 2팀, 'ai': 플레이어 vs AI
+    mode: 'single', // 'single' | 'ai'
     aiThinking: false,
-    categories: [
-      { id: 'ones', name: '1의 합', desc: '1만 모두 더하기' },
-      { id: 'twos', name: '2의 합', desc: '2만 모두 더하기' },
-      { id: 'threes', name: '3의 합', desc: '3만 모두 더하기' },
-      { id: 'fours', name: '4의 합', desc: '4만 모두 더하기' },
-      { id: 'fives', name: '5의 합', desc: '5만 모두 더하기' },
-      { id: 'sixes', name: '6의 합', desc: '6만 모두 더하기' },
-      { id: 'threeKind', name: '트리플', desc: '같은 눈 3개 이상이면 전체 합' },
-      { id: 'fourKind', name: '포카드', desc: '같은 눈 4개 이상이면 전체 합' },
-      { id: 'fullHouse', name: '풀하우스', desc: '3개+2개 조합이면 25점' },
-      { id: 'smallStraight', name: '스몰 스트레이트', desc: '연속 4개면 30점' },
-      { id: 'largeStraight', name: '라지 스트레이트', desc: '연속 5개면 40점' },
-      { id: 'yahtzee', name: '야추', desc: '같은 눈 5개면 50점' },
-      { id: 'chance', name: '찬스', desc: '전체 합' }
-    ],
+    isRolling: false,
     scores: [{}, {}],
+    lastScored: null, // { player, catId }
+    bestHumanScore: 0,
+    rafId: null,
+    timers: [],
 
-    mount(container, context) {
-      const view = document.getElementById('mathlab-view');
-
-      if (container && typeof container.innerHTML !== 'undefined') { this.container = container; } else if (view) { this.container = view; } else {
-        console.error('[Yahtzee] 렌더링할 #mathlab-view를 찾을 수 없습니다.', container);
-        return;
-      }
-
-      this.reset();
-      this.render();
+    mount(container) {
+      this.container = (container && typeof container.innerHTML !== 'undefined')
+        ? container
+        : (document.getElementById('mathlab-view') || document.body);
+      this.clearTimers();
+      this.resetState();
+      this.renderShell();
+      this.syncUI();
+      this.registerRemote();
     },
 
-    goHome() {
-      const container = this.container;
-      if (container) {
-        container.innerHTML = '';
-        container.style.display = 'none';
-      }
-      if (typeof window.LegacyBridge !== 'undefined' && typeof window.LegacyBridge.backHome === 'function') {
-        window.LegacyBridge.backHome();
-      } else if (typeof window.MathLabUtils !== 'undefined' && typeof window.MathLabUtils.goHome === 'function') {
-        window.MathLabUtils.goHome();
-      } else {
-        const db = document.getElementById('dashboard-screen');
-        if (db) db.style.display = 'block';
-      }
+    clearTimers() {
+      if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = null; }
+      this.timers.forEach((id) => clearTimeout(id));
+      this.timers = [];
     },
-    reset() {
-      this.dice = [1, 1, 1, 1, 1];
+
+    addTimer(fn, ms) {
+      const id = setTimeout(() => {
+        this.timers = this.timers.filter((t) => t !== id);
+        fn();
+      }, ms);
+      this.timers.push(id);
+    },
+
+    resetState() {
+      this.dice = [1, 2, 3, 4, 5];
       this.held = [false, false, false, false, false];
+      this.rot = [1, 2, 3, 4, 5].map((v) => ({ rx: TARGET_ROT[v].rx, ry: TARGET_ROT[v].ry }));
       this.rollCount = 0;
       this.currentPlayer = 0;
       this.message = '주사위를 굴려 게임을 시작하세요.';
       this.gameOver = false;
-      this.scores = [{}, {}];
       this.aiThinking = false;
+      this.isRolling = false;
+      this.scores = [{}, {}];
+      this.lastScored = null;
+    },
+
+    reset() {
+      this.clearTimers();
+      this.resetState();
+      if (this.root) {
+        this.applyCubeTransformsInstant();
+        this.syncUI();
+        this.pushRemoteState(true);
+      }
     },
 
     destroy() {
-      this.gameOver = true; // AI 연산 및 setTimeout 대기 상태 강제 종료
+      this.clearTimers();
+      this.gameOver = true;
       this.aiThinking = false;
-      if (this.container) {
-        this.container.innerHTML = '';
-      }
+      this.isRolling = false;
+      if (this.container) this.container.innerHTML = '';
       this.container = null;
+      this.root = null;
+    },
+
+    goHome() {
+      this.destroy();
+      if (window.MathLabUtils && typeof window.MathLabUtils.goHome === 'function') {
+        window.MathLabUtils.goHome();
+      }
     },
 
     setMode(newMode) {
@@ -508,539 +858,745 @@
       this.mode = newMode;
       this.players = newMode === 'ai' ? ['플레이어', '🤖 AI'] : ['1팀', '2팀'];
       this.reset();
-      this.render();
-    },
-
-    rollDice() {
-      if (this.gameOver) return;
-      if (this.mode === 'ai' && this.currentPlayer === 1 && !this.aiThinking) return;
-
-      if (this.rollCount >= 3) {
-        this.message = '이번 턴에는 더 이상 굴릴 수 없습니다. 점수 칸을 선택하세요.';
-        this.render();
-        return;
-      }
-
-      for (let i = 0; i < this.dice.length; i++) {
-        if (!this.held[i]) {
-          this.dice[i] = Math.floor(Math.random() * 6) + 1;
-        }
-      }
-
-      this.rollCount += 1;
-      this.message = this.rollCount === 3
-        ? '마지막 굴림입니다. 점수 칸을 선택하세요.'
-        : '원하는 주사위를 고정한 뒤 다시 굴릴 수 있습니다.';
-
-      this.render();
-    },
-
-    toggleHold(index) {
-      if (this.gameOver) return;
-      if (this.mode === 'ai' && this.currentPlayer === 1 || this.aiThinking) return;
-
-      if (this.rollCount === 0) {
-        this.message = '먼저 주사위를 굴린 뒤 고정할 수 있습니다.';
-        this.render();
-        return;
-      }
-
-      this.held[index] = !this.held[index];
-      this.render();
-    },
-
-    scoreCategory(categoryId) {
-      if (this.gameOver) return;
-      if (this.mode === 'ai' && this.currentPlayer === 1 && !this.aiThinking) return;
-
-      if (this.rollCount === 0) {
-        this.message = '먼저 주사위를 한 번 이상 굴려야 점수를 기록할 수 있습니다.';
-        this.render();
-        return;
-      }
-
-      const playerScores = this.scores[this.currentPlayer];
-
-      if (playerScores[categoryId] !== undefined) {
-        this.message = '이미 사용한 점수 칸입니다.';
-        this.render();
-        return;
-      }
-
-      playerScores[categoryId] = this.calculateScore(categoryId);
-      this.advanceTurn();
-      this.render();
-    },
-
-    advanceTurn() {
-      if (this.isGameFinished()) {
-        this.gameOver = true;
-        const totalA = this.getTotal(0);
-        const totalB = this.getTotal(1);
-
-        if (totalA > totalB) {
-          this.message = this.mode === 'ai' ? '🎉 게임 종료! 플레이어의 승리입니다!' : '게임 종료! 1팀 승리입니다.';
-        } else if (totalB > totalA) {
-          this.message = this.mode === 'ai' ? '🤖 게임 종료! AI의 승리입니다!' : '게임 종료! 2팀 승리입니다.';
-        } else {
-          this.message = '게임 종료! 무승부입니다.';
-        }
-
-        return;
-      }
-
-      this.currentPlayer = this.currentPlayer === 0 ? 1 : 0;
-      this.dice = [1, 1, 1, 1, 1];
-      this.held = [false, false, false, false, false];
-      this.rollCount = 0;
-      this.message = this.players[this.currentPlayer] + ' 차례입니다. 주사위를 굴리세요.';
-
-      if (this.mode === 'ai' && this.currentPlayer === 1) {
-        this.triggerAITurn();
-      }
-    },
-
-    triggerAITurn() {
-      if (this.aiThinking || this.gameOver) return;
-      this.aiThinking = true;
-      this.message = '🤖 AI가 최적의 수를 연산하고 주사위를 굴리고 있습니다...';
-      this.render();
-
-      setTimeout(() => {
-        if (this.rollCount < 3 && Math.random() < 0.75) {
-          this.rollDice();
-          setTimeout(() => {
-            if (this.rollCount < 3 && Math.random() < 0.6) {
-              this.rollDice();
-              setTimeout(() => this.makeAIDecision(), 700);
-            } else {
-              this.makeAIDecision();
-            }
-          }, 800);
-        } else {
-          this.makeAIDecision();
-        }
-      }, 800);
-    },
-
-    makeAIDecision() {
-      if (this.gameOver) return;
-      let bestCat = null;
-      let maxVal = -1;
-      this.categories.forEach(c => {
-        if (this.scores[1][c.id] === undefined) {
-          const val = this.calculateScore(c.id);
-          if (val > maxVal) {
-            maxVal = val;
-            bestCat = c.id;
-          }
-        }
-      });
-      this.aiThinking = false;
-      if (bestCat) {
-        this.scores[1][bestCat] = maxVal;
-        this.advanceTurn();
-        this.render();
-      }
-    },
-
-    isGameFinished() {
-      return this.categories.every(category => {
-        return this.scores[0][category.id] !== undefined &&
-          this.scores[1][category.id] !== undefined;
-      });
     },
 
     getCounts() {
       const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
-      this.dice.forEach(value => {
-        counts[value] += 1;
-      });
+      this.dice.forEach((v) => { counts[v] += 1; });
       return counts;
     },
 
-    getDiceSum() {
-      return this.dice.reduce((sum, value) => sum + value, 0);
-    },
-
-    calculateScore(categoryId) {
+    calculateScore(catId) {
       const counts = this.getCounts();
-      const values = Object.values(counts);
-      const sum = this.getDiceSum();
+      const vals = Object.values(counts);
+      const sum = this.dice.reduce((a, b) => a + b, 0);
       const unique = Array.from(new Set(this.dice)).sort((a, b) => a - b).join('');
 
-      if (categoryId === 'ones') return counts[1] * 1;
-      if (categoryId === 'twos') return counts[2] * 2;
-      if (categoryId === 'threes') return counts[3] * 3;
-      if (categoryId === 'fours') return counts[4] * 4;
-      if (categoryId === 'fives') return counts[5] * 5;
-      if (categoryId === 'sixes') return counts[6] * 6;
-      if (categoryId === 'threeKind') return values.some(count => count >= 3) ? sum : 0;
-      if (categoryId === 'fourKind') return values.some(count => count >= 4) ? sum : 0;
-      if (categoryId === 'fullHouse') return values.includes(3) && values.includes(2) ? 25 : 0;
-      if (categoryId === 'smallStraight') {
-        return unique.includes('1234') ||
-          unique.includes('2345') ||
-          unique.includes('3456') ? 30 : 0;
+      if (catId === 'ones') return counts[1] * 1;
+      if (catId === 'twos') return counts[2] * 2;
+      if (catId === 'threes') return counts[3] * 3;
+      if (catId === 'fours') return counts[4] * 4;
+      if (catId === 'fives') return counts[5] * 5;
+      if (catId === 'sixes') return counts[6] * 6;
+      if (catId === 'threeKind') return vals.some((c) => c >= 3) ? sum : 0;
+      if (catId === 'fourKind') return vals.some((c) => c >= 4) ? sum : 0;
+      if (catId === 'fullHouse') return vals.includes(3) && vals.includes(2) ? 25 : 0;
+      if (catId === 'smallStraight') {
+        return unique.includes('1234') || unique.includes('2345') || unique.includes('3456') ? 30 : 0;
       }
-      if (categoryId === 'largeStraight') {
-        return unique === '12345' || unique === '23456' ? 40 : 0;
-      }
-      if (categoryId === 'yahtzee') return values.some(count => count === 5) ? 50 : 0;
-      if (categoryId === 'chance') return sum;
-
+      if (catId === 'largeStraight') return unique === '12345' || unique === '23456' ? 40 : 0;
+      if (catId === 'yahtzee') return vals.some((c) => c === 5) ? 50 : 0;
+      if (catId === 'chance') return sum;
       return 0;
     },
 
-    getTotal(playerIndex) {
-      return Object.values(this.scores[playerIndex]).reduce((sum, value) => sum + value, 0);
+    getUpperSum(pIdx) {
+      return UPPER_CATS.reduce((s, c) => s + (this.scores[pIdx][c.id] || 0), 0);
     },
 
-    getDieFace(value) {
-      const faces = {
-        1: '⚀',
-        2: '⚁',
-        3: '⚂',
-        4: '⚃',
-        5: '⚄',
-        6: '⚅'
+    getTotal(pIdx) {
+      const raw = Object.values(this.scores[pIdx]).reduce((a, b) => a + b, 0);
+      return raw + (this.getUpperSum(pIdx) >= 63 ? 35 : 0);
+    },
+
+    getRound() {
+      const filled = Math.min(Object.keys(this.scores[0]).length, Object.keys(this.scores[1]).length);
+      return Math.min(13, filled + 1);
+    },
+
+    getRecommendedCategory(pIdx) {
+      if (this.rollCount === 0 || this.gameOver) return null;
+      const pScores = this.scores[pIdx];
+      const unused = ALL_CATS.filter((c) => pScores[c.id] === undefined);
+      if (!unused.length) return null;
+
+      const counts = this.getCounts();
+      let best = null;
+      let bestWeight = -999;
+      let allZero = true;
+
+      unused.forEach((c) => {
+        const sc = this.calculateScore(c.id);
+        if (sc > 0) allZero = false;
+        let w = sc;
+        if (c.id === 'yahtzee' && sc === 50) w += 40;
+        else if (c.id === 'largeStraight' && sc === 40) w += 28;
+        else if (c.id === 'smallStraight' && sc === 30) w += 20;
+        else if (c.id === 'fullHouse' && sc === 25) w += 16;
+        else if (c.id === 'fourKind' && sc >= 16) w += 12;
+        else if (c.id === 'threeKind' && sc >= 18) w += 6;
+        else if (['ones', 'twos', 'threes', 'fours', 'fives', 'sixes'].includes(c.id)) {
+          const face = UPPER_CATS.findIndex((u) => u.id === c.id) + 1;
+          if (counts[face] >= 3) w += 10;
+        } else if (c.id === 'chance') {
+          w -= 8;
+        }
+        if (sc > 0 && w > bestWeight) {
+          bestWeight = w;
+          best = { id: c.id, name: c.name, score: sc };
+        }
+      });
+
+      if (allZero) {
+        const sacId = SACRIFICE_ORDER.find((id) => pScores[id] === undefined) || unused[0].id;
+        const cat = ALL_CATS.find((c) => c.id === sacId);
+        return { id: sacId, name: cat.name, score: 0 };
+      }
+      return best;
+    },
+
+    isFinished() {
+      return ALL_CATS.every((c) => this.scores[0][c.id] !== undefined && this.scores[1][c.id] !== undefined);
+    },
+
+    applyCubeTransformsInstant() {
+      if (!this.root) return;
+      for (let i = 0; i < 5; i++) {
+        const cube = this.root.querySelector(`#yz-cube-${i}`);
+        const sh = this.root.querySelector(`#yz-shadow-${i}`);
+        const r = this.rot[i];
+        if (cube) cube.style.transform = `translate3d(0px, 0px, 0px) rotateX(${r.rx}deg) rotateY(${r.ry}deg)`;
+        if (sh) sh.style.transform = 'translateX(-50%) scale(1)';
+      }
+    },
+
+    rollDice(fromAI) {
+      if (this.gameOver || this.isRolling) return;
+      if (!fromAI && this.mode === 'ai' && this.currentPlayer === 1) return;
+      if (this.rollCount >= 3) {
+        this.message = '이번 턴 굴림(3회)을 모두 마쳤습니다. 점수 칸을 선택하세요!';
+        this.syncUI();
+        return;
+      }
+
+      const toRoll = [];
+      for (let i = 0; i < 5; i++) {
+        if (!this.held[i]) {
+          this.dice[i] = Math.floor(Math.random() * 6) + 1;
+          toRoll.push(i);
+        }
+      }
+      if (!toRoll.length) {
+        this.message = '모든 주사위가 고정되어 있습니다. 고정을 풀거나 점수를 기록하세요.';
+        this.syncUI();
+        return;
+      }
+
+      this.isRolling = true;
+      this.rollCount += 1;
+      this.message = '주사위가 굴러갑니다...';
+      this.syncUI();
+      this.pushRemoteState(true);
+      playDiceClatter(toRoll.length);
+
+      const specs = toRoll.map((idx, order) => {
+        const target = TARGET_ROT[this.dice[idx]];
+        const cur = this.rot[idx];
+        const spinsX = 2 + Math.floor(Math.random() * 2);
+        const spinsY = 2 + Math.floor(Math.random() * 2);
+        const modX = ((target.rx - (cur.rx % 360)) % 360 + 360) % 360;
+        const modY = ((target.ry - (cur.ry % 360)) % 360 + 360) % 360;
+        return {
+          idx,
+          delay: order * 55,
+          dur: 680 + Math.random() * 140,
+          startRx: cur.rx,
+          startRy: cur.ry,
+          endRx: cur.rx + spinsX * 360 + modX,
+          endRy: cur.ry + spinsY * 360 + modY,
+          wobbleX: (Math.random() - 0.5) * 18,
+          hopH: 34 + Math.random() * 12
+        };
+      });
+
+      const t0 = performance.now();
+      const totalDur = Math.max(...specs.map((s) => s.delay + s.dur)) + 20;
+
+      const step = (now) => {
+        if (!this.root) { this.rafId = null; return; }
+        const elapsed = now - t0;
+
+        for (let k = 0; k < specs.length; k++) {
+          const s = specs[k];
+          const local = elapsed - s.delay;
+          const cube = this.root.querySelector(`#yz-cube-${s.idx}`);
+          const sh = this.root.querySelector(`#yz-shadow-${s.idx}`);
+          if (!cube) continue;
+
+          if (local <= 0) continue;
+          const p = Math.min(1, local / s.dur);
+          const ease = 1 - Math.pow(1 - p, 3);
+          const rx = s.startRx + (s.endRx - s.startRx) * ease;
+          const ry = s.startRy + (s.endRy - s.startRy) * ease;
+
+          // 2단 포물선 바운스 (주 점프 + 착지 작은 튕김)
+          let hop = 0;
+          if (p < 0.72) {
+            const q = p / 0.72;
+            hop = Math.sin(q * Math.PI) * s.hopH;
+          } else {
+            const q = (p - 0.72) / 0.28;
+            hop = Math.sin(q * Math.PI) * (s.hopH * 0.26);
+          }
+          const shiftX = Math.sin(p * Math.PI) * s.wobbleX;
+          cube.style.transform = `translate3d(${shiftX.toFixed(1)}px, ${(-hop).toFixed(1)}px, 0px) rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg)`;
+          if (sh) {
+            const shScale = Math.max(0.55, 1 - hop / 90);
+            sh.style.transform = `translateX(${(-50 + shiftX * 0.6).toFixed(1)}%) scale(${shScale.toFixed(2)})`;
+          }
+          if (p >= 1) {
+            this.rot[s.idx] = { rx: s.endRx, ry: s.endRy };
+          }
+        }
+
+        if (elapsed < totalDur) {
+          this.rafId = requestAnimationFrame(step);
+        } else {
+          this.rafId = null;
+          specs.forEach((s) => { this.rot[s.idx] = { rx: s.endRx, ry: s.endRy }; });
+          this.applyCubeTransformsInstant();
+          this.isRolling = false;
+          this.message = this.rollCount === 3
+            ? '마지막 굴림 완료! 강조된 ★ 추천 점수 칸을 선택하세요.'
+            : '남길 주사위를 눌러 고정(🔒)하거나 바로 점수를 기록하세요.';
+          this.syncUI();
+          this.pushRemoteState(true);
+          if (fromAI) this.continueAITurn();
+        }
       };
-      return faces[value] || value;
+      this.rafId = requestAnimationFrame(step);
     },
 
-    render() {
-      if (!this.container) return;
+    toggleHold(idx, fromAI) {
+      if (this.gameOver || this.isRolling) return;
+      if (!fromAI && this.mode === 'ai' && this.currentPlayer === 1) return;
+      if (this.rollCount === 0) {
+        this.message = '먼저 주사위를 굴린 뒤 고정할 수 있습니다.';
+        this.syncUI();
+        return;
+      }
+      this.held[idx] = !this.held[idx];
+      this.syncUI();
+      this.pushRemoteState(false);
+    },
 
-      const canScore = this.rollCount > 0 && !this.gameOver;
+    scoreCategory(catId, fromAI) {
+      if (this.gameOver || this.isRolling) return;
+      if (!fromAI && this.mode === 'ai' && this.currentPlayer === 1) return;
+      if (this.rollCount === 0) {
+        this.message = '먼저 주사위를 굴려야 점수를 기록할 수 있습니다.';
+        this.syncUI();
+        return;
+      }
+      const pIdx = this.currentPlayer;
+      if (this.scores[pIdx][catId] !== undefined) return;
+
+      const gained = this.calculateScore(catId);
+      this.scores[pIdx][catId] = gained;
+      this.lastScored = { player: pIdx, catId };
+      playScoreChime(gained >= 25);
+
+      // 최고 점수 갱신 (사람 팀 기준)
+      const humanBest = this.mode === 'ai' ? this.getTotal(0) : Math.max(this.getTotal(0), this.getTotal(1));
+      if (humanBest > this.bestHumanScore) {
+        this.bestHumanScore = humanBest;
+        if (typeof window.setRunnerScore === 'function') {
+          window.setRunnerScore(this.bestHumanScore, { appId: 'yahtzee' });
+        }
+      }
+
+      if (this.isFinished()) {
+        this.gameOver = true;
+        this.aiThinking = false;
+        const t0 = this.getTotal(0);
+        const t1 = this.getTotal(1);
+        this.message = t0 > t1
+          ? `🎉 ${this.players[0]} 승리! (${t0} vs ${t1})`
+          : t1 > t0
+            ? `🎉 ${this.players[1]} 승리! (${t1} vs ${t0})`
+            : `🤝 무승부! (${t0} vs ${t1})`;
+        this.syncUI();
+        this.pushRemoteState(true);
+        return;
+      }
+
+      this.currentPlayer = pIdx === 0 ? 1 : 0;
+      this.held = [false, false, false, false, false];
+      this.rollCount = 0;
+      this.message = `${this.players[this.currentPlayer]} 차례입니다! 주사위를 굴려주세요.`;
+      this.syncUI();
+      this.pushRemoteState(true);
+
+      if (this.mode === 'ai' && this.currentPlayer === 1) {
+        this.startAITurn();
+      }
+    },
+
+    startAITurn() {
+      if (this.gameOver || this.aiThinking) return;
+      this.aiThinking = true;
+      this.message = '🤖 AI가 주사위를 굴립니다...';
+      this.syncUI();
+      this.addTimer(() => {
+        if (!this.gameOver && this.mode === 'ai' && this.currentPlayer === 1) {
+          this.rollDice(true);
+        }
+      }, 650);
+    },
+
+    chooseAIHolds() {
+      const counts = this.getCounts();
+      const sortedFaces = Object.keys(counts).map(Number).sort((a, b) => counts[b] - counts[a] || b - a);
+      const topFace = sortedFaces[0];
+      if (counts[topFace] >= 2) {
+        this.held = this.dice.map((v) => v === topFace);
+      } else {
+        this.held = this.dice.map((v) => v >= 5);
+      }
+    },
+
+    continueAITurn() {
+      if (this.gameOver || this.mode !== 'ai' || this.currentPlayer !== 1) return;
+      const rec = this.getRecommendedCategory(1);
+      if (this.rollCount < 3 && rec && rec.score < 25) {
+        this.chooseAIHolds();
+        this.message = '🤖 AI가 유리한 눈을 고정하고 다시 굴립니다...';
+        this.syncUI();
+        this.addTimer(() => {
+          if (!this.gameOver && this.mode === 'ai' && this.currentPlayer === 1) {
+            this.rollDice(true);
+          }
+        }, 720);
+        return;
+      }
+      this.addTimer(() => {
+        if (!this.gameOver && this.mode === 'ai' && this.currentPlayer === 1 && rec) {
+          this.aiThinking = false;
+          this.scoreCategory(rec.id, true);
+        }
+      }, 650);
+    },
+
+    /* QR 리모컨 연동 */
+    getRemoteState() {
+      const rec = this.getRecommendedCategory(this.currentPlayer);
+      const pScores = this.scores[this.currentPlayer];
+      const available = (this.rollCount > 0 && !this.isRolling && !this.gameOver)
+        ? ALL_CATS.filter((c) => pScores[c.id] === undefined).map((c) => ({
+            id: c.id,
+            name: c.name,
+            score: this.calculateScore(c.id),
+            isRec: !!(rec && rec.id === c.id)
+          }))
+        : [];
+      return {
+        mode: this.mode,
+        currentPlayer: this.currentPlayer,
+        players: this.players,
+        dice: this.dice,
+        held: this.held,
+        rollCount: this.rollCount,
+        isRolling: this.isRolling,
+        gameOver: this.gameOver,
+        totals: [this.getTotal(0), this.getTotal(1)],
+        recId: rec ? rec.id : null,
+        available
+      };
+    },
+
+    pushRemoteState(immediate) {
+      if (window.MathLabRemote && typeof window.MathLabRemote.pushState === 'function') {
+        window.MathLabRemote.pushState(this.getRemoteState(), !!immediate);
+      }
+    },
+
+    registerRemote() {
+      if (window.MathLabRemote && typeof window.MathLabRemote.registerAdapter === 'function') {
+        window.MathLabRemote.registerAdapter({
+          appId: 'yahtzee',
+          title: '야추 다이스',
+          icon: '🎲',
+          slots: ['p1', 'p2'],
+          getState: () => this.getRemoteState(),
+          onAction: (action) => this.handleRemoteAction(action)
+        });
+      }
+    },
+
+    handleRemoteAction(action) {
+      if (!action || this.gameOver || this.isRolling) return;
+      const slotIdx = action.slot === 'p2' ? 1 : 0;
+      if (this.mode === 'ai' && slotIdx === 1) return;
+      if (slotIdx !== this.currentPlayer) return;
+
+      if (action.type === 'roll') {
+        this.rollDice(false);
+        if (typeof window.showToast === 'function' && action.nick) {
+          window.showToast(`🎲 ${action.nick} 주사위 굴림!`, 'info');
+        }
+      } else if (action.type === 'hold' && Number.isInteger(action.index) && action.index >= 0 && action.index < 5) {
+        this.toggleHold(action.index, false);
+      } else if (action.type === 'score' && action.categoryId) {
+        this.scoreCategory(String(action.categoryId), false);
+      }
+    },
+
+    openRuleModal() {
+      const m = this.root && this.root.querySelector('#yz-rule-modal');
+      if (!m) return;
+      m.classList.add('active');
+      if (typeof renderMathInElement === 'function') {
+        try {
+          renderMathInElement(m, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false }
+            ],
+            throwOnError: false
+          });
+        } catch (e) {}
+      }
+    },
+
+    renderShell() {
+      const makeRowsHTML = (cats) => cats.map((c) => `
+        <tr data-cat-row="${c.id}">
+          <td>
+            <div class="yz-cat-name"><span>${c.icon}</span><span>${c.name}</span></div>
+            <div class="yz-cat-desc">${c.desc}</div>
+          </td>
+          <td class="col-t1"><button type="button" class="yz-cell-btn" data-p="0" data-cat="${c.id}">-</button></td>
+          <td class="col-t2"><button type="button" class="yz-cell-btn" data-p="1" data-cat="${c.id}">-</button></td>
+        </tr>
+      `).join('');
+
+      const cubeFaces = [1, 2, 3, 4, 5, 6].map(buildFaceHTML).join('');
+      const diceSlotsHTML = [0, 1, 2, 3, 4].map((i) => `
+        <div class="yz-slot" id="yz-slot-${i}" data-hold="${i}" role="button" tabindex="0" aria-label="${i + 1}번 주사위">
+          <div class="yz-cube-stage">
+            <div class="yz-shadow" id="yz-shadow-${i}"></div>
+            <div class="yz-cube" id="yz-cube-${i}">${cubeFaces}</div>
+          </div>
+          <span class="yz-slot-tag" id="yz-tag-${i}">터치해 고정</span>
+        </div>
+      `).join('');
 
       this.container.innerHTML = `
         <div class="game-yahtzee">
-          <div class="yahtzee-header" style="display:flex; justify-content:space-between; align-items:center; gap:20px;">
-            <div style="flex:1;">
-            <h2 class="yahtzee-title">🎲 야추 다이스</h2>
-            <p class="yahtzee-desc">
-              주사위를 최대 3번 굴리고, 가장 유리한 점수 칸을 선택하는 턴제 확률·전략 게임입니다.
-              같은 결과라도 어느 칸에 기록할지에 따라 최종 점수가 달라집니다.
-            </p>
+          <div class="yz-topbar" id="yz-topbar">
+            <div class="yz-group">
+              <div class="yz-seg" role="group" aria-label="대결 모드">
+                <button type="button" class="yz-seg-btn active" data-mode="single">👥 1팀 vs 2팀</button>
+                <button type="button" class="yz-seg-btn" data-mode="ai">🤖 AI 대결</button>
+              </div>
+              <span class="yz-round-pill" id="yz-round">라운드 1 / 13</span>
             </div>
-            <button class="home-btn" style="background:#4b5563;color:white;padding:12px 24px;border-radius:12px;border:none;cursor:pointer;font-weight:bold;white-space:nowrap;font-size:1rem;" onclick="if(window.YahtzeeGame) window.YahtzeeGame.goHome();">🏠 홈</button>
-          </div>
-
-          <div class="yahtzee-modes">
-            <button class="mode-btn ${this.mode === 'single' ? 'active' : ''}" data-action="mode" data-mode="single">👤 혼자 하기 (1팀 vs 2팀)</button>
-            <button class="mode-btn ${this.mode === 'ai' ? 'active' : ''}" data-action="mode" data-mode="ai">🤖 AI와 대결 (턴방식 대결)</button>
-          </div>
-
-          ${this.mode === 'ai' ? `
-          <div class="turn-board">
-            <div style="font-weight: 800; color: #475569; font-size: 15px;">
-              ${this.gameOver ? '🏆 게임이 종료되었습니다' : (this.currentPlayer === 0 ? '👤 플레이어 차례입니다 (주사위를 굴리세요!)' : '🤖 AI 차례입니다 (잠시만 기다려주세요)')}
+            <div class="yz-group">
+              <span class="yz-team-pill t1 active" id="yz-pill-0">🔵 1팀 · 0점</span>
+              <span class="yz-vs">VS</span>
+              <span class="yz-team-pill t2" id="yz-pill-1">🔴 2팀 · 0점</span>
             </div>
-            <div class="players-badge">
-              <div class="p-tag p1 ${this.currentPlayer === 0 ? 'active' : ''}">👤 플레이어</div>
-              <div class="p-tag p2 ${this.currentPlayer === 1 ? 'active' : ''}">🤖 AI (도전자)</div>
-            </div>
-            <div class="ai-status-text" style="visibility: ${this.aiThinking ? 'visible' : 'hidden'};">
-              🤖 AI가 기대 점수를 계산하고 최적의 족보 칸을 선택 중입니다...
+            <div class="yz-group">
+              <button type="button" class="yz-pill-btn neutral" id="yz-sound-btn" title="효과음 켜기/끄기">🔊</button>
+              <button type="button" class="yz-pill-btn" id="yz-rule-btn">📖 족보·확률 원리</button>
+              <button type="button" class="yz-pill-btn neutral" id="yz-reset-btn">🔄 새 게임</button>
             </div>
           </div>
-          ` : ''}
 
-          <div class="yahtzee-panel">
-            <section class="yahtzee-card">
-              <div class="turn-box">
-                <div>
-                  <div class="turn-player">${this.gameOver ? '게임 종료' : this.players[this.currentPlayer] + ' 차례'}</div>
-                  <div class="roll-count">굴림 횟수: ${this.rollCount} / 3</div>
+          <section class="yz-stage" id="yz-dice-stage">
+            <div class="yz-dice-row">${diceSlotsHTML}</div>
+            <div class="yz-action-bar">
+              <div class="yz-turn-info">
+                <div class="yz-turn-line">
+                  <span id="yz-turn-text">🔵 1팀 차례</span>
+                  <span class="yz-dots" id="yz-roll-dots">
+                    <span class="yz-dot"></span><span class="yz-dot"></span><span class="yz-dot"></span>
+                  </span>
                 </div>
-                <button class="yahtzee-btn secondary" data-action="reset">처음부터</button>
+                <div class="yz-msg" id="yz-msg">주사위를 굴려 게임을 시작하세요.</div>
               </div>
+              <button type="button" class="yz-rec-banner" id="yz-rec-banner" disabled>✨ 굴리면 최적의 추천 점수 칸을 강조합니다</button>
+              <button type="button" class="yz-roll-btn" id="yz-roll-btn">🎲 주사위 굴리기 (3회 남음)</button>
+            </div>
 
-              <div class="dice-area">
-                ${this.dice.map((value, index) => `
-                  <button
-                    class="die ${this.held[index] ? 'is-held' : ''}"
-                    data-action="hold"
-                    data-index="${index}"
-                    ${this.gameOver || (this.mode === 'ai' && this.currentPlayer === 1) ? 'disabled' : ''}
-                    aria-label="${index + 1}번 주사위"
-                  >
-                    ${this.getDieFace(value)}
-                  </button>
-                `).join('')}
+            <div class="yz-finish-overlay" id="yz-finish-overlay">
+              <h3 class="yz-finish-title" id="yz-finish-title">🎉 게임 종료</h3>
+              <div class="yz-finish-scores" id="yz-finish-scores"></div>
+              <div class="yz-finish-actions">
+                <button type="button" class="yz-fin-btn rank" id="yz-fin-rank">🏆 명예의 전당 등록</button>
+                <button type="button" class="yz-fin-btn retry" id="yz-fin-retry">🔄 다시 하기</button>
               </div>
+            </div>
+          </section>
 
-              <div class="actions">
-                <button
-                  class="yahtzee-btn"
-                  data-action="roll"
-                  ${this.rollCount >= 3 || this.gameOver || (this.mode === 'ai' && this.currentPlayer === 1) ? 'disabled' : ''}
-                >
-                  주사위 굴리기
-                </button>
-              </div>
-
-              <div class="notice">${this.message}</div>
-
-              <details class="yahtzee-guide">
-                <summary>🎲 야추 다이스 사용설명서</summary>
-
-                <div class="guide-content">
-                  <h3>1. 야추 다이스는 어떤 게임인가요?</h3>
-                  <p>
-                    야추 다이스는 주사위 5개를 굴려 나온 결과를 점수판의 알맞은 칸에 기록하는 게임입니다.
-                    한 턴에 최대 3번까지 주사위를 굴릴 수 있고, 원하는 주사위는 고정해 둔 채 나머지만 다시 굴릴 수 있습니다.
-                    모든 점수 칸을 채운 뒤 총점이 높은 팀이 이깁니다.
-                  </p>
-
-                  <h3>2. 한 턴은 어떻게 진행되나요?</h3>
-                  <ol>
-                    <li>현재 차례의 팀이 <strong>주사위 굴리기</strong>를 누릅니다.</li>
-                    <li>결과를 보고 남기고 싶은 주사위를 누르면 고정됩니다.</li>
-                    <li>고정하지 않은 주사위만 다시 굴릴 수 있습니다.</li>
-                    <li>최대 3번까지 굴린 뒤, 점수판에서 기록할 칸을 하나 선택합니다.</li>
-                    <li>점수를 기록하면 다음 팀 차례로 넘어갑니다.</li>
-                  </ol>
-
-                  <h3>3. 주사위를 고정한다는 뜻</h3>
-                  <p>
-                    주사위를 고정한다는 것은 “이 주사위 눈은 마음에 드니 그대로 두겠다”는 뜻입니다.
-                    고정된 주사위는 다음에 <strong>주사위 굴리기</strong>를 눌러도 바뀌지 않습니다.
-                  </p>
-                  <p>
-                    예를 들어 주사위가 <strong>6, 6, 6, 2, 4</strong>로 나왔다면,
-                    6 세 개를 고정하고 2와 4만 다시 굴려서 6을 더 노릴 수 있습니다.
-                    이렇게 하면 <strong>포카드</strong>나 <strong>야추</strong>를 만들 가능성이 생깁니다.
-                  </p>
-
-                  <h3>4. 점수 칸은 어떻게 활용하나요?</h3>
-                  <p>
-                    점수 칸은 한 번만 사용할 수 있습니다. 그래서 지금 높은 점수를 얻을지,
-                    아니면 나중을 위해 좋은 칸을 아껴 둘지 선택해야 합니다.
-                  </p>
-                  <p>
-                    예를 들어 주사위가 <strong>1, 1, 1, 5, 6</strong>이라면
-                    <strong>1의 합</strong>에 기록하면 3점이고,
-                    <strong>트리플</strong>에 기록하면 전체 합인 14점을 얻을 수 있습니다.
-                    하지만 트리플 칸은 한 번 쓰면 다시 사용할 수 없으므로 전략적으로 선택해야 합니다.
-                  </p>
-
-                  <h3>5. 어떻게 이기나요?</h3>
-                  <p>
-                    1팀과 2팀(또는 AI)이 번갈아 가며 모든 점수 칸을 채웁니다.
-                    마지막에 각 팀의 점수를 모두 더해서 총점이 높은 팀이 승리합니다.
-                  </p>
-
-                  <h3>6. 주요 용어</h3>
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>용어</th>
-                        <th>뜻</th>
-                        <th>예시</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td>1의 합~6의 합</td>
-                        <td>해당 숫자만 골라 더하는 칸</td>
-                        <td>6, 6, 2, 3, 4 → 6의 합은 12점</td>
-                      </tr>
-                      <tr>
-                        <td>트리플</td>
-                        <td>같은 눈이 3개 이상이면 전체 합</td>
-                        <td>4, 4, 4, 2, 6 → 20점</td>
-                      </tr>
-                      <tr>
-                        <td>포카드</td>
-                        <td>같은 눈이 4개 이상이면 전체 합</td>
-                        <td>5, 5, 5, 5, 1 → 21점</td>
-                      </tr>
-                      <tr>
-                        <td>풀하우스</td>
-                        <td>같은 눈 3개와 같은 눈 2개 조합</td>
-                        <td>3, 3, 3, 6, 6 → 25점</td>
-                      </tr>
-                      <tr>
-                        <td>스몰 스트레이트</td>
-                        <td>연속된 숫자 4개</td>
-                        <td>1, 2, 3, 4, 6 → 30점</td>
-                      </tr>
-                      <tr>
-                        <td>라지 스트레이트</td>
-                        <td>연속된 숫자 5개</td>
-                        <td>1, 2, 3, 4, 5 → 40점</td>
-                      </tr>
-                      <tr>
-                        <td>야추</td>
-                        <td>주사위 5개가 모두 같은 눈</td>
-                        <td>6, 6, 6, 6, 6 → 50점</td>
-                      </tr>
-                      <tr>
-                        <td>찬스</td>
-                        <td>조건 없이 전체 합을 기록하는 칸</td>
-                        <td>2, 3, 4, 5, 6 → 20점</td>
-                      </tr>
-                    </tbody>
-                  </table>
-
-                  <h3>7. 초보자를 위한 선택 팁</h3>
-                  <ul>
-                    <li>같은 숫자가 3개 이상 나오면 트리플, 포카드, 야추 가능성을 봅니다.</li>
-                    <li>숫자가 1, 2, 3, 4처럼 이어지면 스트레이트 가능성을 봅니다.</li>
-                    <li>조건이 좋은 칸이 없을 때는 찬스를 활용합니다.</li>
-                    <li>점수 칸은 한 번만 쓰므로, 높은 점수를 낼 수 있는 칸을 너무 빨리 낭비하지 않습니다.</li>
-                  </ul>
-                </div>
-              </details>
-            </section>
-
-            <section class="yahtzee-card">
-              <table class="score-table">
+          <section class="yz-score-grid" id="yz-score-grid">
+            <div class="yz-score-card">
+              <table class="yz-score-table">
                 <thead>
                   <tr>
-                    <th>점수 칸</th>
-                    <th>${this.players[0]}</th>
-                    <th>${this.players[1]}</th>
+                    <th>상단 숫자 조합 (1~6)</th>
+                    <th class="col-t1" id="yz-th-u0">1팀</th>
+                    <th class="col-t2" id="yz-th-u1">2팀</th>
                   </tr>
                 </thead>
                 <tbody>
-                  ${this.categories.map(category => {
-                    const scoreA = this.scores[0][category.id];
-                    const scoreB = this.scores[1][category.id];
-                    const preview = this.calculateScore(category.id);
-
-                    return `
-                      <tr class="score-row">
-                        <td title="${category.desc}">${category.name}</td>
-                        <td>
-                          ${this.renderScoreCell(0, category.id, scoreA, preview, canScore)}
-                        </td>
-                        <td>
-                          ${this.renderScoreCell(1, category.id, scoreB, preview, canScore)}
-                        </td>
-                      </tr>
-                    `;
-                  }).join('')}
+                  ${makeRowsHTML(UPPER_CATS)}
+                  <tr class="yz-bonus-row">
+                    <td>
+                      <div class="yz-cat-name"><span>🎁</span><span>상단 보너스</span></div>
+                      <div class="yz-cat-desc">상단 합 63점 이상 시 +35점</div>
+                    </td>
+                    <td><span class="yz-bonus-pill" id="yz-bonus-0">0 / 63</span></td>
+                    <td><span class="yz-bonus-pill" id="yz-bonus-1">0 / 63</span></td>
+                  </tr>
                 </tbody>
               </table>
+            </div>
+            <div class="yz-score-card">
+              <table class="yz-score-table">
+                <thead>
+                  <tr>
+                    <th>하단 특수 족보 (7종)</th>
+                    <th class="col-t1" id="yz-th-l0">1팀</th>
+                    <th class="col-t2" id="yz-th-l1">2팀</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${makeRowsHTML(LOWER_CATS)}
+                </tbody>
+              </table>
+            </div>
+          </section>
 
-              <div class="total-box">
-                <div class="total-item">
-                  <div class="total-label">${this.players[0]} 총점</div>
-                  <div class="total-score">${this.getTotal(0)}</div>
-                </div>
-                <div class="total-item">
-                  <div class="total-label">${this.players[1]} 총점</div>
-                  <div class="total-score">${this.getTotal(1)}</div>
-                </div>
+          <div class="yz-modal-overlay" id="yz-rule-modal">
+            <div class="yz-modal-card">
+              <div class="yz-modal-head">
+                <h3>📖 야추 다이스 족보 &amp; 확률 원리</h3>
+                <button type="button" class="yz-modal-close" id="yz-rule-close">✕</button>
               </div>
-            </section>
+              <div class="yz-eq-box">
+                <strong>1. 기본 진행 &amp; 상단 보너스</strong>
+                <span>한 턴에 최대 3번 굴릴 수 있고, 원하는 주사위를 눌러 고정(🔒)한 뒤 나머지만 다시 굴립니다. 상단(1~6의 합)이 <strong>63점 이상</strong>이면 <strong>보너스 +35점</strong>이 자동 추가됩니다.</span>
+              </div>
+              <div class="yz-eq-box">
+                <strong>2. 한 번 굴릴 때 주요 족보 확률</strong>
+                <div class="yz-eq-formula">$$P(\\text{야추}) = \\dfrac{6}{6^5} = \\dfrac{1}{1296} \\approx 0.077\\%$$</div>
+                <div class="yz-eq-formula">$$P(\\text{풀하우스}) = \\dfrac{6 \\cdot 5 \\cdot \\binom{5}{3}}{6^5} = \\dfrac{300}{7776} \\approx 3.86\\%$$</div>
+                <div class="yz-eq-formula">$$P(\\text{라지 스트레이트}) = \\dfrac{2 \\cdot 5!}{6^5} = \\dfrac{240}{7776} \\approx 3.09\\%$$</div>
+              </div>
+              <div class="yz-eq-box">
+                <strong>3. 추천 점수(★)와 기대 전략</strong>
+                <span>현재 주사위로 기록 가능한 칸 중 희귀 족보·상단 보너스 기여도·찬스 보존 가치를 반영해 가장 유리한 칸을 <strong>초록색 ★ 배지</strong>로 강조합니다. QR 리모컨으로 1팀·2팀이 자기 자리에서 굴리고 선택할 수도 있습니다.</span>
+              </div>
+            </div>
           </div>
         </div>
       `;
 
+      this.root = this.container.querySelector('.game-yahtzee');
+      this.applyCubeTransformsInstant();
       this.bindEvents();
     },
 
-    renderScoreCell(playerIndex, categoryId, savedScore, preview, canScore) {
-      if (savedScore !== undefined) {
-        return `<button class="score-cell used" disabled>${savedScore}</button>`;
-      }
-
-      if (playerIndex !== this.currentPlayer || !canScore) {
-        return `<button class="score-cell" disabled>-</button>`;
-      }
-
-      return `
-        <button
-          class="score-cell available"
-          data-action="score"
-          data-category="${categoryId}"
-          title="현재 주사위로 ${preview}점 기록"
-        >
-          ${preview}
-        </button>
-      `;
-    },
-
     bindEvents() {
-      const root =
-        this.container && typeof this.container.querySelector === 'function'
-          ? this.container.querySelector('.game-yahtzee')
-          : document.querySelector('.game-yahtzee');
-
-      if (!root) {
-        console.error('[Yahtzee] .game-yahtzee root를 찾을 수 없습니다.', this.container);
-        return;
-      }
-
-      root.querySelectorAll('[data-action="mode"]').forEach(button => {
-        button.addEventListener('click', () => {
-          const newMode = button.getAttribute('data-mode');
-          this.setMode(newMode);
+      if (!this.root) return;
+      this.root.querySelectorAll('[data-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => this.setMode(btn.getAttribute('data-mode')));
+      });
+      this.root.querySelectorAll('[data-hold]').forEach((slot) => {
+        slot.addEventListener('click', () => this.toggleHold(Number(slot.getAttribute('data-hold')), false));
+        slot.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            this.toggleHold(Number(slot.getAttribute('data-hold')), false);
+          }
         });
       });
-
-      root.querySelectorAll('[data-action="roll"]').forEach(button => {
-        button.addEventListener('click', () => this.rollDice());
+      this.root.querySelector('#yz-roll-btn').addEventListener('click', () => this.rollDice(false));
+      this.root.querySelector('#yz-reset-btn').addEventListener('click', () => this.reset());
+      this.root.querySelector('#yz-sound-btn').addEventListener('click', () => {
+        soundOn = !soundOn;
+        this.syncUI();
       });
-
-      root.querySelectorAll('[data-action="reset"]').forEach(button => {
-        button.addEventListener('click', () => {
-          this.reset();
-          this.render();
+      this.root.querySelector('#yz-rule-btn').addEventListener('click', () => this.openRuleModal());
+      this.root.querySelector('#yz-rule-close').addEventListener('click', () => {
+        this.root.querySelector('#yz-rule-modal').classList.remove('active');
+      });
+      this.root.querySelector('#yz-rule-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'yz-rule-modal') e.target.classList.remove('active');
+      });
+      this.root.querySelector('#yz-rec-banner').addEventListener('click', () => {
+        const rec = this.getRecommendedCategory(this.currentPlayer);
+        if (rec && this.rollCount > 0 && !this.isRolling && !this.gameOver) {
+          this.scoreCategory(rec.id, false);
+        }
+      });
+      this.root.querySelectorAll('.yz-cell-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = Number(btn.getAttribute('data-p'));
+          if (p !== this.currentPlayer) return;
+          this.scoreCategory(btn.getAttribute('data-cat'), false);
         });
       });
-
-      root.querySelectorAll('[data-action="hold"]').forEach(button => {
-        button.addEventListener('click', () => {
-          const index = Number(button.getAttribute('data-index'));
-          this.toggleHold(index);
-        });
+      this.root.querySelector('#yz-fin-retry').addEventListener('click', () => this.reset());
+      this.root.querySelector('#yz-fin-rank').addEventListener('click', () => {
+        const best = this.mode === 'ai' ? this.getTotal(0) : Math.max(this.getTotal(0), this.getTotal(1));
+        if (typeof window.showRankingModal === 'function') {
+          window.showRankingModal('yahtzee', best);
+        }
       });
-
-      root.querySelectorAll('[data-action="score"]').forEach(button => {
-        button.addEventListener('click', () => {
-          const categoryId = button.getAttribute('data-category');
-          this.scoreCategory(categoryId);
-        });
-      });
-    }
-  };
-
-  window.MathLabGames = window.MathLabGames || {
-    registry: {},
-    register(game) {
-      if (!game || !game.id) return;
-      this.registry[game.id] = game;
     },
-    mount(id, container, context) {
-      const game = this.registry[id];
-      if (!game || typeof game.mount !== 'function') {
-        throw new Error('Unknown game: ' + id);
+
+    syncUI() {
+      if (!this.root) return;
+      const t0 = this.getTotal(0);
+      const t1 = this.getTotal(1);
+      const isHumanTurn = !(this.mode === 'ai' && this.currentPlayer === 1);
+      const canScore = this.rollCount > 0 && !this.isRolling && !this.gameOver && isHumanTurn;
+      const rec = (this.rollCount > 0 && !this.isRolling && !this.gameOver) ? this.getRecommendedCategory(this.currentPlayer) : null;
+
+      this.root.querySelectorAll('[data-mode]').forEach((b) => {
+        b.classList.toggle('active', b.getAttribute('data-mode') === this.mode);
+      });
+      this.root.querySelector('#yz-round').textContent = `라운드 ${this.getRound()} / 13`;
+      this.root.querySelector('#yz-sound-btn').textContent = soundOn ? '🔊' : '🔇';
+
+      const pill0 = this.root.querySelector('#yz-pill-0');
+      const pill1 = this.root.querySelector('#yz-pill-1');
+      pill0.textContent = `🔵 ${this.players[0]} · ${t0}점`;
+      pill1.textContent = `${this.mode === 'ai' ? '' : '🔴 '}${this.players[1]} · ${t1}점`;
+      pill0.classList.toggle('active', !this.gameOver && this.currentPlayer === 0);
+      pill1.classList.toggle('active', !this.gameOver && this.currentPlayer === 1);
+
+      ['#yz-th-u0', '#yz-th-l0'].forEach((s) => {
+        const el = this.root.querySelector(s);
+        el.textContent = this.players[0];
+        el.classList.toggle('active', !this.gameOver && this.currentPlayer === 0);
+      });
+      ['#yz-th-u1', '#yz-th-l1'].forEach((s) => {
+        const el = this.root.querySelector(s);
+        el.textContent = this.players[1];
+        el.classList.toggle('active', !this.gameOver && this.currentPlayer === 1);
+      });
+
+      this.root.querySelector('#yz-turn-text').textContent = this.gameOver
+        ? '🏆 경기 종료'
+        : `${this.currentPlayer === 0 ? '🔵' : (this.mode === 'ai' ? '🤖' : '🔴')} ${this.players[this.currentPlayer]} 차례`;
+      this.root.querySelectorAll('#yz-roll-dots .yz-dot').forEach((d, idx) => {
+        d.classList.toggle('used', idx < this.rollCount);
+      });
+      this.root.querySelector('#yz-msg').textContent = this.message;
+
+      const rollBtn = this.root.querySelector('#yz-roll-btn');
+      const left = Math.max(0, 3 - this.rollCount);
+      rollBtn.disabled = this.isRolling || this.gameOver || left === 0 || !isHumanTurn;
+      rollBtn.textContent = this.isRolling
+        ? '🎲 굴리는 중...'
+        : left === 0
+          ? '점수 칸을 선택하세요'
+          : `🎲 주사위 굴리기 (${left}회 남음)`;
+
+      const recBtn = this.root.querySelector('#yz-rec-banner');
+      if (rec && canScore) {
+        recBtn.disabled = false;
+        recBtn.textContent = `✨ 추천: ${rec.name} (+${rec.score}점) · 클릭해 바로 기록`;
+      } else if (rec && !isHumanTurn) {
+        recBtn.disabled = true;
+        recBtn.textContent = `🤖 AI 추천 검토 중: ${rec.name} (+${rec.score}점)`;
+      } else {
+        recBtn.disabled = true;
+        recBtn.textContent = '✨ 굴리면 최적의 추천 점수 칸을 강조합니다';
       }
-      game.mount(container, context || {});
+
+      // 5개 주사위 슬롯 상태 갱신 (DOM 노드 유지 → 부드러운 3D 회전 보존)
+      for (let i = 0; i < 5; i++) {
+        const slot = this.root.querySelector(`#yz-slot-${i}`);
+        const tag = this.root.querySelector(`#yz-tag-${i}`);
+        slot.classList.toggle('is-held', !!this.held[i]);
+        slot.classList.toggle('is-locked-turn', this.rollCount === 0 || this.isRolling || this.gameOver || !isHumanTurn);
+        tag.textContent = this.held[i] ? '🔒 고정됨' : (this.rollCount === 0 ? '대기 중' : '터치해 고정');
+      }
+
+      // 상단 보너스 표시
+      [0, 1].forEach((p) => {
+        const u = this.getUpperSum(p);
+        const el = this.root.querySelector(`#yz-bonus-${p}`);
+        if (u >= 63) {
+          el.textContent = '✅ +35';
+          el.classList.add('done');
+        } else {
+          el.textContent = `${u} / 63`;
+          el.classList.remove('done');
+        }
+      });
+
+      // 점수판 셀 갱신
+      this.root.querySelectorAll('.yz-cell-btn').forEach((btn) => {
+        const p = Number(btn.getAttribute('data-p'));
+        const catId = btn.getAttribute('data-cat');
+        const td = btn.parentElement;
+        td.classList.toggle('active', !this.gameOver && p === this.currentPlayer);
+
+        const saved = this.scores[p][catId];
+        btn.className = 'yz-cell-btn';
+        if (saved !== undefined) {
+          btn.classList.add('used');
+          if (this.lastScored && this.lastScored.player === p && this.lastScored.catId === catId) {
+            btn.classList.add('just-scored');
+          }
+          btn.disabled = true;
+          btn.textContent = String(saved);
+          btn.title = `${saved}점 기록됨`;
+          return;
+        }
+        if (p === this.currentPlayer && canScore) {
+          const preview = this.calculateScore(catId);
+          btn.disabled = false;
+          btn.classList.add('available');
+          if (rec && rec.id === catId) {
+            btn.classList.add('is-recommended');
+            btn.textContent = `★ ${preview}`;
+            btn.title = `추천 점수! 클릭해 ${preview}점 기록`;
+          } else if (preview === 0) {
+            btn.classList.add('is-zero');
+            btn.textContent = '0';
+            btn.title = '0점 기록';
+          } else {
+            btn.textContent = String(preview);
+            btn.title = `클릭해 ${preview}점 기록`;
+          }
+        } else {
+          btn.disabled = true;
+          btn.textContent = '-';
+          btn.title = '';
+        }
+      });
+
+      // 종료 오버레이
+      const fin = this.root.querySelector('#yz-finish-overlay');
+      fin.classList.toggle('show', this.gameOver);
+      if (this.gameOver) {
+        this.root.querySelector('#yz-finish-title').textContent = this.message;
+        this.root.querySelector('#yz-finish-scores').textContent = `${this.players[0]} ${t0}점  VS  ${this.players[1]} ${t1}점`;
+      }
     }
   };
 
   window.YahtzeeGame = YahtzeeGame;
-  window.MathLabGames.register({
-    id: 'yahtzee',
-    title: '야추 다이스',
-    icon: '🎲',
-    sourceType: 'new',
-
-    mount(container, context) {
-      YahtzeeGame.mount(container, context);
-    },
-    reset() {
-      YahtzeeGame.reset();
-      YahtzeeGame.render();
-    },
-    destroy() {
-      YahtzeeGame.destroy();
-    }
-  });
+  if (typeof window.MathLabGames !== 'undefined' && typeof window.MathLabGames.register === 'function') {
+    window.MathLabGames.register({
+      id: 'yahtzee',
+      title: '야추 다이스',
+      icon: '🎲',
+      appType: 'game',
+      sourceType: 'new',
+      players: '1~2인',
+      isMultiplayer: true,
+      mount(container) { YahtzeeGame.mount(container); },
+      reset() { YahtzeeGame.reset(); },
+      destroy() { YahtzeeGame.destroy(); },
+      goHome() { YahtzeeGame.goHome(); }
+    });
+  }
 })();
 </script>

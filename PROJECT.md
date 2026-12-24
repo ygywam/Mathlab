@@ -18,6 +18,7 @@
 - 개인정보 0건 원칙: SaaS(학생 학번/성명/시트 연동) 및 AI 튜터를 제외하고 순수 익명 닉네임만 사용한다.
 - 저작권 보호: 교실 수업 활용은 허용하되, 소스코드 수정·재사용·재배포를 금지한다 (`usage.html`, `dorms.json`, `llms.txt`).
 - 모든 앱은 `frame/app-runner.html?app=<id>`에서 화이트리스트 기반으로 개별 동적 로드한다.
+- 신규 제작·개선 기본 3요소: 모든 앱을 새로 만들거나 고도화할 때마다 **① 스포트라이트 포스트잇 가이드(`data/app-guides.json`)**, **② QR 리모컨 연동(`MathLabRemote` + `assets/js/remote.js`)**, **③ 명예의 전당 연동(`setRunnerScore` / `showRankingModal`)**을 함께 검토·반영한다.
 
 ## 동작 확인 목록
 - [x] 128개 고유 앱(교과개념 35, 수학게임 85, 실생활응용 8; 중복 quadratic-cannon 제거) 누락 0건 이관 및 `data/apps-manifest.json` 생성 확인
@@ -41,3 +42,4 @@
 - [x] Firebase RTDB(`rooms/ML-XXXX`) 기반 공통 QR 리모컨 허브(`qr-mini.js`·`room-bridge.js`·`remote.html`·`remote.js`) 및 `수열 규칙 레이싱`·`벡터 레이싱`·`꼬맨틀` 3종 실시간 자동 전환·2탭 E2E 검증·방 종료 정리 통과
 - [x] 나와 닮은 함수는(`function-mbti`) QR 참여(crowd 12문항 모바일 퀴즈)·실시간 학급 워드클라우드·단어 클릭 시 참여 닉네임 및 학년 눈높이(고등/중등/초등) KaTeX 설명 표시·중복 홈 버튼 제거·라이브 3탭 E2E(`ML-6304`) 검증 및 방 종료 정리 통과
 - [x] 갈톤 보드 구슬 드롭(`galton-board`) 자체 3D 슬라이드 엔진(1인칭 추격+충돌 흔들림·롤 뱅킹·스파크·Web Audio 효과음 / 3D 전체 보드)·확률 가중 배당(1개·10개·1000개 관찰)·무스크롤 2열 풀-뷰포트 배치(fit ON/OFF)·KaTeX 원리 모달·모바일 반응형(390px) 검증 통과
+- [x] 야추 다이스(`yahtzee`) CSS 3D 6면 주사위 개별 굴림·가로 2열 대칭 점수판(상단 보너스+하단 7족보)·양 팀 `★ 추천` 점수 강조·AI 3D 턴·KaTeX 원리 모달·명예의 전당·무스크롤(fit ON/OFF) 및 `야추 다이스`↔`갈톤 보드 구슬 드롭` 실시간 QR 리모컨 자동 전환 E2E(`ML-5655`) 검증 통과
