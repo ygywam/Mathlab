@@ -179,6 +179,30 @@
       return local.slice(0, 10);
     };
 
+    const setCloudBadge = (state) => {
+      const badgeEl = el.parentElement && el.parentElement.querySelector('#ml-rk-cloud-status');
+      if (!badgeEl) return;
+      if (state === 'cloud') {
+        badgeEl.textContent = '🟢 클라우드 실시간 연동';
+        badgeEl.style.background = '#dcfce7';
+        badgeEl.style.color = '#15803d';
+        badgeEl.style.borderColor = '#86efac';
+        badgeEl.title = 'Firebase Realtime Database(leaderboards)와 실시간 연동 중입니다.';
+      } else if (state === 'rules') {
+        badgeEl.textContent = '🟡 로컬 저장 (DB 규칙 필요)';
+        badgeEl.style.background = '#fef3c7';
+        badgeEl.style.color = '#b45309';
+        badgeEl.style.borderColor = '#fcd34d';
+        badgeEl.title = 'Firebase 콘솔 Realtime Database 규칙에 leaderboards 읽기/쓰기 규칙을 추가·게시하면 클라우드 연동으로 자동 전환됩니다.';
+      } else {
+        badgeEl.textContent = '🟡 로컬 저장 모드';
+        badgeEl.style.background = '#fef3c7';
+        badgeEl.style.color = '#b45309';
+        badgeEl.style.borderColor = '#fcd34d';
+        badgeEl.title = '오프라인 또는 Firebase 연결 실패로 현재 브라우저에 임시 저장됩니다.';
+      }
+    };
+
     if (_db) {
       try {
         const ref = _db.ref('leaderboards/' + cleanAppId).orderByChild('score');
@@ -196,24 +220,18 @@
             }
           }
           renderBoard(el, list, options);
-          const badgeEl = el.parentElement && el.parentElement.querySelector('#ml-rk-cloud-status');
-          if (badgeEl) {
-            badgeEl.textContent = '🟢 Firebase 클라우드 실시간 연동';
-            badgeEl.style.color = '#15803d';
-          }
+          setCloudBadge('cloud');
         }, () => {
           renderBoard(el, getFallbackList(), options);
-          const badgeEl = el.parentElement && el.parentElement.querySelector('#ml-rk-cloud-status');
-          if (badgeEl) {
-            badgeEl.textContent = '🟡 로컬 저장 모드 (Firebase leaderboards 규칙 미게시)';
-            badgeEl.style.color = '#b45309';
-          }
+          setCloudBadge('rules');
         });
       } catch (e) {
         renderBoard(el, getFallbackList(), options);
+        setCloudBadge('offline');
       }
     } else {
       renderBoard(el, getFallbackList(), options);
+      setCloudBadge('offline');
     }
   }
 
@@ -286,7 +304,7 @@
 
     const modal = document.createElement('div');
     modal.style.cssText = [
-      'width:min(440px, 100%)', 'background:#ffffff', 'color:#0f172a',
+      'width:min(460px, 100%)', 'background:#ffffff', 'color:#0f172a',
       'border-radius:20px', 'border:1px solid #e2e8f0', 'padding:22px',
       'box-shadow:0 24px 50px rgba(15,23,42,0.2)'
     ].join(';');
@@ -304,13 +322,13 @@
       '</div>',
       '<div style="display:flex; gap:8px; margin-bottom:14px;">',
       `  <input type="text" id="ml-rk-nick" maxlength="15" value="${escapeHTML(savedNick)}" placeholder="익명 닉네임 (예: 파이마스터)" style="flex:1; padding:10px 12px; border:1px solid #cbd5e1; border-radius:10px; background:#f8fafc; color:#0f172a; font-weight:700; outline:none;">`,
-      '  <button type="button" id="ml-rk-submit" style="padding:10px 16px; border:none; border-radius:10px; background:#4f46e5; color:#ffffff; font-weight:800; cursor:pointer;">등록</button>',
+      '  <button type="button" id="ml-rk-submit" style="padding:10px 16px; border:none; border-radius:10px; background:#4f46e5; color:#ffffff; font-weight:800; cursor:pointer; white-space:nowrap;">등록</button>',
       '</div>',
-      '<p style="margin:0 0 10px; font-size:0.78rem; color:#64748b;">* 실명·학번 대신 별명을 사용해 주세요. (비속어는 삭제될 수 있습니다)</p>',
-      `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px;">`,
-      `  <div style="font-weight:800; font-size:0.92rem; color:#334155;">${escapeHTML(rankHeading)}</div>`,
-      `  <div id="ml-rk-cloud-status" style="font-size:0.72rem; font-weight:700; color:#64748b;">연결 확인 중...</div>`,
-      `</div>`,
+      '<p style="margin:0 0 10px; font-size:0.78rem; color:#64748b; word-break:keep-all;">* 실명·학번 대신 별명을 사용해 주세요. (비속어는 삭제될 수 있습니다)</p>',
+      '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; margin-bottom:8px; gap:6px 10px;">',
+      `  <div style="font-weight:800; font-size:0.92rem; color:#334155; white-space:nowrap; flex-shrink:0;">${escapeHTML(rankHeading)}</div>`,
+      '  <div id="ml-rk-cloud-status" style="display:inline-flex; align-items:center; padding:3px 9px; border-radius:999px; font-size:0.74rem; font-weight:800; white-space:nowrap; word-break:keep-all; background:#f1f5f9; color:#475569; border:1px solid #cbd5e1;">연결 확인 중...</div>',
+      '</div>',
       '<div id="ml-rk-list" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:10px;"></div>'
     ].join('');
 
