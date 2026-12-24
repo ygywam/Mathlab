@@ -766,14 +766,15 @@
   /* =========================================================
      수학 유틸 (이항분포 · 확률 가중 배당)
      ========================================================= */
-  const HOUSE_RETURN = 0.96;
+  const HOUSE_RETURN = 0.75;
   const MIN_MULT = 1.2;
-  const MAX_MULT = 120.0;
+  const MAX_MULT = 15.0;
   const PEG_DX = 1.65;
   const ROW_DS = 2.15;
   const PEG_R = 0.24;
   const PEG_H = 0.88;
   const MARBLE_R = 0.30;
+  const HIT_OFF = PEG_R + MARBLE_R + 0.06;
   const NEAR = 0.22;
 
   function fact(n) {
@@ -794,10 +795,10 @@
     return Math.round(Math.max(MIN_MULT, Math.min(MAX_MULT, raw)) * 10) / 10;
   }
   function getRiskTier(mult) {
-    if (mult <= 4.5) return { label: '안정형', cls: 'gb-tier-safe', barCls: 'gb-tier-safe-bar' };
-    if (mult <= 12.0) return { label: '균형형', cls: 'gb-tier-mid', barCls: 'gb-tier-mid-bar' };
-    if (mult <= 35.0) return { label: '도전형', cls: 'gb-tier-high', barCls: 'gb-tier-high-bar' };
-    return { label: '초고배당', cls: 'gb-tier-rare', barCls: 'gb-tier-rare-bar' };
+    if (mult <= 3.0) return { label: '안정형', cls: 'gb-tier-safe', barCls: 'gb-tier-safe-bar' };
+    if (mult <= 6.0) return { label: '균형형', cls: 'gb-tier-mid', barCls: 'gb-tier-mid-bar' };
+    if (mult <= 11.0) return { label: '도전형', cls: 'gb-tier-high', barCls: 'gb-tier-high-bar' };
+    return { label: '고배당', cls: 'gb-tier-rare', barCls: 'gb-tier-rare-bar' };
   }
   function escapeHTML(str) {
     return String(str || '').replace(/[&<>"']/g, (m) => ({
@@ -940,6 +941,8 @@
   let shakeAmp = 0;
   let impactFlash = 0;
   let simClock = 0;
+  let lastObsSoundMs = 0;
+  let marbleSprites = [];
 
   /* 배경 구름/스튜디오 데코 */
   const studioPanels = [
@@ -956,6 +959,31 @@
     { hi: '#ffe4e6', mid: '#f43f5e', lo: '#be123c', glow: 'rgba(244, 63, 94, 0.32)' },
     { hi: '#d1fae5', mid: '#10b981', lo: '#047857', glow: 'rgba(16, 185, 129, 0.32)' }
   ];
+
+  function initMarbleSprites() {
+    if (marbleSprites.length === MARBLE_PALETTES.length) return;
+    marbleSprites = MARBLE_PALETTES.map((pal) => {
+      const sz = 40;
+      const oc = document.createElement('canvas');
+      oc.width = sz;
+      oc.height = sz;
+      const octx = oc.getContext('2d');
+      const cx = sz / 2, cy = sz / 2, rad = sz * 0.45;
+      const g = octx.createRadialGradient(cx - rad * 0.34, cy - rad * 0.36, rad * 0.08, cx, cy, rad);
+      g.addColorStop(0, pal.hi);
+      g.addColorStop(0.45, pal.mid);
+      g.addColorStop(1, pal.lo);
+      octx.fillStyle = g;
+      octx.beginPath();
+      octx.arc(cx, cy, rad, 0, Math.PI * 2);
+      octx.fill();
+      octx.fillStyle = 'rgba(255,255,255,0.9)';
+      octx.beginPath();
+      octx.arc(cx - rad * 0.32, cy - rad * 0.34, rad * 0.22, 0, Math.PI * 2);
+      octx.fill();
+      return oc;
+    });
+  }
 
   function boardMetrics() {
     const halfWBottom = (rows / 2 + 0.95) * PEG_DX;
@@ -1143,7 +1171,7 @@
     }
   }
 
-  function createMarble(isLead, speedScale, palIdx) {
+  function createMarble(isLead, speedScale, palIdx, jitterX) {
     const m = boardMetrics();
     const steps = [];
     let finalK = 0;
@@ -1152,22 +1180,25 @@
       steps.push(goRight);
       finalK += goRight;
     }
+    const sx = jitterX || 0;
     return {
       isLead,
       steps,
       finalK,
-      rowIdx: -1, // -1: gate -> peg row 0
+      rowIdx: -1, // -1: 게이트 -> 0행 못 앞면(-HIT_OFF)
       segProgress: 0,
-      segDur: (isLead ? 0.44 : 0.22) / (speedScale || 1),
+      segDur: (isLead ? 0.36 : 0.16) / (speedScale || 1),
+      speedScale: speedScale || 1,
       col: 0,
-      startX: 0,
-      startS: m.startGateS,
-      endX: 0,
-      endS: 0,
-      x: 0,
+      p0x: sx, p0s: m.startGateS,
+      p1x: sx, p1s: (m.startGateS - HIT_OFF) * 0.5,
+      p2x: 0, p2s: -HIT_OFF * 1.1,
+      p3x: 0, p3s: -HIT_OFF,
+      x: sx,
       s: m.startGateS,
       h: MARBLE_R,
       spin: 0,
+      palIdx: palIdx % MARBLE_PALETTES.length,
       pal: MARBLE_PALETTES[palIdx % MARBLE_PALETTES.length],
       trail: [],
       done: false
@@ -1179,46 +1210,72 @@
     mb.rowIdx++;
     if (mb.rowIdx < rows) {
       const goRight = mb.steps[mb.rowIdx] === 1;
-      // 현재 못 충돌 효과
-      if (mb.isLead || simType !== 'obs' || Math.random() < 0.35) {
-        spawnImpactFX(mb.x, mb.s, PEG_H * 0.55, mb.rowIdx, mb.isLead);
-      }
-      if (mb.isLead) {
-        shakeAmp = Math.min(0.46, shakeAmp + 0.29);
-        targetRoll = goRight ? 0.085 : -0.085;
-        impactFlash = 0.85;
-        playPegClick(mb.rowIdx, rows, mb.x / (m.halfWBottom || 1));
-      } else if (drops <= 10 && Math.random() < 0.55) {
-        playPegClick(mb.rowIdx, rows, mb.x / (m.halfWBottom || 1));
+      const dir = goRight ? 1 : -1;
+      const peg = pegPos(mb.rowIdx, mb.col);
+
+      // 현재 못 충돌 효과 (실제 못 중심 기준)
+      if (simType === 'obs') {
+        const idx = (mb.rowIdx * (mb.rowIdx + 1)) / 2 + mb.col;
+        const pObj = pegs[idx];
+        if (pObj) pObj.glow = Math.max(pObj.glow, 0.52);
+        const nowMs = performance.now();
+        if (nowMs - lastObsSoundMs > 60) {
+          lastObsSoundMs = nowMs;
+          playPegClick(mb.rowIdx, rows, peg.x / (m.halfWBottom || 1));
+        }
+      } else {
+        spawnImpactFX(peg.x, peg.s, PEG_H * 0.55, mb.rowIdx, mb.isLead);
       }
 
-      mb.startX = mb.x;
-      mb.startS = mb.s;
+      if (mb.isLead) {
+        shakeAmp = Math.min(0.46, shakeAmp + 0.30);
+        targetRoll = dir * 0.095;
+        impactFlash = 0.85;
+        playPegClick(mb.rowIdx, rows, peg.x / (m.halfWBottom || 1));
+      } else if (simType !== 'obs' && drops <= 10 && Math.random() < 0.55) {
+        playPegClick(mb.rowIdx, rows, peg.x / (m.halfWBottom || 1));
+      }
+
+      // 못 앞면(-HIT_OFF)에서 왼쪽/오른쪽 옆으로 확실히 튕겨 우회하는 3차 베지어 곡선
+      const sideX = peg.x + dir * (PEG_DX * 0.56);
+      mb.p0x = peg.x;
+      mb.p0s = peg.s - HIT_OFF;
+      mb.p1x = sideX;
+      mb.p1s = peg.s - HIT_OFF * 0.85;
+
       if (goRight) mb.col++;
       const nextR = mb.rowIdx + 1;
       if (nextR < rows) {
         const np = pegPos(nextR, mb.col);
-        mb.endX = np.x;
-        mb.endS = np.s;
-        mb.segDur = mb.isLead ? (0.34 + Math.max(0, 0.06 - mb.rowIdx * 0.005)) : 0.16;
+        mb.p2x = lerp(sideX, np.x, 0.72);
+        mb.p2s = peg.s + ROW_DS * 0.46;
+        mb.p3x = np.x;
+        mb.p3s = np.s - HIT_OFF;
+        mb.segDur = mb.isLead
+          ? (0.34 + Math.max(0, 0.05 - mb.rowIdx * 0.004))
+          : (0.28 / mb.speedScale);
       } else {
-        mb.endX = binCenterX(mb.col);
-        mb.endS = m.binStartS + 1.15;
-        mb.segDur = mb.isLead ? 0.48 : 0.20;
+        const bx = binCenterX(mb.col);
+        mb.p2x = bx;
+        mb.p2s = peg.s + ROW_DS * 0.55;
+        mb.p3x = bx;
+        mb.p3s = m.binStartS + 1.15;
+        mb.segDur = mb.isLead ? 0.44 : (0.32 / mb.speedScale);
       }
       mb.segProgress = 0;
       return false;
     }
-    // 도착 통 입장 완료
+
+    // 도착 통 입장 완료 — 관찰 모드 포함 모든 실구슬 1:1 집계
     mb.done = true;
     const binIdx = clamp(mb.finalK, 0, rows);
+    bins[binIdx]++;
+    if (bins[binIdx] > maxBinCount) maxBinCount = bins[binIdx];
+    droppedCount++;
+    lastLandingBin = binIdx;
     if (simType !== 'obs') {
-      bins[binIdx]++;
-      if (bins[binIdx] > maxBinCount) maxBinCount = bins[binIdx];
-      droppedCount++;
-      lastLandingBin = binIdx;
+      spawnImpactFX(binCenterX(binIdx), m.binStartS + 1.1, 0.35, Math.max(0, rows - 1), mb.isLead);
     }
-    spawnImpactFX(binCenterX(binIdx), m.binStartS + 1.1, 0.35, Math.max(0, rows - 1), mb.isLead);
     return true;
   }
 
@@ -1257,20 +1314,17 @@
     // 시뮬레이션 스폰
     if (isSimulating) {
       if (simType === 'obs') {
-        // 1000개 대량 관찰: 고속 배치 통계 + 3D 구슬 스트림 연출
-        if (droppedCount < activeDropsTarget) {
-          const batch = Math.min(activeDropsTarget - droppedCount, Math.max(10, Math.round(dt * 420)));
-          for (let b = 0; b < batch; b++) {
-            let k = 0;
-            for (let r = 0; r < rows; r++) if (Math.random() < probRight) k++;
-            bins[k]++;
-            if (bins[k] > maxBinCount) maxBinCount = bins[k];
-            droppedCount++;
-          }
-          spawnAccum += dt;
-          while (spawnAccum > 0.045 && marbles.length < 36) {
-            spawnAccum -= 0.045;
-            marbles.push(createMarble(false, 2.2, Math.floor(Math.random() * MARBLE_PALETTES.length)));
+        // 1000개 대량 관찰: 가짜 배치 집계 없이 1000개 전량 실제 3D 구슬 낙하!
+        if (spawnedCount < activeDropsTarget) {
+          spawnAccum += dt * 260;
+          const toSpawn = Math.min(activeDropsTarget - spawnedCount, Math.floor(spawnAccum), 7);
+          spawnAccum -= toSpawn;
+          for (let b = 0; b < toSpawn; b++) {
+            const spd = 2.05 + Math.random() * 0.35;
+            const jit = (Math.random() - 0.5) * 0.18;
+            const palIdx = (spawnedCount + b) % MARBLE_PALETTES.length;
+            marbles.push(createMarble(false, spd, palIdx, jit));
+            spawnedCount++;
           }
         }
       } else {
@@ -1281,7 +1335,7 @@
           if (spawnAccum <= 0) {
             const isLead = spawnedCount === 0;
             const palIdx = isLead ? 0 : (spawnedCount % MARBLE_PALETTES.length);
-            const mb = createMarble(isLead, activeDropsTarget === 1 ? 0.92 : 1.18, palIdx);
+            const mb = createMarble(isLead, activeDropsTarget === 1 ? 0.96 : 1.18, palIdx, 0);
             marbles.push(mb);
             if (isLead) {
               leadMarble = mb;
@@ -1294,13 +1348,13 @@
       }
     }
 
-    // 구슬 물리 업데이트
+    // 구슬 물리 업데이트 (3차 베지어 좌/우 우회 튕김)
     for (let i = marbles.length - 1; i >= 0; i--) {
       const mb = marbles[i];
       mb.segProgress += dt / mb.segDur;
       if (mb.segProgress >= 1) {
-        mb.x = mb.endX;
-        mb.s = mb.endS;
+        mb.x = mb.p3x;
+        mb.s = mb.p3s;
         mb.h = MARBLE_R;
         if (advanceMarbleSegment(mb)) {
           marbles.splice(i, 1);
@@ -1308,23 +1362,28 @@
         }
       } else {
         const t = mb.segProgress;
-        // 부드러운 좌우 빗면 가속 + 세로 중력 느낌 + 튕김 호
-        const easeX = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-        const easeS = Math.pow(t, 1.12);
-        mb.x = lerp(mb.startX, mb.endX, easeX);
-        mb.s = lerp(mb.startS, mb.endS, easeS);
-        const bounceH = mb.rowIdx >= 0 ? Math.abs(Math.sin(t * Math.PI)) * (mb.isLead ? 0.68 : 0.42) : 0;
-        mb.h = MARBLE_R + bounceH;
+        if (mb.rowIdx < 0) {
+          mb.x = lerp(mb.p0x, mb.p3x, t);
+          mb.s = lerp(mb.p0s, mb.p3s, t * t * 0.25 + t * 0.75);
+          mb.h = MARBLE_R;
+        } else {
+          const u = Math.pow(t, 0.92);
+          const omt = 1 - u;
+          mb.x = omt * omt * omt * mb.p0x + 3 * omt * omt * u * mb.p1x + 3 * omt * u * u * mb.p2x + u * u * u * mb.p3x;
+          mb.s = omt * omt * omt * mb.p0s + 3 * omt * omt * u * mb.p1s + 3 * omt * u * u * mb.p2s + u * u * u * mb.p3s;
+          // 램프 위를 구르며 미세하게만 튀어 못을 뛰어넘거나 통과하지 않고 옆으로 꺾여 보이게 유지
+          mb.h = MARBLE_R + Math.sin(t * Math.PI) * (mb.isLead ? 0.16 : 0.09);
+        }
         mb.spin += dt * (mb.isLead ? 13 : 10);
       }
 
-      if (mb.isLead || marbles.length <= 10) {
+      if (simType !== 'obs' && (mb.isLead || marbles.length <= 10)) {
         mb.trail.push({ x: mb.x, s: mb.s, h: mb.h });
-        if (mb.trail.length > (mb.isLead ? 18 : 9)) mb.trail.shift();
+        if (mb.trail.length > (mb.isLead ? 20 : 9)) mb.trail.shift();
       }
       if (mb.isLead) {
         leadTrail.push({ x: mb.x, s: mb.s });
-        if (leadTrail.length > 60) leadTrail.shift();
+        if (leadTrail.length > 75) leadTrail.shift();
       }
     }
 
@@ -1362,8 +1421,8 @@
     const effCam = getEffectiveCam();
     if (effCam === 'fpv') {
       if (leadMarble && !leadMarble.done && isSimulating) {
-        tCam = [leadMarble.x * 0.86 + shX, leadMarble.s - 2.45, Math.max(1.42, leadMarble.h + 1.38) + shH];
-        tLook = [leadMarble.x * 0.65, leadMarble.s + 4.35, 0.20];
+        tCam = [leadMarble.x * 0.90 + shX, leadMarble.s - 2.35, Math.max(1.38, leadMarble.h + 1.28) + shH];
+        tLook = [leadMarble.x * 0.78, leadMarble.s + 3.80, 0.25];
       } else if (lastLandingBin >= 0 && droppedCount > 0) {
         const lx = binCenterX(lastLandingBin);
         tCam = [lx * 0.48 + shX, m.binStartS - 5.2, 4.15 + shH];
@@ -1594,6 +1653,19 @@
   }
 
   function drawMarble3D(cp, mb) {
+    // 1000개 대량 관찰 시 오프스크린 스프라이트로 고속 렌더링 (60fps 유지)
+    if (!mb.isLead && simType === 'obs' && marbleSprites[mb.palIdx]) {
+      const p = project(cp, mb.x, mb.s, mb.h);
+      if (!p) return;
+      const rad = Math.max(2.6, MARBLE_R * p.sc);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.18)';
+      ctx.beginPath();
+      ctx.ellipse(p.sx, p.sy + rad * 0.45, rad * 0.85, rad * 0.42, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.drawImage(marbleSprites[mb.palIdx], p.sx - rad, p.sy - rad, rad * 2, rad * 2);
+      return;
+    }
+
     // 궤적 리본
     if (mb.trail && mb.trail.length > 1) {
       for (let i = 1; i < mb.trail.length; i++) {
@@ -2097,16 +2169,18 @@
     amtInput.disabled = isSimulating;
 
     const payoutEl = host.querySelector('#gb-payout-note');
+    const ev = Math.round(betAmount * prob * mult);
+    const evPct = Math.round((prob * mult - 1) * 100);
+    const evSign = evPct >= 0 ? '+' : '';
     if (drops === 1000) {
-      payoutEl.textContent = '1000개 대량 관찰은 자산 차감 없이 정규근사 곡선을 확인합니다.';
+      payoutEl.textContent = '1000개 실제 구슬을 연속 투하해 정규근사 곡선을 확인합니다.';
     } else if (drops === 10) {
       const perBall = betAmount / 10;
       const winPer = Math.round(perBall * mult);
-      payoutEl.textContent = `구슬당 ${Math.round(perBall).toLocaleString()} P 배분 → 적중 1개당 +${winPer.toLocaleString()} P 획득`;
+      payoutEl.textContent = `구슬당 ${Math.round(perBall).toLocaleString()} P (적중당 +${winPer.toLocaleString()} P) · 기댓값 ${ev.toLocaleString()} P (${evSign}${evPct}%)`;
     } else {
       const winTotal = Math.round(betAmount * mult);
-      const net = winTotal - betAmount;
-      payoutEl.textContent = `적중 시 예상 획득 ${winTotal.toLocaleString()} P (순이익 +${Math.max(0, net).toLocaleString()} P)`;
+      payoutEl.textContent = `적중 시 ${winTotal.toLocaleString()} P · 기댓값 ${ev.toLocaleString()} P (${evSign}${evPct}%)`;
     }
 
     const betBtn = host.querySelector('#btn-run-bet');
@@ -2283,7 +2357,7 @@
       '            <span style="color:#166534;">● 안정</span>',
       '            <span style="color:#1d4ed8;">● 균형</span>',
       '            <span style="color:#b45309;">● 도전</span>',
-      '            <span style="color:#be123c;">● 초고배당</span>',
+      '            <span style="color:#be123c;">● 고배당</span>',
       '          </span>',
       '        </div>',
       '        <div class="gb-bin-strip" id="gb-bin-strip"></div>',
@@ -2364,9 +2438,10 @@
       '        못을 $n$단 내려올 때 오른쪽으로 $k$번 꺾이는 경우의 수가 파스칼의 삼각형 $\\binom{n}{k}$이므로, 가운데 칸일수록 도달 확률이 압도적으로 높습니다.',
       '      </div>',
       '      <div class="gb-eq-box">',
-      '        <strong>2. 확률에 따른 가중 배당 설계</strong>',
-      '        <div class="gb-eq-formula">$$M(k) = \\dfrac{0.96}{P(X=k)} \\quad (1.2\\times \\le M \\le 120\\times)$$</div>',
-      '        가운데 칸은 자주 나오기 때문에 낮은 배당, 양쪽 끝 칸은 희귀하기 때문에 초고배당이 부여되어 어느 칸에 걸어도 장기 기댓값이 균형을 이룹니다.',
+      '        <strong>2. 확률에 따른 가중 배당 &amp; 기댓값</strong>',
+      '        <div class="gb-eq-formula">$$M(k) = \\dfrac{0.75}{P(X=k)} \\quad (1.2\\times \\le M \\le 15\\times)$$</div>',
+      '        <div class="gb-eq-formula">$$E[\\text{획득}] = B \\cdot P(X=k) \\cdot M(k) \\le 0.75B$$</div>',
+      '        <span>예를 들어 8단 중앙(#4)은 확률이 약 27.3%이고 배당이 2.7배이므로, 100 P 베팅 시 장기 기댓값은 약 74 P입니다. 가장자리는 확률이 희박해 최대 15배까지 높아집니다.</span>',
       '      </div>',
       '      <div class="gb-eq-box">',
       '        <strong>3. 큰 수의 법칙 &amp; 정규 근사</strong>',
@@ -2519,6 +2594,7 @@
     if (!host) host = document.getElementById('mathlab-view') || document.getElementById('new-root') || document.body;
 
     renderHTML();
+    initMarbleSprites();
     canvas = host.querySelector('#gb-canvas');
     ctx = canvas ? canvas.getContext('2d') : null;
 
