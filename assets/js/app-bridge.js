@@ -797,13 +797,22 @@
       });
     }
 
-    // 마지막 안내로 상단 공통 초기화·명예의 전당 1줄 팁 추가
-    steps.push({
-      selector: '#runner-reset-btn',
-      title: '🔄 초기화 & 🏆 명예의 전당',
-      body: '언제든 [🔄 다시하기]로 처음 상태로 돌리거나 [🏆 명예의 전당]에 익명 닉네임으로 점수를 등록할 수 있습니다.',
-      noteColor: 'peach'
-    });
+    // 마지막 안내로 상단 공통 초기화·명예의 전당(또는 한 화면 맞춤) 1줄 팁 추가
+    if (app.hideRanking) {
+      steps.push({
+        selector: '#runner-reset-btn',
+        title: '🔄 초기화 & 📐 한 화면 맞춤',
+        body: '언제든 [🔄 다시하기]로 초기 조건으로 되돌리거나 [📐 한 화면 맞춤]으로 전자칠판 화면을 조절할 수 있습니다.',
+        noteColor: 'peach'
+      });
+    } else {
+      steps.push({
+        selector: '#runner-reset-btn',
+        title: '🔄 초기화 & 🏆 명예의 전당',
+        body: '언제든 [🔄 다시하기]로 처음 상태로 돌리거나 [🏆 명예의 전당]에 익명 닉네임으로 점수를 등록할 수 있습니다.',
+        noteColor: 'peach'
+      });
+    }
 
     return steps;
   }
@@ -853,6 +862,10 @@
       let customGuides = {};
       if (guidesRes && guidesRes.ok) {
         try { customGuides = await guidesRes.json(); } catch (e) {}
+      }
+
+      if (rankBtn) {
+        rankBtn.classList.toggle('hidden', !!app.hideRanking);
       }
 
       fitEnabled = app.appType === 'game';

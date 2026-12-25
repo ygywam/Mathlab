@@ -1,405 +1,2260 @@
 <style>
-/* Gen-3 수학 실험실 표준 테마 (Premium Light) 및 금융 수학 타임머신 스타일 */
-#finance-container {
-  background: #ffffff;
-  color: #1e293b;
-  padding: 24px;
-  border-radius: 16px;
-  max-width: 900px;
+/* 금융 수학 타임머신 · 무스크롤 라이트모드 2열 레이아웃 (외부 CDN 없음) */
+#ft-shell, #ft-shell * { box-sizing: border-box; }
+#ft-shell {
+  --ft-bg: #f8fafc;
+  --ft-card: #ffffff;
+  --ft-line: #e2e8f0;
+  --ft-line-strong: #cbd5e1;
+  --ft-text: #0f172a;
+  --ft-muted: #64748b;
+  --ft-primary: #2563eb;
+  --ft-primary-soft: #eff6ff;
+  --ft-emerald: #059669;
+  --ft-emerald-soft: #ecfdf5;
+  --ft-amber: #d97706;
+  --ft-amber-soft: #fffbeb;
+  --ft-rose: #e11d48;
+  --ft-violet: #7c3aed;
+  color: var(--ft-text);
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Segoe UI', sans-serif;
+  width: 100%;
   margin: 0 auto;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
-  border: 1px solid #e2e8f0;
-}
-#finance-container .app-header {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-  border-bottom: 1px solid #e2e8f0;
-  padding-bottom: 15px;
+  flex-direction: column;
+  gap: 8px;
 }
-#finance-container .app-header h1 { margin: 0; font-size: 2rem; color: #0f172a; }
-#finance-container .header-btns { display: flex; gap: 10px; }
 
-.finance-btn {
+@media (min-width: 901px) {
+  #mathlab-view:has(#ft-shell) {
+    max-width: 1460px;
+    padding: 8px 14px 8px !important;
+  }
+  #ft-shell {
+    height: calc(100vh - 18px);
+    min-height: 540px;
+    overflow: hidden;
+  }
+  html.ml-fit-mode #ft-shell {
+    height: calc(100vh - 16px);
+    min-height: 0;
+  }
+}
+
+/* 상단 모드 탭바 */
+.ft-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  background: var(--ft-card);
+  border: 1px solid var(--ft-line);
+  border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  flex-shrink: 0;
+}
+.ft-tabs {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  min-width: 0;
+}
+.ft-tab-btn {
+  border: 1px solid transparent;
   background: #f1f5f9;
   color: #334155;
-  border: 1px solid #cbd5e1;
-  padding: 8px 16px;
-  border-radius: 8px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  font-weight: 800;
   cursor: pointer;
-  font-weight: bold;
-  transition: all 0.2s;
+  white-space: nowrap;
+  transition: background 0.16s, color 0.16s, border-color 0.16s, transform 0.12s;
 }
-.finance-btn:hover { background: #e2e8f0; }
-
-.highlight-msg {
-  background: #f0fdfa;
-  color: #0f766e;
-  border: 1px solid #99f6e4;
-  padding: 15px;
-  border-radius: 8px;
-  font-size: 1.1rem;
-  font-weight: bold;
-  text-align: center;
-  margin-bottom: 20px;
-}
-
-/* Toggle Switch */
-.toggle-wrapper {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 20px;
-}
-.toggle-group {
-  display: flex;
-  background: #f8fafc;
-  border: 2px solid #cbd5e1;
-  border-radius: 8px;
-  overflow: hidden;
-  width: 100%;
-}
-.toggle-group input[type="radio"] { display: none; }
-.toggle-label {
-  flex: 1;
-  text-align: center;
-  padding: 12px 15px;
-  cursor: pointer;
-  color: #475569;
-  font-weight: bold;
-  transition: 0.3s;
-}
-.toggle-group input[type="radio"]:checked + .toggle-label {
-  background: #3b82f6;
+.ft-tab-btn:hover { background: #e2e8f0; }
+.ft-tab-btn.active {
+  background: var(--ft-primary);
   color: #ffffff;
+  border-color: #1d4ed8;
+  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.22);
 }
-.toggle-label:not(:last-child) { border-right: 1px solid #cbd5e1; }
+.ft-proof-btn {
+  border: 1px solid #c7d2fe;
+  background: #eef2ff;
+  color: #3730a3;
+  padding: 7px 12px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.16s;
+}
+.ft-proof-btn:hover { background: #e0e7ff; }
 
-/* Chart Container */
-.chart-wrapper {
+/* 메인 2열 영역 */
+.ft-main {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 336px 1fr;
+  gap: 10px;
+}
+
+/* 좌측 패널 */
+.ft-left {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.ft-card {
+  background: var(--ft-card);
+  border: 1px solid var(--ft-line);
+  border-radius: 14px;
+  padding: 10px 12px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.035);
+}
+.ft-sec-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--ft-muted);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.ft-presets {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+.ft-preset-btn {
+  border: 1px solid var(--ft-line);
+  background: #f8fafc;
+  color: #1e293b;
+  border-radius: 9px;
+  padding: 6px 4px;
+  font-size: 0.71rem;
+  font-weight: 700;
+  line-height: 1.25;
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 0.15s, background 0.15s;
+}
+.ft-preset-btn:hover { background: var(--ft-primary-soft); border-color: #93c5fd; }
+.ft-preset-btn span { display: block; font-size: 0.65rem; font-weight: 600; color: var(--ft-muted); margin-top: 2px; }
+
+/* 옵션 세그먼트 토글 */
+.ft-options-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 7px;
+  flex-wrap: wrap;
+}
+.ft-seg {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 120px;
+  background: #f1f5f9;
+  border: 1px solid var(--ft-line);
+  border-radius: 9px;
+  padding: 2px;
+  gap: 2px;
+}
+.ft-seg button {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-size: 0.73rem;
+  font-weight: 800;
+  padding: 5px 6px;
+  border-radius: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ft-seg button.active {
   background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 15px;
-  height: 350px;
-  margin-bottom: 20px;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+  color: var(--ft-primary);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
 }
 
-/* Sliders */
-.sliders-wrapper {
+/* 슬라이더 + 직접 입력 */
+.ft-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.ft-param {
+  background: #f8fafc;
+  border: 1px solid var(--ft-line);
+  border-radius: 10px;
+  padding: 7px 9px;
+}
+.ft-param-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+.ft-param-name {
+  font-size: 0.77rem;
+  font-weight: 800;
+  color: #334155;
+  white-space: nowrap;
+}
+.ft-param-sub {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--ft-primary);
+  background: var(--ft-primary-soft);
+  padding: 1px 6px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.ft-num-wrap {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+.ft-num-input {
+  width: 78px;
+  border: 1px solid var(--ft-line-strong);
+  border-radius: 7px;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 0.82rem;
+  font-weight: 800;
+  padding: 2px 6px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.ft-num-input:focus { outline: 2px solid #93c5fd; border-color: var(--ft-primary); }
+.ft-unit { font-size: 0.73rem; font-weight: 700; color: var(--ft-muted); white-space: nowrap; }
+.ft-range-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ft-range-row input[type="range"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+  margin: 0;
+  accent-color: var(--ft-primary);
+  cursor: pointer;
+}
+.ft-range-row .ml-range-play-btn {
+  margin: 0 !important;
+  width: 24px !important;
+  height: 24px !important;
+  font-size: 0.64rem !important;
+}
+
+/* KPI 카드 */
+.ft-kpi-card {
+  margin-top: auto;
+  background: linear-gradient(135deg, #eff6ff 0%, #f0fdfa 100%);
+  border: 1px solid #bfdbfe;
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+.ft-kpi-main-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #1e40af;
+}
+.ft-kpi-main-val {
+  font-size: 1.38rem;
+  font-weight: 900;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  margin: 2px 0 6px;
+}
+.ft-kpi-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 15px;
-  margin-bottom: 20px;
-  background: #f8fafc;
-  padding: 20px;
-  border-radius: 12px;
-  border: 1px solid #e2e8f0;
+  gap: 5px;
 }
-.sliders-wrapper.full-width { grid-template-columns: 1fr; }
-.slider-group label {
-  display: block;
-  font-weight: bold;
-  color: #475569;
-  margin-bottom: 8px;
+.ft-kpi-chip {
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid #dbeafe;
+  border-radius: 8px;
+  padding: 5px 8px;
 }
-.slider-group span {
-  color: #0f172a;
-  font-size: 1.1rem;
-}
-.slider-group input[type="range"] {
-  width: 100%;
-  accent-color: #3b82f6;
+.ft-kpi-chip small { display: block; font-size: 0.66rem; font-weight: 700; color: var(--ft-muted); }
+.ft-kpi-chip strong { font-size: 0.84rem; font-weight: 900; color: #0f172a; font-variant-numeric: tabular-nums; }
+.ft-kpi-chip.pos strong { color: var(--ft-emerald); }
+.ft-kpi-chip.neg strong { color: var(--ft-rose); }
+.ft-kpi-chip.amb strong { color: var(--ft-amber); }
+
+/* 우측 패널 */
+.ft-right {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  min-width: 0;
 }
 
-/* Result Board */
-.calc-board {
+/* 그래프 카드 */
+.ft-chart-card {
+  flex: 1.05 1 0;
+  min-height: 210px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+}
+.ft-chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+.ft-chart-title-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.ft-chart-title { font-size: 0.88rem; font-weight: 900; color: #0f172a; }
+.ft-selected-pill {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #1d4ed8;
+  background: #dbeafe;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.ft-chart-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ft-legend { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.72rem; font-weight: 700; color: #475569; }
+.ft-legend-item { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.ft-dot { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+.ft-dot.dash { width: 12px; height: 0; border-top: 2.5px dashed; border-radius: 0; }
+.ft-view-seg {
+  display: inline-flex;
+  background: #f1f5f9;
+  border: 1px solid var(--ft-line);
+  border-radius: 8px;
+  padding: 2px;
+  gap: 2px;
+}
+.ft-view-seg button {
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 4px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ft-view-seg button.active { background: #ffffff; color: var(--ft-primary); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08); }
+.ft-canvas-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 165px;
+  width: 100%;
+  background: #ffffff;
+  border-radius: 10px;
+}
+#ft-chart-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+.ft-tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: rgba(15, 23, 42, 0.94);
+  color: #f8fafc;
+  font-size: 0.73rem;
+  line-height: 1.45;
+  padding: 7px 10px;
+  border-radius: 9px;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.2);
+  white-space: nowrap;
+  z-index: 10;
+  display: none;
+}
+
+/* 하단 인스펙터 카드 */
+.ft-inspector-card {
+  flex: 0.95 1 0;
+  min-height: 215px;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 12px 10px;
+  overflow: hidden;
+}
+.ft-subtabs-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--ft-line);
+  margin-bottom: 7px;
+  flex-shrink: 0;
+}
+.ft-subtabs { display: flex; gap: 5px; flex-wrap: wrap; }
+.ft-subtab-btn {
+  border: 1px solid var(--ft-line);
+  background: #f8fafc;
+  color: #475569;
+  font-size: 0.77rem;
+  font-weight: 800;
+  padding: 5px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ft-subtab-btn.active {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+}
+.ft-verify-badge {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--ft-emerald);
+  background: var(--ft-emerald-soft);
+  border: 1px solid #a7f3d0;
+  padding: 3px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.ft-inspector-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: auto;
+}
+
+/* 3단계 수식 유도 */
+.ft-derive-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.ft-step-card {
+  background: #f8fafc;
+  border: 1px solid var(--ft-line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.ft-step-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.76rem;
+  font-weight: 900;
+  color: #1e293b;
+}
+.ft-step-num {
+  width: 19px;
+  height: 19px;
+  border-radius: 999px;
+  background: var(--ft-primary);
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.ft-step-card.s2 .ft-step-num { background: var(--ft-violet); }
+.ft-step-card.s3 .ft-step-num { background: var(--ft-emerald); }
+.ft-step-note {
+  font-size: 0.71rem;
+  color: #475569;
+  line-height: 1.4;
+}
+.ft-term-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.7rem;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  color: #1e293b;
+}
+.ft-term-item {
   background: #ffffff;
   border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 20px;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+  border-radius: 6px;
+  padding: 3px 6px;
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.formula-title {
-  color: #3b82f6;
-  font-weight: bold;
-  margin-bottom: 10px;
+.ft-term-item.hl {
+  background: #dbeafe;
+  border-color: #60a5fa;
+  font-weight: 800;
 }
-.formula-math {
-  color: #1e293b;
-  font-size: 1.2rem;
-  padding-bottom: 15px;
-  border-bottom: 1px dashed #cbd5e1;
+.ft-math-box {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+  padding: 6px 8px;
+  overflow-x: auto;
   text-align: center;
-  min-height: 50px;
+  font-size: 0.84rem;
+  min-height: 38px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
-.calc-results {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 15px;
-  font-size: 1rem;
-  color: #475569;
+.ft-math-box .katex { font-size: 0.92em; }
+.ft-insight-bar {
+  margin-top: 7px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #78350f;
+  border-radius: 9px;
+  padding: 6px 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.4;
 }
-.calc-results span strong { color: #0f172a; font-size: 1.1rem; }
-.calc-results span .interest-val { color: #10b981; }
-.survey-result {
-  margin-top: 15px;
+
+/* 회차별 계산표 & 비교표 */
+.ft-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+}
+.ft-table thead th {
+  position: sticky;
+  top: 0;
+  background: #f1f5f9;
+  color: #334155;
+  font-weight: 800;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--ft-line-strong);
+  text-align: right;
+  white-space: nowrap;
+  z-index: 2;
+}
+.ft-table thead th:first-child,
+.ft-table thead th.left { text-align: left; }
+.ft-table tbody td {
+  padding: 5px 8px;
+  border-bottom: 1px solid #f1f5f9;
+  text-align: right;
+  color: #1e293b;
+  white-space: nowrap;
+}
+.ft-table tbody td:first-child,
+.ft-table tbody td.left { text-align: left; }
+.ft-table tbody td.formula-cell {
+  text-align: left;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 0.69rem;
+  color: #334155;
+}
+.ft-table tbody tr { cursor: pointer; }
+.ft-table tbody tr:hover { background: #f8fafc; }
+.ft-table tbody tr.selected { background: #dbeafe; font-weight: 800; }
+.ft-table tfoot td {
+  position: sticky;
+  bottom: 0;
+  background: #eff6ff;
+  color: #1e3a8a;
+  font-weight: 900;
+  padding: 6px 8px;
+  border-top: 2px solid #93c5fd;
+  text-align: right;
+  white-space: nowrap;
+}
+.ft-table tfoot td:first-child { text-align: left; }
+
+.ft-cmp-wrap { display: flex; flex-direction: column; gap: 7px; }
+.ft-cmp-bars { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
+.ft-cmp-bar-card {
   background: #f8fafc;
-  padding: 15px;
-  border-radius: 8px;
-  text-align: center;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--ft-line);
+  border-radius: 9px;
+  padding: 7px 9px;
 }
-.survey-result strong { color: #eab308; font-size: 1.3rem; }
+.ft-cmp-bar-card small { display: block; font-size: 0.69rem; font-weight: 800; color: #475569; }
+.ft-cmp-bar-card strong { font-size: 0.9rem; font-weight: 900; color: #0f172a; }
+.ft-cmp-track { height: 7px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+.ft-cmp-fill { height: 100%; border-radius: 999px; }
+
+/* KaTeX 공식 증명 모달 */
+.ft-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 9999;
+}
+.ft-modal-backdrop.open { display: flex; }
+.ft-modal {
+  background: #ffffff;
+  color: #0f172a;
+  width: 100%;
+  max-width: 780px;
+  max-height: 86vh;
+  border-radius: 18px;
+  border: 1px solid var(--ft-line);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.ft-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--ft-line);
+  background: #f8fafc;
+}
+.ft-modal-head h2 { margin: 0; font-size: 1.04rem; font-weight: 900; color: #0f172a; }
+.ft-modal-close {
+  border: 1px solid var(--ft-line-strong);
+  background: #ffffff;
+  color: #334155;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  font-size: 1rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+.ft-modal-body {
+  padding: 14px 18px 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ft-proof-card {
+  border: 1px solid var(--ft-line);
+  border-radius: 12px;
+  padding: 11px 14px;
+  background: #f8fafc;
+}
+.ft-proof-card h3 { margin: 0 0 6px; font-size: 0.9rem; font-weight: 900; color: #1e40af; }
+.ft-proof-card p { margin: 4px 0; font-size: 0.8rem; line-height: 1.5; color: #334155; }
+.ft-proof-tex {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  padding: 8px 10px;
+  margin: 6px 0;
+  overflow-x: auto;
+  text-align: center;
+}
+
+/* 모바일 반응형 */
+@media (max-width: 900px) {
+  #ft-shell { height: auto; overflow: visible; }
+  .ft-topbar { flex-wrap: wrap; }
+  .ft-tabs { flex-wrap: wrap; overflow-x: visible; width: 100%; }
+  .ft-tab-btn { padding: 6px 9px; font-size: 0.78rem; }
+  .ft-proof-btn { width: 100%; }
+  .ft-main { grid-template-columns: 1fr; }
+  .ft-left { overflow-y: visible; padding-right: 0; }
+  .ft-canvas-wrap { height: 245px; flex: none; }
+  .ft-inspector-card { overflow: visible; flex: none; }
+  .ft-inspector-body { max-height: 360px; }
+  .ft-derive-grid { grid-template-columns: 1fr; }
+  .ft-num-input { width: 70px; }
+}
 </style>
 
 <script>
-const ConceptFinanceApp = (function() {
-  let financeChart;
-  let lastFinanceForm = "";
-  let financeUpdateRaf = null;
+const ConceptFinanceApp = (function () {
+  let rootHost = null;
+  let canvas = null;
+  let ctx = null;
+  let tooltipEl = null;
+  let resizeObserver = null;
+  let rafId = null;
+  let lastGeometry = null; // 캔버스 클릭·호버 매핑 정보
+  let lastCalc = null;
+  let lastStateKey = '';
 
-  function scheduleFinanceUpdate() {
-    if (financeUpdateRaf) return;
-    financeUpdateRaf = requestAnimationFrame(function () {
-      financeUpdateRaf = null;
-      updateFinance();
-    });
+  const DEFAULT_STATE = {
+    mode: 'savings',      // savings | annuity | loan | lump | goal
+    subTab: 'derive',     // derive | table | compare
+    chartView: 'primary', // primary | secondary
+    interestType: 'compound', // compound | simple
+    timeType: 'begin',    // begin | end
+    loanType: 'equalPayment', // equalPayment | equalPrincipal | bullet
+    selectedIdx: 0,
+    params: {
+      savings: { a: 30, r: 4.5, n: 60 },
+      annuity: { a: 150, r: 4.0, n: 240 },
+      loan: { P: 30000, r: 4.2, n: 360 },
+      lump: { P: 1000, r: 7.0, t: 30, inf: 2.5 },
+      goal: { S: 10000, r: 5.0, n: 120 }
+    }
+  };
+
+  let state = cloneDefault();
+
+  function cloneDefault() {
+    return JSON.parse(JSON.stringify(DEFAULT_STATE));
   }
 
-  function mount(container, context = {}) {
+  const PRESETS = {
+    savings: [
+      { label: '🌱 청년도약', sub: '70만·6%·5년', vals: { a: 70, r: 6.0, n: 60 } },
+      { label: '🎓 등록금', sub: '30만·4%·3년', vals: { a: 30, r: 4.0, n: 36 } },
+      { label: '🏖️ 은퇴적립', sub: '50만·5%·20년', vals: { a: 50, r: 5.0, n: 240 } }
+    ],
+    annuity: [
+      { label: '👴 노후연금', sub: '150만·4%·20년', vals: { a: 150, r: 4.0, n: 240 } },
+      { label: '📱 할부현가', sub: '20만·6%·24개월', vals: { a: 20, r: 6.0, n: 24 } },
+      { label: '🏆 연금복권', sub: '500만·4.5%·20년', vals: { a: 500, r: 4.5, n: 240 } }
+    ],
+    loan: [
+      { label: '🏠 주담대 3억', sub: '4.2%·30년', vals: { P: 30000, r: 4.2, n: 360 } },
+      { label: '🚗 자동차 3천', sub: '5.5%·5년', vals: { P: 3000, r: 5.5, n: 60 } },
+      { label: '🎓 학자금 1천', sub: '1.7%·10년', vals: { P: 1000, r: 1.7, n: 120 } }
+    ],
+    lump: [
+      { label: '💎 종잣돈 1천', sub: '7%·30년', vals: { P: 1000, r: 7.0, t: 30, inf: 2.5 } },
+      { label: '🏢 1억 운용', sub: '5%·20년', vals: { P: 10000, r: 5.0, t: 20, inf: 2.5 } },
+      { label: '🔥 물가충격', sub: '6%·물가4%·25년', vals: { P: 5000, r: 6.0, t: 25, inf: 4.0 } }
+    ],
+    goal: [
+      { label: '💰 1억 모으기', sub: '5%·10년', vals: { S: 10000, r: 5.0, n: 120 } },
+      { label: '🏠 계약금 3억', sub: '5%·15년', vals: { S: 30000, r: 5.0, n: 180 } },
+      { label: '🌴 은퇴 10억', sub: '7%·25년', vals: { S: 100000, r: 7.0, n: 300 } }
+    ]
+  };
+
+  const PARAM_DEFS = {
+    savings: [
+      { key: 'a', label: '매월 납입액 (a)', unit: '만원', sMin: 5, sMax: 500, sStep: 5, iMin: 1, iMax: 10000, iStep: 1 },
+      { key: 'r', label: '연 이자율 (R)', unit: '%', sMin: 0.5, sMax: 15.0, sStep: 0.1, iMin: 0, iMax: 30, iStep: 0.1 },
+      { key: 'n', label: '납입 기간 (n)', unit: '개월', sMin: 6, sMax: 360, sStep: 6, iMin: 1, iMax: 600, iStep: 1, isMonths: true }
+    ],
+    annuity: [
+      { key: 'a', label: '매월 수령액 (a)', unit: '만원', sMin: 10, sMax: 500, sStep: 10, iMin: 1, iMax: 10000, iStep: 1 },
+      { key: 'r', label: '연 할인율 (R)', unit: '%', sMin: 0.5, sMax: 15.0, sStep: 0.1, iMin: 0, iMax: 30, iStep: 0.1 },
+      { key: 'n', label: '수령 기간 (n)', unit: '개월', sMin: 12, sMax: 360, sStep: 6, iMin: 1, iMax: 600, iStep: 1, isMonths: true }
+    ],
+    loan: [
+      { key: 'P', label: '대출 원금 (P)', unit: '만원', sMin: 500, sMax: 50000, sStep: 500, iMin: 100, iMax: 200000, iStep: 100, isManMoney: true },
+      { key: 'r', label: '연 이자율 (R)', unit: '%', sMin: 1.0, sMax: 15.0, sStep: 0.1, iMin: 0.1, iMax: 30, iStep: 0.1 },
+      { key: 'n', label: '상환 기간 (n)', unit: '개월', sMin: 12, sMax: 360, sStep: 12, iMin: 1, iMax: 600, iStep: 1, isMonths: true }
+    ],
+    lump: [
+      { key: 'P', label: '초기 목돈 (P)', unit: '만원', sMin: 100, sMax: 20000, sStep: 100, iMin: 10, iMax: 200000, iStep: 10, isManMoney: true },
+      { key: 'r', label: '연 수익률 (R)', unit: '%', sMin: 1.0, sMax: 20.0, sStep: 0.1, iMin: 0.1, iMax: 50, iStep: 0.1 },
+      { key: 't', label: '거치 기간 (t)', unit: '년', sMin: 1, sMax: 40, sStep: 1, iMin: 1, iMax: 100, iStep: 1 },
+      { key: 'inf', label: '연 물가상승률 (π)', unit: '%', sMin: 0.0, sMax: 8.0, sStep: 0.1, iMin: 0, iMax: 20, iStep: 0.1 }
+    ],
+    goal: [
+      { key: 'S', label: '목표 자금 (S)', unit: '만원', sMin: 1000, sMax: 100000, sStep: 1000, iMin: 100, iMax: 500000, iStep: 100, isManMoney: true },
+      { key: 'r', label: '연 이자율 (R)', unit: '%', sMin: 0.5, sMax: 15.0, sStep: 0.1, iMin: 0, iMax: 30, iStep: 0.1 },
+      { key: 'n', label: '준비 기간 (n)', unit: '개월', sMin: 12, sMax: 360, sStep: 6, iMin: 1, iMax: 600, iStep: 1, isMonths: true }
+    ]
+  };
+
+  function clamp(v, min, max) {
+    return Math.max(min, Math.min(max, v));
+  }
+
+  function fmtWonFromMan(manVal) {
+    const won = Math.round((Number(manVal) || 0) * 10000);
+    return won.toLocaleString('ko-KR') + '원';
+  }
+
+  function fmtShortMan(manVal) {
+    const v = Number(manVal) || 0;
+    const abs = Math.abs(v);
+    const sign = v < 0 ? '-' : '';
+    if (abs >= 10000) {
+      const eok = abs / 10000;
+      return sign + (eok >= 100 ? eok.toFixed(0) : eok.toFixed(eok % 1 === 0 ? 0 : 2)) + '억';
+    }
+    if (abs >= 100) return sign + Math.round(abs).toLocaleString('ko-KR') + '만';
+    if (abs >= 1) return sign + (abs % 1 === 0 ? abs.toFixed(0) : abs.toFixed(1)) + '만';
+    return sign + Math.round(abs * 10000).toLocaleString('ko-KR') + '원';
+  }
+
+  function fmtMonths(n) {
+    const y = Math.floor(n / 12);
+    const m = n % 12;
+    if (y === 0) return `${m}개월`;
+    if (m === 0) return `${y}년`;
+    return `${y}년 ${m}개월`;
+  }
+
+  function fmtRatePct(r) {
+    return (r * 100).toFixed(4) + '%';
+  }
+
+  function escapeHTML(str) {
+    return String(str || '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  function renderTex(el, tex, fallbackText, displayMode) {
+    if (!el) return;
+    if (typeof window.katex !== 'undefined' && typeof window.katex.render === 'function') {
+      try {
+        window.katex.render(tex, el, { throwOnError: false, displayMode: !!displayMode });
+        return;
+      } catch (e) {}
+    }
+    el.textContent = fallbackText || tex;
+  }
+
+  /* =========================================================
+     핵심 금융수학 계산 엔진 (5개 모듈 · 닫힌 공식 교차 검증 포함)
+     단위: 만원 (원 단위 변환 시 ×10,000)
+     ========================================================= */
+  function computeSavings(a, annualR, n, interestType, timeType) {
+    const r = (annualR / 100) / 12;
+    const isComp = interestType === 'compound';
+    const isBegin = timeType === 'begin';
+    const rows = [];
+    let sumPrincipal = 0;
+    let sumMaturity = 0;
+    let cumBal = 0;
+    let cumSimple = 0;
+    let cumPrin = 0;
+
+    for (let k = 1; k <= n; k++) {
+      const d = isBegin ? (n - k + 1) : (n - k);
+      const maturity = isComp ? a * Math.pow(1 + r, d) : a * (1 + r * d);
+      const interest = maturity - a;
+      sumPrincipal += a;
+      sumMaturity += maturity;
+
+      // 누적 잔액 추이 (k개월 말 시점 계좌 잔액)
+      if (isBegin) {
+        cumBal = (cumBal + a) * (isComp ? (1 + r) : 1);
+        if (!isComp) {
+          cumBal = 0;
+          for (let j = 1; j <= k; j++) cumBal += a * (1 + r * (k - j + 1));
+        }
+      } else {
+        if (isComp) {
+          cumBal = cumBal * (1 + r) + a;
+        } else {
+          cumBal = 0;
+          for (let j = 1; j <= k; j++) cumBal += a * (1 + r * (k - j));
+        }
+      }
+      cumPrin += a;
+      const simpleHere = isBegin
+        ? k * a + (k * (k + 1) / 2) * a * r
+        : k * a + (k * (k - 1) / 2) * a * r;
+      cumSimple = simpleHere;
+
+      const fStr = isComp
+        ? `${a} × (1+${r.toFixed(5)})^${d}`
+        : `${a} × (1+${r.toFixed(5)}×${d})`;
+
+      rows.push({
+        k,
+        label: `${k}회차`,
+        formula: fStr,
+        principal: a,
+        interest,
+        total: maturity,
+        cumPrin,
+        cumTotal: cumBal,
+        cumSimple
+      });
+    }
+
+    let closedTotal = sumPrincipal;
+    if (r === 0) {
+      closedTotal = a * n;
+    } else if (isComp) {
+      const base = a * ((Math.pow(1 + r, n) - 1) / r);
+      closedTotal = isBegin ? base * (1 + r) : base;
+    } else {
+      closedTotal = isBegin
+        ? a * n + (n * (n + 1) / 2) * a * r
+        : a * n + (n * (n - 1) / 2) * a * r;
+    }
+
+    return {
+      mode: 'savings',
+      rows,
+      sumPrincipal,
+      sumInterest: sumMaturity - sumPrincipal,
+      total: sumMaturity,
+      closedTotal,
+      diffWon: Math.abs(sumMaturity - closedTotal) * 10000,
+      r, n, a, annualR, interestType, timeType
+    };
+  }
+
+  function computeAnnuity(a, annualR, n, interestType, timeType) {
+    const r = (annualR / 100) / 12;
+    const isComp = interestType === 'compound';
+    const isBegin = timeType === 'begin';
+    const rows = [];
+    let sumNominal = 0;
+    let sumPV = 0;
+    let cumNominal = 0;
+    let cumPV = 0;
+
+    for (let k = 1; k <= n; k++) {
+      const d = isBegin ? (k - 1) : k;
+      const pv = isComp ? a / Math.pow(1 + r, d) : a / (1 + r * d);
+      const disc = a - pv;
+      sumNominal += a;
+      sumPV += pv;
+      cumNominal += a;
+      cumPV += pv;
+
+      const fStr = isComp
+        ? `${a} / (1+${r.toFixed(5)})^${d}`
+        : `${a} / (1+${r.toFixed(5)}×${d})`;
+
+      rows.push({
+        k,
+        label: `${k}회차`,
+        formula: fStr,
+        principal: pv,
+        interest: disc,
+        total: a,
+        cumPrin: cumPV,
+        cumTotal: cumNominal
+      });
+    }
+
+    let closedTotal = sumPV;
+    if (r === 0) {
+      closedTotal = a * n;
+    } else if (isComp) {
+      const base = a * ((1 - Math.pow(1 + r, -n)) / r);
+      closedTotal = isBegin ? base * (1 + r) : base;
+    }
+
+    return {
+      mode: 'annuity',
+      rows,
+      sumPrincipal: sumNominal,
+      sumInterest: sumNominal - sumPV,
+      total: sumPV,
+      closedTotal,
+      diffWon: Math.abs(sumPV - closedTotal) * 10000,
+      r, n, a, annualR, interestType, timeType
+    };
+  }
+
+  function computeLoanSingle(P, annualR, n, loanType) {
+    const r = (annualR / 100) / 12;
+    const rows = [];
+    let rem = P;
+    let sumPrin = 0;
+    let sumInt = 0;
+    let monthlyPay = 0;
+
+    if (loanType === 'equalPayment') {
+      monthlyPay = r === 0 ? P / n : P * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1);
+    }
+
+    for (let k = 1; k <= n; k++) {
+      const startRem = rem;
+      const interest = startRem * r;
+      let principal = 0;
+      let payment = 0;
+      let fStr = '';
+
+      if (loanType === 'equalPayment') {
+        payment = monthlyPay;
+        principal = k === n ? startRem : (monthlyPay - interest);
+        if (k === n) payment = principal + interest;
+        fStr = `M=${monthlyPay.toFixed(2)} | 원금=${principal.toFixed(2)} (이자 ${interest.toFixed(2)})`;
+      } else if (loanType === 'equalPrincipal') {
+        principal = k === n ? startRem : P / n;
+        payment = principal + interest;
+        fStr = `원금 ${(P / n).toFixed(2)} + 잔액(${startRem.toFixed(0)})×r`;
+      } else {
+        principal = k === n ? P : 0;
+        payment = principal + interest;
+        fStr = k === n ? `만기 원금 ${P.toFixed(0)} + 이자 ${interest.toFixed(2)}` : `이자 ${P.toFixed(0)}×${r.toFixed(5)}`;
+      }
+
+      rem = Math.max(0, startRem - principal);
+      sumPrin += principal;
+      sumInt += interest;
+
+      rows.push({
+        k,
+        label: `${k}회차`,
+        formula: fStr,
+        principal,
+        interest,
+        total: payment,
+        remaining: rem,
+        startRem
+      });
+    }
+
+    let closedInt = sumInt;
+    if (loanType === 'equalPayment') {
+      closedInt = monthlyPay * n - P;
+    } else if (loanType === 'equalPrincipal') {
+      closedInt = P * r * (n + 1) / 2;
+    } else {
+      closedInt = P * r * n;
+    }
+
+    return {
+      loanType,
+      rows,
+      monthlyPay: rows[0] ? rows[0].total : 0,
+      lastPay: rows[rows.length - 1] ? rows[rows.length - 1].total : 0,
+      sumPrincipal: sumPrin,
+      sumInterest: sumInt,
+      total: sumPrin + sumInt,
+      closedTotal: P + closedInt,
+      diffWon: Math.abs(sumInt - closedInt) * 10000,
+      r, n, P, annualR
+    };
+  }
+
+  function computeLoan(P, annualR, n, loanType) {
+    const eqPay = computeLoanSingle(P, annualR, n, 'equalPayment');
+    const eqPrin = computeLoanSingle(P, annualR, n, 'equalPrincipal');
+    const bullet = computeLoanSingle(P, annualR, n, 'bullet');
+    const active = loanType === 'equalPayment' ? eqPay : (loanType === 'equalPrincipal' ? eqPrin : bullet);
+    return Object.assign({ mode: 'loan', eqPay, eqPrin, bullet }, active);
+  }
+
+  function computeLump(P, annualR, t, inf) {
+    const rYear = annualR / 100;
+    const rMonth = rYear / 12;
+    const pi = inf / 100;
+    const rows = [];
+
+    for (let k = 0; k <= t; k++) {
+      const simple = P * (1 + rYear * k);
+      const yearly = P * Math.pow(1 + rYear, k);
+      const monthly = P * Math.pow(1 + rMonth, k * 12);
+      const cont = P * Math.exp(rYear * k);
+      const real = monthly / Math.pow(1 + pi, k);
+      rows.push({
+        k,
+        label: `${k}년`,
+        formula: `${P} × (1+${rMonth.toFixed(5)})^${k * 12}`,
+        simple,
+        yearly,
+        monthly,
+        cont,
+        real,
+        principal: P,
+        interest: monthly - P,
+        total: monthly
+      });
+    }
+
+    const last = rows[rows.length - 1];
+    const exactDoubleYear = rYear > 0 ? Math.log(2) / (12 * Math.log(1 + rMonth)) : Infinity;
+    const rule72 = annualR > 0 ? 72 / annualR : Infinity;
+    const closedMonthly = P * Math.pow(1 + rMonth, t * 12);
+
+    return {
+      mode: 'lump',
+      rows,
+      sumPrincipal: P,
+      sumInterest: last.monthly - P,
+      total: last.monthly,
+      realTotal: last.real,
+      simpleTotal: last.simple,
+      yearlyTotal: last.yearly,
+      contTotal: last.cont,
+      exactDoubleYear,
+      rule72,
+      closedTotal: closedMonthly,
+      diffWon: Math.abs(last.monthly - closedMonthly) * 10000,
+      P, annualR, t, inf, rYear, rMonth, pi
+    };
+  }
+
+  function computeGoal(S, annualR, n, timeType) {
+    const r = (annualR / 100) / 12;
+    const isBegin = timeType === 'begin';
+    let a = 0;
+    if (r === 0) {
+      a = S / n;
+    } else {
+      const factor = ((Math.pow(1 + r, n) - 1) / r) * (isBegin ? (1 + r) : 1);
+      a = S / factor;
+    }
+
+    const sim = computeSavings(a, annualR, n, 'compound', timeType);
+    return {
+      mode: 'goal',
+      rows: sim.rows,
+      a,
+      S,
+      sumPrincipal: a * n,
+      sumInterest: S - a * n,
+      total: sim.total,
+      closedTotal: S,
+      diffWon: Math.abs(sim.total - S) * 10000,
+      r, n, annualR, timeType
+    };
+  }
+
+  function runCalculation() {
+    const m = state.mode;
+    const p = state.params[m];
+    if (m === 'savings') return computeSavings(p.a, p.r, p.n, state.interestType, state.timeType);
+    if (m === 'annuity') return computeAnnuity(p.a, p.r, p.n, state.interestType, state.timeType);
+    if (m === 'loan') return computeLoan(p.P, p.r, p.n, state.loanType);
+    if (m === 'lump') return computeLump(p.P, p.r, p.t, p.inf);
+    return computeGoal(p.S, p.r, p.n, state.timeType);
+  }
+
+  /* =========================================================
+     DOM 마운트
+     ========================================================= */
+  function mount(container) {
     let host = null;
     if (typeof container === 'string') host = document.querySelector(container);
     else if (container instanceof HTMLElement) host = container;
-    if (!host) host = window.MathLabUtils?.getMountContainer ? window.MathLabUtils.getMountContainer(container) : document.getElementById('mathlab-view');
-    if (!host || !(host instanceof HTMLElement)) host = document.getElementById('new-root') || document.getElementById('game-container') || document.getElementById('mathlab-view');
-
-    if (!host || !(host instanceof HTMLElement) || host === document.body) {
-      let createdHost = document.getElementById('finance-force-host');
-      if (!createdHost) {
-        createdHost = document.createElement('div');
-        createdHost.id = 'finance-force-host';
-        document.body.appendChild(createdHost);
-      }
-      host = createdHost;
-    }
-
-    const footerEl = document.querySelector('footer, #footer, .app-footer') || 
-                     Array.from(document.querySelectorAll('div, p, span')).find(el => el.textContent && el.textContent.includes('2026 기록조율사'));
-    if (footerEl && host && typeof host.compareDocumentPosition === 'function' && (host.compareDocumentPosition(footerEl) & Node.DOCUMENT_POSITION_PRECEDING)) {
-      footerEl.parentNode.insertBefore(host, footerEl);
-    }
-
-    host.style.display = '';
-    host.style.visibility = 'visible';
-    host.style.opacity = '1';
-
-    let parent = host.parentElement;
-    while (parent && parent !== document.body && parent !== document.documentElement) {
-      if (parent.style && parent.style.display === 'none') parent.style.display = 'block';
-      if (parent.style && parent.style.visibility === 'hidden') parent.style.visibility = 'visible';
-      parent = parent.parentElement;
-    }
-
-    document.querySelectorAll('header, .navbar, #app-header, .top-bar, #floating-home-btn, .floating-home').forEach(el => {
-      if (el && el.style && el.style.display === 'none') el.style.display = '';
-    });
+    if (!host) host = document.getElementById('mathlab-view') || document.body;
+    rootHost = host;
 
     host.innerHTML = `
-      <div id="finance-container">
-        <div class="app-header">
-          <h1>금융 수학 타임머신 💰</h1>
-          <div class="header-btns">
-            <button class="finance-btn" onclick="ConceptFinanceApp.goHome()">🏠 홈으로</button>
+      <div id="ft-shell">
+        <div class="ft-topbar">
+          <div class="ft-tabs" role="tablist" aria-label="금융수학 시나리오 선택">
+            <button type="button" class="ft-tab-btn" data-mode="savings">💰 정기적금</button>
+            <button type="button" class="ft-tab-btn" data-mode="annuity">🏦 연금 현가</button>
+            <button type="button" class="ft-tab-btn" data-mode="loan">🏠 대출 상환</button>
+            <button type="button" class="ft-tab-btn" data-mode="lump">📈 복리·72법칙</button>
+            <button type="button" class="ft-tab-btn" data-mode="goal">🎯 목표 역산</button>
           </div>
+          <button type="button" class="ft-proof-btn" id="ft-open-proof">📐 수열 공식 증명</button>
         </div>
-        
-        <p class="highlight-msg">매월 납입하는 원금이 이자를 만나 어떻게 변하는지 확인하세요!</p>
-        
-        <div class="toggle-wrapper" style="flex-direction: column;">
-          <div class="toggle-group" style="margin-bottom: 15px;">
-            <input type="radio" id="mode-fv" name="calcMode" value="fv" checked onchange="ConceptFinanceApp.scheduleFinanceUpdate()">
-            <label for="mode-fv" class="toggle-label left">📈 적금 (미래가치)</label>
-            <input type="radio" id="mode-pv" name="calcMode" value="pv" onchange="ConceptFinanceApp.scheduleFinanceUpdate()">
-            <label for="mode-pv" class="toggle-label right">📉 연금·할부 (현재가치)</label>
-          </div>
-          <div style="display: flex; gap: 15px; width: 100%;">
-            <div class="toggle-group">
-              <input type="radio" id="type-simple" name="interestType" value="simple" onchange="ConceptFinanceApp.scheduleFinanceUpdate()">
-              <label for="type-simple" class="toggle-label left">단리</label>
-              <input type="radio" id="type-compound" name="interestType" value="compound" checked onchange="ConceptFinanceApp.scheduleFinanceUpdate()">
-              <label for="type-compound" class="toggle-label right">복리</label>
+
+        <div class="ft-main">
+          <div class="ft-left">
+            <div class="ft-card">
+              <div class="ft-sec-label"><span>실생활 상황 프리셋</span><span id="ft-mode-badge">등비수열의 합</span></div>
+              <div class="ft-presets" id="ft-presets"></div>
+              <div class="ft-options-row" id="ft-options-row"></div>
             </div>
-            <div class="toggle-group">
-              <input type="radio" id="time-begin" name="timeType" value="begin" checked onchange="ConceptFinanceApp.scheduleFinanceUpdate()">
-              <label for="time-begin" class="toggle-label left">월초 (기수불)</label>
-              <input type="radio" id="time-end" name="timeType" value="end" onchange="ConceptFinanceApp.scheduleFinanceUpdate()">
-              <label for="time-end" class="toggle-label right">월말 (기말불)</label>
+
+            <div class="ft-card">
+              <div class="ft-sec-label"><span>조건 설정 (슬라이더 + 직접 입력)</span><span style="color:#2563eb;">실시간 반영</span></div>
+              <div class="ft-controls" id="ft-controls"></div>
+            </div>
+
+            <div class="ft-kpi-card" id="ft-kpi-card"></div>
+          </div>
+
+          <div class="ft-right">
+            <div class="ft-card ft-chart-card">
+              <div class="ft-chart-head">
+                <div class="ft-chart-title-wrap">
+                  <span class="ft-chart-title" id="ft-chart-title">회차별 만기가치</span>
+                  <span class="ft-selected-pill" id="ft-selected-pill">1회차 선택됨</span>
+                </div>
+                <div class="ft-chart-controls">
+                  <div class="ft-legend" id="ft-legend"></div>
+                  <div class="ft-view-seg" id="ft-view-seg"></div>
+                </div>
+              </div>
+              <div class="ft-canvas-wrap" id="ft-canvas-wrap">
+                <canvas id="ft-chart-canvas"></canvas>
+                <div class="ft-tooltip" id="ft-tooltip"></div>
+              </div>
+            </div>
+
+            <div class="ft-card ft-inspector-card">
+              <div class="ft-subtabs-row">
+                <div class="ft-subtabs" role="tablist">
+                  <button type="button" class="ft-subtab-btn" data-subtab="derive">🧩 단계별 수식 유도</button>
+                  <button type="button" class="ft-subtab-btn" data-subtab="table">📋 회차별 계산표</button>
+                  <button type="button" class="ft-subtab-btn" data-subtab="compare">⚖️ 방식별 비교</button>
+                </div>
+                <span class="ft-verify-badge" id="ft-verify-badge">회차 합계 검증 ✓</span>
+              </div>
+              <div class="ft-inspector-body" id="ft-inspector-body"></div>
             </div>
           </div>
         </div>
-        
-        <div class="chart-wrapper"><canvas id="financeChart"></canvas></div>
-        
-        <div class="sliders-wrapper">
-          <div class="slider-group">
-            <label for="slider-fin-p" id="label-fin-p">매월 <strong>납입액</strong> (a): <span id="val-fin-p">10</span> 만원</label>
-            <input type="range" id="slider-fin-p" min="1" max="100" step="1" value="10" oninput="ConceptFinanceApp.scheduleFinanceUpdate()">
-          </div>
-          <div class="slider-group">
-            <label>연 이자율: <span id="val-fin-r">5.0</span>%</label>
-            <input type="range" id="slider-fin-r" min="1.0" max="20.0" step="0.5" value="5.0" oninput="ConceptFinanceApp.scheduleFinanceUpdate()">
-          </div>
-        </div>
-        <div class="sliders-wrapper full-width" style="margin-top:-5px;">
-          <div class="slider-group">
-            <label>납입 기간 (개월): <span id="val-fin-n">24</span> 개월</label>
-            <input type="range" id="slider-fin-n" min="6" max="120" step="6" value="24" oninput="ConceptFinanceApp.scheduleFinanceUpdate()">
-          </div>
-        </div>
-        
-        <div class="calc-board">
-          <div class="formula-title">원리합계 공식 적용</div>
-          <div class="formula-math" id="formula-fin">수식</div>
-          <div class="calc-results">
-            <span id="box-principal">원금 합계: <strong>0</strong>원</span>
-            <span id="box-interest">이자 총액: <strong class="interest-val">0</strong>원</span>
-          </div>
-          <div class="survey-result" id="box-total">
-            최종 결과액: <strong>0 원</strong>
+
+        <div class="ft-modal-backdrop" id="ft-proof-modal" role="dialog" aria-modal="true" aria-labelledby="ft-proof-title">
+          <div class="ft-modal">
+            <div class="ft-modal-head">
+              <h2 id="ft-proof-title">📐 금융수학 공식은 어떻게 만들어질까? (수열의 합 증명)</h2>
+              <button type="button" class="ft-modal-close" id="ft-close-proof" aria-label="닫기">✕</button>
+            </div>
+            <div class="ft-modal-body" id="ft-proof-body"></div>
           </div>
         </div>
       </div>
     `;
 
-    initFinanceApp();
+    canvas = document.getElementById('ft-chart-canvas');
+    ctx = canvas.getContext('2d');
+    tooltipEl = document.getElementById('ft-tooltip');
+
+    bindStaticEvents();
+    buildProofModal();
+    renderControlsArea();
+    syncActiveButtons();
+    updateAll(true);
+
+    if (resizeObserver) resizeObserver.disconnect();
+    const wrap = document.getElementById('ft-canvas-wrap');
+    if (window.ResizeObserver && wrap) {
+      resizeObserver = new ResizeObserver(() => scheduleChartDraw());
+      resizeObserver.observe(wrap);
+    }
+    window.addEventListener('resize', scheduleChartDraw);
   }
 
-  function initFinanceApp() {
-    if (financeChart) financeChart.destroy();
-
-    financeChart = new Chart(document.getElementById('financeChart').getContext('2d'), {
-      type: 'bar',
-      data: {
-        labels: [],
-        datasets: [
-          { label: '원금', data: [], backgroundColor: '#6366f1', stack: 'Stack 0' },
-          { label: '이자', data: [], backgroundColor: '#10b981', stack: 'Stack 0' }
-        ]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        animation: { duration: 400 },
-        plugins: {
-          legend: { labels: { color: '#475569' } }
-        },
-        scales: {
-          x: { stacked: true, ticks: { color: '#64748b' }, grid: { color: '#e2e8f0' } },
-          y: { stacked: true, ticks: { color: '#64748b' }, grid: { color: '#e2e8f0' } }
-        }
-      }
+  function bindStaticEvents() {
+    document.querySelectorAll('#ft-shell .ft-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const nextMode = btn.dataset.mode;
+        if (!nextMode || nextMode === state.mode) return;
+        state.mode = nextMode;
+        state.chartView = 'primary';
+        state.selectedIdx = 0;
+        renderControlsArea();
+        syncActiveButtons();
+        updateAll(true);
+      });
     });
 
-    updateFinance();
+    document.querySelectorAll('#ft-shell .ft-subtab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.subTab = btn.dataset.subtab;
+        syncActiveButtons();
+        renderInspector(lastCalc);
+      });
+    });
+
+    const proofModal = document.getElementById('ft-proof-modal');
+    document.getElementById('ft-open-proof').addEventListener('click', () => {
+      proofModal.classList.add('open');
+    });
+    document.getElementById('ft-close-proof').addEventListener('click', () => {
+      proofModal.classList.remove('open');
+    });
+    proofModal.addEventListener('click', e => {
+      if (e.target === proofModal) proofModal.classList.remove('open');
+    });
+
+    canvas.addEventListener('mousemove', handleCanvasPointer);
+    canvas.addEventListener('mouseleave', () => { if (tooltipEl) tooltipEl.style.display = 'none'; });
+    canvas.addEventListener('click', handleCanvasClick);
   }
 
-  function updateFinance() {
-    const calcMode = document.querySelector('input[name="calcMode"]:checked')?.value || 'fv';
-    const compoundEl = document.getElementById('type-compound');
-    const simpleEl = document.getElementById('type-simple');
-    const beginEl = document.getElementById('time-begin');
-    const endEl = document.getElementById('time-end');
+  function syncActiveButtons() {
+    document.querySelectorAll('#ft-shell .ft-tab-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.mode === state.mode);
+    });
+    document.querySelectorAll('#ft-shell .ft-subtab-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.subtab === state.subTab);
+    });
+  }
 
-    const isComp = compoundEl ? compoundEl.checked : simpleEl ? !simpleEl.checked : true;
-    const isBegin = beginEl ? beginEl.checked : endEl ? !endEl.checked : true;
+  function renderControlsArea() {
+    const mode = state.mode;
+    const badgeMap = {
+      savings: '등비수열의 합',
+      annuity: '등비수열 현가 할인',
+      loan: '상환방식 3종 비교',
+      lump: '지수함수·72법칙',
+      goal: '원리합계 역산'
+    };
+    const badgeEl = document.getElementById('ft-mode-badge');
+    if (badgeEl) badgeEl.textContent = badgeMap[mode];
 
-    const pEl = document.getElementById('slider-fin-p');
-    const rEl = document.getElementById('slider-fin-r');
-    const nEl = document.getElementById('slider-fin-n');
+    // 프리셋
+    const presetWrap = document.getElementById('ft-presets');
+    presetWrap.innerHTML = (PRESETS[mode] || []).map((pr, idx) =>
+      `<button type="button" class="ft-preset-btn" data-pidx="${idx}">${escapeHTML(pr.label)}<span>${escapeHTML(pr.sub)}</span></button>`
+    ).join('');
+    presetWrap.querySelectorAll('.ft-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const pr = PRESETS[mode][Number(btn.dataset.pidx)];
+        if (!pr) return;
+        Object.assign(state.params[mode], pr.vals);
+        state.selectedIdx = Math.min(state.selectedIdx, (state.params[mode].n || state.params[mode].t || 1) - 1);
+        syncInputsFromState();
+        updateAll(true);
+      });
+    });
 
-    if (!pEl || !rEl || !nEl || !financeChart) return;
-
-    const P = parseFloat(pEl.value);
-    const aRate = parseFloat(rEl.value);
-    const n = parseInt(nEl.value, 10);
-    const r = (aRate / 100) / 12;
-
-    const pLabel = document.getElementById('label-fin-p');
-    if (pLabel) {
-      pLabel.innerHTML = calcMode === 'fv'
-        ? `매월 <strong>납입액</strong> (a): <span id="val-fin-p">${P}</span> 만원`
-        : `매월 <strong>수령액</strong> (a): <span id="val-fin-p">${P}</span> 만원`;
+    // 세부 토글
+    const optWrap = document.getElementById('ft-options-row');
+    let optHtml = '';
+    if (mode === 'savings' || mode === 'annuity') {
+      optHtml = `
+        <div class="ft-seg" data-opt="interestType">
+          <button type="button" data-val="compound" class="${state.interestType === 'compound' ? 'active' : ''}">복리</button>
+          <button type="button" data-val="simple" class="${state.interestType === 'simple' ? 'active' : ''}">단리</button>
+        </div>
+        <div class="ft-seg" data-opt="timeType">
+          <button type="button" data-val="begin" class="${state.timeType === 'begin' ? 'active' : ''}">월초(기수불)</button>
+          <button type="button" data-val="end" class="${state.timeType === 'end' ? 'active' : ''}">월말(기말불)</button>
+        </div>
+      `;
+    } else if (mode === 'loan') {
+      optHtml = `
+        <div class="ft-seg" data-opt="loanType">
+          <button type="button" data-val="equalPayment" class="${state.loanType === 'equalPayment' ? 'active' : ''}">원리금균등</button>
+          <button type="button" data-val="equalPrincipal" class="${state.loanType === 'equalPrincipal' ? 'active' : ''}">원금균등</button>
+          <button type="button" data-val="bullet" class="${state.loanType === 'bullet' ? 'active' : ''}">만기일시</button>
+        </div>
+      `;
+    } else if (mode === 'goal') {
+      optHtml = `
+        <div class="ft-seg" data-opt="timeType">
+          <button type="button" data-val="begin" class="${state.timeType === 'begin' ? 'active' : ''}">월초(기수불) 적립</button>
+          <button type="button" data-val="end" class="${state.timeType === 'end' ? 'active' : ''}">월말(기말불) 적립</button>
+        </div>
+      `;
     }
+    optWrap.style.display = optHtml ? 'flex' : 'none';
+    optWrap.innerHTML = optHtml;
+    optWrap.querySelectorAll('.ft-seg button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.parentElement.dataset.opt;
+        state[key] = btn.dataset.val;
+        btn.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+        updateAll(true);
+      });
+    });
 
-    document.getElementById('val-fin-r').innerText = aRate.toFixed(1);
-    document.getElementById('val-fin-n').innerText = n;
+    // 슬라이더 + 직접 입력
+    const ctrlWrap = document.getElementById('ft-controls');
+    const defs = PARAM_DEFS[mode] || [];
+    ctrlWrap.innerHTML = defs.map(d => {
+      const val = state.params[mode][d.key];
+      const rangeVal = clamp(val, d.sMin, d.sMax);
+      return `
+        <div class="ft-param">
+          <div class="ft-param-top">
+            <span class="ft-param-name">${d.label}</span>
+            <span class="ft-param-sub" id="ft-sub-${d.key}" style="${(d.isMonths || d.isManMoney) ? '' : 'display:none;'}"></span>
+            <div class="ft-num-wrap">
+              <input type="number" class="ft-num-input" id="ft-num-${d.key}" min="${d.iMin}" max="${d.iMax}" step="${d.iStep}" value="${val}" aria-label="${d.label} 직접 입력">
+              <span class="ft-unit">${d.unit}</span>
+            </div>
+          </div>
+          <div class="ft-range-row">
+            <input type="range" id="ft-rng-${d.key}" min="${d.sMin}" max="${d.sMax}" step="${d.sStep}" value="${rangeVal}" aria-label="${d.label} 슬라이더">
+          </div>
+        </div>
+      `;
+    }).join('');
 
-    let labels = [];
-    let baseData = [];
-    let stackData = [];
-    let sumBase = 0;
-    let sumTotal = 0;
+    defs.forEach(d => {
+      const rng = document.getElementById(`ft-rng-${d.key}`);
+      const num = document.getElementById(`ft-num-${d.key}`);
+      rng.addEventListener('input', () => {
+        const v = parseFloat(rng.value);
+        if (!Number.isFinite(v)) return;
+        state.params[mode][d.key] = v;
+        num.value = d.unit === '%' ? v.toFixed(1) : String(v);
+        updateSubLabels();
+        scheduleUpdate();
+      });
+      num.addEventListener('input', () => {
+        const raw = parseFloat(num.value);
+        if (!Number.isFinite(raw)) return;
+        const v = clamp(raw, d.iMin, d.iMax);
+        state.params[mode][d.key] = v;
+        rng.value = String(clamp(v, d.sMin, d.sMax));
+        updateSubLabels();
+        scheduleUpdate();
+      });
+      num.addEventListener('change', () => {
+        const raw = parseFloat(num.value);
+        const v = clamp(Number.isFinite(raw) ? raw : d.sMin, d.iMin, d.iMax);
+        state.params[mode][d.key] = v;
+        num.value = d.unit === '%' ? v.toFixed(1) : String(v);
+        rng.value = String(clamp(v, d.sMin, d.sMax));
+        updateSubLabels();
+        updateAll(true);
+      });
+    });
 
-    for (let k = 1; k <= n; k++) {
-      labels.push(`${k}회차`);
+    updateSubLabels();
+    renderChartViewSeg();
+  }
 
-      if (calcMode === 'fv') {
-        const d = isBegin ? (n - k + 1) : (n - k);
-        const fv = isComp ? P * Math.pow(1 + r, d) : P * (1 + r * d);
-        baseData.push(P);
-        stackData.push(fv - P);
-        sumBase += P;
-        sumTotal += fv;
+  function syncInputsFromState() {
+    const mode = state.mode;
+    (PARAM_DEFS[mode] || []).forEach(d => {
+      const v = state.params[mode][d.key];
+      const rng = document.getElementById(`ft-rng-${d.key}`);
+      const num = document.getElementById(`ft-num-${d.key}`);
+      if (num) num.value = d.unit === '%' ? Number(v).toFixed(1) : String(v);
+      if (rng) rng.value = String(clamp(v, d.sMin, d.sMax));
+    });
+    updateSubLabels();
+  }
+
+  function updateSubLabels() {
+    const mode = state.mode;
+    (PARAM_DEFS[mode] || []).forEach(d => {
+      const el = document.getElementById(`ft-sub-${d.key}`);
+      if (!el) return;
+      const v = state.params[mode][d.key];
+      if (d.isMonths) el.textContent = fmtMonths(Math.round(v));
+      else if (d.isManMoney) el.textContent = fmtShortMan(v);
+    });
+  }
+
+  function renderChartViewSeg() {
+    const seg = document.getElementById('ft-view-seg');
+    if (!seg) return;
+    let items = [];
+    if (state.mode === 'savings') {
+      items = [['primary', '회차별 만기가치'], ['secondary', '누적 잔액 추이']];
+    } else if (state.mode === 'annuity') {
+      items = [['primary', '회차별 현재가치'], ['secondary', '누적 현재가치']];
+    } else if (state.mode === 'loan') {
+      items = [['primary', '월 납입 분해'], ['secondary', '남은 원금 곡선']];
+    } else if (state.mode === 'lump') {
+      items = [['primary', '성장 곡선 비교']];
+    } else {
+      items = [['primary', '목표 도달 적립']];
+    }
+    seg.innerHTML = items.map(([val, txt]) =>
+      `<button type="button" data-view="${val}" class="${state.chartView === val ? 'active' : ''}">${txt}</button>`
+    ).join('');
+    seg.style.display = items.length > 1 ? 'inline-flex' : 'none';
+    seg.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.chartView = btn.dataset.view;
+        seg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+        updateChartHeader(lastCalc);
+        drawChart(lastCalc);
+      });
+    });
+  }
+
+  function scheduleUpdate() {
+    if (rafId) return;
+    rafId = requestAnimationFrame(() => {
+      rafId = null;
+      updateAll(false);
+    });
+  }
+
+  function scheduleChartDraw() {
+    requestAnimationFrame(() => {
+      if (lastCalc) drawChart(lastCalc);
+    });
+  }
+
+  function updateAll(force) {
+    lastCalc = runCalculation();
+    const maxIdx = Math.max(0, lastCalc.rows.length - 1);
+    if (state.selectedIdx > maxIdx) state.selectedIdx = maxIdx;
+    if (state.selectedIdx < 0) state.selectedIdx = 0;
+
+    renderKPI(lastCalc);
+    updateChartHeader(lastCalc);
+    drawChart(lastCalc);
+    renderVerifyBadge(lastCalc);
+
+    const key = `${state.mode}|${state.subTab}|${state.interestType}|${state.timeType}|${state.loanType}|${state.selectedIdx}|${JSON.stringify(state.params[state.mode])}`;
+    if (force || key !== lastStateKey) {
+      lastStateKey = key;
+      renderInspector(lastCalc);
+    }
+  }
+
+  function renderVerifyBadge(c) {
+    const el = document.getElementById('ft-verify-badge');
+    if (!el || !c) return;
+    if (c.diffWon < 5) {
+      el.textContent = `회차 합계 ↔ 공식 일치 ✓`;
+      el.style.color = '#059669';
+    } else {
+      el.textContent = `단리 현가 직접합산 (${c.n}항)`;
+      el.style.color = '#2563eb';
+    }
+  }
+
+  function renderKPI(c) {
+    const el = document.getElementById('ft-kpi-card');
+    if (!el || !c) return;
+    if (c.mode === 'savings') {
+      const ratio = c.sumPrincipal > 0 ? (c.sumInterest / c.sumPrincipal * 100).toFixed(1) : '0.0';
+      el.innerHTML = `
+        <div class="ft-kpi-main-label">만기 예상 수령액 (원리합계)</div>
+        <div class="ft-kpi-main-val">${fmtWonFromMan(c.total)}</div>
+        <div class="ft-kpi-grid">
+          <div class="ft-kpi-chip"><small>납입 원금 합계</small><strong>${fmtShortMan(c.sumPrincipal)}</strong></div>
+          <div class="ft-kpi-chip pos"><small>세전 이자 총액 (+${ratio}%)</small><strong>+${fmtShortMan(c.sumInterest)}</strong></div>
+        </div>`;
+    } else if (c.mode === 'annuity') {
+      const discRatio = c.sumPrincipal > 0 ? (c.sumInterest / c.sumPrincipal * 100).toFixed(1) : '0.0';
+      el.innerHTML = `
+        <div class="ft-kpi-main-label">연금의 현재가치 (오늘의 가치)</div>
+        <div class="ft-kpi-main-val">${fmtWonFromMan(c.total)}</div>
+        <div class="ft-kpi-grid">
+          <div class="ft-kpi-chip"><small>명목 수령 총액</small><strong>${fmtShortMan(c.sumPrincipal)}</strong></div>
+          <div class="ft-kpi-chip amb"><small>시간 할인액 (-${discRatio}%)</small><strong>-${fmtShortMan(c.sumInterest)}</strong></div>
+        </div>`;
+    } else if (c.mode === 'loan') {
+      const saveVsBullet = c.bullet.sumInterest - c.sumInterest;
+      el.innerHTML = `
+        <div class="ft-kpi-main-label">${c.loanType === 'equalPayment' ? '매월 동일 상환액 (M)' : (c.loanType === 'equalPrincipal' ? '첫 달 상환액 (점차 감소)' : '매월 이자 납입액 (만기 원금)')}</div>
+        <div class="ft-kpi-main-val">${fmtWonFromMan(c.monthlyPay)}</div>
+        <div class="ft-kpi-grid">
+          <div class="ft-kpi-chip neg"><small>총 납부 이자</small><strong>${fmtShortMan(c.sumInterest)}</strong></div>
+          <div class="ft-kpi-chip pos"><small>${c.loanType === 'bullet' ? '만기 일시 상환 원금' : '만기일시 대비 절감'}</small><strong>${c.loanType === 'bullet' ? fmtShortMan(c.P) : fmtShortMan(saveVsBullet)}</strong></div>
+        </div>`;
+    } else if (c.mode === 'lump') {
+      const mult = c.P > 0 ? (c.total / c.P).toFixed(2) : '1.00';
+      const dbl = Number.isFinite(c.exactDoubleYear) ? `${c.exactDoubleYear.toFixed(1)}년` : '-';
+      const r72 = Number.isFinite(c.rule72) ? `${c.rule72.toFixed(1)}년` : '-';
+      el.innerHTML = `
+        <div class="ft-kpi-main-label">${c.t}년 후 월복리 자산 (${mult}배)</div>
+        <div class="ft-kpi-main-val">${fmtWonFromMan(c.total)}</div>
+        <div class="ft-kpi-grid">
+          <div class="ft-kpi-chip amb"><small>물가 반영 실질가치</small><strong>${fmtShortMan(c.realTotal)}</strong></div>
+          <div class="ft-kpi-chip pos"><small>2배 도달 (실제/72법칙)</small><strong>${dbl} / ${r72}</strong></div>
+        </div>`;
+    } else {
+      const share = c.S > 0 ? (c.sumInterest / c.S * 100).toFixed(1) : '0.0';
+      el.innerHTML = `
+        <div class="ft-kpi-main-label">목표 달성에 필요한 매월 적립액 (a)</div>
+        <div class="ft-kpi-main-val">${fmtWonFromMan(c.a)}</div>
+        <div class="ft-kpi-grid">
+          <div class="ft-kpi-chip"><small>내가 넣는 원금 총액</small><strong>${fmtShortMan(c.sumPrincipal)}</strong></div>
+          <div class="ft-kpi-chip pos"><small>복리가 보태주는 이자 (${share}%)</small><strong>+${fmtShortMan(c.sumInterest)}</strong></div>
+        </div>`;
+    }
+  }
+
+  function updateChartHeader(c) {
+    const titleEl = document.getElementById('ft-chart-title');
+    const pillEl = document.getElementById('ft-selected-pill');
+    const legEl = document.getElementById('ft-legend');
+    if (!c) return;
+
+    const selRow = c.rows[state.selectedIdx] || c.rows[0];
+    pillEl.textContent = `${selRow ? selRow.label : '1회차'} 선택됨 (클릭 이동)`;
+
+    if (c.mode === 'savings') {
+      if (state.chartView === 'primary') {
+        titleEl.textContent = '회차별 만기가치 (수열의 각 항)';
+        legEl.innerHTML = `<span class="ft-legend-item"><i class="ft-dot" style="background:#3b82f6"></i>원금</span><span class="ft-legend-item"><i class="ft-dot" style="background:#10b981"></i>이자</span>`;
       } else {
-        const d = isBegin ? (k - 1) : k;
-        const pv = isComp ? P / Math.pow(1 + r, d) : P / (1 + r * d);
-        baseData.push(pv);
-        stackData.push(P - pv);
-        sumBase += P;
-        sumTotal += pv;
+        titleEl.textContent = '누적 계좌 잔액 추이';
+        legEl.innerHTML = `<span class="ft-legend-item"><i class="ft-dot" style="background:#6366f1"></i>누적 원금</span><span class="ft-legend-item"><i class="ft-dot" style="background:#10b981"></i>누적 이자</span><span class="ft-legend-item"><i class="ft-dot dash" style="border-color:#f59e0b"></i>단리 비교</span>`;
       }
+    } else if (c.mode === 'annuity') {
+      if (state.chartView === 'primary') {
+        titleEl.textContent = '회차별 현재가치 vs 시간 할인액';
+        legEl.innerHTML = `<span class="ft-legend-item"><i class="ft-dot" style="background:#2563eb"></i>현재가치</span><span class="ft-legend-item"><i class="ft-dot" style="background:#f59e0b"></i>할인액</span>`;
+      } else {
+        titleEl.textContent = '누적 명목액 vs 누적 현재가치';
+        legEl.innerHTML = `<span class="ft-legend-item"><i class="ft-dot dash" style="border-color:#94a3b8"></i>명목 누적</span><span class="ft-legend-item"><i class="ft-dot" style="background:#2563eb"></i>현재가치 누적</span>`;
+      }
+    } else if (c.mode === 'loan') {
+      if (state.chartView === 'primary') {
+        titleEl.textContent = '회차별 월 납입액 분해 (원금 + 이자)';
+        legEl.innerHTML = `<span class="ft-legend-item"><i class="ft-dot" style="background:#2563eb"></i>상환 원금</span><span class="ft-legend-item"><i class="ft-dot" style="background:#f43f5e"></i>납부 이자</span>`;
+      } else {
+        titleEl.textContent = '상환 방식 3종 남은 원금 곡선';
+        legEl.innerHTML = `<span class="ft-legend-item"><i class="ft-dot" style="background:#2563eb"></i>원리금균등</span><span class="ft-legend-item"><i class="ft-dot" style="background:#10b981"></i>원금균등</span><span class="ft-legend-item"><i class="ft-dot dash" style="border-color:#f43f5e"></i>만기일시</span>`;
+      }
+    } else if (c.mode === 'lump') {
+      titleEl.textContent = '단리·월복리·연속복리·실질가치 성장 곡선';
+      legEl.innerHTML = `<span class="ft-legend-item"><i class="ft-dot" style="background:#2563eb"></i>월복리</span><span class="ft-legend-item"><i class="ft-dot dash" style="border-color:#7c3aed"></i>연속복리</span><span class="ft-legend-item"><i class="ft-dot dash" style="border-color:#64748b"></i>단리</span><span class="ft-legend-item"><i class="ft-dot" style="background:#f59e0b"></i>실질가치</span>`;
+    } else {
+      titleEl.textContent = '목표 자금 도달 누적 적립 곡선';
+      legEl.innerHTML = `<span class="ft-legend-item"><i class="ft-dot" style="background:#6366f1"></i>누적 원금</span><span class="ft-legend-item"><i class="ft-dot" style="background:#10b981"></i>복리 이자</span><span class="ft-legend-item"><i class="ft-dot dash" style="border-color:#e11d48"></i>목표선</span>`;
+    }
+  }
+
+  /* =========================================================
+     자체 HiDPI Canvas 2D 그래프 렌더러 (외부 CDN 없음)
+     ========================================================= */
+  function sampleIndices(len, maxBins) {
+    if (len <= maxBins) return Array.from({ length: len }, (_, i) => i);
+    const out = [];
+    for (let b = 0; b < maxBins; b++) {
+      out.push(Math.round(b * (len - 1) / (maxBins - 1)));
+    }
+    return out;
+  }
+
+  function drawChart(c) {
+    if (!canvas || !ctx || !c) return;
+    const wrap = canvas.parentElement;
+    const W = wrap.clientWidth;
+    const H = wrap.clientHeight;
+    if (W < 60 || H < 60) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(W * dpr);
+    canvas.height = Math.floor(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    const pad = { l: 58, r: 16, t: 14, b: 26 };
+    const pw = W - pad.l - pad.r;
+    const ph = H - pad.t - pad.b;
+
+    const rows = c.rows;
+    const n = rows.length;
+
+    // 모드별 데이터 유형 결정
+    let isCurve = false;
+    if (c.mode === 'lump') isCurve = true;
+    else if (c.mode === 'loan' && state.chartView === 'secondary') isCurve = true;
+    else if (c.mode === 'annuity' && state.chartView === 'secondary') isCurve = true;
+
+    let maxY = 1;
+    if (c.mode === 'savings') {
+      maxY = state.chartView === 'primary'
+        ? Math.max(...rows.map(r => r.total))
+        : Math.max(...rows.map(r => Math.max(r.cumTotal, r.cumSimple)));
+    } else if (c.mode === 'annuity') {
+      maxY = state.chartView === 'primary'
+        ? c.a
+        : c.sumPrincipal;
+    } else if (c.mode === 'loan') {
+      maxY = state.chartView === 'primary'
+        ? Math.max(...rows.map(r => r.total))
+        : c.P;
+    } else if (c.mode === 'lump') {
+      maxY = Math.max(...rows.map(r => r.cont), c.P * 2.1);
+    } else {
+      maxY = Math.max(c.S, ...rows.map(r => r.cumTotal));
+    }
+    maxY = maxY > 0 ? maxY * 1.12 : 100;
+
+    // 그리드 + Y축 눈금
+    ctx.font = '700 10.5px Pretendard, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    const yTicks = 4;
+    for (let i = 0; i <= yTicks; i++) {
+      const val = maxY * (i / yTicks);
+      const y = pad.t + ph - (i / yTicks) * ph;
+      ctx.strokeStyle = i === 0 ? '#cbd5e1' : '#e2e8f0';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, y);
+      ctx.lineTo(pad.l + pw, y);
+      ctx.stroke();
+      ctx.fillStyle = '#64748b';
+      ctx.fillText(fmtShortMan(val), pad.l - 7, y);
     }
 
-    financeChart.data.labels = labels;
-    financeChart.data.datasets[0].data = baseData;
-    financeChart.data.datasets[1].data = stackData;
-    financeChart.update();
+    const toY = v => pad.t + ph - (v / maxY) * ph;
 
-    let form = '';
-    if (calcMode === 'fv') {
-      if (isComp) {
-        form = isBegin ? `S = a(1+r)\\frac{(1+r)^n - 1}{r}` : `S = a\\frac{(1+r)^n - 1}{r}`;
-      } else {
-        form = isBegin ? `S = n\\cdot a + \\frac{n(n+1)a\\cdot r}{2}` : `S = n\\cdot a + \\frac{n(n-1)a\\cdot r}{2}`;
+    if (!isCurve) {
+      const idxs = sampleIndices(n, Math.min(48, Math.max(12, Math.floor(pw / 12))));
+      const stepW = pw / idxs.length;
+      const barW = Math.max(3, Math.min(26, stepW * 0.72));
+
+      lastGeometry = { type: 'bars', pad, pw, ph, idxs, stepW, maxY };
+
+      idxs.forEach((rowIdx, bi) => {
+        const r = rows[rowIdx];
+        const cx = pad.l + bi * stepW + stepW / 2;
+        const x = cx - barW / 2;
+
+        let baseVal = 0, topVal = 0, cBase = '#3b82f6', cTop = '#10b981';
+        if (c.mode === 'savings' || c.mode === 'goal') {
+          if (state.chartView === 'primary' && c.mode === 'savings') {
+            baseVal = r.principal; topVal = r.interest; cBase = '#3b82f6'; cTop = '#10b981';
+          } else {
+            baseVal = r.cumPrin; topVal = Math.max(0, r.cumTotal - r.cumPrin); cBase = '#6366f1'; cTop = '#10b981';
+          }
+        } else if (c.mode === 'annuity') {
+          baseVal = r.principal; topVal = r.interest; cBase = '#2563eb'; cTop = '#f59e0b';
+        } else if (c.mode === 'loan') {
+          baseVal = r.principal; topVal = r.interest; cBase = '#2563eb'; cTop = '#f43f5e';
+        }
+
+        const y0 = toY(0);
+        const y1 = toY(baseVal);
+        const y2 = toY(baseVal + topVal);
+
+        ctx.fillStyle = cBase;
+        ctx.fillRect(x, y1, barW, Math.max(0, y0 - y1));
+        ctx.fillStyle = cTop;
+        ctx.fillRect(x, y2, barW, Math.max(0, y1 - y2));
+
+        // 선택된 회차 강조
+        if (rowIdx === state.selectedIdx || (bi > 0 && rowIdx > state.selectedIdx && idxs[bi - 1] < state.selectedIdx)) {
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x - 1, y2 - 1, barW + 2, Math.max(2, y0 - y2 + 2));
+        }
+
+        // X축 라벨
+        const labelStep = Math.max(1, Math.ceil(idxs.length / 8));
+        if (bi % labelStep === 0 || bi === idxs.length - 1) {
+          ctx.fillStyle = '#64748b';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillText(r.label.replace('회차', '회'), cx, pad.t + ph + 7);
+        }
+      });
+
+      // 적금 누적 추이 시 단리 비교 점선
+      if (c.mode === 'savings' && state.chartView === 'secondary') {
+        ctx.save();
+        ctx.setLineDash([6, 4]);
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        idxs.forEach((ri, bi) => {
+          const cx = pad.l + bi * stepW + stepW / 2;
+          const y = toY(rows[ri].cumSimple);
+          if (bi === 0) ctx.moveTo(cx, y); else ctx.lineTo(cx, y);
+        });
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 목표 역산 시 목표선
+      if (c.mode === 'goal') {
+        const ty = toY(c.S);
+        ctx.save();
+        ctx.setLineDash([7, 4]);
+        ctx.strokeStyle = '#e11d48';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(pad.l, ty);
+        ctx.lineTo(pad.l + pw, ty);
+        ctx.stroke();
+        ctx.fillStyle = '#e11d48';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(`목표 ${fmtShortMan(c.S)}`, pad.l + 6, ty - 4);
+        ctx.restore();
       }
     } else {
+      // 곡선 그래프
+      const toX = idx => pad.l + (n > 1 ? (idx / (n - 1)) * pw : pw / 2);
+      lastGeometry = { type: 'curve', pad, pw, ph, n, maxY };
+
+      const drawLine = (arr, color, width, dash) => {
+        ctx.save();
+        if (dash) ctx.setLineDash(dash);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.beginPath();
+        arr.forEach((val, idx) => {
+          const x = toX(idx);
+          const y = toY(val);
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        ctx.restore();
+      };
+
+      if (c.mode === 'annuity') {
+        drawLine(rows.map(r => r.cumTotal), '#94a3b8', 2.2, [6, 4]);
+        drawLine(rows.map(r => r.cumPrin), '#2563eb', 2.8, null);
+      } else if (c.mode === 'loan') {
+        drawLine(c.bullet.rows.map(r => r.remaining), '#f43f5e', 2.2, [6, 4]);
+        drawLine(c.eqPrin.rows.map(r => r.remaining), '#10b981', 2.5, null);
+        drawLine(c.eqPay.rows.map(r => r.remaining), '#2563eb', 2.8, null);
+      } else if (c.mode === 'lump') {
+        // 2배 기준선
+        const y2P = toY(c.P * 2);
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(pad.l, y2P);
+        ctx.lineTo(pad.l + pw, y2P);
+        ctx.stroke();
+        ctx.fillStyle = '#059669';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(`원금 2배 (${fmtShortMan(c.P * 2)})`, pad.l + 6, y2P - 3);
+        ctx.restore();
+
+        drawLine(rows.map(r => r.simple), '#64748b', 2.1, [6, 4]);
+        drawLine(rows.map(r => r.real), '#f59e0b', 2.4, null);
+        drawLine(rows.map(r => r.cont), '#7c3aed', 2.2, [5, 3]);
+        drawLine(rows.map(r => r.monthly), '#2563eb', 2.9, null);
+
+        // 72법칙 도달 마커
+        if (Number.isFinite(c.exactDoubleYear) && c.exactDoubleYear <= c.t) {
+          const mx = toX(c.exactDoubleYear);
+          ctx.fillStyle = '#059669';
+          ctx.beginPath();
+          ctx.arc(mx, y2P, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.textAlign = mx > pad.l + pw * 0.72 ? 'right' : 'left';
+          ctx.textBaseline = 'top';
+          ctx.fillText(`≈${c.exactDoubleYear.toFixed(1)}년 (72법칙 ${c.rule72.toFixed(1)}년)`, mx + (mx > pad.l + pw * 0.72 ? -6 : 6), y2P + 5);
+        }
+      }
+
+      // 선택 시점 수직 가이드선
+      const sx = toX(state.selectedIdx);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(15,23,42,0.35)';
+      ctx.setLineDash([3, 3]);
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(sx, pad.t);
+      ctx.lineTo(sx, pad.t + ph);
+      ctx.stroke();
+      ctx.restore();
+
+      // X축 눈금
+      const ticks = Math.min(8, n);
+      ctx.fillStyle = '#64748b';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      for (let i = 0; i < ticks; i++) {
+        const ri = ticks > 1 ? Math.round(i * (n - 1) / (ticks - 1)) : 0;
+        ctx.fillText(rows[ri].label.replace('회차', '회'), toX(ri), pad.t + ph + 7);
+      }
+    }
+  }
+
+  function pointerToRowIdx(e) {
+    if (!lastGeometry || !lastCalc) return -1;
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const { pad, pw, ph } = lastGeometry;
+    if (x < pad.l || x > pad.l + pw || y < pad.t || y > pad.t + ph) return -1;
+    if (lastGeometry.type === 'bars') {
+      const bi = clamp(Math.floor((x - pad.l) / lastGeometry.stepW), 0, lastGeometry.idxs.length - 1);
+      return lastGeometry.idxs[bi];
+    }
+    const frac = clamp((x - pad.l) / pw, 0, 1);
+    return Math.round(frac * (lastGeometry.n - 1));
+  }
+
+  function handleCanvasPointer(e) {
+    const idx = pointerToRowIdx(e);
+    if (idx < 0 || !lastCalc || !lastCalc.rows[idx]) {
+      if (tooltipEl) tooltipEl.style.display = 'none';
+      return;
+    }
+    const r = lastCalc.rows[idx];
+    let html = `<strong>${escapeHTML(r.label)}</strong>`;
+    if (lastCalc.mode === 'savings') {
+      html += `<br>원금: ${fmtShortMan(r.principal)} · 이자: +${fmtShortMan(r.interest)}<br>만기가치: ${fmtShortMan(r.total)}<br>누적잔액: ${fmtShortMan(r.cumTotal)}`;
+    } else if (lastCalc.mode === 'annuity') {
+      html += `<br>명목 수령액: ${fmtShortMan(r.total)}<br>현재가치: ${fmtShortMan(r.principal)} (할인 -${fmtShortMan(r.interest)})`;
+    } else if (lastCalc.mode === 'loan') {
+      html += `<br>월 납입: ${fmtShortMan(r.total)}<br>원금: ${fmtShortMan(r.principal)} · 이자: ${fmtShortMan(r.interest)}<br>남은 원금: ${fmtShortMan(r.remaining)}`;
+    } else if (lastCalc.mode === 'lump') {
+      html += `<br>월복리: ${fmtShortMan(r.monthly)} · 단리: ${fmtShortMan(r.simple)}<br>연속복리: ${fmtShortMan(r.cont)}<br>실질가치: ${fmtShortMan(r.real)}`;
+    } else {
+      html += `<br>누적 원금: ${fmtShortMan(r.cumPrin)}<br>복리 이자: +${fmtShortMan(r.cumTotal - r.cumPrin)}<br>잔액 합계: ${fmtShortMan(r.cumTotal)}`;
+    }
+    tooltipEl.innerHTML = html;
+    tooltipEl.style.display = 'block';
+    const wrapRect = canvas.parentElement.getBoundingClientRect();
+    let tx = e.clientX - wrapRect.left + 12;
+    let ty = e.clientY - wrapRect.top - 10;
+    if (tx + 175 > wrapRect.width) tx = e.clientX - wrapRect.left - 175;
+    if (ty < 4) ty = 4;
+    if (ty + 84 > wrapRect.height) ty = wrapRect.height - 84;
+    tooltipEl.style.left = tx + 'px';
+    tooltipEl.style.top = ty + 'px';
+  }
+
+  function handleCanvasClick(e) {
+    const idx = pointerToRowIdx(e);
+    if (idx < 0) return;
+    state.selectedIdx = idx;
+    updateChartHeader(lastCalc);
+    drawChart(lastCalc);
+    renderInspector(lastCalc);
+  }
+
+  /* =========================================================
+     우측 하단 인스펙터 (단계별 유도 / 회차별 계산표 / 방식별 비교)
+     ========================================================= */
+  function renderInspector(c) {
+    const body = document.getElementById('ft-inspector-body');
+    if (!body || !c) return;
+    if (state.subTab === 'derive') renderDeriveTab(body, c);
+    else if (state.subTab === 'table') renderTableTab(body, c);
+    else renderCompareTab(body, c);
+  }
+
+  function renderDeriveTab(body, c) {
+    const selIdx = clamp(state.selectedIdx, 0, c.rows.length - 1);
+    const sampleIdxs = Array.from(new Set([0, Math.min(1, c.rows.length - 1), selIdx, c.rows.length - 1])).sort((a, b) => a - b);
+
+    let step1Note = '', step2Note = '', step2Tex = '', step2Fb = '', step3Note = '', step3Tex = '', step3Fb = '', insight = '';
+    const termsHtml = sampleIdxs.map(i => {
+      const r = c.rows[i];
+      const valTxt = c.mode === 'loan' ? `원금 ${fmtShortMan(r.principal)}`
+        : (c.mode === 'lump' ? `${fmtShortMan(r.monthly)}`
+        : (c.mode === 'annuity' ? `PV ${fmtShortMan(r.principal)}` : `${fmtShortMan(r.total)}`));
+      return `<div class="ft-term-item${i === selIdx ? ' hl' : ''}"><span>${escapeHTML(r.label)}: ${escapeHTML(r.formula)}</span><span>${valTxt}</span></div>`;
+    }).join('');
+
+    if (c.mode === 'savings') {
+      const isComp = c.interestType === 'compound';
+      const isBegin = c.timeType === 'begin';
+      step1Note = isBegin ? '월초 납입이므로 1회차는 n개월, 마지막 회차는 1개월 이자가 붙습니다.' : '월말 납입이므로 1회차는 n-1개월, 마지막 회차는 0개월 이자가 붙습니다.';
       if (isComp) {
-        form = isBegin ? `V = a(1+r)\\frac{1-(1+r)^{-n}}{r}` : `V = a\\frac{1-(1+r)^{-n}}{r}`;
+        step2Note = '양변에 공비 (1+r)을 곱해 빼면 중간 항이 모두 사라집니다.';
+        step2Tex = isBegin ? `S_n = a(1+r)\\frac{(1+r)^n-1}{r}` : `S_n = a\\frac{(1+r)^n-1}{r}`;
+        step2Fb = isBegin ? 'S_n = a(1+r)((1+r)^n - 1) / r' : 'S_n = a((1+r)^n - 1) / r';
+        step3Tex = isBegin
+          ? `${c.a}(1+${c.r.toFixed(4)})\\frac{(1+${c.r.toFixed(4)})^{${c.n}}-1}{${c.r.toFixed(4)}}`
+          : `${c.a}\\frac{(1+${c.r.toFixed(4)})^{${c.n}}-1}{${c.r.toFixed(4)}}`;
       } else {
-        form = isBegin ? `V = \\sum_{k=0}^{n-1}\\frac{a}{1+rk}` : `V = \\sum_{k=1}^{n}\\frac{a}{1+rk}`;
+        step2Note = '단리는 이자가 등차수열이므로 자연수의 합 공식을 적용합니다.';
+        step2Tex = isBegin ? `S_n = na + \\frac{n(n+1)}{2}ar` : `S_n = na + \\frac{n(n-1)}{2}ar`;
+        step2Fb = 'S_n = na + n(n±1)ar / 2';
+        step3Tex = `${c.n}\\cdot${c.a} + \\frac{${c.n}(${c.n}${isBegin ? '+1' : '-1'})}{2}\\cdot${c.a}\\cdot${c.r.toFixed(4)}`;
       }
+      step3Note = `결과: ${fmtWonFromMan(c.total)} (원금 ${fmtShortMan(c.sumPrincipal)} + 이자 ${fmtShortMan(c.sumInterest)})`;
+      step3Fb = step3Note;
+      insight = isComp
+        ? `💡 그래프 해석: 복리는 이자에도 이자가 붙어 공비 (1+r)의 거듭제곱으로 자라므로, 기간이 길수록 단리 점선과 벌어지는 곡선(지수적 증가)이 나타납니다.`
+        : `💡 그래프 해석: 단리는 매달 원금에만 일정한 이자(ar)가 더해지므로 회차별 만기가치가 직선(등차수열)을 이룹니다.`;
+    } else if (c.mode === 'annuity') {
+      const isComp = c.interestType === 'compound';
+      const isBegin = c.timeType === 'begin';
+      step1Note = '미래에 받을 돈 a를 오늘 가치로 되돌릴 때 (1+r)로 거듭 나눕니다.';
+      if (isComp) {
+        step2Note = '공비가 1/(1+r)인 등비수열의 합으로 묶어 정리합니다.';
+        step2Tex = isBegin ? `V = a(1+r)\\frac{1-(1+r)^{-n}}{r}` : `V = a\\frac{1-(1+r)^{-n}}{r}`;
+        step2Fb = 'V = a(1-(1+r)^-n)/r';
+        step3Tex = `${c.a}${isBegin ? `(1+${c.r.toFixed(4)})` : ''}\\frac{1-(1+${c.r.toFixed(4)})^{-${c.n}}}{${c.r.toFixed(4)}}`;
+      } else {
+        step2Note = '단리 할인은 닫힌 분수 합이 없어 각 회차 항을 직접 더합니다.';
+        step2Tex = isBegin ? `V = \\sum_{k=0}^{n-1}\\frac{a}{1+kr}` : `V = \\sum_{k=1}^{n}\\frac{a}{1+kr}`;
+        step2Fb = 'V = Σ a / (1 + kr)';
+        step3Tex = `\\sum a/(1+k\\cdot${c.r.toFixed(4)}) = ${fmtShortMan(c.total)}`;
+      }
+      step3Note = `명목 합계 ${fmtShortMan(c.sumPrincipal)}의 오늘 가치는 ${fmtWonFromMan(c.total)}입니다.`;
+      step3Fb = step3Note;
+      insight = `💡 그래프 해석: 먼 미래의 돈일수록 할인 기간이 길어 현재가치(파란 막대)가 작아지고, 누적 현재가치는 완만한 포화 곡선으로 수렴합니다.`;
+    } else if (c.mode === 'loan') {
+      if (c.loanType === 'equalPayment') {
+        step1Note = '대출 원금 P가 매월 상환액 M의 현재가치 합과 같다는 등식에서 출발합니다.';
+        step2Note = '연금 현가 공식을 M에 대해 정리하면 원리금균등 상환 공식이 됩니다.';
+        step2Tex = `M = \\frac{Pr(1+r)^n}{(1+r)^n - 1}`;
+        step2Fb = 'M = P·r(1+r)^n / ((1+r)^n - 1)';
+        step3Tex = `M = \\frac{${c.P}\\cdot${c.r.toFixed(4)}(1+${c.r.toFixed(4)})^{${c.n}}}{(1+${c.r.toFixed(4)})^{${c.n}}-1}`;
+        insight = `💡 그래프 해석: 총 상환액(M)은 일정하지만, 초반에는 이자가 많고 갈수록 상환 원금이 공비 (1+r)로 커집니다. 남은 원금 곡선은 아래로 볼록하지 않고 위로 볼록하게 줄어듭니다.`;
+      } else if (c.loanType === 'equalPrincipal') {
+        step1Note = '매월 원금 P/n씩 똑같이 갚고, 이자는 남은 원금에 대해서만 계산합니다.';
+        step2Note = '이자가 등차수열로 감소하므로 총 이자는 등차수열 합 공식과 정확히 같습니다.';
+        step2Tex = `\\Sigma I = \\frac{Pr(n+1)}{2}`;
+        step2Fb = '총 이자 = P·r(n+1) / 2';
+        step3Tex = `\\frac{${c.P}\\cdot${c.r.toFixed(4)}(${c.n}+1)}{2} = ${fmtShortMan(c.sumInterest)}`;
+        insight = `💡 그래프 해석: 원금 상환액이 일정하므로 남은 원금이 직선으로 줄어들고, 총 이자는 원리금균등보다 항상 적습니다.`;
+      } else {
+        step1Note = '만기 전까지 원금을 갚지 않아 매월 동일한 이자 Pr만 납부합니다.';
+        step2Note = '매월 이자 Pr을 n번 더하면 총 이자가 됩니다.';
+        step2Tex = `\\Sigma I = nPr`;
+        step2Fb = '총 이자 = n·P·r';
+        step3Tex = `${c.n}\\cdot${c.P}\\cdot${c.r.toFixed(4)} = ${fmtShortMan(c.sumInterest)}`;
+        insight = `💡 그래프 해석: 매달 이자 부담은 가장 작지만 원금이 줄지 않아 총 이자가 가장 크고, 만기 마지막 달에 원금 전체를 한 번에 상환해야 합니다.`;
+      }
+      step3Note = `총 납부 이자: ${fmtWonFromMan(c.sumInterest)} (월 ${c.loanType === 'equalPrincipal' ? '첫달 ' : ''}${fmtShortMan(c.monthlyPay)})`;
+      step3Fb = step3Note;
+    } else if (c.mode === 'lump') {
+      step1Note = `초기 원금 ${fmtShortMan(c.P)}이 매달 (1+r)배씩 곱해지며 성장합니다.`;
+      step2Note = '원금이 2배(2P)가 되는 시점에 로그를 씌우면 72법칙이 유도됩니다.';
+      step2Tex = `t = \\frac{\\ln 2}{\\ln(1+R)} \\approx \\frac{72}{R(\\%)}`;
+      step2Fb = 't = ln(2)/ln(1+R) ≈ 72 / R(%)';
+      step3Tex = `\\frac{72}{${c.annualR.toFixed(1)}} = ${Number.isFinite(c.rule72) ? c.rule72.toFixed(1) : '-'}년`;
+      step3Note = `실제 2배: ${Number.isFinite(c.exactDoubleYear) ? c.exactDoubleYear.toFixed(1) : '-'}년 · 실질가치: ${fmtShortMan(c.realTotal)}`;
+      step3Fb = step3Note;
+      insight = `💡 그래프 해석: 단리는 직선, 월복리와 연속복리는 지수곡선으로 급증합니다. 물가상승률(${c.inf.toFixed(1)}%)을 빼면 실질 구매력 성장 속도는 그보다 완만합니다.`;
+    } else {
+      const isBegin = c.timeType === 'begin';
+      step1Note = `목표 자금 ${fmtShortMan(c.S)}을 얻기 위해 적금 원리합계 공식을 a에 대해 역산합니다.`;
+      step2Note = '적립 계수 K로 목표 자금 S를 나누면 매월 필요한 납입액이 나옵니다.';
+      step2Tex = isBegin ? `a = \\frac{Sr}{(1+r)\\{(1+r)^n - 1\\}}` : `a = \\frac{Sr}{(1+r)^n - 1}`;
+      step2Fb = 'a = S·r / ((1+r)^n - 1)';
+      step3Tex = `a = \\frac{${c.S}\\cdot${c.r.toFixed(4)}}{${isBegin ? `(1+${c.r.toFixed(4)})` : ''}((1+${c.r.toFixed(4)})^{${c.n}}-1)}`;
+      step3Note = `월 필요 적립액: ${fmtWonFromMan(c.a)} (원금 비중 ${(c.sumPrincipal / c.S * 100).toFixed(1)}%)`;
+      step3Fb = step3Note;
+      insight = `💡 그래프 해석: 초반에는 내가 넣은 원금(보라)이 대부분이지만, 시간이 지날수록 복리 이자(초록)의 면적이 빠르게 커지며 목표선에 도달합니다.`;
     }
 
-    if (form !== lastFinanceForm) {
-      const formulaEl = document.getElementById('formula-fin');
-      if (formulaEl && typeof katex !== 'undefined') {
-        katex.render(form, formulaEl, { throwOnError: false });
-      }
-      lastFinanceForm = form;
+    body.innerHTML = `
+      <div class="ft-derive-grid">
+        <div class="ft-step-card s1">
+          <div class="ft-step-head"><span class="ft-step-num">1</span>회차별 항 세우기 (예시)</div>
+          <div class="ft-term-list">${termsHtml}</div>
+          <div class="ft-step-note">${escapeHTML(step1Note)}</div>
+        </div>
+        <div class="ft-step-card s2">
+          <div class="ft-step-head"><span class="ft-step-num">2</span>수열의 합 공식 유도</div>
+          <div class="ft-math-box" id="ft-tex-s2"></div>
+          <div class="ft-step-note">${escapeHTML(step2Note)}</div>
+        </div>
+        <div class="ft-step-card s3">
+          <div class="ft-step-head"><span class="ft-step-num">3</span>현재 값 대입 & 검증</div>
+          <div class="ft-math-box" id="ft-tex-s3"></div>
+          <div class="ft-step-note" style="font-weight:800; color:#0f172a;">${escapeHTML(step3Note)}</div>
+        </div>
+      </div>
+      <div class="ft-insight-bar">${escapeHTML(insight)}</div>
+    `;
+
+    renderTex(document.getElementById('ft-tex-s2'), step2Tex, step2Fb, false);
+    renderTex(document.getElementById('ft-tex-s3'), step3Tex, step3Fb, false);
+  }
+
+  function renderTableTab(body, c) {
+    let head = '', rowsHtml = '', foot = '';
+    if (c.mode === 'savings' || c.mode === 'goal') {
+      head = `<tr><th class="left">회차</th><th class="left">적용 수식</th><th>납입 원금</th><th>만기 이자</th><th>만기가치</th><th>누적 잔액</th></tr>`;
+      rowsHtml = c.rows.map((r, i) => `
+        <tr data-ridx="${i}" class="${i === state.selectedIdx ? 'selected' : ''}">
+          <td class="left">${escapeHTML(r.label)}</td>
+          <td class="formula-cell">${escapeHTML(r.formula)}</td>
+          <td>${fmtWonFromMan(r.principal)}</td>
+          <td style="color:#059669">+${fmtWonFromMan(r.interest)}</td>
+          <td>${fmtWonFromMan(r.total)}</td>
+          <td>${fmtWonFromMan(r.cumTotal)}</td>
+        </tr>`).join('');
+      foot = `<tr><td colspan="2">합계 (${c.n}회차)</td><td>${fmtWonFromMan(c.sumPrincipal)}</td><td>+${fmtWonFromMan(c.sumInterest)}</td><td>${fmtWonFromMan(c.total)}</td><td>${fmtWonFromMan(c.total)}</td></tr>`;
+    } else if (c.mode === 'annuity') {
+      head = `<tr><th class="left">회차</th><th class="left">할인 수식</th><th>명목 수령액</th><th>현재가치</th><th>할인액</th><th>누적 현재가치</th></tr>`;
+      rowsHtml = c.rows.map((r, i) => `
+        <tr data-ridx="${i}" class="${i === state.selectedIdx ? 'selected' : ''}">
+          <td class="left">${escapeHTML(r.label)}</td>
+          <td class="formula-cell">${escapeHTML(r.formula)}</td>
+          <td>${fmtWonFromMan(r.total)}</td>
+          <td style="color:#2563eb">${fmtWonFromMan(r.principal)}</td>
+          <td style="color:#d97706">-${fmtWonFromMan(r.interest)}</td>
+          <td>${fmtWonFromMan(r.cumPrin)}</td>
+        </tr>`).join('');
+      foot = `<tr><td colspan="2">합계 (${c.n}회차)</td><td>${fmtWonFromMan(c.sumPrincipal)}</td><td>${fmtWonFromMan(c.total)}</td><td>-${fmtWonFromMan(c.sumInterest)}</td><td>${fmtWonFromMan(c.total)}</td></tr>`;
+    } else if (c.mode === 'loan') {
+      head = `<tr><th class="left">회차</th><th class="left">계산 식</th><th>월 납입액</th><th>상환 원금</th><th>납부 이자</th><th>남은 원금</th></tr>`;
+      rowsHtml = c.rows.map((r, i) => `
+        <tr data-ridx="${i}" class="${i === state.selectedIdx ? 'selected' : ''}">
+          <td class="left">${escapeHTML(r.label)}</td>
+          <td class="formula-cell">${escapeHTML(r.formula)}</td>
+          <td>${fmtWonFromMan(r.total)}</td>
+          <td style="color:#2563eb">${fmtWonFromMan(r.principal)}</td>
+          <td style="color:#e11d48">${fmtWonFromMan(r.interest)}</td>
+          <td>${fmtWonFromMan(r.remaining)}</td>
+        </tr>`).join('');
+      foot = `<tr><td colspan="2">합계 (${c.n}회차)</td><td>${fmtWonFromMan(c.total)}</td><td>${fmtWonFromMan(c.sumPrincipal)}</td><td>${fmtWonFromMan(c.sumInterest)}</td><td>0원</td></tr>`;
+    } else {
+      head = `<tr><th class="left">경과</th><th class="left">월복리 식</th><th>단리</th><th>연복리</th><th>월복리</th><th>연속복리</th><th>실질가치</th></tr>`;
+      rowsHtml = c.rows.map((r, i) => `
+        <tr data-ridx="${i}" class="${i === state.selectedIdx ? 'selected' : ''}">
+          <td class="left">${escapeHTML(r.label)}</td>
+          <td class="formula-cell">${escapeHTML(r.formula)}</td>
+          <td>${fmtShortMan(r.simple)}</td>
+          <td>${fmtShortMan(r.yearly)}</td>
+          <td style="color:#2563eb; font-weight:800;">${fmtShortMan(r.monthly)}</td>
+          <td style="color:#7c3aed">${fmtShortMan(r.cont)}</td>
+          <td style="color:#d97706">${fmtShortMan(r.real)}</td>
+        </tr>`).join('');
+      foot = `<tr><td colspan="2">최종 (${c.t}년)</td><td>${fmtShortMan(c.simpleTotal)}</td><td>${fmtShortMan(c.yearlyTotal)}</td><td>${fmtShortMan(c.total)}</td><td>${fmtShortMan(c.contTotal)}</td><td>${fmtShortMan(c.realTotal)}</td></tr>`;
     }
 
-    const principalEl = document.getElementById('box-principal');
-    const interestEl = document.getElementById('box-interest');
-    const totalEl = document.getElementById('box-total');
+    body.innerHTML = `<table class="ft-table"><thead>${head}</thead><tbody>${rowsHtml}</tbody><tfoot>${foot}</tfoot></table>`;
+    body.querySelectorAll('tbody tr').forEach(tr => {
+      tr.addEventListener('click', () => {
+        state.selectedIdx = Number(tr.dataset.ridx) || 0;
+        body.querySelectorAll('tbody tr.selected').forEach(el => el.classList.remove('selected'));
+        tr.classList.add('selected');
+        updateChartHeader(c);
+        drawChart(c);
+      });
+    });
+  }
 
-    if (principalEl) principalEl.innerHTML = `원금 합계: <strong>${Math.round(sumBase * 10000).toLocaleString()}</strong>원`;
-    if (interestEl) interestEl.innerHTML = `이자 총액: <strong class="interest-val">${Math.round(Math.abs(sumTotal - sumBase) * 10000).toLocaleString()}</strong>원`;
-    if (totalEl) totalEl.innerHTML = `최종 결과액: <strong>${Math.round(sumTotal * 10000).toLocaleString()} 원</strong>`;
+  function renderCompareTab(body, c) {
+    let cards = [], tableHtml = '';
+
+    if (c.mode === 'loan') {
+      const list = [
+        { name: '원리금균등', d: c.eqPay, seq: '원금 등비증가', color: '#2563eb' },
+        { name: '원금균등', d: c.eqPrin, seq: '이자 등차감소', color: '#10b981' },
+        { name: '만기일시', d: c.bullet, seq: '이자 상수수열', color: '#f43f5e' }
+      ];
+      const maxI = Math.max(...list.map(x => x.d.sumInterest), 1);
+      cards = list.map(x => `
+        <div class="ft-cmp-bar-card">
+          <small>${x.name} (${x.seq})</small>
+          <strong>총 이자 ${fmtShortMan(x.d.sumInterest)}</strong>
+          <div class="ft-cmp-track"><div class="ft-cmp-fill" style="width:${(x.d.sumInterest / maxI * 100).toFixed(1)}%; background:${x.color}"></div></div>
+        </div>`);
+      tableHtml = `<table class="ft-table"><thead><tr><th class="left">상환 방식</th><th>첫 달 납입</th><th>마지막 달 납입</th><th>총 납부 이자</th><th>만기일시 대비 절감</th></tr></thead><tbody>` +
+        list.map(x => `<tr><td class="left"><strong>${x.name}</strong></td><td>${fmtWonFromMan(x.d.monthlyPay)}</td><td>${fmtWonFromMan(x.d.lastPay)}</td><td style="color:${x.color}; font-weight:800;">${fmtWonFromMan(x.d.sumInterest)}</td><td style="color:#059669">${fmtWonFromMan(c.bullet.sumInterest - x.d.sumInterest)}</td></tr>`).join('') +
+        `</tbody></table>`;
+    } else if (c.mode === 'savings') {
+      const list = [
+        { name: '복리 · 월초(기수불)', d: computeSavings(c.a, c.annualR, c.n, 'compound', 'begin'), color: '#2563eb' },
+        { name: '복리 · 월말(기말불)', d: computeSavings(c.a, c.annualR, c.n, 'compound', 'end'), color: '#0ea5e9' },
+        { name: '단리 · 월초(기수불)', d: computeSavings(c.a, c.annualR, c.n, 'simple', 'begin'), color: '#f59e0b' },
+        { name: '단리 · 월말(기말불)', d: computeSavings(c.a, c.annualR, c.n, 'simple', 'end'), color: '#94a3b8' }
+      ];
+      const maxT = Math.max(...list.map(x => x.d.total), 1);
+      cards = list.map(x => `
+        <div class="ft-cmp-bar-card">
+          <small>${x.name}</small>
+          <strong>${fmtShortMan(x.d.total)}</strong>
+          <div class="ft-cmp-track"><div class="ft-cmp-fill" style="width:${(x.d.total / maxT * 100).toFixed(1)}%; background:${x.color}"></div></div>
+        </div>`);
+      tableHtml = `<table class="ft-table"><thead><tr><th class="left">방식</th><th>원금 합계</th><th>총 이자</th><th>만기 원리합계</th></tr></thead><tbody>` +
+        list.map(x => `<tr><td class="left"><strong>${x.name}</strong></td><td>${fmtWonFromMan(x.d.sumPrincipal)}</td><td style="color:#059669">+${fmtWonFromMan(x.d.sumInterest)}</td><td><strong>${fmtWonFromMan(x.d.total)}</strong></td></tr>`).join('') +
+        `</tbody></table>`;
+    } else if (c.mode === 'annuity') {
+      const list = [
+        { name: '복리 · 월초(기수불)', d: computeAnnuity(c.a, c.annualR, c.n, 'compound', 'begin'), color: '#2563eb' },
+        { name: '복리 · 월말(기말불)', d: computeAnnuity(c.a, c.annualR, c.n, 'compound', 'end'), color: '#0ea5e9' },
+        { name: '단리 · 월초(기수불)', d: computeAnnuity(c.a, c.annualR, c.n, 'simple', 'begin'), color: '#f59e0b' },
+        { name: '단리 · 월말(기말불)', d: computeAnnuity(c.a, c.annualR, c.n, 'simple', 'end'), color: '#94a3b8' }
+      ];
+      const maxT = Math.max(...list.map(x => x.d.total), 1);
+      cards = list.map(x => `
+        <div class="ft-cmp-bar-card">
+          <small>${x.name}</small>
+          <strong>${fmtShortMan(x.d.total)}</strong>
+          <div class="ft-cmp-track"><div class="ft-cmp-fill" style="width:${(x.d.total / maxT * 100).toFixed(1)}%; background:${x.color}"></div></div>
+        </div>`);
+      tableHtml = `<table class="ft-table"><thead><tr><th class="left">방식</th><th>명목 수령 합계</th><th>할인 차감액</th><th>현재가치</th></tr></thead><tbody>` +
+        list.map(x => `<tr><td class="left"><strong>${x.name}</strong></td><td>${fmtWonFromMan(x.d.sumPrincipal)}</td><td style="color:#d97706">-${fmtWonFromMan(x.d.sumInterest)}</td><td><strong>${fmtWonFromMan(x.d.total)}</strong></td></tr>`).join('') +
+        `</tbody></table>`;
+    } else if (c.mode === 'lump') {
+      const list = [
+        { name: '단리 (직선)', val: c.simpleTotal, color: '#64748b' },
+        { name: '연복리', val: c.yearlyTotal, color: '#0ea5e9' },
+        { name: '월복리', val: c.total, color: '#2563eb' },
+        { name: '연속복리 (Pe^rt)', val: c.contTotal, color: '#7c3aed' },
+        { name: '물가 반영 실질가치', val: c.realTotal, color: '#f59e0b' }
+      ];
+      const maxT = Math.max(...list.map(x => x.val), 1);
+      cards = list.map(x => `
+        <div class="ft-cmp-bar-card">
+          <small>${x.name}</small>
+          <strong>${fmtShortMan(x.val)}</strong>
+          <div class="ft-cmp-track"><div class="ft-cmp-fill" style="width:${(x.val / maxT * 100).toFixed(1)}%; background:${x.color}"></div></div>
+        </div>`);
+      tableHtml = `<table class="ft-table"><thead><tr><th class="left">항목</th><th>${c.t}년 후 금액</th><th>원금 대비 배수</th></tr></thead><tbody>` +
+        list.map(x => `<tr><td class="left"><strong>${x.name}</strong></td><td>${fmtWonFromMan(x.val)}</td><td>${(x.val / c.P).toFixed(2)}배</td></tr>`).join('') +
+        `</tbody></table>`;
+    } else {
+      const rLow = Math.max(0, c.annualR - 2);
+      const rHigh = c.annualR + 2;
+      const nShort = Math.max(12, c.n - 60);
+      const nLong = Math.min(600, c.n + 60);
+      const scenarios = [
+        { name: `금리 -2% (${rLow.toFixed(1)}%)`, d: computeGoal(c.S, rLow, c.n, c.timeType) },
+        { name: `현재 조건 (${c.annualR.toFixed(1)}% · ${fmtMonths(c.n)})`, d: c },
+        { name: `금리 +2% (${rHigh.toFixed(1)}%)`, d: computeGoal(c.S, rHigh, c.n, c.timeType) },
+        { name: `기간 -5년 (${fmtMonths(nShort)})`, d: computeGoal(c.S, c.annualR, nShort, c.timeType) },
+        { name: `기간 +5년 (${fmtMonths(nLong)})`, d: computeGoal(c.S, c.annualR, nLong, c.timeType) }
+      ];
+      tableHtml = `<table class="ft-table"><thead><tr><th class="left">조건 변화 (목표 ${fmtShortMan(c.S)})</th><th>월 필요 적립액</th><th>총 원금</th><th>복리 이자 비중</th></tr></thead><tbody>` +
+        scenarios.map(s => `<tr><td class="left"><strong>${s.name}</strong></td><td style="color:#2563eb; font-weight:800;">${fmtWonFromMan(s.d.a)}</td><td>${fmtShortMan(s.d.sumPrincipal)}</td><td style="color:#059669">${(s.d.sumInterest / c.S * 100).toFixed(1)}%</td></tr>`).join('') +
+        `</tbody></table>`;
+    }
+
+    body.innerHTML = `<div class="ft-cmp-wrap">${cards.length ? `<div class="ft-cmp-bars">${cards.join('')}</div>` : ''}${tableHtml}</div>`;
+  }
+
+  function buildProofModal() {
+    const body = document.getElementById('ft-proof-body');
+    if (!body) return;
+    const proofs = [
+      {
+        title: '1. 등비수열의 합 공식 (모든 복리 계산의 출발점)',
+        desc: '첫째항이 A이고 공비가 x(≠1)인 등비수열의 합에 공비 x를 한 번 더 곱해서 빼면 중간 항이 전부 소거됩니다.',
+        tex: `S_n = A + Ax + \\cdots + Ax^{n-1} \\implies (x-1)S_n = A(x^n-1) \\implies S_n = A\\frac{x^n-1}{x-1}`
+      },
+      {
+        title: '2. 정기적금 원리합계 (기수불 vs 기말불)',
+        desc: '매월 납입액 a가 만기까지 복리 (1+r)로 자란 금액들을 더합니다. 첫째항만 다르고 공비는 모두 (1+r)입니다.',
+        tex: `\\text{기수불: } S = a(1+r)\\frac{(1+r)^n-1}{r}, \\qquad \\text{기말불: } S = a\\frac{(1+r)^n-1}{r}`
+      },
+      {
+        title: '3. 연금의 현재가치 (할인된 등비수열)',
+        desc: 'k개월 뒤 받는 돈 a를 오늘 가치로 바꾸면 a/(1+r)^k 입니다. 공비가 1/(1+r)인 등비수열의 합으로 계산합니다.',
+        tex: `V = \\sum_{k=1}^{n} \\frac{a}{(1+r)^k} = a\\frac{1-(1+r)^{-n}}{r}`
+      },
+      {
+        title: '4. 원리금균등 대출 상환액 공식',
+        desc: '빌린 원금 P와 앞으로 매월 갚을 금액 M의 현재가치 합이 정확히 같다고 놓으면 M을 바로 풀 수 있습니다.',
+        tex: `P = M\\frac{1-(1+r)^{-n}}{r} \\implies M = \\frac{Pr(1+r)^n}{(1+r)^n - 1}`
+      },
+      {
+        title: '5. 원금균등 총 이자 (등차수열의 합)',
+        desc: '매달 원금 P/n씩 줄어들면 남은 원금이 등차수열이므로, 매달 내는 이자의 합도 등차수열 합 공식과 일치합니다.',
+        tex: `\\sum_{k=1}^{n} I_k = \\frac{Pr}{n}\\big(n + (n-1) + \\cdots + 1\\big) = \\frac{Pr(n+1)}{2}`
+      },
+      {
+        title: '6. 72법칙 & 물가 반영 실질가치 (피셔 방정식)',
+        desc: '자산이 2배가 되는 시간 t를 구할 때 ln(2) ≈ 0.693을 72로 근사하면 암산이 쉬워집니다. 물가 π를 반영하면 실질가치는 (1+π)^t로 나눕니다.',
+        tex: `(1+R)^t = 2 \\implies t = \\frac{\\ln 2}{\\ln(1+R)} \\approx \\frac{72}{R(\\%)}, \\qquad V_{\\text{real}} = \\frac{V_{\\text{nominal}}}{(1+\\pi)^t}`
+      }
+    ];
+    body.innerHTML = proofs.map((p, idx) => `
+      <div class="ft-proof-card">
+        <h3>${escapeHTML(p.title)}</h3>
+        <p>${escapeHTML(p.desc)}</p>
+        <div class="ft-proof-tex" id="ft-proof-tex-${idx}"></div>
+      </div>`).join('');
+    proofs.forEach((p, idx) => renderTex(document.getElementById(`ft-proof-tex-${idx}`), p.tex, p.tex, true));
+  }
+
+  function reset() {
+    state = cloneDefault();
+    if (rootHost) {
+      renderControlsArea();
+      syncActiveButtons();
+      updateAll(true);
+    }
+  }
+
+  function destroy() {
+    if (resizeObserver) { resizeObserver.disconnect(); resizeObserver = null; }
+    window.removeEventListener('resize', scheduleChartDraw);
   }
 
   function goHome() {
@@ -408,10 +2263,9 @@ const ConceptFinanceApp = (function() {
     }
   }
 
-  return { mount, initFinanceApp, updateFinance, scheduleFinanceUpdate, goHome };
+  return { mount, reset, destroy, goHome, updateFinance: () => updateAll(true), scheduleFinanceUpdate: scheduleUpdate, _calc: { computeSavings, computeAnnuity, computeLoan, computeLump, computeGoal } };
 })();
 
-/* 하단 안전 등록 및 레거시/Gen-3 상호 실행 브리지 */
 function registerConceptFinanceApp() {
   if (typeof window.MathLabGames !== 'undefined' && typeof window.MathLabGames.register === 'function') {
     if (!window.MathLabGames.get('finance-app')) {
@@ -424,11 +2278,11 @@ function registerConceptFinanceApp() {
           players: '1인',
           isMultiplayer: false,
           mount(container, context) { ConceptFinanceApp.mount(container, context); },
-          reset() { ConceptFinanceApp.initFinanceApp(); },
-          destroy() { },
+          reset() { ConceptFinanceApp.reset(); },
+          destroy() { ConceptFinanceApp.destroy(); },
           goHome() { ConceptFinanceApp.goHome(); }
         });
-      } catch (e) { console.warn('finance-app 등록 방어:', e); }
+      } catch (e) {}
     }
   }
 }
@@ -439,19 +2293,12 @@ setTimeout(registerConceptFinanceApp, 100);
 setTimeout(registerConceptFinanceApp, 500);
 
 window.ConceptFinanceApp = ConceptFinanceApp;
-
-// 레거시 호환성 브리지
-window.updateFinance = function() { ConceptFinanceApp.scheduleFinanceUpdate(); };
-window.initFinanceApp = function() {
+window.updateFinance = function () { ConceptFinanceApp.scheduleFinanceUpdate(); };
+window.initFinanceApp = function () {
   registerConceptFinanceApp();
-  if (window.LegacyBridge && typeof window.LegacyBridge.hideAllLegacySections === 'function') {
-    window.LegacyBridge.hideAllLegacySections();
-    window.LegacyBridge.showNewRoot();
-  }
   if (typeof window.MathLabGames !== 'undefined' && typeof window.MathLabGames.mount === 'function') {
-    try { window.MathLabGames.mount('finance-app'); return; } catch(e) {}
+    try { window.MathLabGames.mount('finance-app'); return; } catch (e) {}
   }
-  const targetEl = document.getElementById('mathlab-view') || document.getElementById('new-root');
-  ConceptFinanceApp.mount(targetEl);
+  ConceptFinanceApp.mount(document.getElementById('mathlab-view') || document.body);
 };
 </script>
