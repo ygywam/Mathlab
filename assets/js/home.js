@@ -148,13 +148,29 @@
     });
   }
 
+  function getAppSubjects(app) {
+    const list = [];
+    if (Array.isArray(app.curriculumSubjects)) {
+      app.curriculumSubjects.forEach(s => { if (s && !list.includes(s)) list.push(s); });
+    }
+    if (app.curriculumSubject && !list.includes(app.curriculumSubject)) {
+      list.unshift(app.curriculumSubject);
+    }
+    return list;
+  }
+
+  function matchesSubject(app, subj) {
+    if (!subj || subj === '전체') return true;
+    return getAppSubjects(app).includes(subj);
+  }
+
   function matchesSearch(app, query) {
     if (!query) return true;
     const tokens = query.toLowerCase().split(/\s+/).filter(Boolean);
     const haystack = [
       app.title,
       app.curriculumSchool,
-      app.curriculumSubject,
+      ...getAppSubjects(app),
       app.curriculumUnit,
       app.summary,
       app.description,
@@ -179,7 +195,7 @@
       }
       list = list.filter(app => app.curriculumBand === state.currBand);
       if (state.currSubject !== '전체') {
-        list = list.filter(app => app.curriculumSubject === state.currSubject);
+        list = list.filter(app => matchesSubject(app, state.currSubject));
       }
       if (state.currRole !== 'all') {
         list = list.filter(app => app.appType === state.currRole);
@@ -196,7 +212,7 @@
   function countBand(bandId, subj) {
     return state.apps.filter(a => {
       if (a.curriculumBand !== bandId) return false;
-      if (subj && subj !== '전체' && a.curriculumSubject !== subj) return false;
+      if (subj && subj !== '전체' && !matchesSubject(a, subj)) return false;
       return true;
     }).length;
   }
@@ -303,7 +319,7 @@
             <p style="margin:6px 0 10px; font-size:0.8rem; color:#475569; line-height:1.45;">원하는 과목을 고르면 개념 탐구·실생활 응용·연계 게임을 한눈에 볼 수 있습니다.</p>
             <div style="display:flex; flex-direction:column; gap:6px;">
               <button type="button" class="ml-mega-link ${state.currTop === 'game' ? 'active' : ''}" id="ml-mega-all-games">🎮 전체 수학 게임 (${totalGames})</button>
-              <button type="button" class="ml-mega-link" id="ml-mega-all-128">✨ 전체 128개 앱 보기</button>
+              <button type="button" class="ml-mega-link" id="ml-mega-all-128">✨ 전체 ${state.apps.length}개 앱 보기</button>
             </div>
           </div>
           <div style="font-size:0.76rem; color:#4338ca; font-weight:800;">2022 개정 교육과정 기준</div>

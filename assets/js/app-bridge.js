@@ -850,7 +850,10 @@
       document.title = `${app.title} · 수학 실험실 v3.0`;
       iconEl.textContent = app.icon || '📐';
       titleEl.textContent = app.title;
-      subjectBadgeEl.textContent = `${app.curriculumSchool || ''} · ${app.curriculumSubject || ''}`.replace(/^\s*·\s*|\s*·\s*$/g, '');
+      const subjectLabel = Array.isArray(app.curriculumSubjects) && app.curriculumSubjects.length > 0
+        ? app.curriculumSubjects.join(' · ')
+        : (app.curriculumSubject || '');
+      subjectBadgeEl.textContent = `${app.curriculumSchool || ''} · ${subjectLabel}`.replace(/^\s*·\s*|\s*·\s*$/g, '');
       multiBadgeEl.textContent = `👥 ${app.multiplayer || '1인'}`;
 
       const [appRes, guidesRes] = await Promise.all([
