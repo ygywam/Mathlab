@@ -432,5 +432,31 @@
       "body": "지수함수와 로그함수의 정의역·치역·점근선·정점이 어떻게 맞바뀌는지 실시간 좌표와 해설로 확인하세요.",
       "noteColor": "peach"
     }
+  ],
+  "conic-sections-lab": [
+    {
+      "selector": ".cs-tabs",
+      "title": "🪐 1. 3D 원뿔 절단 & 4대 이차곡선 탭 전환",
+      "body": "3D 원뿔 절단 실험으로 원·타원·포물선·쌍곡선을 얻은 뒤, 각 2D 곡선 탭으로 이동해 방정식과 성질을 탐구하세요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": ".cs-stage-card",
+      "title": "🧊 2. 3D 회전 절단 / 1:1 정사각 좌표평면 탐색",
+      "body": "3D 모드에서는 드래그로 원뿔을 돌려 절단면과 우상단 미니 단면을 보고, 2D 모드에서는 점 P를 드래그해 기하적 정의를 확인하세요.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": ".cs-ctrl-card",
+      "title": "🎚️ 3. 프리셋 · 슬라이더 · 직접 숫자 입력 & ▶ 재생",
+      "body": "절단 각도 θ 슬라이더 옆 [▶] 버튼을 누르면 원 → 타원 → 포물선 → 쌍곡선으로 연속 변신하는 모습을 관찰할 수 있습니다.",
+      "noteColor": "mint"
+    },
+    {
+      "selector": ".cs-anatomy-card",
+      "title": "📐 4. 초점·준선·점근선·이심률 실시간 해부표",
+      "body": "PF=PH, PF+PF'=2a, |PF-PF'|=2a 거리 등식과 이심률 e, 원뿔 절단 조건의 연결을 실시간으로 확인하세요.",
+      "noteColor": "peach"
+    }
   ]
 }

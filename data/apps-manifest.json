@@ -1,8 +1,8 @@
 {
   "version": "3.0.0",
-  "total": 129,
+  "total": 130,
   "counts": {
-    "concept": 35,
+    "concept": 36,
     "game": 86,
     "application": 8
   },
@@ -6043,6 +6043,65 @@
       "fileName": "games_kkomantle.html",
       "path": "apps/games/games_kkomantle.html",
       "order": 129
+    },
+    {
+      "id": "conic-sections-lab",
+      "launchId": "conic-sections-lab",
+      "title": "이차곡선(원뿔곡선) 실험실",
+      "icon": "🪐",
+      "appType": "concept",
+      "curriculumRole": "concept",
+      "curriculumBand": "high",
+      "curriculumSchool": "고등학교",
+      "curriculumSubject": "기하",
+      "curriculumUnit": "이차곡선",
+      "gradeLevel": "고2/고3",
+      "hideRanking": true,
+      "summary": "3D 이중 원뿔 절단 시뮬레이션과 1:1 정사각 좌표평면으로 원·포물선·타원·쌍곡선의 기하적 정의(초점·준선·점근선·이심률)를 탐구하는 교과 개념 실험실",
+      "description": "반꼭지각 α와 절단 각도 θ를 조절해 3D 원뿔 단면에서 원뿔곡선을 얻고, 1:1 정사각 좌표평면 위 점 P를 드래그해 PF=PH, PF+PF'=2a, |PF-PF'|=2a 정의를 직접 확인합니다.",
+      "concepts": [
+        "원뿔곡선",
+        "원",
+        "포물선",
+        "타원",
+        "쌍곡선",
+        "초점과 준선",
+        "이심률",
+        "점근선"
+      ],
+      "useCases": [
+        "기하 이차곡선 단원 수업",
+        "3D 원뿔 단면 시각화",
+        "전자칠판 시연 및 자율 탐구"
+      ],
+      "difficulty": "보통",
+      "duration": "15분",
+      "multiplayer": "1인",
+      "tags": [
+        "이차곡선",
+        "원뿔곡선",
+        "포물선",
+        "타원",
+        "쌍곡선",
+        "3D단면",
+        "1:1좌표평면",
+        "기하"
+      ],
+      "keywords": [
+        "이차곡선",
+        "원뿔곡선",
+        "원",
+        "포물선",
+        "타원",
+        "쌍곡선",
+        "초점",
+        "준선",
+        "점근선",
+        "이심률"
+      ],
+      "fileName": "concept_conic_sections.html",
+      "path": "apps/concepts/concept_conic_sections.html",
+      "order": 130
     }
   ]
 }

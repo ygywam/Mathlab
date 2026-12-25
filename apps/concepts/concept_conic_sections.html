@@ -1,0 +1,1875 @@
+<style>
+/* 이차곡선(원뿔곡선) 실험실 · 3D 원뿔 절단 + 1:1 정사각 좌표평면 (라이트모드·무스크롤·외부 CDN 없음) */
+#cs-shell, #cs-shell * { box-sizing: border-box; }
+#cs-shell {
+  --cs-card: #ffffff;
+  --cs-line: #e2e8f0;
+  --cs-line-strong: #cbd5e1;
+  --cs-text: #0f172a;
+  --cs-muted: #64748b;
+  --cs-circle: #059669;
+  --cs-ellipse: #2563eb;
+  --cs-parabola: #ea580c;
+  --cs-hyperbola: #7c3aed;
+  --cs-degen: #e11d48;
+  color: var(--cs-text);
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Segoe UI', sans-serif;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (min-width: 901px) {
+  #mathlab-view:has(#cs-shell) {
+    max-width: 1460px;
+    padding: 8px 14px 8px !important;
+  }
+  #cs-shell {
+    height: calc(100vh - 18px);
+    min-height: 540px;
+    overflow: hidden;
+  }
+  html.ml-fit-mode #cs-shell {
+    height: calc(100vh - 16px);
+    min-height: 0;
+  }
+}
+
+/* 상단 탭바 */
+.cs-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  background: var(--cs-card);
+  border: 1px solid var(--cs-line);
+  border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  flex-shrink: 0;
+}
+.cs-tabs {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  min-width: 0;
+}
+.cs-tab-btn {
+  border: 1px solid transparent;
+  background: #f1f5f9;
+  color: #334155;
+  padding: 7px 12px;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
+}
+.cs-tab-btn:hover { background: #e2e8f0; }
+.cs-tab-btn.active {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.18);
+}
+.cs-modal-open-btn {
+  border: 1px solid #c7d2fe;
+  background: #eef2ff;
+  color: #3730a3;
+  padding: 7px 12px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.cs-modal-open-btn:hover { background: #e0e7ff; }
+
+/* 메인 2열 */
+.cs-main {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(420px, 1fr) 416px;
+  gap: 10px;
+}
+.cs-card {
+  background: var(--cs-card);
+  border: 1px solid var(--cs-line);
+  border-radius: 14px;
+  padding: 10px 12px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.035);
+}
+
+/* 좌측 스테이지 카드 */
+.cs-stage-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  padding: 8px 12px;
+}
+.cs-stage-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+.cs-bar-group { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.cs-mini-btn {
+  border: 1px solid var(--cs-line-strong);
+  background: #f8fafc;
+  color: #1e293b;
+  padding: 3px 8px;
+  border-radius: 7px;
+  font-size: 0.73rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.cs-mini-btn:hover { background: #e2e8f0; }
+.cs-mini-btn.active { background: #eff6ff; color: #1d4ed8; border-color: #93c5fd; }
+.cs-range-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #334155;
+  background: #f1f5f9;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+.cs-chip {
+  border: 1px solid var(--cs-line);
+  background: #f8fafc;
+  color: #475569;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 0.71rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.cs-chip.active { background: #eff6ff; color: #1d4ed8; border-color: #93c5fd; }
+
+.cs-canvas-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+  border: 1px solid var(--cs-line);
+  border-radius: 12px;
+  padding: 6px;
+}
+#cs-canvas {
+  display: block;
+  background: #ffffff;
+  border-radius: 10px;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+  touch-action: none;
+  cursor: grab;
+}
+#cs-canvas:active { cursor: grabbing; }
+.cs-stage-hint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--cs-muted);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+.cs-ratio-pill {
+  font-size: 0.69rem;
+  font-weight: 800;
+  color: #059669;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  padding: 1px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* 우측 패널 */
+.cs-side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 1px;
+}
+
+/* 수식 / 절단 결과 카드 */
+.cs-formula-card {
+  padding: 9px 12px;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, #f8fafc 0%, #ffffff 50%, #eff6ff 100%);
+  border-color: #dbeafe;
+}
+.cs-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.73rem;
+  font-weight: 800;
+  color: var(--cs-muted);
+  margin-bottom: 5px;
+}
+.cs-badge {
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.cs-badge.circle { background: #d1fae5; color: #047857; }
+.cs-badge.ellipse { background: #dbeafe; color: #1d4ed8; }
+.cs-badge.parabola { background: #ffedd5; color: #c2410c; }
+.cs-badge.hyperbola { background: #ede9fe; color: #6d28d9; }
+.cs-badge.degenerate { background: #ffe4e6; color: #be123c; }
+.cs-formula-box {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--cs-line);
+  border-radius: 9px;
+  padding: 7px 10px;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-x: auto;
+  font-size: 0.95rem;
+}
+.cs-formula-box .katex { font-size: 0.98em; }
+.cs-jump-btn {
+  margin-top: 6px;
+  width: 100%;
+  border: 1px solid #93c5fd;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border-radius: 9px;
+  padding: 7px 10px;
+  font-size: 0.78rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+.cs-jump-btn:hover { background: #dbeafe; }
+
+/* 프리셋 & 슬라이더 카드 */
+.cs-ctrl-card { padding: 9px 12px; flex-shrink: 0; }
+.cs-presets {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.cs-presets.cols4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cs-preset-btn {
+  border: 1px solid var(--cs-line);
+  background: #f8fafc;
+  color: #1e293b;
+  border-radius: 8px;
+  padding: 4px 3px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cs-preset-btn:hover { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+.cs-orient-row {
+  display: flex;
+  background: #f1f5f9;
+  border: 1px solid var(--cs-line);
+  border-radius: 8px;
+  padding: 2px;
+  gap: 2px;
+  margin-bottom: 6px;
+}
+.cs-orient-row button {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 4px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.cs-orient-row button.active { background: #ffffff; color: #0f172a; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08); }
+
+.cs-params-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 5px;
+}
+.cs-params-grid.compact2 {
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+.cs-param {
+  background: #f8fafc;
+  border: 1px solid var(--cs-line);
+  border-radius: 9px;
+  padding: 5px 8px;
+  min-width: 0;
+}
+.cs-param.span2 { grid-column: 1 / -1; }
+.cs-param-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-bottom: 2px;
+}
+.cs-param-name { font-size: 0.72rem; font-weight: 800; color: #334155; white-space: nowrap; }
+.cs-num-input {
+  width: 60px;
+  border: 1px solid var(--cs-line-strong);
+  border-radius: 6px;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 1px 5px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.cs-num-input:focus { outline: 2px solid #93c5fd; border-color: #2563eb; }
+.cs-range-row { display: flex; align-items: center; gap: 5px; }
+.cs-range-row input[type="range"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+  margin: 0;
+  accent-color: #2563eb;
+  cursor: pointer;
+}
+.cs-range-row .ml-range-play-btn {
+  margin: 0 !important;
+  width: 22px !important;
+  height: 22px !important;
+  font-size: 0.6rem !important;
+}
+
+/* 해부 카드 */
+.cs-anatomy-card {
+  flex: 1 1 auto;
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 12px 9px;
+  overflow: hidden;
+}
+.cs-subtabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--cs-line);
+  padding-bottom: 5px;
+  margin-bottom: 6px;
+  flex-shrink: 0;
+}
+.cs-subtab-btn {
+  border: 1px solid var(--cs-line);
+  background: #f8fafc;
+  color: #475569;
+  font-size: 0.73rem;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.cs-subtab-btn.active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
+.cs-anatomy-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+.cs-prop-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.73rem;
+  font-variant-numeric: tabular-nums;
+}
+.cs-prop-table td {
+  padding: 4px 7px;
+  border-bottom: 1px solid #f1f5f9;
+  color: #0f172a;
+}
+.cs-prop-table td.lbl { font-weight: 800; color: #475569; white-space: nowrap; width: 112px; }
+.cs-def-pill {
+  display: inline-block;
+  font-weight: 900;
+  font-size: 0.73rem;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+}
+.cs-explain-box {
+  background: #f8fafc;
+  border: 1px solid var(--cs-line);
+  border-radius: 9px;
+  padding: 8px 10px;
+  font-size: 0.76rem;
+  line-height: 1.55;
+  color: #334155;
+}
+.cs-explain-box ul { margin: 5px 0 0; padding-left: 16px; }
+.cs-explain-box li { margin-bottom: 3px; }
+
+/* KaTeX 개념 원리 모달 */
+.cs-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 9999;
+}
+.cs-modal-backdrop.open { display: flex; }
+.cs-modal {
+  background: #ffffff;
+  color: #0f172a;
+  width: 100%;
+  max-width: 760px;
+  max-height: 86vh;
+  border-radius: 18px;
+  border: 1px solid var(--cs-line);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.24);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.cs-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--cs-line);
+  background: #f8fafc;
+}
+.cs-modal-head h2 { margin: 0; font-size: 1.02rem; font-weight: 900; }
+.cs-modal-close {
+  border: 1px solid var(--cs-line-strong);
+  background: #ffffff;
+  color: #334155;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  font-size: 1rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+.cs-modal-body {
+  padding: 14px 18px 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.cs-proof-card {
+  border: 1px solid var(--cs-line);
+  border-radius: 12px;
+  padding: 10px 14px;
+  background: #f8fafc;
+}
+.cs-proof-card h3 { margin: 0 0 5px; font-size: 0.89rem; font-weight: 900; color: #1e40af; }
+.cs-proof-card p { margin: 4px 0; font-size: 0.79rem; line-height: 1.5; color: #334155; }
+.cs-proof-tex {
+  background: #ffffff;
+  border: 1px solid var(--cs-line);
+  border-radius: 9px;
+  padding: 7px 10px;
+  margin: 5px 0;
+  overflow-x: auto;
+  text-align: center;
+}
+
+/* 모바일 반응형 (가로 오버플로우 0) */
+@media (max-width: 900px) {
+  #mathlab-view:has(#cs-shell) { padding: 8px 8px 20px !important; }
+  #cs-shell { height: auto; overflow: visible; max-width: 100%; }
+  .cs-topbar { flex-wrap: wrap; }
+  .cs-tabs { flex-wrap: wrap; overflow-x: visible; width: 100%; }
+  .cs-tab-btn { padding: 6px 9px; font-size: 0.78rem; }
+  .cs-modal-open-btn { width: 100%; }
+  .cs-main { grid-template-columns: minmax(0, 1fr); }
+  .cs-stage-card { padding: 8px; overflow: hidden; }
+  .cs-canvas-wrap { padding: 4px; width: 100%; }
+  .cs-stage-hint { width: 100%; min-width: 0; }
+  .cs-stage-hint span { min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
+  .cs-side { overflow-y: visible; padding-right: 0; min-width: 0; }
+  .cs-presets { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cs-anatomy-card { overflow: visible; flex: none; }
+  .cs-anatomy-body { max-height: 320px; }
+}
+</style>
+
+<script>
+(function () {
+  'use strict';
+
+  const CONE_H = 3.2;
+  const DEG = Math.PI / 180;
+
+  function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+  function fmt(v, d) {
+    const dig = typeof d === 'number' ? d : 2;
+    const x = Math.abs(v) < 1e-9 ? 0 : v;
+    return x.toFixed(dig).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1');
+  }
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+  function renderTex(el, tex, fallback, displayMode) {
+    if (!el) return;
+    if (typeof window.katex !== 'undefined' && typeof window.katex.render === 'function') {
+      try {
+        window.katex.render(tex, el, { throwOnError: false, displayMode: !!displayMode });
+        return;
+      } catch (e) {}
+    }
+    el.textContent = fallback || tex;
+  }
+
+  /* =========================================================
+     3D 이중 원뿔 절단 수학 엔진 (정확한 해석 교선 + 이심률 판정)
+     평면: -sin(θ)·x + cos(θ)·y = c
+     ========================================================= */
+  function computeConeSlice(alphaDeg, thetaDeg, c) {
+    const alpha = clamp(alphaDeg, 15, 55) * DEG;
+    const theta = clamp(thetaDeg, 0, 90) * DEG;
+    const ta = Math.tan(alpha);
+    const st = Math.sin(theta);
+    const ct = Math.cos(theta);
+    const ecc = st / Math.cos(alpha);
+    const critDeg = 90 - alphaDeg;
+
+    let kind = 'ellipse';
+    let label = '타원';
+    let color = '#2563eb';
+    let target2D = 'ellipse';
+
+    if (Math.abs(c) < 0.04) {
+      kind = 'degenerate';
+      target2D = thetaDeg < critDeg - 1 ? 'circle' : (Math.abs(thetaDeg - critDeg) <= 1 ? 'parabola' : 'hyperbola');
+      color = '#e11d48';
+      label = thetaDeg < critDeg - 0.8 ? '퇴화 (한 점)' : (Math.abs(thetaDeg - critDeg) <= 0.8 ? '퇴화 (한 직선)' : '퇴화 (교차 두 직선)');
+    } else if (thetaDeg < 0.5) {
+      kind = 'circle'; label = '원'; color = '#059669'; target2D = 'circle';
+    } else if (thetaDeg < critDeg - 0.8) {
+      kind = 'ellipse'; label = '타원'; color = '#2563eb'; target2D = 'ellipse';
+    } else if (Math.abs(thetaDeg - critDeg) <= 0.8) {
+      kind = 'parabola'; label = '포물선'; color = '#ea580c'; target2D = 'parabola';
+    } else {
+      kind = 'hyperbola'; label = '쌍곡선'; color = '#7c3aed'; target2D = 'hyperbola';
+    }
+
+    const segments = [];
+    const N = 240;
+
+    if (kind === 'degenerate') {
+      if (thetaDeg < critDeg - 0.8) {
+        segments.push([{ x: 0, y: 0, z: 0, u: 0, v: 0 }]);
+      } else if (Math.abs(thetaDeg - critDeg) <= 0.8) {
+        const s1 = [], s2 = [];
+        for (let i = -20; i <= 20; i++) {
+          const y = (i / 20) * CONE_H;
+          const x = y * ta;
+          s1.push({ x, y, z: 0, u: x * ct + y * st, v: 0 });
+        }
+        segments.push(s1);
+        void s2;
+      } else {
+        const cosPhi = Math.abs(st) > 1e-6 ? ct / (st * ta) : 2;
+        if (Math.abs(cosPhi) <= 1) {
+          const sinPhi = Math.sqrt(Math.max(0, 1 - cosPhi * cosPhi));
+          [sinPhi, -sinPhi].forEach(sp => {
+            const line = [];
+            for (let i = -20; i <= 20; i++) {
+              const y = (i / 20) * CONE_H;
+              const x = y * ta * cosPhi;
+              const z = y * ta * sp;
+              line.push({ x, y, z, u: x * ct + y * st, v: z });
+            }
+            segments.push(line);
+          });
+        }
+      }
+      return { kind, label, color, ecc, critDeg, target2D, segments };
+    }
+
+    // 상원뿔(sign=+1, y>0) 및 하원뿔(sign=-1, y<0) 교선 세그먼트 분할
+    [1, -1].forEach(nappe => {
+      let cur = [];
+      for (let i = 0; i <= N; i++) {
+        const phi = (i / N) * Math.PI * 2;
+        const cp = Math.cos(phi);
+        const sp = Math.sin(phi);
+        const denom = ct - nappe * st * ta * cp;
+        if (Math.abs(denom) < 1e-4) {
+          if (cur.length > 1) segments.push(cur);
+          cur = [];
+          continue;
+        }
+        const y = c / denom;
+        if ((nappe === 1 && y <= 0.005) || (nappe === -1 && y >= -0.005) || Math.abs(y) > CONE_H + 0.02) {
+          if (cur.length > 1) segments.push(cur);
+          cur = [];
+          continue;
+        }
+        const r = Math.abs(y) * ta;
+        const x = r * cp;
+        const z = r * sp;
+        const u = x * ct + y * st;
+        const v = z;
+        cur.push({ x, y, z, u, v });
+      }
+      if (cur.length > 1) segments.push(cur);
+    });
+
+    return { kind, label, color, ecc, critDeg, target2D, segments };
+  }
+
+  /* =========================================================
+     2D 이차곡선 정의 거리 검증 도우미
+     ========================================================= */
+  function dist(ax, ay, bx, by) { return Math.hypot(ax - bx, ay - by); }
+
+  function eval2DPoint(mode, p) {
+    if (mode === 'circle') {
+      const ang = p.ang * DEG;
+      const x = p.m + p.r * Math.cos(ang);
+      const y = p.n + p.r * Math.sin(ang);
+      return { x, y, distC: dist(x, y, p.m, p.n) };
+    }
+    if (mode === 'parabola') {
+      if (p.orient === 'h') {
+        const y = p.n + p.t;
+        const x = p.m + (p.t * p.t) / (4 * p.p);
+        const fx = p.m + p.p, fy = p.n;
+        const hx = p.m - p.p, hy = y;
+        return { x, y, fx, fy, hx, hy, pf: dist(x, y, fx, fy), ph: dist(x, y, hx, hy) };
+      } else {
+        const x = p.m + p.t;
+        const y = p.n + (p.t * p.t) / (4 * p.p);
+        const fx = p.m, fy = p.n + p.p;
+        const hx = x, hy = p.n - p.p;
+        return { x, y, fx, fy, hx, hy, pf: dist(x, y, fx, fy), ph: dist(x, y, hx, hy) };
+      }
+    }
+    if (mode === 'ellipse') {
+      const ang = p.ang * DEG;
+      const x = p.m + p.a * Math.cos(ang);
+      const y = p.n + p.b * Math.sin(ang);
+      const c = Math.sqrt(Math.abs(p.a * p.a - p.b * p.b));
+      const horiz = p.a >= p.b;
+      const f1x = horiz ? p.m + c : p.m, f1y = horiz ? p.n : p.n + c;
+      const f2x = horiz ? p.m - c : p.m, f2y = horiz ? p.n : p.n - c;
+      const pf1 = dist(x, y, f1x, f1y), pf2 = dist(x, y, f2x, f2y);
+      return { x, y, c, horiz, f1x, f1y, f2x, f2y, pf1, pf2, sum: pf1 + pf2, major2: 2 * Math.max(p.a, p.b), ecc: c / Math.max(p.a, p.b) };
+    }
+    // hyperbola
+    const c = Math.sqrt(p.a * p.a + p.b * p.b);
+    const ch = Math.cosh(p.s), sh = Math.sinh(p.s);
+    const sign = p.branch >= 0 ? 1 : -1;
+    if (p.orient === 'h') {
+      const x = p.m + sign * p.a * ch;
+      const y = p.n + p.b * sh;
+      const f1x = p.m + c, f1y = p.n, f2x = p.m - c, f2y = p.n;
+      const pf1 = dist(x, y, f1x, f1y), pf2 = dist(x, y, f2x, f2y);
+      return { x, y, c, f1x, f1y, f2x, f2y, pf1, pf2, diff: Math.abs(pf1 - pf2), target2: 2 * p.a, ecc: c / p.a };
+    } else {
+      const x = p.m + p.a * sh;
+      const y = p.n + sign * p.b * ch;
+      const f1x = p.m, f1y = p.n + c, f2x = p.m, f2y = p.n - c;
+      const pf1 = dist(x, y, f1x, f1y), pf2 = dist(x, y, f2x, f2y);
+      return { x, y, c, f1x, f1y, f2x, f2y, pf1, pf2, diff: Math.abs(pf1 - pf2), target2: 2 * p.b, ecc: c / p.b };
+    }
+  }
+
+  function makeDefaultState() {
+    return {
+      mode: 'cone3d', // cone3d | circle | parabola | ellipse | hyperbola
+      subTab: 'props', // props | explain
+      halfRange: 6,
+      showGuides: true,
+      showDef: true,
+      showTangent: false,
+      autoSpin: false,
+      yaw: 0.58,
+      pitch: 0.36,
+      cone: { alpha: 32, theta: 30, c: 1.15 },
+      circle: { r: 3.0, m: 0, n: 0, ang: 40 },
+      parabola: { p: 1.25, m: 0, n: 0, t: 2.5, orient: 'h' },
+      ellipse: { a: 4.0, b: 2.5, m: 0, n: 0, ang: 42 },
+      hyperbola: { a: 2.0, b: 1.6, m: 0, n: 0, s: 0.85, orient: 'h', branch: 1 }
+    };
+  }
+
+  const ConicSectionsLabApp = {
+    host: null,
+    wrap: null,
+    canvas: null,
+    ctx: null,
+    resizeObserver: null,
+    rafId: null,
+    spinRaf: null,
+    dragging: false,
+    lastPtr: { x: 0, y: 0 },
+    planeGeom: { size: 420, pad: 26, halfRange: 6, ppu: 30 },
+    state: makeDefaultState(),
+
+    mount(container) {
+      let host = null;
+      if (typeof container === 'string') host = document.querySelector(container);
+      else if (container instanceof HTMLElement) host = container;
+      if (!host && window.MathLabUtils && window.MathLabUtils.getMountContainer) {
+        host = window.MathLabUtils.getMountContainer(container);
+      }
+      if (!host || !(host instanceof HTMLElement)) {
+        host = document.getElementById('mathlab-view') || document.body;
+      }
+      this.host = host;
+      this.renderShell();
+      this.bindStaticEvents();
+      this.buildProofModal();
+      this.renderSideControls();
+      this.syncTopbarAndChips();
+      this.updateInfo();
+      this.measureAndDraw();
+
+      if (this.resizeObserver) this.resizeObserver.disconnect();
+      if (window.ResizeObserver && this.wrap) {
+        this.resizeObserver = new ResizeObserver(() => this.scheduleDraw());
+        this.resizeObserver.observe(this.wrap);
+      }
+      window.addEventListener('resize', this._onResize);
+      this.startSpinLoop();
+    },
+
+    _onResize() { ConicSectionsLabApp.scheduleDraw(); },
+
+    startSpinLoop() {
+      if (this.spinRaf) cancelAnimationFrame(this.spinRaf);
+      const tick = () => {
+        if (!this.host || !document.body.contains(this.host)) return;
+        if (this.state.mode === 'cone3d' && this.state.autoSpin && !this.dragging) {
+          this.state.yaw += 0.008;
+          this.measureAndDraw();
+        }
+        this.spinRaf = requestAnimationFrame(tick);
+      };
+      this.spinRaf = requestAnimationFrame(tick);
+    },
+
+    destroy() {
+      if (this.resizeObserver) { this.resizeObserver.disconnect(); this.resizeObserver = null; }
+      if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = null; }
+      if (this.spinRaf) { cancelAnimationFrame(this.spinRaf); this.spinRaf = null; }
+      window.removeEventListener('resize', this._onResize);
+    },
+
+    reset() {
+      this.state = makeDefaultState();
+      if (this.host) {
+        this.renderSideControls();
+        this.syncTopbarAndChips();
+        this.updateInfo();
+        this.measureAndDraw();
+      }
+    },
+
+    goHome() {
+      this.destroy();
+      if (window.LegacyBridge && typeof window.LegacyBridge.backHome === 'function') {
+        try { window.LegacyBridge.backHome(); return; } catch (e) {}
+      }
+      if (window.MathLabUtils && typeof window.MathLabUtils.goHome === 'function') {
+        window.MathLabUtils.goHome();
+      }
+    },
+
+    renderShell() {
+      this.host.innerHTML = `
+        <div id="cs-shell">
+          <div class="cs-topbar">
+            <div class="cs-tabs" role="tablist" aria-label="이차곡선 탐구 모드">
+              <button type="button" class="cs-tab-btn" data-mode="cone3d">🍦 3D 원뿔 절단</button>
+              <button type="button" class="cs-tab-btn" data-mode="circle">⭕ 원</button>
+              <button type="button" class="cs-tab-btn" data-mode="parabola">🧲 포물선</button>
+              <button type="button" class="cs-tab-btn" data-mode="ellipse">🥚 타원</button>
+              <button type="button" class="cs-tab-btn" data-mode="hyperbola">⚡ 쌍곡선</button>
+            </div>
+            <button type="button" class="cs-modal-open-btn" id="cs-open-proof">📐 이차곡선 원리</button>
+          </div>
+
+          <div class="cs-main">
+            <div class="cs-card cs-stage-card">
+              <div class="cs-stage-bar" id="cs-stage-bar"></div>
+              <div class="cs-canvas-wrap" id="cs-canvas-wrap">
+                <canvas id="cs-canvas"></canvas>
+              </div>
+              <div class="cs-stage-hint">
+                <span id="cs-hint-text">드래그해서 3D 원뿔을 돌려보세요. 우상단에 2D 절단 단면이 실시간으로 표시됩니다.</span>
+                <span class="cs-ratio-pill" id="cs-ratio-pill">3D 원뿔 절단 실험</span>
+              </div>
+            </div>
+
+            <div class="cs-side">
+              <div class="cs-card cs-formula-card">
+                <div class="cs-sec-head">
+                  <span id="cs-formula-title">절단 단면 판정</span>
+                  <span class="cs-badge ellipse" id="cs-curve-badge">타원</span>
+                </div>
+                <div class="cs-formula-box" id="cs-formula-box"></div>
+                <button type="button" class="cs-jump-btn" id="cs-jump-2d">➡️ 이 곡선을 2D 좌표평면에서 탐구하기</button>
+              </div>
+
+              <div class="cs-card cs-ctrl-card" id="cs-ctrl-card"></div>
+
+              <div class="cs-card cs-anatomy-card">
+                <div class="cs-subtabs" role="tablist">
+                  <button type="button" class="cs-subtab-btn" data-subtab="props">🧬 핵심 성질 · 정의 검증</button>
+                  <button type="button" class="cs-subtab-btn" data-subtab="explain">💡 기하 개념 해설</button>
+                </div>
+                <div class="cs-anatomy-body" id="cs-anatomy-body"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="cs-modal-backdrop" id="cs-proof-modal" role="dialog" aria-modal="true" aria-labelledby="cs-proof-title">
+            <div class="cs-modal">
+              <div class="cs-modal-head">
+                <h2 id="cs-proof-title">📐 원뿔곡선(이차곡선)의 통일 원리와 방정식 유도</h2>
+                <button type="button" class="cs-modal-close" id="cs-close-proof" aria-label="닫기">✕</button>
+              </div>
+              <div class="cs-modal-body" id="cs-proof-body"></div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      this.wrap = document.getElementById('cs-canvas-wrap');
+      this.canvas = document.getElementById('cs-canvas');
+      this.ctx = this.canvas.getContext('2d');
+    },
+
+    bindStaticEvents() {
+      const self = this;
+      this.host.querySelectorAll('.cs-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          self.switchMode(btn.dataset.mode);
+        });
+      });
+
+      this.host.querySelectorAll('.cs-subtab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          self.state.subTab = btn.dataset.subtab;
+          self.syncTopbarAndChips();
+          self.updateInfo();
+        });
+      });
+
+      document.getElementById('cs-jump-2d').addEventListener('click', () => {
+        const sl = computeConeSlice(self.state.cone.alpha, self.state.cone.theta, self.state.cone.c);
+        self.switchMode(sl.target2D);
+      });
+
+      const modal = document.getElementById('cs-proof-modal');
+      document.getElementById('cs-open-proof').addEventListener('click', () => modal.classList.add('open'));
+      document.getElementById('cs-close-proof').addEventListener('click', () => modal.classList.remove('open'));
+      modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+
+      // 캔버스 포인터 조작 (3D 회전 / 2D 점 P 드래그)
+      this.canvas.addEventListener('pointerdown', e => {
+        this.dragging = true;
+        this.lastPtr = { x: e.clientX, y: e.clientY };
+        try { this.canvas.setPointerCapture(e.pointerId); } catch (err) {}
+        if (this.state.mode !== 'cone3d') this.drag2DPoint(e);
+      });
+      this.canvas.addEventListener('pointermove', e => {
+        if (!this.dragging) return;
+        if (this.state.mode === 'cone3d') {
+          const dx = e.clientX - this.lastPtr.x;
+          const dy = e.clientY - this.lastPtr.y;
+          this.lastPtr = { x: e.clientX, y: e.clientY };
+          this.state.yaw += dx * 0.011;
+          this.state.pitch = clamp(this.state.pitch + dy * 0.009, -1.15, 1.15);
+          this.scheduleDraw();
+        } else {
+          this.drag2DPoint(e);
+        }
+      });
+      const stop = e => {
+        this.dragging = false;
+        try { this.canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+      };
+      this.canvas.addEventListener('pointerup', stop);
+      this.canvas.addEventListener('pointercancel', stop);
+
+      this.canvas.addEventListener('wheel', e => {
+        if (this.state.mode === 'cone3d') return;
+        e.preventDefault();
+        this.state.halfRange = clamp(this.state.halfRange + (e.deltaY > 0 ? 1 : -1), 4, 12);
+        this.renderStageBar();
+        this.scheduleDraw();
+      }, { passive: false });
+    },
+
+    switchMode(nextMode) {
+      if (!nextMode) return;
+      this.state.mode = nextMode;
+      this.renderSideControls();
+      this.syncTopbarAndChips();
+      this.updateInfo();
+      this.measureAndDraw();
+    },
+
+    drag2DPoint(e) {
+      const rect = this.canvas.getBoundingClientRect();
+      const { pad, halfRange, ppu } = this.planeGeom;
+      const wx = (e.clientX - rect.left - pad) / ppu - halfRange;
+      const wy = halfRange - (e.clientY - rect.top - pad) / ppu;
+      const m = this.state.mode;
+
+      if (m === 'circle') {
+        const ang = Math.atan2(wy - this.state.circle.n, wx - this.state.circle.m) / DEG;
+        this.state.circle.ang = Math.round(((ang % 360) + 360) % 360);
+      } else if (m === 'ellipse') {
+        const ang = Math.atan2((wy - this.state.ellipse.n) / this.state.ellipse.b, (wx - this.state.ellipse.m) / this.state.ellipse.a) / DEG;
+        this.state.ellipse.ang = Math.round(((ang % 360) + 360) % 360);
+      } else if (m === 'parabola') {
+        const p = this.state.parabola;
+        p.t = clamp(Math.round((p.orient === 'h' ? wy - p.n : wx - p.m) * 10) / 10, -5, 5);
+      } else if (m === 'hyperbola') {
+        const h = this.state.hyperbola;
+        if (h.orient === 'h') {
+          h.branch = wx >= h.m ? 1 : -1;
+          const v = (wy - h.n) / h.b;
+          h.s = clamp(Math.round(Math.asinh(v) * 20) / 20, -1.6, 1.6);
+        } else {
+          h.branch = wy >= h.n ? 1 : -1;
+          const v = (wx - h.m) / h.a;
+          h.s = clamp(Math.round(Math.asinh(v) * 20) / 20, -1.6, 1.6);
+        }
+      }
+      this.syncControlInputs();
+      this.updateInfo();
+      this.scheduleDraw();
+    },
+
+    renderStageBar() {
+      const bar = document.getElementById('cs-stage-bar');
+      const hint = document.getElementById('cs-hint-text');
+      if (!bar) return;
+
+      if (this.state.mode === 'cone3d') {
+        bar.innerHTML = `
+          <div class="cs-bar-group">
+            <button type="button" class="cs-mini-btn ${this.state.autoSpin ? 'active' : ''}" id="cs-spin-btn">🔄 자동 회전</button>
+            <button type="button" class="cs-mini-btn" id="cs-cam-reset">시점 초기화</button>
+          </div>
+          <div class="cs-bar-group">
+            <span class="cs-range-badge">임계각 (90°−α) = ${fmt(90 - this.state.cone.alpha, 0)}°</span>
+          </div>`;
+        document.getElementById('cs-spin-btn').addEventListener('click', () => {
+          this.state.autoSpin = !this.state.autoSpin;
+          this.renderStageBar();
+        });
+        document.getElementById('cs-cam-reset').addEventListener('click', () => {
+          this.state.yaw = 0.58;
+          this.state.pitch = 0.36;
+          this.scheduleDraw();
+        });
+        if (hint) hint.textContent = '드래그해 3D 이중 원뿔을 돌려 보세요. 우상단에 1:1 2D 절단 단면이 실시간 표시됩니다.';
+      } else {
+        bar.innerHTML = `
+          <div class="cs-bar-group">
+            <button type="button" class="cs-mini-btn" id="cs-zoom-in">＋</button>
+            <button type="button" class="cs-mini-btn" id="cs-zoom-out">－</button>
+            <button type="button" class="cs-mini-btn" id="cs-zoom-reset">1:1 초기화</button>
+            <span class="cs-range-badge">[-${this.state.halfRange}, ${this.state.halfRange}]</span>
+          </div>
+          <div class="cs-bar-group">
+            <button type="button" class="cs-chip ${this.state.showGuides ? 'active' : ''}" data-layer="showGuides">초점·준선/점근선</button>
+            <button type="button" class="cs-chip ${this.state.showDef ? 'active' : ''}" data-layer="showDef">정의선 검증</button>
+            <button type="button" class="cs-chip ${this.state.showTangent ? 'active' : ''}" data-layer="showTangent">접선</button>
+          </div>`;
+        document.getElementById('cs-zoom-in').addEventListener('click', () => {
+          this.state.halfRange = Math.max(4, this.state.halfRange - 1);
+          this.renderStageBar(); this.scheduleDraw();
+        });
+        document.getElementById('cs-zoom-out').addEventListener('click', () => {
+          this.state.halfRange = Math.min(12, this.state.halfRange + 1);
+          this.renderStageBar(); this.scheduleDraw();
+        });
+        document.getElementById('cs-zoom-reset').addEventListener('click', () => {
+          this.state.halfRange = 6;
+          this.renderStageBar(); this.scheduleDraw();
+        });
+        bar.querySelectorAll('.cs-chip').forEach(ch => {
+          ch.addEventListener('click', () => {
+            const k = ch.dataset.layer;
+            this.state[k] = !this.state[k];
+            ch.classList.toggle('active', this.state[k]);
+            this.scheduleDraw();
+          });
+        });
+        if (hint) hint.textContent = '좌표평면 위 점 P를 드래그해 기하적 정의(거리 관계)가 항상 성립하는지 직접 확인하세요.';
+      }
+    },
+
+    syncTopbarAndChips() {
+      this.host.querySelectorAll('.cs-tab-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.mode === this.state.mode);
+      });
+      this.host.querySelectorAll('.cs-subtab-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.subtab === this.state.subTab);
+      });
+      const jumpBtn = document.getElementById('cs-jump-2d');
+      if (jumpBtn) jumpBtn.style.display = this.state.mode === 'cone3d' ? 'block' : 'none';
+      this.renderStageBar();
+    },
+
+    getControlSchema() {
+      const m = this.state.mode;
+      if (m === 'cone3d') {
+        const crit = 90 - this.state.cone.alpha;
+        return {
+          title: '3D 절단 프리셋 & 각도 조절',
+          compact: false,
+          presets: [
+            { label: '⭕ 원', fn: () => { this.state.cone.theta = 0; this.state.cone.c = 1.25; } },
+            { label: '🥚 타원', fn: () => { this.state.cone.theta = 30; this.state.cone.c = 1.15; } },
+            { label: '🧲 포물선', fn: () => { this.state.cone.theta = crit; this.state.cone.c = 1.05; } },
+            { label: '⚡ 쌍곡선', fn: () => { this.state.cone.theta = 78; this.state.cone.c = 0.85; } },
+            { label: '✖ 퇴화', fn: () => { this.state.cone.theta = 75; this.state.cone.c = 0; } }
+          ],
+          params: [
+            { key: 'theta', label: '절단 평면 각도 (θ)', unit: '°', sMin: 0, sMax: 90, sStep: 0.5, iMin: 0, iMax: 90 },
+            { key: 'c', label: '절단 평면 위치 (c)', unit: '', sMin: -2.0, sMax: 2.0, sStep: 0.05, iMin: -2.5, iMax: 2.5 },
+            { key: 'alpha', label: '원뿔 반꼭지각 (α)', unit: '°', sMin: 20, sMax: 50, sStep: 1, iMin: 18, iMax: 52 }
+          ]
+        };
+      }
+      if (m === 'circle') {
+        return {
+          title: '프리셋 & 원의 조건',
+          compact: true,
+          presets: [
+            { label: '단위원', fn: () => { Object.assign(this.state.circle, { r: 1, m: 0, n: 0, ang: 45 }); } },
+            { label: 'r = 3', fn: () => { Object.assign(this.state.circle, { r: 3, m: 0, n: 0, ang: 40 }); } },
+            { label: '이동(1,2)', fn: () => { Object.assign(this.state.circle, { r: 2.5, m: 1, n: 2, ang: 30 }); } },
+            { label: '축 접함', fn: () => { Object.assign(this.state.circle, { r: 2, m: 2, n: 2, ang: 135 }); } }
+          ],
+          params: [
+            { key: 'r', label: '반지름 r', sMin: 0.5, sMax: 5, sStep: 0.1, iMin: 0.2, iMax: 10 },
+            { key: 'ang', label: '점 P 각도 φ', sMin: 0, sMax: 360, sStep: 1, iMin: 0, iMax: 360 },
+            { key: 'm', label: '중심 x (m)', sMin: -4, sMax: 4, sStep: 0.5, iMin: -8, iMax: 8 },
+            { key: 'n', label: '중심 y (n)', sMin: -4, sMax: 4, sStep: 0.5, iMin: -8, iMax: 8 }
+          ]
+        };
+      }
+      if (m === 'parabola') {
+        return {
+          title: '프리셋 & 포물선 조건',
+          compact: true,
+          orient: true,
+          presets: [
+            { label: '기본 p=1', fn: () => { Object.assign(this.state.parabola, { p: 1, m: 0, n: 0, t: 2, orient: 'h' }); } },
+            { label: '넓게 p=2', fn: () => { Object.assign(this.state.parabola, { p: 2, m: 0, n: 0, t: 3, orient: 'h' }); } },
+            { label: '음수 p=-1', fn: () => { Object.assign(this.state.parabola, { p: -1, m: 0, n: 0, t: 2, orient: 'h' }); } },
+            { label: '세로형', fn: () => { Object.assign(this.state.parabola, { p: 1.2, m: 0, n: -1, t: 2.4, orient: 'v' }); } }
+          ],
+          params: [
+            { key: 'p', label: '초점 거리 p', sMin: -3, sMax: 3, sStep: 0.05, iMin: -6, iMax: 6 },
+            { key: 't', label: '점 P 위치 t', sMin: -5, sMax: 5, sStep: 0.1, iMin: -10, iMax: 10 },
+            { key: 'm', label: '꼭짓점 m', sMin: -4, sMax: 4, sStep: 0.5, iMin: -8, iMax: 8 },
+            { key: 'n', label: '꼭짓점 n', sMin: -4, sMax: 4, sStep: 0.5, iMin: -8, iMax: 8 }
+          ]
+        };
+      }
+      if (m === 'ellipse') {
+        return {
+          title: '프리셋 & 타원 조건',
+          compact: true,
+          presets: [
+            { label: '가로형', fn: () => { Object.assign(this.state.ellipse, { a: 4, b: 2.5, m: 0, n: 0, ang: 42 }); } },
+            { label: '세로형', fn: () => { Object.assign(this.state.ellipse, { a: 2.4, b: 4.2, m: 0, n: 0, ang: 35 }); } },
+            { label: '원 (a=b)', fn: () => { Object.assign(this.state.ellipse, { a: 3, b: 3, m: 0, n: 0, ang: 45 }); } },
+            { label: '납작 타원', fn: () => { Object.assign(this.state.ellipse, { a: 4.8, b: 1.5, m: 0, n: 0, ang: 55 }); } }
+          ],
+          params: [
+            { key: 'a', label: '가로 반지름 a', sMin: 0.8, sMax: 5.5, sStep: 0.1, iMin: 0.5, iMax: 10 },
+            { key: 'b', label: '세로 반지름 b', sMin: 0.8, sMax: 5.5, sStep: 0.1, iMin: 0.5, iMax: 10 },
+            { key: 'm', label: '중심 m', sMin: -3, sMax: 3, sStep: 0.5, iMin: -8, iMax: 8 },
+            { key: 'n', label: '중심 n', sMin: -3, sMax: 3, sStep: 0.5, iMin: -8, iMax: 8 },
+            { key: 'ang', label: '점 P 각도 φ', sMin: 0, sMax: 360, sStep: 1, iMin: 0, iMax: 360, span2: true }
+          ]
+        };
+      }
+      return {
+        title: '프리셋 & 쌍곡선 조건',
+        compact: true,
+        orient: true,
+        presets: [
+          { label: '좌우형', fn: () => { Object.assign(this.state.hyperbola, { a: 2, b: 1.6, m: 0, n: 0, s: 0.85, orient: 'h', branch: 1 }); } },
+          { label: '직각 쌍곡', fn: () => { Object.assign(this.state.hyperbola, { a: 2, b: 2, m: 0, n: 0, s: 0.8, orient: 'h', branch: 1 }); } },
+          { label: '상하형', fn: () => { Object.assign(this.state.hyperbola, { a: 1.8, b: 2.0, m: 0, n: 0, s: 0.8, orient: 'v', branch: 1 }); } },
+          { label: '이동(1,-1)', fn: () => { Object.assign(this.state.hyperbola, { a: 1.8, b: 1.4, m: 1, n: -1, s: 0.75, orient: 'h', branch: 1 }); } }
+        ],
+        params: [
+          { key: 'a', label: '실축/가로 a', sMin: 0.8, sMax: 4, sStep: 0.1, iMin: 0.5, iMax: 8 },
+          { key: 'b', label: '허축/세로 b', sMin: 0.8, sMax: 4, sStep: 0.1, iMin: 0.5, iMax: 8 },
+          { key: 'm', label: '중심 m', sMin: -3, sMax: 3, sStep: 0.5, iMin: -8, iMax: 8 },
+          { key: 'n', label: '중심 n', sMin: -3, sMax: 3, sStep: 0.5, iMin: -8, iMax: 8 },
+          { key: 's', label: '점 P 매개변수 s', sMin: -1.5, sMax: 1.5, sStep: 0.05, iMin: -2.0, iMax: 2.0, span2: true }
+        ]
+      };
+    },
+
+    renderSideControls() {
+      const card = document.getElementById('cs-ctrl-card');
+      if (!card) return;
+      const schema = this.getControlSchema();
+      const target = this.state[this.state.mode === 'cone3d' ? 'cone' : this.state.mode];
+
+      let orientHtml = '';
+      if (schema.orient) {
+        const isH = target.orient === 'h';
+        const l1 = this.state.mode === 'parabola' ? '가로형 (y²=4px)' : '좌우형 (= +1)';
+        const l2 = this.state.mode === 'parabola' ? '세로형 (x²=4py)' : '상하형 (= −1)';
+        orientHtml = `<div class="cs-orient-row"><button type="button" data-orient="h" class="${isH ? 'active' : ''}">${l1}</button><button type="button" data-orient="v" class="${!isH ? 'active' : ''}">${l2}</button></div>`;
+      }
+
+      card.innerHTML = `
+        <div class="cs-sec-head"><span>${schema.title}</span><span style="color:#2563eb;">실시간 반영</span></div>
+        <div class="cs-presets ${schema.presets.length === 4 ? 'cols4' : ''}">
+          ${schema.presets.map((pr, i) => `<button type="button" class="cs-preset-btn" data-pidx="${i}">${esc(pr.label)}</button>`).join('')}
+        </div>
+        ${orientHtml}
+        <div class="cs-params-grid ${schema.compact ? 'compact2' : ''}">
+          ${schema.params.map(d => `
+            <div class="cs-param ${d.span2 ? 'span2' : ''}">
+              <div class="cs-param-top">
+                <span class="cs-param-name">${d.label}</span>
+                <input type="number" class="cs-num-input" id="cs-num-${d.key}" min="${d.iMin}" max="${d.iMax}" step="${d.sStep}" value="${target[d.key]}" aria-label="${d.label} 입력">
+              </div>
+              <div class="cs-range-row">
+                <input type="range" id="cs-rng-${d.key}" min="${d.sMin}" max="${d.sMax}" step="${d.sStep}" value="${clamp(target[d.key], d.sMin, d.sMax)}" aria-label="${d.label} 슬라이더">
+              </div>
+            </div>`).join('')}
+        </div>`;
+
+      card.querySelectorAll('.cs-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          schema.presets[Number(btn.dataset.pidx)].fn();
+          this.syncControlInputs();
+          if (schema.orient) {
+            card.querySelectorAll('.cs-orient-row button').forEach(b => b.classList.toggle('active', b.dataset.orient === target.orient));
+          }
+          this.renderStageBar();
+          this.updateInfo();
+          this.scheduleDraw();
+        });
+      });
+
+      card.querySelectorAll('.cs-orient-row button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          target.orient = btn.dataset.orient;
+          card.querySelectorAll('.cs-orient-row button').forEach(b => b.classList.toggle('active', b === btn));
+          this.updateInfo();
+          this.scheduleDraw();
+        });
+      });
+
+      schema.params.forEach(d => {
+        const rng = document.getElementById(`cs-rng-${d.key}`);
+        const num = document.getElementById(`cs-num-${d.key}`);
+        const applyVal = raw => {
+          let v = clamp(raw, d.iMin, d.iMax);
+          if (this.state.mode === 'parabola' && d.key === 'p' && Math.abs(v) < 0.2) v = v >= 0 ? 0.25 : -0.25;
+          target[d.key] = v;
+          rng.value = String(clamp(v, d.sMin, d.sMax));
+          num.value = fmt(v, 2);
+          if (this.state.mode === 'cone3d' && d.key === 'alpha') this.renderStageBar();
+          this.updateInfo();
+          this.scheduleDraw();
+        };
+        rng.addEventListener('input', () => { const v = parseFloat(rng.value); if (Number.isFinite(v)) applyVal(v); });
+        num.addEventListener('input', () => { const v = parseFloat(num.value); if (Number.isFinite(v)) { target[d.key] = clamp(v, d.iMin, d.iMax); if (this.state.mode === 'parabola' && d.key === 'p' && Math.abs(target[d.key]) < 0.2) target[d.key] = target[d.key] >= 0 ? 0.25 : -0.25; rng.value = String(clamp(target[d.key], d.sMin, d.sMax)); this.updateInfo(); this.scheduleDraw(); } });
+        num.addEventListener('change', () => { const v = parseFloat(num.value); applyVal(Number.isFinite(v) ? v : d.sMin); });
+      });
+    },
+
+    syncControlInputs() {
+      const target = this.state[this.state.mode === 'cone3d' ? 'cone' : this.state.mode];
+      Object.keys(target).forEach(k => {
+        const rng = document.getElementById(`cs-rng-${k}`);
+        const num = document.getElementById(`cs-num-${k}`);
+        if (rng) rng.value = String(clamp(target[k], parseFloat(rng.min), parseFloat(rng.max)));
+        if (num) num.value = fmt(target[k], 2);
+      });
+    },
+
+    scheduleDraw() {
+      if (this.rafId) return;
+      this.rafId = requestAnimationFrame(() => { this.rafId = null; this.measureAndDraw(); });
+    },
+
+    measureAndDraw() {
+      if (!this.wrap || !this.canvas || !this.ctx) return;
+      const cs = getComputedStyle(this.wrap);
+      const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+      const padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+      const availW = Math.max(200, this.wrap.clientWidth - padX - 4);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const ratioPill = document.getElementById('cs-ratio-pill');
+
+      if (this.state.mode === 'cone3d') {
+        const availH = window.innerWidth <= 900 ? Math.min(availW * 0.92, 340) : Math.max(240, this.wrap.clientHeight - padY - 2);
+        const W = Math.floor(availW);
+        const H = Math.floor(availH);
+        this.canvas.style.width = W + 'px';
+        this.canvas.style.height = H + 'px';
+        this.canvas.width = Math.floor(W * dpr);
+        this.canvas.height = Math.floor(H * dpr);
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (ratioPill) ratioPill.textContent = `3D 원뿔 절단 (${W}×${H}px)`;
+        this.drawCone3D(W, H);
+      } else {
+        const availH = window.innerWidth <= 900 ? Math.min(availW, 330) : Math.max(220, this.wrap.clientHeight - padY - 2);
+        const size = Math.floor(Math.min(availW, availH));
+        this.canvas.style.width = size + 'px';
+        this.canvas.style.height = size + 'px';
+        this.canvas.width = Math.floor(size * dpr);
+        this.canvas.height = Math.floor(size * dpr);
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const pad = 26;
+        this.planeGeom = { size, pad, halfRange: this.state.halfRange, ppu: (size - pad * 2) / (2 * this.state.halfRange) };
+        if (ratioPill) ratioPill.textContent = `1:1 정사각 (${size}×${size}px) ✓`;
+        this.draw2DPlane();
+      }
+    },
+
+    /* =========================================================
+       3D 이중 원뿔 + 절단 평면 + 교선 + 2D 미니뷰(PiP) 렌더러
+       ========================================================= */
+    drawCone3D(W, H) {
+      const ctx = this.ctx;
+      const { alpha, theta, c } = this.state.cone;
+      const { yaw, pitch } = this.state;
+      const slice = computeConeSlice(alpha, theta, c);
+      const cy = Math.cos(yaw), sy = Math.sin(yaw);
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const scale = Math.min(W, H) * 0.132;
+      const cx = W * 0.44;
+      const cyScr = H * 0.52;
+      const distCam = 11;
+
+      const proj = (x, y, z) => {
+        const x1 = x * cy - z * sy;
+        const z1 = x * sy + z * cy;
+        const y2 = y * cp - z1 * sp;
+        const z2 = y * sp + z1 * cp;
+        const k = distCam / (distCam - z2);
+        return { sx: cx + x1 * scale * k, sy: cyScr - y2 * scale * k, z: z2 };
+      };
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+
+      // 은은한 스튜디오 배경 원형 그라데이션
+      const bg = ctx.createRadialGradient(cx, cyScr, 10, cx, cyScr, Math.max(W, H) * 0.6);
+      bg.addColorStop(0, '#f8fafc');
+      bg.addColorStop(1, '#ffffff');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      const ta = Math.tan(alpha * DEG);
+      const R = CONE_H * ta;
+
+      // 회전축 (y축)
+      const axBot = proj(0, -CONE_H - 0.5, 0), axTop = proj(0, CONE_H + 0.5, 0);
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(axBot.sx, axBot.sy); ctx.lineTo(axTop.sx, axTop.sy); ctx.stroke();
+      ctx.restore();
+
+      // 상/하 원뿔 반투명 면(깊이 정렬)
+      const facets = [];
+      const segs = 28;
+      [1, -1].forEach(nappe => {
+        for (let i = 0; i < segs; i++) {
+          const p0 = (i / segs) * Math.PI * 2;
+          const p1 = ((i + 1) / segs) * Math.PI * 2;
+          const a0 = proj(0, 0, 0);
+          const a1 = proj(R * Math.cos(p0), nappe * CONE_H, R * Math.sin(p0));
+          const a2 = proj(R * Math.cos(p1), nappe * CONE_H, R * Math.sin(p1));
+          facets.push({ z: (a0.z + a1.z + a2.z) / 3, pts: [a0, a1, a2], pMid: (p0 + p1) / 2, nappe });
+        }
+      });
+      facets.sort((u, v) => u.z - v.z);
+      facets.forEach(f => {
+        const shade = 0.5 + 0.5 * Math.cos(f.pMid - yaw + 0.6);
+        const alphaCol = 0.14 + shade * 0.12;
+        ctx.fillStyle = f.nappe === 1 ? `rgba(100, 116, 139, ${alphaCol.toFixed(2)})` : `rgba(71, 85, 105, ${alphaCol.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.moveTo(f.pts[0].sx, f.pts[0].sy);
+        ctx.lineTo(f.pts[1].sx, f.pts[1].sy);
+        ctx.lineTo(f.pts[2].sx, f.pts[2].sy);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+        ctx.lineWidth = 0.7;
+        ctx.stroke();
+      });
+
+      // 원뿔 상/하 원형 테두리
+      [CONE_H, -CONE_H].forEach(yy => {
+        ctx.beginPath();
+        for (let i = 0; i <= 48; i++) {
+          const ph = (i / 48) * Math.PI * 2;
+          const pt = proj(R * Math.cos(ph), yy, R * Math.sin(ph));
+          if (i === 0) ctx.moveTo(pt.sx, pt.sy); else ctx.lineTo(pt.sx, pt.sy);
+        }
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      });
+
+      // 절단 평면 사각형 (-sinθ·x + cosθ·y = c)
+      const st = Math.sin(theta * DEG), ct = Math.cos(theta * DEG);
+      const px0 = -c * st, py0 = c * ct;
+      const ux = ct, uy = st;
+      const pSpan = 3.55;
+      const quad = [
+        proj(px0 - ux * pSpan, py0 - uy * pSpan, -pSpan * 0.85),
+        proj(px0 + ux * pSpan, py0 + uy * pSpan, -pSpan * 0.85),
+        proj(px0 + ux * pSpan, py0 + uy * pSpan, pSpan * 0.85),
+        proj(px0 - ux * pSpan, py0 - uy * pSpan, pSpan * 0.85)
+      ];
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      quad.forEach((pt, i) => i === 0 ? ctx.moveTo(pt.sx, pt.sy) : ctx.lineTo(pt.sx, pt.sy));
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 교선 (원뿔곡선)
+      ctx.save();
+      ctx.strokeStyle = slice.color;
+      ctx.lineWidth = 3.6;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      slice.segments.forEach(seg => {
+        if (seg.length === 1) {
+          const pt = proj(seg[0].x, seg[0].y, seg[0].z);
+          ctx.fillStyle = slice.color;
+          ctx.beginPath(); ctx.arc(pt.sx, pt.sy, 5, 0, Math.PI * 2); ctx.fill();
+          return;
+        }
+        ctx.beginPath();
+        seg.forEach((pt3, i) => {
+          const pt = proj(pt3.x, pt3.y, pt3.z);
+          if (i === 0) ctx.moveTo(pt.sx, pt.sy); else ctx.lineTo(pt.sx, pt.sy);
+        });
+        ctx.stroke();
+      });
+      ctx.restore();
+
+      // 꼭짓점 강조
+      const apex = proj(0, 0, 0);
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.arc(apex.sx, apex.sy, 3.2, 0, Math.PI * 2); ctx.fill();
+
+      // 좌상단 현재 상태 배지
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      ctx.fillRect(10, 10, 168, 44);
+      ctx.strokeRect(10, 10, 168, 44);
+      ctx.fillStyle = slice.color;
+      ctx.font = '900 12.5px Pretendard, sans-serif';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillText(`절단 곡선: ${slice.label}`, 18, 17);
+      ctx.fillStyle = '#475569';
+      ctx.font = '700 10.5px Pretendard, sans-serif';
+      ctx.fillText(`θ=${fmt(theta, 1)}° · α=${fmt(alpha, 0)}° · e=${fmt(slice.ecc, 2)}`, 18, 35);
+
+      // 우상단 1:1 2D 절단 단면 미니뷰 (PiP)
+      const pipSize = clamp(Math.floor(Math.min(W, H) * 0.29), 92, 138);
+      const px = W - pipSize - 10;
+      const py = 10;
+      ctx.fillStyle = 'rgba(255,255,255,0.95)';
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.2;
+      ctx.fillRect(px, py, pipSize, pipSize);
+      ctx.strokeRect(px, py, pipSize, pipSize);
+
+      ctx.fillStyle = '#334155';
+      ctx.font = '800 9.5px Pretendard, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('2D 절단 단면 (1:1)', px + pipSize / 2, py + 5);
+
+      // 단면 좌표계
+      const pcx = px + pipSize / 2;
+      const pcy = py + pipSize / 2 + 6;
+      const pr = 4.2;
+      const pscale = (pipSize - 24) / (2 * pr);
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(px + 8, pcy); ctx.lineTo(px + pipSize - 8, pcy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(pcx, py + 18); ctx.lineTo(pcx, py + pipSize - 6); ctx.stroke();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(px + 4, py + 18, pipSize - 8, pipSize - 22);
+      ctx.clip();
+      ctx.strokeStyle = slice.color;
+      ctx.lineWidth = 2.4;
+      slice.segments.forEach(seg => {
+        if (seg.length === 1) {
+          ctx.fillStyle = slice.color;
+          ctx.beginPath(); ctx.arc(pcx + seg[0].u * pscale, pcy - seg[0].v * pscale, 3.5, 0, Math.PI * 2); ctx.fill();
+          return;
+        }
+        ctx.beginPath();
+        seg.forEach((pt, i) => {
+          const sx = pcx + pt.u * pscale;
+          const sy = pcy - pt.v * pscale;
+          if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        });
+        ctx.stroke();
+      });
+      ctx.restore();
+    },
+
+    /* =========================================================
+       2D 1:1 정사각 좌표평면 렌더러 (원·포물선·타원·쌍곡선)
+       ========================================================= */
+    draw2DPlane() {
+      const ctx = this.ctx;
+      const { size, pad, halfRange: hr, ppu } = this.planeGeom;
+      const m = this.state.mode;
+      const { showGuides, showDef, showTangent } = this.state;
+
+      const toX = wx => pad + (wx + hr) * ppu;
+      const toY = wy => pad + (hr - wy) * ppu;
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, size, size);
+
+      // 정사각 격자
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      for (let k = -hr; k <= hr; k++) {
+        const x = Math.round(toX(k)) + 0.5;
+        const y = Math.round(toY(k)) + 0.5;
+        ctx.beginPath(); ctx.moveTo(x, pad); ctx.lineTo(x, size - pad); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(size - pad, y); ctx.stroke();
+      }
+
+      // 좌표축
+      const ox = toX(0), oy = toY(0);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(pad, oy); ctx.lineTo(size - pad, oy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(ox, pad); ctx.lineTo(ox, size - pad); ctx.stroke();
+      ctx.fillStyle = '#334155';
+      ctx.font = '800 11px Pretendard, sans-serif';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('x', size - pad + 8, oy);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText('y', ox, pad - 6);
+
+      const step = hr > 8 ? 2 : 1;
+      ctx.font = '600 9.5px Pretendard, sans-serif';
+      ctx.fillStyle = '#64748b';
+      for (let k = -hr; k <= hr; k += step) {
+        if (k === 0) continue;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText(String(k), toX(k), oy + 4);
+        ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillText(String(k), ox - 5, toY(k));
+      }
+
+      // 라벨 도우미 (흰색 반투명 배경 + 경계 클램핑)
+      const drawDot = (wx, wy, color, label, dx, dy) => {
+        const px = toX(wx), py = toY(wy);
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = color;
+        ctx.beginPath(); ctx.arc(px, py, 3.8, 0, Math.PI * 2); ctx.fill();
+        if (label) {
+          ctx.font = '800 10px Pretendard, sans-serif';
+          const tw = ctx.measureText(label).width;
+          const placeLeft = px + dx + tw > size - pad - 4 || dx < 0;
+          const tx = placeLeft ? px - Math.abs(dx) : px + Math.abs(dx);
+          const ty = clamp(py + dy, pad + 10, size - pad - 10);
+          ctx.textAlign = placeLeft ? 'right' : 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = 'rgba(255,255,255,0.9)';
+          ctx.fillRect(placeLeft ? tx - tw - 2 : tx - 2, ty - 7, tw + 4, 14);
+          ctx.fillStyle = color;
+          ctx.fillText(label, tx, ty);
+        }
+      };
+
+      const drawLineClipped = (aC, bC, cC, color, width, dash) => {
+        // aC*x + bC*y = cC
+        ctx.save();
+        if (dash) ctx.setLineDash(dash);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.beginPath();
+        if (Math.abs(bC) > 1e-6) {
+          const x1 = -hr - 1, x2 = hr + 1;
+          ctx.moveTo(toX(x1), toY((cC - aC * x1) / bC));
+          ctx.lineTo(toX(x2), toY((cC - aC * x2) / bC));
+        } else {
+          const xv = cC / aC;
+          ctx.moveTo(toX(xv), toY(-hr - 1));
+          ctx.lineTo(toX(xv), toY(hr + 1));
+        }
+        ctx.stroke();
+        ctx.restore();
+      };
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(pad, pad, size - pad * 2, size - pad * 2);
+      ctx.clip();
+
+      if (m === 'circle') {
+        const p = this.state.circle;
+        const ev = eval2DPoint('circle', p);
+        ctx.strokeStyle = '#059669';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(toX(p.m), toY(p.n), p.r * ppu, 0, Math.PI * 2);
+        ctx.stroke();
+        if (showTangent) {
+          drawLineClipped(ev.x - p.m, ev.y - p.n, (ev.x - p.m) * ev.x + (ev.y - p.n) * ev.y, '#0ea5e9', 1.9, [6, 4]);
+        }
+        if (showDef) {
+          ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = '#059669'; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.moveTo(toX(p.m), toY(p.n)); ctx.lineTo(toX(ev.x), toY(ev.y)); ctx.stroke(); ctx.restore();
+          const mx = toX((p.m + ev.x) / 2), my = toY((p.n + ev.y) / 2);
+          ctx.font = '800 10px Pretendard, sans-serif';
+          ctx.fillStyle = '#047857';
+          ctx.fillText(`r=${fmt(p.r, 1)}`, mx + 6, my - 6);
+        }
+        if (showGuides) drawDot(p.m, p.n, '#334155', `C(${fmt(p.m, 1)},${fmt(p.n, 1)})`, 8, 12);
+        drawDot(ev.x, ev.y, '#059669', `P(${fmt(ev.x, 1)},${fmt(ev.y, 1)})`, 8, -11);
+      } else if (m === 'parabola') {
+        const p = this.state.parabola;
+        const ev = eval2DPoint('parabola', p);
+        if (showGuides) {
+          if (p.orient === 'h') drawLineClipped(1, 0, p.m - p.p, 'rgba(234,88,12,0.55)', 1.8, [6, 4]);
+          else drawLineClipped(0, 1, p.n - p.p, 'rgba(234,88,12,0.55)', 1.8, [6, 4]);
+        }
+        ctx.strokeStyle = '#ea580c';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let i = 0; i <= 260; i++) {
+          const tt = -hr * 2.2 + (hr * 4.4) * (i / 260);
+          const wx = p.orient === 'h' ? p.m + (tt * tt) / (4 * p.p) : p.m + tt;
+          const wy = p.orient === 'h' ? p.n + tt : p.n + (tt * tt) / (4 * p.p);
+          const px = toX(wx), py = toY(wy);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        if (showTangent) {
+          if (p.orient === 'h') {
+            drawLineClipped(-2 * p.p, ev.y - p.n, 2 * p.p * (ev.x - p.m) - 2 * p.p * p.m + (ev.y - p.n) * p.n, '#0ea5e9', 1.8, [6, 4]);
+          } else {
+            drawLineClipped(ev.x - p.m, -2 * p.p, 2 * p.p * (ev.y - p.n) - 2 * p.p * p.n + (ev.x - p.m) * p.m, '#0ea5e9', 1.8, [6, 4]);
+          }
+        }
+        if (showDef) {
+          ctx.save(); ctx.setLineDash([4, 4]); ctx.lineWidth = 1.8;
+          ctx.strokeStyle = '#2563eb';
+          ctx.beginPath(); ctx.moveTo(toX(ev.x), toY(ev.y)); ctx.lineTo(toX(ev.fx), toY(ev.fy)); ctx.stroke();
+          ctx.strokeStyle = '#059669';
+          ctx.beginPath(); ctx.moveTo(toX(ev.x), toY(ev.y)); ctx.lineTo(toX(ev.hx), toY(ev.hy)); ctx.stroke();
+          ctx.restore();
+          drawDot(ev.hx, ev.hy, '#059669', 'H', -8, 12);
+        }
+        if (showGuides) drawDot(ev.fx, ev.fy, '#dc2626', `F(${fmt(ev.fx, 1)},${fmt(ev.fy, 1)})`, 8, 12);
+        drawDot(ev.x, ev.y, '#ea580c', `P(${fmt(ev.x, 1)},${fmt(ev.y, 1)})`, 8, -12);
+      } else if (m === 'ellipse') {
+        const p = this.state.ellipse;
+        const ev = eval2DPoint('ellipse', p);
+        ctx.strokeStyle = '#2563eb';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(toX(p.m), toY(p.n), p.a * ppu, p.b * ppu, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        if (showTangent) {
+          const A = (ev.x - p.m) / (p.a * p.a);
+          const B = (ev.y - p.n) / (p.b * p.b);
+          drawLineClipped(A, B, A * ev.x + B * ev.y, '#0ea5e9', 1.8, [6, 4]);
+        }
+        if (showDef) {
+          ctx.save(); ctx.setLineDash([4, 4]); ctx.lineWidth = 1.8;
+          ctx.strokeStyle = '#dc2626';
+          ctx.beginPath(); ctx.moveTo(toX(ev.x), toY(ev.y)); ctx.lineTo(toX(ev.f1x), toY(ev.f1y)); ctx.stroke();
+          ctx.strokeStyle = '#059669';
+          ctx.beginPath(); ctx.moveTo(toX(ev.x), toY(ev.y)); ctx.lineTo(toX(ev.f2x), toY(ev.f2y)); ctx.stroke();
+          ctx.restore();
+        }
+        if (showGuides && ev.c > 0.05) {
+          drawDot(ev.f1x, ev.f1y, '#dc2626', 'F', 8, 12);
+          drawDot(ev.f2x, ev.f2y, '#059669', "F'", -8, 12);
+        }
+        drawDot(ev.x, ev.y, '#2563eb', `P(${fmt(ev.x, 1)},${fmt(ev.y, 1)})`, 8, -11);
+      } else {
+        const p = this.state.hyperbola;
+        const ev = eval2DPoint('hyperbola', p);
+        if (showGuides) {
+          // 보조 직사각형
+          ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.2;
+          ctx.strokeRect(toX(p.m - p.a), toY(p.n + p.b), 2 * p.a * ppu, 2 * p.b * ppu);
+          ctx.restore();
+          // 점근선 y - n = ±(b/a)(x - m)
+          drawLineClipped(p.b / p.a, -1, (p.b / p.a) * p.m - p.n, 'rgba(124,58,237,0.5)', 1.6, [6, 4]);
+          drawLineClipped(-p.b / p.a, -1, -(p.b / p.a) * p.m - p.n, 'rgba(124,58,237,0.5)', 1.6, [6, 4]);
+        }
+        ctx.strokeStyle = '#7c3aed';
+        ctx.lineWidth = 3;
+        [1, -1].forEach(sgn => {
+          ctx.beginPath();
+          for (let i = 0; i <= 180; i++) {
+            const sv = -2.4 + 4.8 * (i / 180);
+            const wx = p.orient === 'h' ? p.m + sgn * p.a * Math.cosh(sv) : p.m + p.a * Math.sinh(sv);
+            const wy = p.orient === 'h' ? p.n + p.b * Math.sinh(sv) : p.n + sgn * p.b * Math.cosh(sv);
+            const px = toX(wx), py = toY(wy);
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        });
+        if (showTangent) {
+          const sgnEq = p.orient === 'h' ? 1 : -1;
+          const A = sgnEq * (ev.x - p.m) / (p.a * p.a);
+          const B = -sgnEq * (ev.y - p.n) / (p.b * p.b);
+          drawLineClipped(A, B, A * ev.x + B * ev.y, '#0ea5e9', 1.8, [6, 4]);
+        }
+        if (showDef) {
+          ctx.save(); ctx.setLineDash([4, 4]); ctx.lineWidth = 1.8;
+          ctx.strokeStyle = '#dc2626';
+          ctx.beginPath(); ctx.moveTo(toX(ev.x), toY(ev.y)); ctx.lineTo(toX(ev.f1x), toY(ev.f1y)); ctx.stroke();
+          ctx.strokeStyle = '#059669';
+          ctx.beginPath(); ctx.moveTo(toX(ev.x), toY(ev.y)); ctx.lineTo(toX(ev.f2x), toY(ev.f2y)); ctx.stroke();
+          ctx.restore();
+        }
+        if (showGuides) {
+          drawDot(ev.f1x, ev.f1y, '#dc2626', 'F', 8, 12);
+          drawDot(ev.f2x, ev.f2y, '#059669', "F'", -8, 12);
+        }
+        drawDot(ev.x, ev.y, '#7c3aed', `P(${fmt(ev.x, 1)},${fmt(ev.y, 1)})`, 8, -11);
+      }
+
+      ctx.restore();
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(pad + 0.5, pad + 0.5, size - pad * 2 - 1, size - pad * 2 - 1);
+    },
+
+    updateInfo() {
+      const m = this.state.mode;
+      const fTitle = document.getElementById('cs-formula-title');
+      const badge = document.getElementById('cs-curve-badge');
+      const fBox = document.getElementById('cs-formula-box');
+      const body = document.getElementById('cs-anatomy-body');
+      const jump = document.getElementById('cs-jump-2d');
+      if (!fBox || !body) return;
+
+      if (m === 'cone3d') {
+        const sl = computeConeSlice(this.state.cone.alpha, this.state.cone.theta, this.state.cone.c);
+        fTitle.textContent = '절단 단면 판정';
+        badge.textContent = sl.label;
+        badge.className = `cs-badge ${sl.kind}`;
+        if (jump) jump.textContent = `➡️ ${sl.label.replace(/\s*\(.*/, '')}을(를) 2D 좌표평면에서 탐구하기`;
+        renderTex(fBox, `e = \\frac{\\sin ${fmt(this.state.cone.theta, 1)}^\\circ}{\\cos ${fmt(this.state.cone.alpha, 0)}^\\circ} = ${fmt(sl.ecc, 2)}`, `e = ${fmt(sl.ecc, 2)}`, false);
+
+        if (this.state.subTab === 'props') {
+          body.innerHTML = `<table class="cs-prop-table"><tbody>
+            <tr><td class="lbl">판정 곡선</td><td><strong>${esc(sl.label)}</strong></td></tr>
+            <tr><td class="lbl">절단각 θ / α</td><td>θ = ${fmt(this.state.cone.theta, 1)}° · α = ${fmt(this.state.cone.alpha, 0)}°</td></tr>
+            <tr><td class="lbl">포물선 임계각</td><td>90° − α = <strong>${fmt(sl.critDeg, 0)}°</strong></td></tr>
+            <tr><td class="lbl">이심률 e</td><td><strong>${fmt(sl.ecc, 3)}</strong> (${sl.ecc < 0.01 ? '원: e=0' : sl.ecc < 0.99 ? '타원: 0&lt;e&lt;1' : Math.abs(sl.ecc - 1) <= 0.02 ? '포물선: e=1' : '쌍곡선: e&gt;1'})</td></tr>
+            <tr><td class="lbl">평면 높이 c</td><td>${fmt(this.state.cone.c, 2)} ${Math.abs(this.state.cone.c) < 0.04 ? '(꼭짓점 통과 → 퇴화!)' : ''}</td></tr>
+          </tbody></table>`;
+        } else {
+          body.innerHTML = `<div class="cs-explain-box"><strong>원뿔을 자르는 각도 θ가 곡선의 종류를 결정합니다!</strong><ul>
+            <li><strong>θ = 0° (원):</strong> 축에 수직으로 자른 닫힌 곡선 (e = 0)</li>
+            <li><strong>0° &lt; θ &lt; 90°−α (타원):</strong> 모선보다 완만하게 비스듬히 자른 닫힌 곡선 (0 &lt; e &lt; 1)</li>
+            <li><strong>θ = 90°−α (포물선):</strong> 모선과 정확히 평행하게 자른 열린 곡선 (e = 1)</li>
+            <li><strong>θ &gt; 90°−α (쌍곡선):</strong> 상·하 두 원뿔을 모두 관통하는 두 갈래 곡선 (e &gt; 1)</li>
+          </ul></div>`;
+        }
+        return;
+      }
+
+      if (m === 'circle') {
+        const p = this.state.circle;
+        const ev = eval2DPoint('circle', p);
+        fTitle.textContent = '원의 표준 방정식';
+        badge.textContent = '원 · e = 0';
+        badge.className = 'cs-badge circle';
+        const xt = p.m === 0 ? 'x^2' : `(x${p.m > 0 ? '-' : '+'}${fmt(Math.abs(p.m), 1)})^2`;
+        const yt = p.n === 0 ? 'y^2' : `(y${p.n > 0 ? '-' : '+'}${fmt(Math.abs(p.n), 1)})^2`;
+        renderTex(fBox, `${xt} + ${yt} = ${fmt(p.r * p.r, 2)}`, `${xt} + ${yt} = r²`, false);
+        body.innerHTML = this.state.subTab === 'props'
+          ? `<table class="cs-prop-table"><tbody>
+              <tr><td class="lbl">중심 C</td><td>(${fmt(p.m, 1)}, ${fmt(p.n, 1)})</td></tr>
+              <tr><td class="lbl">반지름 r</td><td>${fmt(p.r, 2)}</td></tr>
+              <tr><td class="lbl">정의 검증</td><td><span class="cs-def-pill">CP = ${fmt(ev.distC, 2)} = r (${fmt(p.r, 2)}) ✓</span></td></tr>
+              <tr><td class="lbl">점 P 좌표</td><td>(${fmt(ev.x, 2)}, ${fmt(ev.y, 2)})</td></tr>
+            </tbody></table>`
+          : `<div class="cs-explain-box"><strong>원의 기하적 정의</strong><ul><li>한 정점(중심 C)으로부터 일정한 거리 r에 있는 점들의 자취입니다.</li><li>원뿔을 축에 수직(θ=0°)으로 자르면 얻어지며 이심률은 e = 0 입니다.</li></ul></div>`;
+      } else if (m === 'parabola') {
+        const p = this.state.parabola;
+        const ev = eval2DPoint('parabola', p);
+        fTitle.textContent = '포물선의 표준 방정식';
+        badge.textContent = '포물선 · e = 1';
+        badge.className = 'cs-badge parabola';
+        const xt = p.m === 0 ? 'x' : `(x${p.m > 0 ? '-' : '+'}${fmt(Math.abs(p.m), 1)})`;
+        const yt = p.n === 0 ? 'y' : `(y${p.n > 0 ? '-' : '+'}${fmt(Math.abs(p.n), 1)})`;
+        const tex = p.orient === 'h' ? `${yt}^2 = ${fmt(4 * p.p, 2)}${xt}` : `${xt}^2 = ${fmt(4 * p.p, 2)}${yt}`;
+        renderTex(fBox, tex, tex, false);
+        body.innerHTML = this.state.subTab === 'props'
+          ? `<table class="cs-prop-table"><tbody>
+              <tr><td class="lbl">초점 F</td><td>(${fmt(ev.fx, 2)}, ${fmt(ev.fy, 2)})</td></tr>
+              <tr><td class="lbl">준선 l</td><td>${p.orient === 'h' ? `x = ${fmt(p.m - p.p, 2)}` : `y = ${fmt(p.n - p.p, 2)}`}</td></tr>
+              <tr><td class="lbl">정의 검증</td><td><span class="cs-def-pill">PF = ${fmt(ev.pf, 2)} = PH = ${fmt(ev.ph, 2)} ✓</span></td></tr>
+              <tr><td class="lbl">점 P / 수선의 발 H</td><td>P(${fmt(ev.x, 2)}, ${fmt(ev.y, 2)}) · H(${fmt(ev.hx, 2)}, ${fmt(ev.hy, 2)})</td></tr>
+            </tbody></table>`
+          : `<div class="cs-explain-box"><strong>포물선의 기하적 정의 & 응용</strong><ul><li>초점 F와 준선 l에서 같은 거리에 있는 점들의 자취(<strong>PF = PH</strong>)입니다.</li><li>축과 평행하게 들어온 빛·전파가 모두 초점 F에 모이는 성질로 파라볼라 안테나와 헤드라이트에 쓰입니다.</li></ul></div>`;
+      } else if (m === 'ellipse') {
+        const p = this.state.ellipse;
+        const ev = eval2DPoint('ellipse', p);
+        fTitle.textContent = '타원의 표준 방정식';
+        badge.textContent = `타원 · e = ${fmt(ev.ecc, 2)}`;
+        badge.className = 'cs-badge ellipse';
+        const xt = p.m === 0 ? 'x^2' : `(x${p.m > 0 ? '-' : '+'}${fmt(Math.abs(p.m), 1)})^2`;
+        const yt = p.n === 0 ? 'y^2' : `(y${p.n > 0 ? '-' : '+'}${fmt(Math.abs(p.n), 1)})^2`;
+        renderTex(fBox, `\\frac{${xt}}{${fmt(p.a * p.a, 2)}} + \\frac{${yt}}{${fmt(p.b * p.b, 2)}} = 1`, `x²/a² + y²/b² = 1`, false);
+        body.innerHTML = this.state.subTab === 'props'
+          ? `<table class="cs-prop-table"><tbody>
+              <tr><td class="lbl">두 초점 F, F'</td><td>(${fmt(ev.f1x, 2)}, ${fmt(ev.f1y, 2)}) · (${fmt(ev.f2x, 2)}, ${fmt(ev.f2y, 2)})</td></tr>
+              <tr><td class="lbl">장축 / 단축</td><td>${fmt(2 * Math.max(p.a, p.b), 2)} / ${fmt(2 * Math.min(p.a, p.b), 2)}</td></tr>
+              <tr><td class="lbl">정의 검증</td><td><span class="cs-def-pill">PF+PF' = ${fmt(ev.sum, 2)} = ${fmt(ev.major2, 2)} ✓</span></td></tr>
+              <tr><td class="lbl">이심률 e</td><td>c / 장반경 = <strong>${fmt(ev.ecc, 3)}</strong></td></tr>
+            </tbody></table>`
+          : `<div class="cs-explain-box"><strong>타원의 기하적 정의 & 응용</strong><ul><li>두 초점 F, F'에서의 거리의 합이 항상 장축 길이로 일정합니다.</li><li>행성의 공전 궤도(케플러 제1법칙), 한 초점에서 나온 소리·파동이 다른 초점에 모이는 속삭이는 회랑에 활용됩니다.</li></ul></div>`;
+      } else {
+        const p = this.state.hyperbola;
+        const ev = eval2DPoint('hyperbola', p);
+        fTitle.textContent = '쌍곡선의 표준 방정식';
+        badge.textContent = `쌍곡선 · e = ${fmt(ev.ecc, 2)}`;
+        badge.className = 'cs-badge hyperbola';
+        const xt = p.m === 0 ? 'x^2' : `(x${p.m > 0 ? '-' : '+'}${fmt(Math.abs(p.m), 1)})^2`;
+        const yt = p.n === 0 ? 'y^2' : `(y${p.n > 0 ? '-' : '+'}${fmt(Math.abs(p.n), 1)})^2`;
+        renderTex(fBox, `\\frac{${xt}}{${fmt(p.a * p.a, 2)}} - \\frac{${yt}}{${fmt(p.b * p.b, 2)}} = ${p.orient === 'h' ? '1' : '-1'}`, `x²/a² - y²/b² = ±1`, false);
+        body.innerHTML = this.state.subTab === 'props'
+          ? `<table class="cs-prop-table"><tbody>
+              <tr><td class="lbl">두 초점 F, F'</td><td>(${fmt(ev.f1x, 2)}, ${fmt(ev.f1y, 2)}) · (${fmt(ev.f2x, 2)}, ${fmt(ev.f2y, 2)})</td></tr>
+              <tr><td class="lbl">점근선</td><td>y${p.n === 0 ? '' : (p.n > 0 ? `-${fmt(p.n, 1)}` : `+${fmt(Math.abs(p.n), 1)}`)} = ±${fmt(p.b / p.a, 2)}(x${p.m === 0 ? '' : (p.m > 0 ? `-${fmt(p.m, 1)}` : `+${fmt(Math.abs(p.m), 1)}`)})</td></tr>
+              <tr><td class="lbl">정의 검증</td><td><span class="cs-def-pill">|PF−PF'| = ${fmt(ev.diff, 2)} = ${fmt(ev.target2, 2)} ✓</span></td></tr>
+              <tr><td class="lbl">이심률 e</td><td>c / 주축 반길이 = <strong>${fmt(ev.ecc, 3)}</strong></td></tr>
+            </tbody></table>`
+          : `<div class="cs-explain-box"><strong>쌍곡선의 기하적 정의 & 응용</strong><ul><li>두 초점 F, F'에서의 거리의 차가 주축 길이로 일정합니다.</li><li>점근선은 보조 직사각형의 대각선이며, 전파 시간차를 이용한 항법(LORAN)과 화력 발전소 냉각탑 곡면에 나타납니다.</li></ul></div>`;
+      }
+    },
+
+    buildProofModal() {
+      const body = document.getElementById('cs-proof-body');
+      if (!body) return;
+      const cards = [
+        {
+          title: '1. 3D 원뿔 절단 각도와 이심률 e 통일 분류',
+          desc: '반꼭지각 α인 이중 원뿔을 평면 각도 θ로 자르면 이심률이 e = sinθ / cosα 로 결정됩니다.',
+          tex: `e = \\frac{\\sin\\theta}{\\cos\\alpha} \\implies \\begin{cases} e = 0 & (\\text{원}) \\\\ 0<e<1 & (\\text{타원}) \\\\ e = 1 & (\\text{포물선}) \\\\ e > 1 & (\\text{쌍곡선}) \\end{cases}`
+        },
+        {
+          title: '2. 포물선 (PF = PH)',
+          desc: '초점 F(p, 0)과 준선 x = -p에서 같은 거리에 있는 점을 양변 제곱해 정리합니다.',
+          tex: `\\sqrt{(x-p)^2+y^2} = |x+p| \\implies y^2 = 4px`
+        },
+        {
+          title: '3. 타원 (PF + PF\' = 2a)',
+          desc: '두 초점 F(c, 0), F\'(-c, 0)으로부터 거리 합이 2a(a>c>0)일 때 b² = a² - c² 으로 놓으면 표준형이 나옵니다.',
+          tex: `\\frac{x^2}{a^2} + \\frac{y^2}{b^2} = 1 \\qquad (c^2 = a^2 - b^2)`
+        },
+        {
+          title: '4. 쌍곡선 (|PF - PF\'| = 2a)',
+          desc: '거리 차가 2a(c>a>0)일 때 b² = c² - a² 으로 놓으면 표준형과 두 점근선이 유도됩니다.',
+          tex: `\\frac{x^2}{a^2} - \\frac{y^2}{b^2} = 1 \\qquad (c^2 = a^2 + b^2,\\; y = \\pm\\frac{b}{a}x)`
+        }
+      ];
+      body.innerHTML = cards.map((c, i) => `
+        <div class="cs-proof-card">
+          <h3>${esc(c.title)}</h3>
+          <p>${esc(c.desc)}</p>
+          <div class="cs-proof-tex" id="cs-proof-tex-${i}"></div>
+        </div>`).join('');
+      cards.forEach((c, i) => renderTex(document.getElementById(`cs-proof-tex-${i}`), c.tex, c.tex, true));
+    }
+  };
+
+  window.ConicSectionsLabApp = ConicSectionsLabApp;
+  window.ConicSectionsLabApp._math = { computeConeSlice, eval2DPoint };
+
+  function registerMyApp() {
+    if (typeof window.MathLabGames !== 'undefined' && typeof window.MathLabGames.register === 'function') {
+      if (!window.MathLabGames.get('conic-sections-lab')) {
+        window.MathLabGames.register({
+          id: 'conic-sections-lab',
+          title: '이차곡선(원뿔곡선) 실험실',
+          icon: '🪐',
+          appType: 'concept',
+          topApp: '수학 개념',
+          sourceType: 'new',
+          mount(container) { ConicSectionsLabApp.mount(container); },
+          reset() { ConicSectionsLabApp.reset(); },
+          destroy() { ConicSectionsLabApp.destroy(); },
+          goHome() { ConicSectionsLabApp.goHome(); }
+        });
+      }
+    }
+  }
+
+  registerMyApp();
+  window.addEventListener('DOMContentLoaded', registerMyApp);
+  setTimeout(registerMyApp, 100);
+  setTimeout(registerMyApp, 500);
+})();
+</script>
