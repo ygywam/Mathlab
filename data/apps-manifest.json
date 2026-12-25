@@ -476,8 +476,8 @@
     {
       "id": "exp-log-rollercoaster",
       "launchId": "exp-log-concept",
-      "title": "지수·로그 롤러코스터",
-      "icon": "🎢",
+      "title": "지수·로그 역함수 실험실",
+      "icon": "🔁",
       "appType": "concept",
       "curriculumRole": "concept",
       "curriculumBand": "high",
@@ -485,15 +485,17 @@
       "curriculumSubject": "대수",
       "curriculumUnit": "지수함수와 로그함수",
       "gradeLevel": "고등학교",
-      "summary": "",
-      "description": "급격한 성장과 반전",
+      "summary": "가로·세로 1:1 정사각 좌표평면에서 지수함수와 로그함수의 y=x 역함수 대칭, 점근선·정점 맞바뀜, 밑 역수(1/a) 비교, 교점 임계값(e^(1/e))을 탐구하는 실험실",
+      "description": "1:1 정사각 좌표평면 위에서 점 P와 P'를 직접 드래그하며 y=x 직교 대칭, 정의역·치역·점근선 교환, 교점 0·1·2개 변화를 시각적으로 확인합니다.",
       "concepts": [
         "지수함수",
         "로그함수",
         "역함수",
-        "그래프",
-        "증가와 감소",
-        "스케일 변화"
+        "y=x 대칭",
+        "점근선",
+        "정점",
+        "밑과 역수(1/a)",
+        "교점 임계값"
       ],
       "useCases": [],
       "difficulty": "보통",
@@ -503,9 +505,11 @@
         "지수함수",
         "로그함수",
         "역함수",
-        "그래프",
-        "함수",
-        "고등"
+        "대칭",
+        "점근선",
+        "1:1좌표평면",
+        "교점",
+        "대수"
       ],
       "keywords": [
         "지수",
@@ -513,11 +517,15 @@
         "지수함수",
         "로그함수",
         "역함수",
-        "그래프"
+        "대칭",
+        "점근선",
+        "교점",
+        "임계값"
       ],
       "fileName": "concept_exp_log_logic.html",
       "path": "apps/concepts/concept_exp_log_logic.html",
-      "order": 11
+      "order": 11,
+      "hideRanking": true
     },
     {
       "id": "matrix-wizard",

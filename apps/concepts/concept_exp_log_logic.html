@@ -1,13 +1,678 @@
+<style>
+/* 지수·로그 역함수 실험실 · 라이트모드 무스크롤 2열 & 1:1 정사각 좌표평면 */
+#el-shell, #el-shell * { box-sizing: border-box; }
+#el-shell {
+  --el-card: #ffffff;
+  --el-line: #e2e8f0;
+  --el-line-strong: #cbd5e1;
+  --el-text: #0f172a;
+  --el-muted: #64748b;
+  --el-exp: #ea580c;
+  --el-exp-soft: #fff7ed;
+  --el-log: #2563eb;
+  --el-log-soft: #eff6ff;
+  --el-violet: #7c3aed;
+  --el-violet-soft: #f5f3ff;
+  --el-emerald: #059669;
+  color: var(--el-text);
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Segoe UI', sans-serif;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (min-width: 901px) {
+  #mathlab-view:has(#el-shell) {
+    max-width: 1460px;
+    padding: 8px 14px 8px !important;
+  }
+  #el-shell {
+    height: calc(100vh - 18px);
+    min-height: 540px;
+    overflow: hidden;
+  }
+  html.ml-fit-mode #el-shell {
+    height: calc(100vh - 16px);
+    min-height: 0;
+  }
+}
+
+/* 상단 모드 탭바 */
+.el-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  background: var(--el-card);
+  border: 1px solid var(--el-line);
+  border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  flex-shrink: 0;
+}
+.el-tabs {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  min-width: 0;
+}
+.el-tab-btn {
+  border: 1px solid transparent;
+  background: #f1f5f9;
+  color: #334155;
+  padding: 7px 12px;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.el-tab-btn:hover { background: #e2e8f0; }
+.el-tab-btn.active {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.18);
+}
+.el-modal-open-btn {
+  border: 1px solid #c7d2fe;
+  background: #eef2ff;
+  color: #3730a3;
+  padding: 7px 12px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.el-modal-open-btn:hover { background: #e0e7ff; }
+
+/* 메인 2열 */
+.el-main {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(420px, 1fr) 416px;
+  gap: 10px;
+}
+
+.el-card {
+  background: var(--el-card);
+  border: 1px solid var(--el-line);
+  border-radius: 14px;
+  padding: 10px 12px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.035);
+}
+
+/* 좌측 정사각 좌표평면 카드 */
+.el-stage-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  padding: 8px 12px 8px;
+}
+.el-stage-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+.el-zoom-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.el-mini-btn {
+  border: 1px solid var(--el-line-strong);
+  background: #f8fafc;
+  color: #1e293b;
+  padding: 3px 8px;
+  border-radius: 7px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.el-mini-btn:hover { background: #e2e8f0; }
+.el-range-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #334155;
+  background: #f1f5f9;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+.el-layer-chips {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.el-chip {
+  border: 1px solid var(--el-line);
+  background: #f8fafc;
+  color: #475569;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.el-chip.active {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border-color: #93c5fd;
+}
+.el-canvas-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  background: #f8fafc;
+  border: 1px solid var(--el-line);
+  border-radius: 12px;
+  padding: 6px;
+}
+#el-plane-canvas {
+  display: block;
+  background: #ffffff;
+  border-radius: 10px;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+  touch-action: none;
+  cursor: grab;
+}
+#el-plane-canvas:active { cursor: grabbing; }
+.el-stage-hint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--el-muted);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+.el-ratio-pill {
+  font-size: 0.69rem;
+  font-weight: 800;
+  color: var(--el-emerald);
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  padding: 1px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* 우측 패널 */
+.el-side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 1px;
+}
+
+/* 수식 카드 */
+.el-formula-card {
+  padding: 9px 12px;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, #fff7ed 0%, #ffffff 48%, #eff6ff 100%);
+  border-color: #dbeafe;
+}
+.el-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.73rem;
+  font-weight: 800;
+  color: var(--el-muted);
+  margin-bottom: 5px;
+}
+.el-state-badge {
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #0369a1;
+  white-space: nowrap;
+}
+.el-state-badge.inc { background: #ffedd5; color: #c2410c; }
+.el-state-badge.dec { background: #dbeafe; color: #1d4ed8; }
+.el-state-badge.tan { background: #ede9fe; color: #6d28d9; }
+.el-formula-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.el-formula-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--el-line);
+  border-radius: 9px;
+  padding: 5px 9px;
+  min-height: 36px;
+  overflow-x: auto;
+}
+.el-fn-tag {
+  font-size: 0.69rem;
+  font-weight: 900;
+  padding: 2px 6px;
+  border-radius: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.el-fn-tag.exp { background: #ffedd5; color: #c2410c; }
+.el-fn-tag.log { background: #dbeafe; color: #1d4ed8; }
+.el-formula-row .el-tex { font-size: 0.92rem; }
+.el-formula-row .katex { font-size: 0.96em; }
+
+/* 프리셋 + 슬라이더 */
+.el-ctrl-card { padding: 9px 12px; flex-shrink: 0; }
+.el-presets {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  margin-bottom: 7px;
+}
+.el-preset-btn {
+  border: 1px solid var(--el-line);
+  background: #f8fafc;
+  color: #1e293b;
+  border-radius: 8px;
+  padding: 4px 3px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.el-preset-btn:hover { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+.el-preset-btn.highlight { background: #f5f3ff; border-color: #c4b5fd; color: #6d28d9; }
+
+.el-params-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.el-param {
+  background: #f8fafc;
+  border: 1px solid var(--el-line);
+  border-radius: 9px;
+  padding: 5px 8px;
+}
+.el-param-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+.el-param-name { font-size: 0.74rem; font-weight: 800; color: #334155; }
+.el-num-input {
+  width: 68px;
+  border: 1px solid var(--el-line-strong);
+  border-radius: 6px;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 1px 6px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.el-num-input:focus { outline: 2px solid #93c5fd; border-color: #2563eb; }
+.el-range-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.el-range-row input[type="range"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+  margin: 0;
+  accent-color: #2563eb;
+  cursor: pointer;
+}
+.el-range-row .ml-range-play-btn {
+  margin: 0 !important;
+  width: 23px !important;
+  height: 23px !important;
+  font-size: 0.62rem !important;
+}
+.el-snap-note {
+  font-size: 0.67rem;
+  font-weight: 800;
+  color: #b45309;
+  background: #fef3c7;
+  padding: 1px 6px;
+  border-radius: 999px;
+  display: none;
+}
+.el-snap-note.show { display: inline-block; }
+
+/* 하단 개념 해부 카드 */
+.el-anatomy-card {
+  flex: 1 1 auto;
+  min-height: 155px;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 12px 9px;
+  overflow: hidden;
+}
+.el-subtabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--el-line);
+  padding-bottom: 5px;
+  margin-bottom: 6px;
+  flex-shrink: 0;
+}
+.el-subtab-btn {
+  border: 1px solid var(--el-line);
+  background: #f8fafc;
+  color: #475569;
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.el-subtab-btn.active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
+.el-anatomy-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+.el-prop-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.73rem;
+  font-variant-numeric: tabular-nums;
+}
+.el-prop-table th {
+  text-align: left;
+  background: #f1f5f9;
+  color: #334155;
+  font-weight: 800;
+  padding: 4px 7px;
+  border-bottom: 1px solid var(--el-line-strong);
+  white-space: nowrap;
+}
+.el-prop-table td {
+  padding: 4px 7px;
+  border-bottom: 1px solid #f1f5f9;
+  color: #0f172a;
+}
+.el-prop-table td.lbl { font-weight: 800; color: #475569; white-space: nowrap; }
+.el-prop-table td.exp-c { color: #c2410c; font-weight: 700; }
+.el-prop-table td.log-c { color: #1d4ed8; font-weight: 700; }
+.el-explain-box {
+  background: #f8fafc;
+  border: 1px solid var(--el-line);
+  border-radius: 9px;
+  padding: 8px 10px;
+  font-size: 0.77rem;
+  line-height: 1.55;
+  color: #334155;
+}
+.el-explain-box strong { color: #0f172a; }
+.el-explain-list { margin: 5px 0 0; padding-left: 16px; }
+.el-explain-list li { margin-bottom: 3px; }
+
+/* KaTeX 개념 원리 모달 */
+.el-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 9999;
+}
+.el-modal-backdrop.open { display: flex; }
+.el-modal {
+  background: #ffffff;
+  color: #0f172a;
+  width: 100%;
+  max-width: 740px;
+  max-height: 86vh;
+  border-radius: 18px;
+  border: 1px solid var(--el-line);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.24);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.el-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--el-line);
+  background: #f8fafc;
+}
+.el-modal-head h2 { margin: 0; font-size: 1.02rem; font-weight: 900; }
+.el-modal-close {
+  border: 1px solid var(--el-line-strong);
+  background: #ffffff;
+  color: #334155;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  font-size: 1rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+.el-modal-body {
+  padding: 14px 18px 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.el-proof-card {
+  border: 1px solid var(--el-line);
+  border-radius: 12px;
+  padding: 10px 14px;
+  background: #f8fafc;
+}
+.el-proof-card h3 { margin: 0 0 5px; font-size: 0.89rem; font-weight: 900; color: #1e40af; }
+.el-proof-card p { margin: 4px 0; font-size: 0.79rem; line-height: 1.5; color: #334155; }
+.el-proof-tex {
+  background: #ffffff;
+  border: 1px solid var(--el-line);
+  border-radius: 9px;
+  padding: 7px 10px;
+  margin: 5px 0;
+  overflow-x: auto;
+  text-align: center;
+}
+
+/* 모바일 반응형 */
+@media (max-width: 900px) {
+  #mathlab-view:has(#el-shell) { padding: 8px 8px 20px !important; }
+  #el-shell { height: auto; overflow: visible; max-width: 100%; }
+  .el-topbar { flex-wrap: wrap; }
+  .el-tabs { flex-wrap: wrap; overflow-x: visible; width: 100%; }
+  .el-tab-btn { padding: 6px 9px; font-size: 0.78rem; }
+  .el-modal-open-btn { width: 100%; }
+  .el-main { grid-template-columns: minmax(0, 1fr); }
+  .el-stage-card { padding: 8px; overflow: hidden; }
+  .el-canvas-wrap { padding: 4px; width: 100%; }
+  .el-stage-hint { width: 100%; min-width: 0; }
+  .el-stage-hint span { min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
+  .el-side { overflow-y: visible; padding-right: 0; min-width: 0; }
+  .el-presets { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .el-anatomy-card { overflow: visible; flex: none; }
+  .el-anatomy-body { max-height: 300px; }
+}
+</style>
 
 <script>
-(function() {
+(function () {
   'use strict';
+
+  const E_INV_E = Math.exp(1 / Math.E); // ≈ 1.444667861
+  const DEFAULT_STATE = {
+    mode: 'both',      // both | exp | log | intersect
+    subTab: 'table',   // table | explain
+    a: 2.0,
+    p: 0.0,
+    q: 0.0,
+    t: 1.0,
+    halfRange: 6,
+    showAsym: true,
+    showSym: true,
+    showRecip: false,
+    showInter: true
+  };
+
+  function cloneDefault() {
+    return Object.assign({}, DEFAULT_STATE);
+  }
+
+  function clamp(v, min, max) {
+    return Math.max(min, Math.min(max, v));
+  }
+
+  function fmtNum(v, digits) {
+    const d = typeof digits === 'number' ? digits : 2;
+    const rounded = Math.abs(v) < 1e-9 ? 0 : v;
+    const s = rounded.toFixed(d);
+    return s.replace(/\.00$/, '').replace(/(\.\d)0$/, '$1');
+  }
+
+  function escapeHTML(str) {
+    return String(str || '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  function renderTex(el, tex, fallback, displayMode) {
+    if (!el) return;
+    if (typeof window.katex !== 'undefined' && typeof window.katex.render === 'function') {
+      try {
+        window.katex.render(tex, el, { throwOnError: false, displayMode: !!displayMode });
+        return;
+      } catch (e) {}
+    }
+    el.textContent = fallback || tex;
+  }
+
+  /* =========================================================
+     수학 엔진: y = a^(x-p) + q 와 y = x 의 교점 정밀 탐색
+     ========================================================= */
+  function bisectRoot(fn, lo, hi) {
+    let flo = fn(lo);
+    let fhi = fn(hi);
+    if (Math.abs(flo) < 1e-11) return lo;
+    if (Math.abs(fhi) < 1e-11) return hi;
+    if (flo * fhi > 0) return null;
+    for (let i = 0; i < 64; i++) {
+      const mid = 0.5 * (lo + hi);
+      const fm = fn(mid);
+      if (Math.abs(fm) < 1e-10 || (hi - lo) < 1e-10) return mid;
+      if (flo * fm <= 0) {
+        hi = mid;
+        fhi = fm;
+      } else {
+        lo = mid;
+        flo = fm;
+      }
+    }
+    return 0.5 * (lo + hi);
+  }
+
+  function solveYeqXIntersections(a, p, q) {
+    const h = x => Math.pow(a, x - p) + q - x;
+    const pts = [];
+    if (!(a > 0) || Math.abs(a - 1) < 1e-6) return { points: pts, kind: 'invalid' };
+
+    if (a < 1) {
+      // h'(x) = ln(a)*a^(x-p) - 1 < -1 : 엄격 감소, 항상 정확히 1개 교점
+      let lo = q - 1;
+      let hi = q + 2;
+      while (h(lo) <= 0 && lo > -200) lo -= Math.max(2, Math.abs(lo));
+      while (h(hi) >= 0 && hi < 200) hi += Math.max(2, Math.abs(hi));
+      const root = bisectRoot(h, lo, hi);
+      if (root !== null && Number.isFinite(root)) {
+        pts.push({ x: root, y: root });
+      }
+      return { points: pts, kind: 'one-dec' };
+    }
+
+    // a > 1 : 강볼록, 유일 극소점 x* = p - ln(ln(a)) / ln(a)
+    const lnA = Math.log(a);
+    const xStar = p - Math.log(lnA) / lnA;
+    const hMin = h(xStar);
+
+    if (hMin > 2e-3) {
+      return { points: [], kind: 'none', xStar, hMin };
+    }
+    if (Math.abs(hMin) <= 2e-3) {
+      return { points: [{ x: xStar, y: xStar, tangent: true }], kind: 'tangent', xStar, hMin };
+    }
+
+    // 좌측 근 (lo -> xStar, h(lo) > 0 > h(xStar))
+    let lo = xStar - 1;
+    let guard = 0;
+    while (h(lo) <= 0 && guard < 40) { lo -= Math.max(1, Math.pow(2, guard)); guard++; }
+    const r1 = bisectRoot(h, lo, xStar);
+    if (r1 !== null && Number.isFinite(r1)) pts.push({ x: r1, y: r1 });
+
+    // 우측 근 (xStar -> hi, h(xStar) < 0 < h(hi)) : 지수 폭발 방지를 위해 작은 단계부터 확장
+    let hi = xStar + 1;
+    let step = 1;
+    guard = 0;
+    while (guard < 60) {
+      const val = h(hi);
+      if (val > 0 || !Number.isFinite(val)) break;
+      step = Math.min(step * 1.6, 50);
+      hi += step;
+      guard++;
+    }
+    if (Number.isFinite(h(hi)) && h(hi) > 0) {
+      const r2 = bisectRoot(h, xStar, hi);
+      if (r2 !== null && Number.isFinite(r2)) pts.push({ x: r2, y: r2 });
+    }
+
+    return { points: pts, kind: pts.length === 2 ? 'two' : 'one', xStar, hMin };
+  }
 
   const ExpLogConceptApp = {
     host: null,
-    expLogChart: null,
-    currentExpLogMode: 'exp',
-    renderTimeout: null, // 디바운싱용 타이머
+    canvas: null,
+    ctx: null,
+    wrap: null,
+    resizeObserver: null,
+    rafId: null,
+    state: cloneDefault(),
+    planeGeom: { size: 420, pad: 28, halfRange: 6, ppu: 30 },
+    dragging: false,
 
     mount(container) {
       let host = null;
@@ -17,370 +682,869 @@
         host = window.MathLabUtils.getMountContainer(container);
       }
       if (!host || !(host instanceof HTMLElement)) {
-        host = document.getElementById('mathlab-view') || document.getElementById('new-root') || document.body;
+        host = document.getElementById('mathlab-view') || document.body;
       }
       this.host = host;
-      
-      this.host.style.display = '';
-      this.host.style.visibility = 'visible';
-      this.host.style.opacity = '1';
-      let parent = this.host.parentElement;
-      while (parent && parent !== document.body && parent !== document.documentElement) {
-        if (parent.style && parent.style.display === 'none') parent.style.display = 'block';
-        if (parent.style && parent.style.visibility === 'hidden') parent.style.visibility = 'visible';
-        parent = parent.parentElement;
+      this.renderShell();
+      this.bindEvents();
+      this.buildProofModal();
+      this.syncUI();
+      this.measureAndDraw();
+
+      if (this.resizeObserver) this.resizeObserver.disconnect();
+      if (window.ResizeObserver && this.wrap) {
+        this.resizeObserver = new ResizeObserver(() => this.scheduleDraw());
+        this.resizeObserver.observe(this.wrap);
       }
-      
-      this.render();
-      this.initChart();
-      this.switchExpLog('exp');
+      window.addEventListener('resize', this._onResize);
+    },
+
+    _onResize: function () {
+      ExpLogConceptApp.scheduleDraw();
     },
 
     destroy() {
-      if (this.renderTimeout) {
-        clearTimeout(this.renderTimeout);
-        this.renderTimeout = null;
+      if (this.resizeObserver) {
+        this.resizeObserver.disconnect();
+        this.resizeObserver = null;
       }
-      if (this.expLogChart) {
-        this.expLogChart.destroy();
-        this.expLogChart = null;
+      if (this.rafId) {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
       }
+      window.removeEventListener('resize', this._onResize);
+    },
+
+    reset() {
+      this.state = cloneDefault();
       if (this.host) {
-        this.host.innerHTML = '';
-        this.host.style.display = 'none';
+        this.syncUI();
+        this.measureAndDraw();
       }
     },
 
     goHome() {
       this.destroy();
       if (typeof window.LegacyBridge !== 'undefined' && typeof window.LegacyBridge.backHome === 'function') {
-        try { window.LegacyBridge.backHome(); return; } catch(e) {}
+        try { window.LegacyBridge.backHome(); return; } catch (e) {}
       }
       if (typeof window.MathLabUtils !== 'undefined' && typeof window.MathLabUtils.goHome === 'function') {
         window.MathLabUtils.goHome();
-      } else {
-        location.reload();
       }
     },
 
-    render() {
-      if (!this.host) return;
+    renderShell() {
       this.host.innerHTML = `
-        <div class="exp-log-container">
-          <div style="display:flex; justify-content:flex-end; padding:10px 0; margin-bottom: 10px;">
-            <button class="btn" style="padding: 8px 14px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; cursor: pointer; color: #475569; font-weight: 800; font-size: 0.9rem;" onclick="window.ExpLogConceptApp.goHome()">🏠 대시보드</button>
+        <div id="el-shell">
+          <div class="el-topbar">
+            <div class="el-tabs" role="tablist" aria-label="지수·로그 탐구 모드">
+              <button type="button" class="el-tab-btn" data-mode="both">🔁 역함수 대칭</button>
+              <button type="button" class="el-tab-btn" data-mode="exp">📈 지수함수</button>
+              <button type="button" class="el-tab-btn" data-mode="log">📉 로그함수</button>
+              <button type="button" class="el-tab-btn" data-mode="intersect">⚡ 교점·임계점</button>
+            </div>
+            <button type="button" class="el-modal-open-btn" id="el-open-proof">📐 역함수 개념 원리</button>
           </div>
-          ${ `        
-        <div class="finance-container">
-          <h1>지수·로그 롤러코스터 🎢</h1>
-          <p class="highlight-msg" style="background:#fff3e0; color:#e67e22; border-color:#ffeaa7;">밑의 크기가 1을 기준으로 어떻게 역전되는지 확인하세요!</p>
-          <div class="mission-tabs" id="exp-tabs" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; background: transparent; padding: 0;">
-            <button class="tab-btn active" onclick="window.ExpLogConceptApp.switchExpLog('exp')" style="border:2px solid #dfe6e9; background:#fff; font-size: 0.9rem;">지수함수</button>
-            <button class="tab-btn" onclick="window.ExpLogConceptApp.switchExpLog('log')" style="border:2px solid #dfe6e9; background:#fff; font-size: 0.9rem;">로그함수</button>
-            <button class="tab-btn" onclick="window.ExpLogConceptApp.switchExpLog('both')" style="border:2px solid #dfe6e9; background:#fff; font-size: 0.9rem;">역함수 보기</button>
+
+          <div class="el-main">
+            <div class="el-card el-stage-card">
+              <div class="el-stage-bar">
+                <div class="el-zoom-group">
+                  <button type="button" class="el-mini-btn" id="el-zoom-in" title="확대">＋</button>
+                  <button type="button" class="el-mini-btn" id="el-zoom-out" title="축소">－</button>
+                  <button type="button" class="el-mini-btn" id="el-zoom-reset">1:1 초기화</button>
+                  <span class="el-range-badge" id="el-range-badge">[-6, 6]</span>
+                </div>
+                <div class="el-layer-chips">
+                  <button type="button" class="el-chip" data-layer="showAsym">점근선</button>
+                  <button type="button" class="el-chip" data-layer="showSym">대칭선 P↔P'</button>
+                  <button type="button" class="el-chip" data-layer="showRecip">1/a 비교</button>
+                  <button type="button" class="el-chip" data-layer="showInter">교점</button>
+                </div>
+              </div>
+              <div class="el-canvas-wrap" id="el-canvas-wrap">
+                <canvas id="el-plane-canvas"></canvas>
+              </div>
+              <div class="el-stage-hint">
+                <span>그래프 위 점 <strong>P</strong>를 드래그/클릭해 대칭점 <strong>P'</strong>를 이동하고, 휠로 확대·축소하세요.</span>
+                <span class="el-ratio-pill" id="el-ratio-pill">1:1 정사각 좌표평면 ✓</span>
+              </div>
+            </div>
+
+            <div class="el-side">
+              <div class="el-card el-formula-card">
+                <div class="el-sec-head">
+                  <span>실시간 함수식</span>
+                  <span class="el-state-badge" id="el-state-badge">a > 1 증가</span>
+                </div>
+                <div class="el-formula-list" id="el-formula-list"></div>
+              </div>
+
+              <div class="el-card el-ctrl-card">
+                <div class="el-sec-head">
+                  <span>프리셋 & 조건 조작</span>
+                  <span class="el-snap-note" id="el-snap-note">a ≠ 1 조건으로 자동 조정됨</span>
+                </div>
+                <div class="el-presets">
+                  <button type="button" class="el-preset-btn" data-preset="a2">a = 2</button>
+                  <button type="button" class="el-preset-btn" data-preset="half">a = 1/2</button>
+                  <button type="button" class="el-preset-btn" data-preset="euler">a = e</button>
+                  <button type="button" class="el-preset-btn highlight" data-preset="crit">e^(1/e) 접점</button>
+                  <button type="button" class="el-preset-btn" data-preset="shift">이동(2,-1)</button>
+                </div>
+                <div class="el-params-grid">
+                  <div class="el-param">
+                    <div class="el-param-top">
+                      <span class="el-param-name">밑 (a) <small style="color:#64748b; font-weight:600;">(a &gt; 0, a ≠ 1)</small></span>
+                      <input type="number" class="el-num-input" id="el-num-a" min="0.1" max="10" step="0.05" value="2.0" aria-label="밑 a 직접 입력">
+                    </div>
+                    <div class="el-range-row">
+                      <input type="range" id="el-rng-a" min="0.15" max="4.0" step="0.05" value="2.0" aria-label="밑 a 슬라이더">
+                    </div>
+                  </div>
+                  <div class="el-param">
+                    <div class="el-param-top">
+                      <span class="el-param-name">x축 평행이동 (p)</span>
+                      <input type="number" class="el-num-input" id="el-num-p" min="-8" max="8" step="0.5" value="0" aria-label="x축 평행이동 p 직접 입력">
+                    </div>
+                    <div class="el-range-row">
+                      <input type="range" id="el-rng-p" min="-4" max="4" step="0.5" value="0" aria-label="x축 평행이동 p 슬라이더">
+                    </div>
+                  </div>
+                  <div class="el-param">
+                    <div class="el-param-top">
+                      <span class="el-param-name">y축 평행이동 (q)</span>
+                      <input type="number" class="el-num-input" id="el-num-q" min="-8" max="8" step="0.5" value="0" aria-label="y축 평행이동 q 직접 입력">
+                    </div>
+                    <div class="el-range-row">
+                      <input type="range" id="el-rng-q" min="-4" max="4" step="0.5" value="0" aria-label="y축 평행이동 q 슬라이더">
+                    </div>
+                  </div>
+                  <div class="el-param">
+                    <div class="el-param-top">
+                      <span class="el-param-name">탐구점 좌표 (t)</span>
+                      <input type="number" class="el-num-input" id="el-num-t" min="-10" max="10" step="0.1" value="1" aria-label="탐구점 t 직접 입력">
+                    </div>
+                    <div class="el-range-row">
+                      <input type="range" id="el-rng-t" min="-4" max="4" step="0.1" value="1" aria-label="탐구점 t 슬라이더">
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="el-card el-anatomy-card">
+                <div class="el-subtabs" role="tablist">
+                  <button type="button" class="el-subtab-btn" data-subtab="table">🧬 성질 대칭 비교</button>
+                  <button type="button" class="el-subtab-btn" data-subtab="explain">💡 핵심 개념 해설</button>
+                </div>
+                <div class="el-anatomy-body" id="el-anatomy-body"></div>
+              </div>
+            </div>
           </div>
-          <div class="chart-wrapper" style="height: 350px;"><canvas id="canvas-exp-log"></canvas></div>
-          <div class="sliders-wrapper" id="sliders-exp">
-            <div class="slider-group"><label>밑 (a): <span id="val-exp-a">2.0</span></label><input type="range" id="slider-exp-a" min="0.1" max="4.0" step="0.1" value="2.0" oninput="window.ExpLogConceptApp.handleSliderInput()"></div>
-            <div class="slider-group"><label>x축 이동 (p): <span id="val-exp-p">0.0</span></label><input type="range" id="slider-exp-p" min="-5.0" max="5.0" step="0.5" value="0.0" oninput="window.ExpLogConceptApp.handleSliderInput()"></div>
-            <div class="slider-group"><label>y축 이동 (q): <span id="val-exp-q">0.0</span></label><input type="range" id="slider-exp-q" min="-5.0" max="5.0" step="0.5" value="0.0" oninput="window.ExpLogConceptApp.handleSliderInput()"></div>
+
+          <div class="el-modal-backdrop" id="el-proof-modal" role="dialog" aria-modal="true" aria-labelledby="el-proof-title">
+            <div class="el-modal">
+              <div class="el-modal-head">
+                <h2 id="el-proof-title">📐 지수함수와 로그함수의 역함수 원리</h2>
+                <button type="button" class="el-modal-close" id="el-close-proof" aria-label="닫기">✕</button>
+              </div>
+              <div class="el-modal-body" id="el-proof-body"></div>
+            </div>
           </div>
-          <div class="sliders-wrapper hidden" id="sliders-log">
-            <div class="slider-group"><label>밑 (a): <span id="val-log-a">2.0</span></label><input type="range" id="slider-log-a" min="0.1" max="4.0" step="0.1" value="2.0" oninput="window.ExpLogConceptApp.handleSliderInput()"></div>
-            <div class="slider-group"><label>x축 이동 (p): <span id="val-log-p">0.0</span></label><input type="range" id="slider-log-p" min="-5.0" max="5.0" step="0.5" value="0.0" oninput="window.ExpLogConceptApp.handleSliderInput()"></div>
-            <div class="slider-group"><label>y축 이동 (q): <span id="val-log-q">0.0</span></label><input type="range" id="slider-log-q" min="-5.0" max="5.0" step="0.5" value="0.0" oninput="window.ExpLogConceptApp.handleSliderInput()"></div>
-          </div>
-          <div class="calc-board" style="background:#2c3e50;">
-            <div class="formula-title" style="color:#e67e22;" id="el-title">수학적 표현</div>
-            <div class="formula-math" id="exp-log-formula" style="color:#ffffff; font-size:1.3rem; padding:10px 0; min-height:45px;"></div>
-            <div class="survey-result" style="color:#bdc3c7; font-size:0.95rem; line-height:1.5; border-top:1px dashed #7f8c8d; padding-top:12px;" id="exp-log-desc">설명</div>
-          </div>
-        </div>
-` }
         </div>
       `;
+
+      this.wrap = document.getElementById('el-canvas-wrap');
+      this.canvas = document.getElementById('el-plane-canvas');
+      this.ctx = this.canvas.getContext('2d');
     },
 
-    initChart() {
-      if (this.expLogChart) {
-        this.expLogChart.destroy();
+    bindEvents() {
+      const self = this;
+      this.host.querySelectorAll('.el-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.mode;
+          if (!next) return;
+          self.state.mode = next;
+          if (next === 'intersect') {
+            self.state.p = 0;
+            self.state.q = 0;
+            self.state.a = Number(E_INV_E.toFixed(3));
+            self.state.showInter = true;
+            self.state.t = 2.7;
+          }
+          self.syncUI();
+          self.scheduleDraw();
+        });
+      });
+
+      this.host.querySelectorAll('.el-subtab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          self.state.subTab = btn.dataset.subtab;
+          self.syncUI();
+        });
+      });
+
+      this.host.querySelectorAll('.el-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const key = chip.dataset.layer;
+          self.state[key] = !self.state[key];
+          self.syncUI();
+          self.scheduleDraw();
+        });
+      });
+
+      this.host.querySelectorAll('.el-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.preset;
+          if (id === 'a2') { self.state.a = 2.0; self.state.p = 0; self.state.q = 0; self.state.t = 1.0; }
+          else if (id === 'half') { self.state.a = 0.5; self.state.p = 0; self.state.q = 0; self.state.t = -1.0; }
+          else if (id === 'euler') { self.state.a = Number(Math.E.toFixed(2)); self.state.p = 0; self.state.q = 0; self.state.t = 1.0; }
+          else if (id === 'crit') {
+            self.state.mode = 'intersect';
+            self.state.a = Number(E_INV_E.toFixed(3));
+            self.state.p = 0;
+            self.state.q = 0;
+            self.state.t = 2.7;
+            self.state.showInter = true;
+          } else if (id === 'shift') {
+            self.state.a = 2.0; self.state.p = 2.0; self.state.q = -1.0; self.state.t = 2.0;
+          }
+          self.syncUI();
+          self.scheduleDraw();
+        });
+      });
+
+      document.getElementById('el-zoom-in').addEventListener('click', () => {
+        self.state.halfRange = Math.max(3, self.state.halfRange - 1);
+        self.syncRangeBadge();
+        self.scheduleDraw();
+      });
+      document.getElementById('el-zoom-out').addEventListener('click', () => {
+        self.state.halfRange = Math.min(12, self.state.halfRange + 1);
+        self.syncRangeBadge();
+        self.scheduleDraw();
+      });
+      document.getElementById('el-zoom-reset').addEventListener('click', () => {
+        self.state.halfRange = 6;
+        self.syncRangeBadge();
+        self.scheduleDraw();
+      });
+
+      // 파라미터 슬라이더 + 직접 입력
+      const defs = [
+        { key: 'a', rMin: 0.15, rMax: 4.0, iMin: 0.1, iMax: 10.0 },
+        { key: 'p', rMin: -4, rMax: 4, iMin: -8, iMax: 8 },
+        { key: 'q', rMin: -4, rMax: 4, iMin: -8, iMax: 8 },
+        { key: 't', rMin: -4, rMax: 4, iMin: -10, iMax: 10 }
+      ];
+      defs.forEach(d => {
+        const rng = document.getElementById(`el-rng-${d.key}`);
+        const num = document.getElementById(`el-num-${d.key}`);
+        rng.addEventListener('input', () => {
+          let v = parseFloat(rng.value);
+          if (!Number.isFinite(v)) return;
+          if (d.key === 'a') v = self.sanitizeBase(v);
+          self.state[d.key] = v;
+          num.value = fmtNum(v, d.key === 'a' ? 3 : 2);
+          self.updateInfo();
+          self.scheduleDraw();
+        });
+        num.addEventListener('input', () => {
+          const raw = parseFloat(num.value);
+          if (!Number.isFinite(raw)) return;
+          let v = clamp(raw, d.iMin, d.iMax);
+          if (d.key === 'a') v = self.sanitizeBase(v);
+          self.state[d.key] = v;
+          rng.value = String(clamp(v, d.rMin, d.rMax));
+          self.updateInfo();
+          self.scheduleDraw();
+        });
+        num.addEventListener('change', () => {
+          const raw = parseFloat(num.value);
+          let v = clamp(Number.isFinite(raw) ? raw : (d.key === 'a' ? 2 : 0), d.iMin, d.iMax);
+          if (d.key === 'a') v = self.sanitizeBase(v);
+          self.state[d.key] = v;
+          num.value = fmtNum(v, d.key === 'a' ? 3 : 2);
+          rng.value = String(clamp(v, d.rMin, d.rMax));
+          self.updateInfo();
+          self.scheduleDraw();
+        });
+      });
+
+      // 모달
+      const modal = document.getElementById('el-proof-modal');
+      document.getElementById('el-open-proof').addEventListener('click', () => modal.classList.add('open'));
+      document.getElementById('el-close-proof').addEventListener('click', () => modal.classList.remove('open'));
+      modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+
+      // 캔버스 점 P 드래그 & 휠 줌
+      const updateTFromPointer = e => {
+        const rect = this.canvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const { pad, halfRange, ppu } = this.planeGeom;
+        const wx = (px - pad) / ppu - halfRange;
+        let nextT = clamp(wx, -halfRange + 0.2, halfRange - 0.2);
+        if (this.state.mode === 'log') {
+          nextT = Math.max(this.state.p + 0.1, nextT);
+        }
+        this.state.t = Math.round(nextT * 20) / 20;
+        const numT = document.getElementById('el-num-t');
+        const rngT = document.getElementById('el-rng-t');
+        if (numT) numT.value = fmtNum(this.state.t, 2);
+        if (rngT) rngT.value = String(clamp(this.state.t, -4, 4));
+        this.updateInfo();
+        this.scheduleDraw();
+      };
+
+      this.canvas.addEventListener('pointerdown', e => {
+        this.dragging = true;
+        try { this.canvas.setPointerCapture(e.pointerId); } catch (err) {}
+        updateTFromPointer(e);
+      });
+      this.canvas.addEventListener('pointermove', e => {
+        if (!this.dragging) return;
+        updateTFromPointer(e);
+      });
+      const stopDrag = e => {
+        this.dragging = false;
+        try { this.canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+      };
+      this.canvas.addEventListener('pointerup', stopDrag);
+      this.canvas.addEventListener('pointercancel', stopDrag);
+
+      this.canvas.addEventListener('wheel', e => {
+        e.preventDefault();
+        const dir = e.deltaY > 0 ? 1 : -1;
+        this.state.halfRange = clamp(this.state.halfRange + dir, 3, 12);
+        this.syncRangeBadge();
+        this.scheduleDraw();
+      }, { passive: false });
+    },
+
+    sanitizeBase(raw) {
+      const note = document.getElementById('el-snap-note');
+      if (Math.abs(raw - 1.0) < 0.025) {
+        if (note) note.classList.add('show');
+        return raw >= 1.0 ? 1.05 : 0.95;
+      }
+      if (note) note.classList.remove('show');
+      return raw;
+    },
+
+    syncRangeBadge() {
+      const b = document.getElementById('el-range-badge');
+      if (b) b.textContent = `[-${this.state.halfRange}, ${this.state.halfRange}]`;
+    },
+
+    syncUI() {
+      this.host.querySelectorAll('.el-tab-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.mode === this.state.mode);
+      });
+      this.host.querySelectorAll('.el-subtab-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.subtab === this.state.subTab);
+      });
+      this.host.querySelectorAll('.el-chip').forEach(c => {
+        c.classList.toggle('active', !!this.state[c.dataset.layer]);
+      });
+
+      const pairs = [
+        ['a', 0.15, 4.0, 3],
+        ['p', -4, 4, 2],
+        ['q', -4, 4, 2],
+        ['t', -4, 4, 2]
+      ];
+      pairs.forEach(([k, rMin, rMax, digits]) => {
+        const num = document.getElementById(`el-num-${k}`);
+        const rng = document.getElementById(`el-rng-${k}`);
+        if (num) num.value = fmtNum(this.state[k], digits);
+        if (rng) rng.value = String(clamp(this.state[k], rMin, rMax));
+      });
+      this.syncRangeBadge();
+      this.updateInfo();
+    },
+
+    scheduleDraw() {
+      if (this.rafId) return;
+      this.rafId = requestAnimationFrame(() => {
+        this.rafId = null;
+        this.measureAndDraw();
+      });
+    },
+
+    /* =========================================================
+       엄격한 1:1 정사각 좌표평면 크기 계산 & 렌더링
+       ========================================================= */
+    measureAndDraw() {
+      if (!this.wrap || !this.canvas || !this.ctx) return;
+      const cs = getComputedStyle(this.wrap);
+      const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+      const padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+      const availW = Math.max(200, this.wrap.clientWidth - padX - 4);
+      const availH = window.innerWidth <= 900
+        ? Math.min(availW, 330)
+        : Math.max(220, this.wrap.clientHeight - padY - 2);
+      const size = Math.floor(Math.min(availW, availH));
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.canvas.style.width = size + 'px';
+      this.canvas.style.height = size + 'px';
+      if (this.canvas.width !== Math.floor(size * dpr) || this.canvas.height !== Math.floor(size * dpr)) {
+        this.canvas.width = Math.floor(size * dpr);
+        this.canvas.height = Math.floor(size * dpr);
       }
 
-      const canvas = this.host.querySelector('#canvas-exp-log');
-      if (!canvas) return;
+      const pad = 26;
+      const inner = size - pad * 2;
+      const hr = this.state.halfRange;
+      const ppu = inner / (2 * hr); // X, Y 완전 동일 픽셀 비율!
+      this.planeGeom = { size, pad, halfRange: hr, ppu };
 
-      this.expLogChart = new Chart(
-        canvas.getContext('2d'),
-        {
-          type: 'scatter',
-          data: {
-            datasets: [
-              {
-                label: '지수함수',
-                data: [],
-                borderColor: '#e67e22',
-                borderWidth: 3,
-                showLine: true,
-                pointRadius: 0,
-                tension: 0.1
-              },
-              {
-                label: 'y=x 대칭선',
-                data: [
-                  { x: -10, y: -10 },
-                  { x: 10, y: 10 }
-                ],
-                borderColor: '#95a5a6',
-                borderWidth: 1.5,
-                borderDash: [4, 4],
-                showLine: true,
-                pointRadius: 0
-              },
-              {
-                label: '로그함수',
-                data: [],
-                borderColor: '#3498db',
-                borderWidth: 3,
-                showLine: true,
-                pointRadius: 0,
-                tension: 0.1
-              }
-            ]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            animation: {
-              duration: 0 // 성능을 위해 애니메이션 끄기
-            },
-            scales: {
-              x: { min: -10, max: 10 },
-              y: { min: -10, max: 10 }
+      const ratioPill = document.getElementById('el-ratio-pill');
+      if (ratioPill) ratioPill.textContent = `1:1 정사각 (${size}×${size}px) ✓`;
+
+      this.drawPlane(dpr);
+    },
+
+    drawPlane(dpr) {
+      const ctx = this.ctx;
+      const { size, pad, halfRange: hr, ppu } = this.planeGeom;
+      const { a, p, q, t, mode, showAsym, showSym, showRecip, showInter } = this.state;
+
+      const toX = wx => pad + (wx + hr) * ppu;
+      const toY = wy => pad + (hr - wy) * ppu;
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, size, size);
+
+      // 좌표 영역 클리핑
+      ctx.save();
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, size, size);
+
+      // 1) 정사각 격자
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      for (let k = -hr; k <= hr; k++) {
+        const x = Math.round(toX(k)) + 0.5;
+        const y = Math.round(toY(k)) + 0.5;
+        ctx.beginPath(); ctx.moveTo(x, pad); ctx.lineTo(x, size - pad); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(size - pad, y); ctx.stroke();
+      }
+
+      // 2) 좌표축
+      const ox = toX(0), oy = toY(0);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(pad, oy); ctx.lineTo(size - pad, oy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(ox, pad); ctx.lineTo(ox, size - pad); ctx.stroke();
+
+      // 축 화살표 & 라벨
+      ctx.fillStyle = '#334155';
+      ctx.font = '800 11px Pretendard, sans-serif';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText('x', size - pad + 8, oy);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+      ctx.fillText('y', ox, pad - 6);
+
+      // 눈금 숫자
+      const tickStep = hr > 8 ? 2 : 1;
+      ctx.font = '600 9.5px Pretendard, sans-serif';
+      ctx.fillStyle = '#64748b';
+      for (let k = -hr; k <= hr; k += tickStep) {
+        if (k === 0) continue;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.fillText(String(k), toX(k), oy + 4);
+        ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+        ctx.fillText(String(k), ox - 5, toY(k));
+      }
+      ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+      ctx.fillText('O', ox - 4, oy + 4);
+
+      // 클립 내부 그래프 렌더링
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(pad, pad, size - pad * 2, size - pad * 2);
+      ctx.clip();
+
+      const showExp = mode === 'both' || mode === 'exp' || mode === 'intersect';
+      const showLog = mode === 'both' || mode === 'log' || mode === 'intersect';
+      const isLogStandalone = mode === 'log';
+
+      // 3) 점근선
+      if (showAsym) {
+        ctx.save();
+        ctx.setLineDash([6, 4]);
+        ctx.lineWidth = 1.6;
+        if (showExp) {
+          ctx.strokeStyle = 'rgba(234, 88, 12, 0.55)';
+          const ay = toY(q);
+          ctx.beginPath(); ctx.moveTo(pad, ay); ctx.lineTo(size - pad, ay); ctx.stroke();
+        }
+        if (showLog) {
+          ctx.strokeStyle = 'rgba(37, 99, 235, 0.55)';
+          const asymX = isLogStandalone ? p : q;
+          const ax = toX(asymX);
+          ctx.beginPath(); ctx.moveTo(ax, pad); ctx.lineTo(ax, size - pad); ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 4) y = x 대칭선 (정확히 45°)
+      if (mode !== 'exp' && mode !== 'log') {
+        ctx.save();
+        ctx.setLineDash([7, 5]);
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(toX(-hr), toY(-hr));
+        ctx.lineTo(toX(hr), toY(hr));
+        ctx.stroke();
+        ctx.fillStyle = '#475569';
+        ctx.font = '800 10.5px Pretendard, sans-serif';
+        ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+        ctx.fillText('y = x (45°)', toX(hr - 0.35), toY(hr - 0.15) + 12);
+        ctx.restore();
+      }
+
+      // 곡선 그리기 도우미
+      const drawExpCurve = (base, shiftX, shiftY, color, width, dash) => {
+        ctx.save();
+        if (dash) ctx.setLineDash(dash);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.beginPath();
+        let started = false;
+        const steps = 360;
+        for (let i = 0; i <= steps; i++) {
+          const x = -hr - 0.3 + (2 * hr + 0.6) * (i / steps);
+          const y = Math.pow(base, x - shiftX) + shiftY;
+          if (!Number.isFinite(y) || y > hr + 4 || y < -hr - 4) { started = false; continue; }
+          const px = toX(x), py = toY(y);
+          if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+      };
+
+      // 로그함수는 y 매개변수 균등 샘플링 (x = base^(y-shiftY) + shiftX) 으로 수직 점근선 끊김 방지
+      const drawLogCurve = (base, shiftX, shiftY, color, width, dash) => {
+        ctx.save();
+        if (dash) ctx.setLineDash(dash);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.beginPath();
+        let started = false;
+        const steps = 360;
+        for (let i = 0; i <= steps; i++) {
+          const y = -hr - 0.3 + (2 * hr + 0.6) * (i / steps);
+          const x = Math.pow(base, y - shiftY) + shiftX;
+          if (!Number.isFinite(x) || x > hr + 4 || x < -hr - 4) { started = false; continue; }
+          const px = toX(x), py = toY(y);
+          if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+      };
+
+      // 5) 1/a 역수 비교 곡선
+      if (showRecip) {
+        const ra = 1 / a;
+        if (showExp) drawExpCurve(ra, p, q, 'rgba(234, 88, 12, 0.45)', 2, [5, 4]);
+        if (showLog) drawLogCurve(ra, isLogStandalone ? p : q, isLogStandalone ? q : p, 'rgba(37, 99, 235, 0.45)', 2, [5, 4]);
+      }
+
+      // 6) 메인 지수·로그 곡선
+      if (showExp) drawExpCurve(a, p, q, '#ea580c', 3, null);
+      if (showLog) drawLogCurve(a, isLogStandalone ? p : q, isLogStandalone ? q : p, '#2563eb', 3, null);
+
+      // 7) 정점 표시 (P·P'와 겹칠 때는 중복 라벨 생략)
+      const drawDot = (wx, wy, fill, label, dx, dy) => {
+        const px = toX(wx), py = toY(wy);
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = fill;
+        ctx.beginPath(); ctx.arc(px, py, 3.8, 0, Math.PI * 2); ctx.fill();
+        if (label) {
+          ctx.font = '800 10px Pretendard, sans-serif';
+          const tw = ctx.measureText(label).width;
+          const placeLeft = px + dx + tw > size - pad - 4 || dx < 0;
+          const tx = placeLeft ? px - Math.abs(dx) : px + Math.abs(dx);
+          const ty = clamp(py + dy, pad + 10, size - pad - 10);
+          ctx.textAlign = placeLeft ? 'right' : 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = 'rgba(255,255,255,0.88)';
+          ctx.fillRect(placeLeft ? tx - tw - 2 : tx - 2, ty - 7, tw + 4, 14);
+          ctx.fillStyle = fill;
+          ctx.fillText(label, tx, ty);
+        }
+      };
+
+      const pMatchesVertex = showSym && !isLogStandalone && Math.abs(t - p) < 0.15;
+      if (showExp) {
+        drawDot(p, 1 + q, '#ea580c', pMatchesVertex ? '' : `(${fmtNum(p, 1)},${fmtNum(1 + q, 1)})`, 8, -11);
+      }
+      if (showLog) {
+        const lx = isLogStandalone ? p + 1 : q + 1;
+        const ly = isLogStandalone ? q : p;
+        const skipLogLbl = pMatchesVertex && !isLogStandalone;
+        drawDot(lx, ly, '#2563eb', skipLogLbl ? '' : `(${fmtNum(lx, 1)},${fmtNum(ly, 1)})`, 8, 13);
+      }
+
+      // 8) y = x 교점 표시 (클립 우측 경계 자동 좌측 정렬)
+      if (showInter && (mode === 'both' || mode === 'intersect')) {
+        const inter = solveYeqXIntersections(a, p, q);
+        inter.points.forEach((pt, idx) => {
+          const px = toX(pt.x), py = toY(pt.y);
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.rotate(Math.PI / 4);
+          ctx.fillStyle = '#7c3aed';
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          ctx.fillRect(-5.5, -5.5, 11, 11);
+          ctx.strokeRect(-5.5, -5.5, 11, 11);
+          ctx.restore();
+          ctx.font = '800 10px Pretendard, sans-serif';
+          const tag = pt.tangent ? '접점 ' : `교점${inter.points.length > 1 ? idx + 1 : ''} `;
+          const label = `${tag}(${fmtNum(pt.x, 2)}, ${fmtNum(pt.y, 2)})`;
+          const tw = ctx.measureText(label).width;
+          const placeLeft = px + 9 + tw > size - pad - 4;
+          const tx = placeLeft ? px - 10 : px + 9;
+          const ty = clamp(py + (idx === 0 ? -13 : 13), pad + 10, size - pad - 10);
+          ctx.textAlign = placeLeft ? 'right' : 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = 'rgba(255,255,255,0.9)';
+          ctx.fillRect(placeLeft ? tx - tw - 2 : tx - 2, ty - 7, tw + 4, 14);
+          ctx.fillStyle = '#6d28d9';
+          ctx.fillText(label, tx, ty);
+        });
+      }
+
+      // 9) 대칭점 P ↔ P' 및 y = x 직각 기호
+      if (showSym) {
+        if (isLogStandalone) {
+          const tx = Math.max(p + 0.05, t);
+          const ty = Math.log(tx - p) / Math.log(a) + q;
+          if (Number.isFinite(ty)) drawDot(tx, ty, '#2563eb', `P(${fmtNum(tx, 1)}, ${fmtNum(ty, 2)})`, 8, -10);
+        } else {
+          const y0 = Math.pow(a, t - p) + q;
+          if (Number.isFinite(y0)) {
+            if (showLog && Math.abs(t - y0) > 0.08) {
+              const px = toX(t), py = toY(y0);
+              const qx = toX(y0), qy = toY(t);
+              const mx = toX((t + y0) / 2), my = toY((t + y0) / 2);
+
+              ctx.save();
+              ctx.setLineDash([4, 4]);
+              ctx.strokeStyle = '#059669';
+              ctx.lineWidth = 1.6;
+              ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(qx, qy); ctx.stroke();
+              ctx.restore();
+
+              // 직각 기호 (1:1 좌표계이므로 화면에서도 정확히 90°)
+              const sgn = y0 > t ? 1 : -1;
+              const sq = 7;
+              ctx.strokeStyle = '#059669';
+              ctx.lineWidth = 1.4;
+              ctx.beginPath();
+              ctx.moveTo(mx + sq * 0.707, my - sq * 0.707);
+              ctx.lineTo(mx + sq * 0.707 - sgn * sq * 0.707, my - sq * 0.707 - sgn * sq * 0.707);
+              ctx.lineTo(mx - sgn * sq * 0.707, my - sgn * sq * 0.707);
+              ctx.stroke();
+
+              drawDot(y0, t, '#2563eb', `P'(${fmtNum(y0, 2)}, ${fmtNum(t, 2)})`, 8, 12);
             }
+            drawDot(t, y0, '#ea580c', `P(${fmtNum(t, 2)}, ${fmtNum(y0, 2)})`, 8, -12);
           }
         }
-      );
+      }
+
+      ctx.restore(); // clip 해제
+
+      // 외곽 테두리
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(pad + 0.5, pad + 0.5, size - pad * 2 - 1, size - pad * 2 - 1);
+      ctx.restore();
     },
 
-    switchExpLog(mode) {
-      this.currentExpLogMode = mode;
+    updateInfo() {
+      const { a, p, q, t, mode, subTab } = this.state;
+      const pTerm = p === 0 ? 'x' : (p > 0 ? `(x-${fmtNum(p, 1)})` : `(x+${fmtNum(Math.abs(p), 1)})`);
+      const qTerm = q === 0 ? '' : (q > 0 ? `+${fmtNum(q, 1)}` : `-${fmtNum(Math.abs(q), 1)}`);
+      const invTerm = q === 0 ? 'x' : (q > 0 ? `(x-${fmtNum(q, 1)})` : `(x+${fmtNum(Math.abs(q), 1)})`);
+      const invPlus = p === 0 ? '' : (p > 0 ? `+${fmtNum(p, 1)}` : `-${fmtNum(Math.abs(p), 1)}`);
+      const aStr = fmtNum(a, 3);
 
-      this.host.querySelectorAll('#exp-tabs .tab-btn').forEach((btn) => {
-        btn.classList.remove('active');
-        btn.style.borderColor = '#dfe6e9';
-        btn.style.color = '#7f8c8d';
-      });
-
-      const activeBtn = this.host.querySelector(`#exp-tabs button[onclick="window.ExpLogConceptApp.switchExpLog('${mode}')"]`);
-      if (activeBtn) {
-        activeBtn.classList.add('active');
-        activeBtn.style.borderColor = '#e67e22';
-        activeBtn.style.color = '#e67e22';
-      }
-
-      if (mode === 'exp') {
-        this.host.querySelector('#sliders-exp').classList.remove('hidden');
-        this.host.querySelector('#sliders-log').classList.add('hidden');
-      } else if (mode === 'log') {
-        this.host.querySelector('#sliders-exp').classList.add('hidden');
-        this.host.querySelector('#sliders-log').classList.remove('hidden');
-      } else {
-        this.host.querySelector('#sliders-exp').classList.remove('hidden');
-        this.host.querySelector('#sliders-log').classList.add('hidden');
-      }
-
-      this.updateExpLog();
-    },
-
-    handleSliderInput() {
-      // UI 레이블만 즉시 업데이트 (부드러운 피드백)
-      this.updateLabelsOnly();
-
-      // 차트 업데이트 (requestAnimationFrame으로 60fps 제한하여 버벅임 방지)
-      if (this.chartRaf) cancelAnimationFrame(this.chartRaf);
-      this.chartRaf = requestAnimationFrame(() => {
-        this.updateExpLogChart();
-      });
-
-      // 무거운 수식/텍스트 렌더링은 디바운스 (50ms)
-      if (this.renderTimeout) clearTimeout(this.renderTimeout);
-      this.renderTimeout = setTimeout(() => {
-        this.updateExpLogFormula();
-      }, 50);
-    },
-
-    updateLabelsOnly() {
-      let a, p, q;
-      if (this.currentExpLogMode === 'exp' || this.currentExpLogMode === 'both') {
-        a = parseFloat(this.host.querySelector('#slider-exp-a').value);
-        p = parseFloat(this.host.querySelector('#slider-exp-p').value);
-        q = parseFloat(this.host.querySelector('#slider-exp-q').value);
-        this.host.querySelector('#val-exp-a').innerText = a.toFixed(1);
-        this.host.querySelector('#val-exp-p').innerText = p.toFixed(1);
-        this.host.querySelector('#val-exp-q').innerText = q.toFixed(1);
-      } else {
-        a = parseFloat(this.host.querySelector('#slider-log-a').value);
-        p = parseFloat(this.host.querySelector('#slider-log-p').value);
-        q = parseFloat(this.host.querySelector('#slider-log-q').value);
-        this.host.querySelector('#val-log-a').innerText = a.toFixed(1);
-        this.host.querySelector('#val-log-p').innerText = p.toFixed(1);
-        this.host.querySelector('#val-log-q').innerText = q.toFixed(1);
-      }
-    },
-
-    updateExpLog() {
-      this.updateExpLogChart();
-      this.updateExpLogFormula();
-    },
-
-    getValues() {
-      let a, p, q;
-      if (this.currentExpLogMode === 'exp' || this.currentExpLogMode === 'both') {
-        a = parseFloat(this.host.querySelector('#slider-exp-a').value);
-        p = parseFloat(this.host.querySelector('#slider-exp-p').value);
-        q = parseFloat(this.host.querySelector('#slider-exp-q').value);
-
-        this.host.querySelector('#val-exp-a').innerText = a.toFixed(1);
-        this.host.querySelector('#val-exp-p').innerText = p.toFixed(1);
-        this.host.querySelector('#val-exp-q').innerText = q.toFixed(1);
-      } else {
-        a = parseFloat(this.host.querySelector('#slider-log-a').value);
-        p = parseFloat(this.host.querySelector('#slider-log-p').value);
-        q = parseFloat(this.host.querySelector('#slider-log-q').value);
-
-        this.host.querySelector('#val-log-a').innerText = a.toFixed(1);
-        this.host.querySelector('#val-log-p').innerText = p.toFixed(1);
-        this.host.querySelector('#val-log-q').innerText = q.toFixed(1);
-      }
-
-      if (Math.abs(a - 1.0) < 0.05) {
-        a = a >= 1.0 ? 1.05 : 0.95;
-      }
-      return { a, p, q };
-    },
-
-    updateExpLogChart() {
-      if (!this.expLogChart) return;
-
-      const { a, p, q } = this.getValues();
-      let expData = [];
-      let logData = [];
-
-      if (this.currentExpLogMode === 'exp') {
-        for (let x = -10; x <= 10; x += 0.1) {
-          const y = Math.pow(a, x - p) + q;
-          if (Number.isFinite(y)) expData.push({ x: x, y: y });
-        }
-        this.expLogChart.data.datasets[0].data = expData;
-        this.expLogChart.data.datasets[2].data = [];
-      } else if (this.currentExpLogMode === 'log') {
-        for (let x = p + 0.01; x <= 10; x += 0.05) {
-          const y = Math.log(x - p) / Math.log(a) + q;
-          if (Number.isFinite(y)) logData.push({ x: x, y: y });
-        }
-        this.expLogChart.data.datasets[0].data = [];
-        this.expLogChart.data.datasets[2].data = logData;
-      } else {
-        for (let x = -10; x <= 10; x += 0.1) {
-          const y = Math.pow(a, x - p) + q;
-          if (Number.isFinite(y)) {
-            expData.push({ x: x, y: y });
-            logData.push({ x: y, y: x });
-          }
-        }
-        this.expLogChart.data.datasets[0].data = expData;
-        this.expLogChart.data.datasets[2].data = logData;
-      }
-
-      this.expLogChart.update();
-    },
-
-    updateExpLogFormula() {
-      const { a, p, q } = this.getValues();
-
-      let fText = '';
-      let descText = '';
-
-      const pTerm = p === 0 ? 'x' : (p > 0 ? `(x - ${p.toFixed(1)})` : `(x + ${Math.abs(p).toFixed(1)})`);
-      const qTerm = q === 0 ? '' : (q > 0 ? `+ ${q.toFixed(1)}` : `- ${Math.abs(q).toFixed(1)}`);
-      
-      const logInputTerm = p === 0 ? 'x' : (p > 0 ? `(x - ${p.toFixed(1)})` : `(x + ${Math.abs(p).toFixed(1)})`);
-      const inverseLogInputTerm = q === 0 ? 'x' : (q > 0 ? `(x - ${q.toFixed(1)})` : `(x + ${Math.abs(q).toFixed(1)})`);
-      const inversePlusTerm = p === 0 ? '' : (p > 0 ? `+ ${p.toFixed(1)}` : `- ${Math.abs(p).toFixed(1)}`);
-
-      if (this.currentExpLogMode === 'exp') {
-        fText = `y = ${a.toFixed(1)}^{${pTerm}} ${qTerm}`;
-        descText = `지수함수 개형입니다. 밑 $a = ${a.toFixed(1)}$ 조건에 의해 그래프가 ` +
-          `${a > 1 ? '증가' : '감소'}합니다. 점근선은 $y = ${q.toFixed(1)}$ 입니다.`;
-      } else if (this.currentExpLogMode === 'log') {
-        fText = `y = \\log_{${a.toFixed(1)}} ${logInputTerm} ${qTerm}`;
-        descText = `로그함수 개형입니다. 진수 조건 $x > ${p.toFixed(1)}$ 범위에서만 정의되며, ` +
-          `점근선은 $x = ${p.toFixed(1)}$ 입니다.`;
-      } else {
-        fText = `\\begin{cases}` +
-          ` y = ${a.toFixed(1)}^{${pTerm}} ${qTerm} \\\\ ` +
-          ` y = \\log_{${a.toFixed(1)}} ${inverseLogInputTerm} ${inversePlusTerm}` +
-          `\\end{cases}`;
-        descText = `지수함수와 그 역함수를 함께 표시합니다. ` +
-          `역함수는 지수함수의 좌표 $(x, y)$를 $(y, x)$로 바꾸어 그리므로 ` +
-          `$y=x$ 직선에 대해 정확히 대칭입니다.`;
-      }
-
-      if (typeof katex !== 'undefined') {
-        katex.render(fText, this.host.querySelector('#exp-log-formula'), { throwOnError: false });
-      }
-      const descEl = this.host.querySelector('#exp-log-desc');
-      if (descEl) {
-        descEl.innerHTML = descText;
-        if (typeof katex !== 'undefined') {
-           // 설명 내의 $...$ 렌더링
-           const parts = descText.split(/(\$[^$]+\$)/g);
-           descEl.innerHTML = '';
-           parts.forEach((part) => {
-             if (part.startsWith('$') && part.endsWith('$')) {
-               const span = document.createElement('span');
-               katex.render(part.slice(1, -1), span, { throwOnError: false, displayMode: false });
-               descEl.appendChild(span);
-             } else {
-               descEl.appendChild(document.createTextNode(part));
-             }
-           });
+      // 상태 배지
+      const badge = document.getElementById('el-state-badge');
+      const isNearCrit = Math.abs(a - E_INV_E) < 0.02 && p === 0 && q === 0;
+      if (badge) {
+        if (isNearCrit) {
+          badge.textContent = '임계값 a ≈ e^(1/e) 접함!';
+          badge.className = 'el-state-badge tan';
+        } else if (a > 1) {
+          badge.textContent = 'a > 1 · 증가함수';
+          badge.className = 'el-state-badge inc';
+        } else {
+          badge.textContent = '0 < a < 1 · 감소함수';
+          badge.className = 'el-state-badge dec';
         }
       }
+
+      // 수식 카드
+      const fl = document.getElementById('el-formula-list');
+      if (fl) {
+        const showExp = mode !== 'log';
+        const showLog = mode !== 'exp';
+        const isLogOnly = mode === 'log';
+        let html = '';
+        if (showExp) {
+          html += `<div class="el-formula-row"><span class="el-fn-tag exp">지수 f(x)</span><span class="el-tex" id="el-tex-exp"></span></div>`;
+        }
+        if (showLog) {
+          html += `<div class="el-formula-row"><span class="el-fn-tag log">${isLogOnly ? '로그 g(x)' : '역함수 f⁻¹'}</span><span class="el-tex" id="el-tex-log"></span></div>`;
+        }
+        fl.innerHTML = html;
+        if (showExp) renderTex(document.getElementById('el-tex-exp'), `y = ${aStr}^{${pTerm}}${qTerm}`, `y = ${aStr}^${pTerm}${qTerm}`, false);
+        if (showLog) {
+          const tex = isLogOnly
+            ? `y = \\log_{${aStr}}${pTerm}${qTerm}`
+            : `y = \\log_{${aStr}}${invTerm}${invPlus}`;
+          renderTex(document.getElementById('el-tex-log'), tex, tex, false);
+        }
+      }
+
+      // 해부표 / 핵심 개념 해설
+      const body = document.getElementById('el-anatomy-body');
+      if (!body) return;
+
+      const inter = solveYeqXIntersections(a, p, q);
+      const y0 = Math.pow(a, t - p) + q;
+      const mid = (t + y0) / 2;
+      const interTxt = inter.points.length === 0
+        ? '0개 (만나지 않음)'
+        : inter.points.map(pt => `(${fmtNum(pt.x, 2)}, ${fmtNum(pt.y, 2)})${pt.tangent ? ' 접점' : ''}`).join(' · ');
+
+      if (subTab === 'table') {
+        if (mode === 'log') {
+          const tx = Math.max(p + 0.05, t);
+          const ty = Math.log(tx - p) / Math.log(a) + q;
+          body.innerHTML = `
+            <table class="el-prop-table">
+              <thead><tr><th>성질</th><th>로그함수 y = log_a(x-p)+q</th></tr></thead>
+              <tbody>
+                <tr><td class="lbl">정의역 / 치역</td><td class="log-c">x &gt; ${fmtNum(p, 1)} / 실수 전체</td></tr>
+                <tr><td class="lbl">수직 점근선</td><td class="log-c">x = ${fmtNum(p, 1)}</td></tr>
+                <tr><td class="lbl">반드시 지나는 정점</td><td class="log-c">(${fmtNum(p + 1, 1)}, ${fmtNum(q, 1)})</td></tr>
+                <tr><td class="lbl">증가·감소</td><td>${a > 1 ? '증가함수 (a > 1)' : '감소함수 (0 < a < 1)'}</td></tr>
+                <tr><td class="lbl">현재 점 P</td><td class="log-c">(${fmtNum(tx, 2)}, ${fmtNum(ty, 2)})</td></tr>
+              </tbody>
+            </table>`;
+        } else {
+          body.innerHTML = `
+            <table class="el-prop-table">
+              <thead><tr><th>성질</th><th style="color:#c2410c;">지수 f(x)</th><th style="color:#1d4ed8;">역함수 f⁻¹(x)</th></tr></thead>
+              <tbody>
+                <tr><td class="lbl">정의역</td><td class="exp-c">실수 전체</td><td class="log-c">x &gt; ${fmtNum(q, 1)}</td></tr>
+                <tr><td class="lbl">치역</td><td class="exp-c">y &gt; ${fmtNum(q, 1)}</td><td class="log-c">실수 전체</td></tr>
+                <tr><td class="lbl">점근선</td><td class="exp-c">y = ${fmtNum(q, 1)}</td><td class="log-c">x = ${fmtNum(q, 1)}</td></tr>
+                <tr><td class="lbl">정점</td><td class="exp-c">(${fmtNum(p, 1)}, ${fmtNum(1 + q, 1)})</td><td class="log-c">(${fmtNum(1 + q, 1)}, ${fmtNum(p, 1)})</td></tr>
+                <tr><td class="lbl">대칭점</td><td class="exp-c">P(${fmtNum(t, 2)}, ${fmtNum(y0, 2)})</td><td class="log-c">P'(${fmtNum(y0, 2)}, ${fmtNum(t, 2)})</td></tr>
+                <tr><td class="lbl">중점 M / 교점</td><td colspan="2">M(${fmtNum(mid, 2)}, ${fmtNum(mid, 2)}) ∈ y=x · <strong>교점: ${escapeHTML(interTxt)}</strong></td></tr>
+              </tbody>
+            </table>`;
+        }
+      } else {
+        const critInfo = a > 1
+          ? (inter.points.length === 0
+              ? `현재 <strong>a = ${aStr} &gt; e<sup>1/e</sup> (≈1.445)</strong>이므로 지수함수와 로그함수가 만나지 않습니다(교점 0개).`
+              : (inter.points.length === 1
+                  ? `임계값 <strong>a ≈ e<sup>1/e</sup> ≈ 1.4447</strong> 근처로, 두 곡선이 <strong>y = x 위에서 한 점으로 접합니다</strong>(e, e)!`
+                  : `<strong>1 &lt; a &lt; e<sup>1/e</sup></strong> 구간에서는 두 곡선이 y = x 위에서 <strong>두 점으로 만납니다</strong>.`))
+          : `<strong>0 &lt; a &lt; 1</strong> 감소함수에서는 지수함수가 항상 내려오고 y = x는 올라가므로, 어떤 밑이든 <strong>항상 정확히 1개</strong>의 교점을 가집니다.`;
+        body.innerHTML = `
+          <div class="el-explain-box">
+            <strong>왜 1:1 정사각 좌표평면이 필요할까?</strong>
+            <ul class="el-explain-list">
+              <li>가로·세로 눈금 비율이 다르면 y = x 직선이 45°가 아니어서, 대칭선 P↔P'가 수직(90°)으로 보이지 않고 역함수 대칭이 왜곡됩니다.</li>
+              <li><strong>평행이동 교환:</strong> 지수함수의 x축 이동 <em>p</em>와 y축 이동 <em>q</em>는 역함수에서 서로 자리를 바꿉니다.</li>
+              <li><strong>교점 분석:</strong> ${p === 0 && q === 0 ? critInfo : `평행이동이 적용되어 교점 좌표는 <strong>${escapeHTML(interTxt)}</strong> 입니다.`}</li>
+              <li><strong>합성 확인:</strong> f⁻¹(f(${fmtNum(t, 1)})) = f⁻¹(${fmtNum(y0, 2)}) = <strong>${fmtNum(t, 1)}</strong></li>
+            </ul>
+          </div>`;
+      }
+    },
+
+    buildProofModal() {
+      const body = document.getElementById('el-proof-body');
+      if (!body) return;
+      const cards = [
+        {
+          title: '1. 역함수의 대수적 유도 (왜 a ≠ 1 인가?)',
+          desc: '지수함수는 x와 y를 맞바꾼 뒤 y에 대해 정리하면 로그함수가 됩니다. a = 1이면 상수함수 y = 1이 되어 일대일대응이 깨지므로 역함수가 존재하지 않습니다.',
+          tex: `y = a^x \\;\\Longleftrightarrow\\; x = \\log_a y \\;\\xrightarrow{\\text{x↔y}}\\;|\\; y = \\log_a x \\quad (a>0,\\; a\\neq 1)`.replace('|', '')
+        },
+        {
+          title: '2. 평행이동과 정의역·치역·점근선의 교환',
+          desc: '지수함수를 (p, q)만큼 평행이동하면, 그 역함수는 (q, p)만큼 평행이동됩니다. 따라서 점근선 y = q와 x = q도 정확히 y = x 대칭입니다.',
+          tex: `y = a^{x-p} + q \\;\\Longleftrightarrow\\; y = \\log_a(x-q) + p`
+        },
+        {
+          title: '3. 밑 a 와 역수 1/a 의 축 대칭',
+          desc: '밑을 역수로 바꾸면 지수함수는 y축 대칭, 로그함수는 x축 대칭이 됩니다. 그래프 위의 [1/a 비교] 버튼으로 직접 확인해 보세요.',
+          tex: `\\left(\\frac{1}{a}\\right)^x = a^{-x}, \\qquad \\log_{1/a} x = -\\log_a x`
+        },
+        {
+          title: '4. 교점 개수와 임계값 a = e^(1/e) ≈ 1.4447',
+          desc: '증가하는 지수·로그함수의 교점은 y = x와 접할 때(기울기 1, 함숫값 x) 경계가 생깁니다. 두 식을 연립하면 접점 (e, e)와 임계 밑 a = e^(1/e)가 유도됩니다.',
+          tex: `a^x = x,\\; a^x\\ln a = 1 \\implies x\\ln a = 1 \\implies \\ln x = 1 \\implies x = e,\\; a = e^{1/e} \\approx 1.4447`
+        }
+      ];
+      body.innerHTML = cards.map((c, i) => `
+        <div class="el-proof-card">
+          <h3>${escapeHTML(c.title)}</h3>
+          <p>${escapeHTML(c.desc)}</p>
+          <div class="el-proof-tex" id="el-proof-tex-${i}"></div>
+        </div>`).join('');
+      cards.forEach((c, i) => renderTex(document.getElementById(`el-proof-tex-${i}`), c.tex, c.tex, true));
     }
   };
 
   window.ExpLogConceptApp = ExpLogConceptApp;
+  window.ExpLogConceptApp._solveIntersections = solveYeqXIntersections;
 
   function registerMyApp() {
     if (typeof window.MathLabGames !== 'undefined' && typeof window.MathLabGames.register === 'function') {
-      window.MathLabGames.register({
-        id: 'exp-log-concept',
-        title: '지수·로그 롤러코스터',
-        icon: '🎢',
-        appType: 'concept',
-        topApp: '수학 개념',
-        sourceType: 'new',
-        mount(container) { ExpLogConceptApp.mount(container); },
-        reset() { ExpLogConceptApp.switchExpLog('exp'); },
-        destroy() { ExpLogConceptApp.destroy(); },
-        goHome() { ExpLogConceptApp.goHome(); }
-      });
+      if (!window.MathLabGames.get('exp-log-concept')) {
+        window.MathLabGames.register({
+          id: 'exp-log-concept',
+          title: '지수·로그 역함수 실험실',
+          icon: '🔁',
+          appType: 'concept',
+          topApp: '수학 개념',
+          sourceType: 'new',
+          mount(container) { ExpLogConceptApp.mount(container); },
+          reset() { ExpLogConceptApp.reset(); },
+          destroy() { ExpLogConceptApp.destroy(); },
+          goHome() { ExpLogConceptApp.goHome(); }
+        });
+      }
     }
   }
 
   registerMyApp();
   window.addEventListener('DOMContentLoaded', registerMyApp);
+  setTimeout(registerMyApp, 100);
+  setTimeout(registerMyApp, 500);
 
-  window.initExpLogApp = function() {
-    if (window.LegacyBridge && typeof window.LegacyBridge.hideAllLegacySections === 'function') {
-      window.LegacyBridge.hideAllLegacySections();
-      window.LegacyBridge.showNewRoot();
-    }
+  window.initExpLogApp = function () {
+    registerMyApp();
     if (typeof window.MathLabGames !== 'undefined' && typeof window.MathLabGames.mount === 'function') {
-      try { window.MathLabGames.mount('exp-log-concept'); return; } catch(e){}
+      try { window.MathLabGames.mount('exp-log-concept'); return; } catch (e) {}
     }
-    ExpLogConceptApp.mount();
+    ExpLogConceptApp.mount(document.getElementById('mathlab-view') || document.body);
   };
 })();
 </script>
