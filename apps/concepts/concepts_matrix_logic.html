@@ -1,5 +1,5 @@
 <style>
-/* 행렬의 마법사 · 공통수학1 + 인공지능수학 + 경제수학 + 행렬 지도 (라이트모드·무스크롤·외부 CDN 없음) */
+/* 행렬의 마법사 · 공통수학1 + 인공지능수학 + 경제수학 심층 통합 실험실 (라이트모드·무스크롤·외부 CDN 없음) */
 #mx-shell, #mx-shell * { box-sizing: border-box; }
 #mx-shell {
   --mx-card: #ffffff;
@@ -22,622 +22,194 @@
 }
 
 @media (min-width: 901px) {
-  #mathlab-view:has(#mx-shell) {
-    max-width: 1460px;
-    padding: 8px 14px 8px !important;
-  }
-  #mx-shell {
-    height: calc(100vh - 18px);
-    min-height: 540px;
-    overflow: hidden;
-  }
-  html.ml-fit-mode #mx-shell {
-    height: calc(100vh - 16px);
-    min-height: 0;
-  }
+  #mathlab-view:has(#mx-shell) { max-width: 1460px; padding: 8px 14px 8px !important; }
+  #mx-shell { height: calc(100vh - 18px); min-height: 540px; overflow: hidden; }
+  html.ml-fit-mode #mx-shell { height: calc(100vh - 16px); min-height: 0; }
 }
 
-/* 상단 6탭 바 */
 .mx-topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 5px 8px;
-  background: var(--mx-card);
-  border: 1px solid var(--mx-line);
-  border-radius: 14px;
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
-  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  padding: 5px 8px; background: var(--mx-card); border: 1px solid var(--mx-line);
+  border-radius: 14px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); flex-shrink: 0;
 }
-.mx-tabs {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  min-width: 0;
-}
+.mx-tabs { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; overflow-x: auto; min-width: 0; }
 .mx-tab-btn {
-  border: 1px solid transparent;
-  background: #f1f5f9;
-  color: #334155;
-  padding: 6px 10px;
-  border-radius: 9px;
-  font-size: 0.79rem;
-  font-weight: 800;
-  cursor: pointer;
-  white-space: nowrap;
+  border: 1px solid transparent; background: #f1f5f9; color: #334155;
+  padding: 6px 10px; border-radius: 9px; font-size: 0.79rem; font-weight: 800; cursor: pointer; white-space: nowrap;
 }
 .mx-tab-btn:hover { background: #e2e8f0; }
-.mx-tab-btn.active {
-  background: #0f172a;
-  color: #ffffff;
-  border-color: #0f172a;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16);
-}
+.mx-tab-btn.active { background: #0f172a; color: #ffffff; border-color: #0f172a; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16); }
 .mx-modal-open-btn {
-  border: 1px solid #c7d2fe;
-  background: #eef2ff;
-  color: #3730a3;
-  padding: 6px 11px;
-  border-radius: 9px;
-  font-size: 0.79rem;
-  font-weight: 800;
-  cursor: pointer;
-  white-space: nowrap;
-  flex-shrink: 0;
+  border: 1px solid #c7d2fe; background: #eef2ff; color: #3730a3;
+  padding: 6px 11px; border-radius: 9px; font-size: 0.79rem; font-weight: 800; cursor: pointer; white-space: nowrap; flex-shrink: 0;
 }
 .mx-modal-open-btn:hover { background: #e0e7ff; }
 
-/* 메인 2열 */
-.mx-main {
-  flex: 1 1 auto;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: minmax(430px, 1fr) 416px;
-  gap: 10px;
-}
-.mx-card {
-  background: var(--mx-card);
-  border: 1px solid var(--mx-line);
-  border-radius: 14px;
-  padding: 10px 12px;
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.035);
-}
+.mx-main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(450px, 1fr) 416px; gap: 10px; }
+.mx-card { background: var(--mx-card); border: 1px solid var(--mx-line); border-radius: 14px; padding: 10px 12px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.035); }
 
-/* 좌측 스테이지 */
-.mx-stage-card {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  min-height: 0;
-  padding: 9px 12px;
-  overflow: hidden;
-}
-.mx-stage-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  flex-wrap: wrap;
-  flex-shrink: 0;
-}
+.mx-stage-card { display: flex; flex-direction: column; gap: 6px; min-height: 0; padding: 8px 12px; overflow: hidden; }
+.mx-stage-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; flex-shrink: 0; }
 .mx-stage-body {
-  flex: 1 1 auto;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  background: #f8fafc;
-  border: 1px solid var(--mx-line);
-  border-radius: 12px;
-  padding: 8px;
-  overflow: auto;
-  position: relative;
+  flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: #f8fafc; border: 1px solid var(--mx-line); border-radius: 12px; padding: 8px; overflow: auto; position: relative; gap: 8px;
 }
 .mx-stage-body.top-align { justify-content: flex-start; align-items: stretch; }
-.mx-stage-hint {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--mx-muted);
-  flex-shrink: 0;
-  flex-wrap: wrap;
-}
-.mx-pill-ok {
-  font-size: 0.69rem;
-  font-weight: 800;
-  color: #059669;
-  background: #ecfdf5;
-  border: 1px solid #a7f3d0;
-  padding: 2px 7px;
-  border-radius: 999px;
-  white-space: nowrap;
-}
-.mx-pill-warn {
-  font-size: 0.69rem;
-  font-weight: 800;
-  color: #c2410c;
-  background: #fff7ed;
-  border: 1px solid #fdba74;
-  padding: 2px 7px;
-  border-radius: 999px;
-  white-space: nowrap;
-}
+.mx-stage-hint { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.72rem; font-weight: 700; color: var(--mx-muted); flex-shrink: 0; flex-wrap: wrap; }
+.mx-pill-ok { font-size: 0.69rem; font-weight: 800; color: #059669; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+.mx-pill-warn { font-size: 0.69rem; font-weight: 800; color: #c2410c; background: #fff7ed; border: 1px solid #fdba74; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
 
-.mx-seg {
-  display: inline-flex;
-  background: #f1f5f9;
-  border: 1px solid var(--mx-line);
-  border-radius: 9px;
-  padding: 2px;
-  gap: 2px;
-  flex-wrap: wrap;
-}
-.mx-seg button {
-  border: none;
-  background: transparent;
-  color: #475569;
-  font-size: 0.73rem;
-  font-weight: 800;
-  padding: 4px 8px;
-  border-radius: 7px;
-  cursor: pointer;
-  white-space: nowrap;
-}
+.mx-seg { display: inline-flex; background: #f1f5f9; border: 1px solid var(--mx-line); border-radius: 9px; padding: 2px; gap: 2px; flex-wrap: wrap; }
+.mx-seg button { border: none; background: transparent; color: #475569; font-size: 0.72rem; font-weight: 800; padding: 4px 8px; border-radius: 7px; cursor: pointer; white-space: nowrap; }
 .mx-seg button.active { background: #ffffff; color: #0f172a; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08); }
 
-/* 우측 패널 */
-.mx-side {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-height: 0;
-  overflow-y: auto;
-  padding-right: 1px;
-}
-.mx-sec-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  font-size: 0.73rem;
-  font-weight: 800;
-  color: var(--mx-muted);
-  margin-bottom: 5px;
-}
-.mx-formula-card {
-  padding: 9px 12px;
-  flex-shrink: 0;
-  background: linear-gradient(135deg, #eff6ff 0%, #ffffff 50%, #f0fdfa 100%);
-  border-color: #cbd5e1;
-}
-.mx-formula-box {
-  background: rgba(255, 255, 255, 0.95);
-  border: 1px solid var(--mx-line);
-  border-radius: 9px;
-  padding: 7px 10px;
-  min-height: 42px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow-x: auto;
-  font-size: 0.92rem;
-}
-.mx-formula-box .katex { font-size: 0.95em; }
-.mx-badge {
-  font-size: 0.69rem;
-  font-weight: 800;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: #dbeafe;
-  color: #1d4ed8;
-  white-space: nowrap;
-}
+.mx-mini-btn { border: 1px solid var(--mx-line-strong); background: #ffffff; color: #1e293b; border-radius: 7px; padding: 3px 8px; font-size: 0.72rem; font-weight: 800; cursor: pointer; white-space: nowrap; }
+.mx-mini-btn:hover { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+.mx-mini-btn.active { background: #2563eb; color: #ffffff; border-color: #1d4ed8; }
+
+.mx-side { display: flex; flex-direction: column; gap: 7px; min-height: 0; overflow-y: auto; padding-right: 1px; }
+.mx-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 0.72rem; font-weight: 800; color: var(--mx-muted); margin-bottom: 5px; }
+.mx-formula-card { padding: 8px 12px; flex-shrink: 0; background: linear-gradient(135deg, #eff6ff 0%, #ffffff 50%, #f0fdfa 100%); border-color: #cbd5e1; }
+.mx-formula-box { background: rgba(255,255,255,0.95); border: 1px solid var(--mx-line); border-radius: 9px; padding: 6px 10px; min-height: 40px; display: flex; align-items: center; justify-content: center; overflow-x: auto; font-size: 0.9rem; }
+.mx-formula-box .katex { font-size: 0.94em; }
+.mx-badge { font-size: 0.68rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: #dbeafe; color: #1d4ed8; white-space: nowrap; }
 .mx-badge.teal { background: #ccfbf1; color: #0f766e; }
 .mx-badge.violet { background: #ede9fe; color: #6d28d9; }
 .mx-badge.amber { background: #fef3c7; color: #b45309; }
-.mx-badge.rose { background: #ffe4e6; color: #be123c; }
 
-.mx-ctrl-card { padding: 9px 12px; flex-shrink: 0; }
-.mx-presets {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-bottom: 6px;
-}
-.mx-preset-btn {
-  border: 1px solid var(--mx-line);
-  background: #f8fafc;
-  color: #1e293b;
-  border-radius: 8px;
-  padding: 4px 7px;
-  font-size: 0.69rem;
-  font-weight: 800;
-  cursor: pointer;
-  white-space: nowrap;
-}
+.mx-ctrl-card { padding: 8px 12px; flex-shrink: 0; }
+.mx-presets { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+.mx-preset-btn { border: 1px solid var(--mx-line); background: #f8fafc; color: #1e293b; border-radius: 8px; padding: 4px 7px; font-size: 0.69rem; font-weight: 800; cursor: pointer; white-space: nowrap; }
 .mx-preset-btn:hover { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+.mx-preset-btn.active { background: #dbeafe; border-color: #2563eb; color: #1d4ed8; }
 
-.mx-params-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 5px;
-}
-.mx-param {
-  background: #f8fafc;
-  border: 1px solid var(--mx-line);
-  border-radius: 9px;
-  padding: 5px 8px;
-  min-width: 0;
-}
+.mx-params-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.mx-param { background: #f8fafc; border: 1px solid var(--mx-line); border-radius: 9px; padding: 5px 8px; min-width: 0; }
 .mx-param.span2 { grid-column: 1 / -1; }
-.mx-param-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px;
-  margin-bottom: 2px;
-}
+.mx-param-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-bottom: 2px; }
 .mx-param-name { font-size: 0.71rem; font-weight: 800; color: #334155; white-space: nowrap; }
-.mx-num-input {
-  width: 56px;
-  border: 1px solid var(--mx-line-strong);
-  border-radius: 6px;
-  background: #ffffff;
-  color: #0f172a;
-  font-size: 0.76rem;
-  font-weight: 800;
-  padding: 1px 4px;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
+.mx-num-input { width: 58px; border: 1px solid var(--mx-line-strong); border-radius: 6px; background: #ffffff; color: #0f172a; font-size: 0.75rem; font-weight: 800; padding: 1px 4px; text-align: right; font-variant-numeric: tabular-nums; }
 .mx-range-row { display: flex; align-items: center; gap: 5px; }
-.mx-range-row input[type="range"] {
-  flex: 1 1 auto;
-  min-width: 0;
-  width: auto;
-  margin: 0;
-  accent-color: #2563eb;
-  cursor: pointer;
-}
-.mx-range-row .ml-range-play-btn {
-  margin: 0 !important;
-  width: 22px !important;
-  height: 22px !important;
-  font-size: 0.6rem !important;
-}
+.mx-range-row input[type="range"] { flex: 1 1 auto; min-width: 0; width: auto; margin: 0; accent-color: #2563eb; cursor: pointer; }
+.mx-range-row .ml-range-play-btn { margin: 0 !important; width: 22px !important; height: 22px !important; font-size: 0.6rem !important; }
 
-.mx-anatomy-card {
-  flex: 1 1 auto;
-  min-height: 150px;
-  display: flex;
-  flex-direction: column;
-  padding: 8px 12px 9px;
-  overflow: hidden;
-}
-.mx-anatomy-body {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  font-size: 0.76rem;
-  line-height: 1.5;
-  color: #334155;
-}
-.mx-prop-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.73rem;
-  font-variant-numeric: tabular-nums;
-}
-.mx-prop-table th {
-  background: #f1f5f9;
-  color: #334155;
-  font-weight: 800;
-  padding: 4px 6px;
-  border-bottom: 1px solid var(--mx-line-strong);
-  text-align: right;
-}
+.mx-anatomy-card { flex: 1 1 auto; min-height: 155px; display: flex; flex-direction: column; padding: 8px 12px 9px; overflow: hidden; }
+.mx-anatomy-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; font-size: 0.75rem; line-height: 1.52; color: #334155; }
+.mx-prop-table { width: 100%; border-collapse: collapse; font-size: 0.72rem; font-variant-numeric: tabular-nums; }
+.mx-prop-table th { background: #f1f5f9; color: #334155; font-weight: 800; padding: 4px 6px; border-bottom: 1px solid var(--mx-line-strong); text-align: right; white-space: nowrap; }
 .mx-prop-table th:first-child, .mx-prop-table td:first-child { text-align: left; }
-.mx-prop-table td {
-  padding: 4px 6px;
-  border-bottom: 1px solid #f1f5f9;
-  text-align: right;
-  color: #0f172a;
-}
+.mx-prop-table td { padding: 4px 6px; border-bottom: 1px solid #f1f5f9; text-align: right; color: #0f172a; }
 .mx-prop-table td.lbl { font-weight: 800; color: #475569; }
-.mx-info-box {
-  background: #f8fafc;
-  border: 1px solid var(--mx-line);
-  border-radius: 9px;
-  padding: 7px 10px;
-  margin-top: 6px;
-}
+.mx-prop-table td.left { text-align: left; }
+.mx-info-box { background: #f8fafc; border: 1px solid var(--mx-line); border-radius: 9px; padding: 7px 9px; margin-top: 5px; font-size: 0.74rem; line-height: 1.5; }
+.mx-info-box.warn { background: #fffbeb; border-color: #fde68a; color: #78350f; }
 
 /* 행렬 연산 시각 카드 */
-.mx-eq-row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  width: 100%;
-}
+.mx-eq-row { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; width: 100%; }
 .mx-mat-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.mx-mat-label { font-size: 0.76rem; font-weight: 900; color: #334155; }
-.mx-bracket {
-  display: grid;
-  gap: 5px;
-  padding: 8px 10px;
-  background: #ffffff;
-  border-left: 3px solid #0f172a;
-  border-right: 3px solid #0f172a;
-  border-radius: 6px;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
-}
+.mx-mat-label { font-size: 0.74rem; font-weight: 900; color: #334155; text-align: center; }
+.mx-bracket { display: grid; gap: 4px; padding: 7px 9px; background: #ffffff; border-left: 3px solid #0f172a; border-right: 3px solid #0f172a; border-radius: 6px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05); }
 .mx-bracket.g2 { grid-template-columns: repeat(2, 54px); }
-.mx-bracket.g3 { grid-template-columns: repeat(3, 52px); }
+.mx-bracket.g3 { grid-template-columns: repeat(3, 48px); }
 .mx-bracket.g4 { grid-template-columns: repeat(4, 48px); }
-.mx-cell {
-  height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 7px;
-  border: 1px solid var(--mx-line);
-  background: #f8fafc;
-  font-size: 0.88rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  transition: background 0.14s, border-color 0.14s;
-}
+.mx-cell { height: 38px; display: flex; align-items: center; justify-content: center; border-radius: 7px; border: 1px solid var(--mx-line); background: #f8fafc; font-size: 0.85rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 .mx-cell.hl-row { background: #ffedd5; border-color: #f97316; color: #9a3412; }
 .mx-cell.hl-col { background: #dbeafe; border-color: #3b82f6; color: #1e40af; }
 .mx-cell.hl-both { background: #ede9fe; border-color: #7c3aed; color: #5b21b6; }
 .mx-cell.clickable { cursor: pointer; background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
 .mx-cell.clickable.active { background: #2563eb; border-color: #1d4ed8; color: #ffffff; }
-.mx-cell input {
-  width: 100%;
-  height: 100%;
-  border: none;
-  background: transparent;
-  text-align: center;
-  font-weight: 800;
-  font-size: 0.86rem;
-  color: inherit;
-}
-.mx-op-sym { font-size: 1.45rem; font-weight: 900; color: #475569; }
-.mx-dot-explain {
-  margin-top: 12px;
-  width: 100%;
-  max-width: 560px;
-  background: #ffffff;
-  border: 1px solid #bfdbfe;
-  border-radius: 10px;
-  padding: 9px 12px;
-  font-size: 0.81rem;
-  text-align: center;
-  color: #1e293b;
-}
-.mx-comm-banner {
-  margin-top: 8px;
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  justify-content: center;
-}
+.mx-cell input { width: 100%; height: 100%; border: none; background: transparent; text-align: center; font-weight: 800; font-size: 0.85rem; color: inherit; }
+.mx-op-sym { font-size: 1.35rem; font-weight: 900; color: #475569; }
+.mx-dot-explain { width: 100%; max-width: 640px; background: #ffffff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 8px 12px; font-size: 0.78rem; text-align: center; color: #1e293b; line-height: 1.45; }
 
-/* CNN 그리드 */
-.mx-cnn-row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  width: 100%;
-}
-.mx-pix-grid {
-  display: grid;
-  grid-template-columns: repeat(6, 30px);
-  gap: 2px;
-  padding: 5px;
-  background: #ffffff;
-  border: 1px solid var(--mx-line-strong);
-  border-radius: 8px;
-}
-.mx-pix {
-  width: 30px;
-  height: 30px;
-  border-radius: 4px;
-  border: 1px solid #e2e8f0;
-  font-size: 0.7rem;
-  font-weight: 800;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
+/* AI 실제 이미지 BEFORE/AFTER + 6x6 슬라이딩 */
+.mx-img-compare { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; width: 100%; }
+.mx-img-box { display: flex; flex-direction: column; align-items: center; gap: 4px; background: #ffffff; border: 1px solid var(--mx-line-strong); border-radius: 12px; padding: 8px 10px; }
+.mx-img-box canvas { image-rendering: pixelated; border: 1px solid #e2e8f0; border-radius: 6px; width: 176px; height: 176px; }
+.mx-img-box span { font-size: 0.72rem; font-weight: 800; color: #334155; }
+.mx-cnn-row { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; width: 100%; }
+.mx-pix-grid { display: grid; grid-template-columns: repeat(6, 29px); gap: 2px; padding: 4px; background: #ffffff; border: 1px solid var(--mx-line-strong); border-radius: 8px; }
+.mx-pix { width: 29px; height: 29px; border-radius: 4px; border: 1px solid #e2e8f0; font-size: 0.69rem; font-weight: 800; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .mx-pix.on { background: #1e293b; color: #ffffff; }
 .mx-pix.off { background: #f8fafc; color: #94a3b8; }
 .mx-pix.patch { outline: 2px solid #ea580c; outline-offset: -2px; }
-.mx-fmap-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 38px);
-  gap: 3px;
-  padding: 5px;
-  background: #ffffff;
-  border: 1px solid var(--mx-line-strong);
-  border-radius: 8px;
-}
-.mx-fmap-cell {
-  width: 38px;
-  height: 38px;
-  border-radius: 6px;
-  border: 1px solid #cbd5e1;
-  font-size: 0.76rem;
-  font-weight: 900;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
+.mx-fmap-grid { display: grid; grid-template-columns: repeat(4, 36px); gap: 3px; padding: 4px; background: #ffffff; border: 1px solid var(--mx-line-strong); border-radius: 8px; }
+.mx-fmap-cell { width: 36px; height: 36px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.74rem; font-weight: 900; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .mx-fmap-cell.active { outline: 2.5px solid #2563eb; outline-offset: -1px; }
 
+/* 신경망 듀얼 캔버스 */
+.mx-nn-dual { display: grid; grid-template-columns: 1.15fr 1fr; gap: 10px; width: 100%; height: 100%; align-items: center; }
+.mx-cv-panel { background: #ffffff; border: 1px solid var(--mx-line); border-radius: 10px; padding: 6px; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 100%; }
+.mx-cv-panel small { font-size: 0.7rem; font-weight: 800; color: #475569; }
+.mx-cv-panel canvas { display: block; width: 100%; border-radius: 6px; }
+
 /* 인접행렬 편집 */
-.mx-adj-grid {
-  display: grid;
-  grid-template-columns: 28px repeat(4, 38px);
-  gap: 3px;
-  justify-content: center;
-}
-.mx-adj-hdr { font-size: 0.76rem; font-weight: 900; color: #475569; display: flex; align-items: center; justify-content: center; }
-.mx-adj-btn {
-  height: 32px;
-  border-radius: 6px;
-  border: 1px solid var(--mx-line-strong);
-  background: #ffffff;
-  font-weight: 900;
-  font-size: 0.8rem;
-  cursor: pointer;
-}
+.mx-adj-grid { display: grid; grid-template-columns: 26px repeat(4, 38px); gap: 3px; justify-content: center; }
+.mx-adj-hdr { font-size: 0.73rem; font-weight: 900; color: #475569; display: flex; align-items: center; justify-content: center; }
+.mx-adj-btn { height: 28px; border-radius: 6px; border: 1px solid var(--mx-line-strong); background: #ffffff; font-weight: 900; font-size: 0.78rem; cursor: pointer; }
 .mx-adj-btn.on { background: #0d9488; color: #ffffff; border-color: #0f766e; }
 .mx-adj-btn:disabled { background: #f1f5f9; color: #94a3b8; cursor: default; }
 
 /* 행렬 지도 */
-.mx-map-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  width: 100%;
-}
-.mx-hub-banner {
-  grid-column: 1 / -1;
-  background: linear-gradient(135deg, #eff6ff 0%, #f5f3ff 50%, #f0fdfa 100%);
-  border: 1px solid #bfdbfe;
-  border-radius: 12px;
-  padding: 10px 12px;
-  text-align: center;
-}
-.mx-hub-nodes {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  flex-wrap: wrap;
-  margin-top: 6px;
-}
-.mx-hub-chip {
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
-  border-radius: 999px;
-  padding: 3px 9px;
-  font-size: 0.72rem;
-  font-weight: 800;
-  color: #1e293b;
-}
-.mx-hub-chip.center { background: #0f172a; color: #ffffff; border-color: #0f172a; }
-.mx-app-card {
-  background: #ffffff;
-  border: 1px solid var(--mx-line);
-  border-radius: 11px;
-  padding: 9px 10px;
-  cursor: pointer;
-  transition: border-color 0.15s, box-shadow 0.15s;
-}
+.mx-map-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
+.mx-app-card { background: #ffffff; border: 1px solid var(--mx-line); border-radius: 11px; padding: 9px 11px; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; }
 .mx-app-card:hover { border-color: #60a5fa; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1); }
 .mx-app-card h4 { margin: 0 0 3px; font-size: 0.82rem; font-weight: 900; color: #0f172a; }
-.mx-app-card p { margin: 0; font-size: 0.72rem; line-height: 1.4; color: #475569; }
-.mx-app-card span { display: inline-block; margin-top: 4px; font-size: 0.67rem; font-weight: 800; color: #2563eb; }
+.mx-app-card p { margin: 0; font-size: 0.72rem; line-height: 1.45; color: #475569; }
+.mx-app-card span { display: inline-block; margin-top: 4px; font-size: 0.68rem; font-weight: 800; color: #2563eb; }
 
-#mx-canvas {
-  display: block;
-  background: #ffffff;
-  border-radius: 10px;
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
-  touch-action: none;
-}
+#mx-canvas { display: block; background: #ffffff; border-radius: 10px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06); touch-action: none; }
 
-/* KaTeX 모달 */
-.mx-modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.45);
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  z-index: 9999;
-}
+/* KaTeX 심층 모달 (5탭) */
+.mx-modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.48); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 9999; }
 .mx-modal-backdrop.open { display: flex; }
-.mx-modal {
-  background: #ffffff;
-  color: #0f172a;
-  width: 100%;
-  max-width: 780px;
-  max-height: 86vh;
-  border-radius: 18px;
-  border: 1px solid var(--mx-line);
-  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.24);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-.mx-modal-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 13px 18px;
-  border-bottom: 1px solid var(--mx-line);
-  background: #f8fafc;
-}
-.mx-modal-head h2 { margin: 0; font-size: 1.02rem; font-weight: 900; }
-.mx-modal-close {
-  border: 1px solid var(--mx-line-strong);
-  background: #ffffff;
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  font-size: 1rem;
-  font-weight: 900;
-  cursor: pointer;
-}
-.mx-modal-body { padding: 14px 18px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.mx-modal { background: #ffffff; color: #0f172a; width: 100%; max-width: 820px; max-height: 88vh; border-radius: 18px; border: 1px solid var(--mx-line); box-shadow: 0 24px 60px rgba(15, 23, 42, 0.26); display: flex; flex-direction: column; overflow: hidden; }
+.mx-modal-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--mx-line); background: #f8fafc; }
+.mx-modal-head h2 { margin: 0; font-size: 1rem; font-weight: 900; }
+.mx-modal-close { border: 1px solid var(--mx-line-strong); background: #ffffff; width: 32px; height: 32px; border-radius: 9px; font-size: 1rem; font-weight: 900; cursor: pointer; }
+.mx-modal-tabs { display: flex; gap: 4px; padding: 8px 16px; border-bottom: 1px solid var(--mx-line); background: #ffffff; overflow-x: auto; flex-shrink: 0; }
+.mx-mtab { border: 1px solid var(--mx-line); background: #f8fafc; color: #475569; padding: 5px 10px; border-radius: 8px; font-size: 0.76rem; font-weight: 800; cursor: pointer; white-space: nowrap; }
+.mx-mtab.active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
+.mx-modal-body { padding: 14px 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; }
 .mx-proof-card { border: 1px solid var(--mx-line); border-radius: 12px; padding: 10px 14px; background: #f8fafc; }
-.mx-proof-card h3 { margin: 0 0 5px; font-size: 0.89rem; font-weight: 900; color: #1e40af; }
-.mx-proof-card p { margin: 4px 0; font-size: 0.79rem; line-height: 1.5; color: #334155; }
-.mx-proof-tex { background: #ffffff; border: 1px solid var(--mx-line); border-radius: 9px; padding: 7px 10px; margin: 5px 0; overflow-x: auto; text-align: center; }
+.mx-proof-card h3 { margin: 0 0 5px; font-size: 0.86rem; font-weight: 900; color: #1e40af; }
+.mx-proof-card p { margin: 3px 0; font-size: 0.79rem; line-height: 1.55; color: #334155; }
+.mx-proof-card.trap { background: #fff7ed; border-color: #fdba74; }
+.mx-proof-card.trap h3 { color: #c2410c; }
+.mx-proof-tex { background: #ffffff; border: 1px solid var(--mx-line); border-radius: 9px; padding: 8px 10px; margin: 5px 0; overflow-x: auto; text-align: center; }
 
-/* 모바일 반응형 (가로 오버플로우 0) */
 @media (max-width: 900px) {
   #mathlab-view:has(#mx-shell) { padding: 8px 8px 20px !important; }
   #mx-shell { height: auto; overflow: visible; max-width: 100%; }
   .mx-topbar { flex-wrap: wrap; }
   .mx-tabs { flex-wrap: wrap; overflow-x: visible; width: 100%; }
-  .mx-tab-btn { padding: 5px 8px; font-size: 0.75rem; }
+  .mx-tab-btn { padding: 5px 8px; font-size: 0.74rem; }
   .mx-modal-open-btn { width: 100%; }
   .mx-main { grid-template-columns: minmax(0, 1fr); }
   .mx-stage-card { padding: 8px; overflow: hidden; }
-  .mx-stage-body { padding: 6px; min-height: 250px; }
+  .mx-stage-body { padding: 6px; min-height: 260px; }
   .mx-side { overflow-y: visible; padding-right: 0; min-width: 0; }
   .mx-anatomy-card { overflow: visible; flex: none; }
-  .mx-anatomy-body { max-height: 320px; }
+  .mx-anatomy-body { max-height: 360px; }
+  .mx-nn-dual { grid-template-columns: 1fr; }
+  .mx-img-compare { flex-direction: column; gap: 6px; }
+  .mx-img-compare .mx-op-sym { transform: rotate(90deg); font-size: 1.15rem; }
+  .mx-img-box canvas { width: 132px; height: 132px; }
   .mx-map-grid { grid-template-columns: 1fr; }
   .mx-pix-grid { grid-template-columns: repeat(6, 26px); }
   .mx-pix { width: 26px; height: 26px; }
   .mx-bracket.g2 { grid-template-columns: repeat(2, 46px); }
-  .mx-bracket.g3 { grid-template-columns: repeat(3, 44px); }
-  .mx-bracket.g4 { grid-template-columns: repeat(4, 40px); }
+  .mx-bracket.g3 { grid-template-columns: repeat(3, 42px); }
+  .mx-bracket.g4 { grid-template-columns: repeat(4, 38px); }
 }
 </style>
 
 <script>
 (function () {
   'use strict';
+
+  /* 내장 72×72 고대비 일러스트 Base64 (외부 CDN 없음 · 2KB) */
+  const SCENE_B64 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAemSURBVHhe7Zp7cExXGMDzR//pP0lJIqXNErsyg1A06v0a4lmiNPVqilINodqUGZQyoeKVB0MiiBRByDCJyGuCmBhphLAiiKRF4pV4xatEZ9qv893mbu+e7569dzebtRu7M79yzz3nu+f77XfPnnvV5eXrv+FF3T9OOLjgf2pfghMOTkEKOAUp4BSkgFOQAqoF3SpNhYqcULi8x1+gPGM63CyKJ/2aGoqCHj2phWupQXBttxfcPuwKj481E7ib5grX93vApcRO8PDhPTKuqWBSEMop2d4W7h11h7/OecpSe7wZ6ONawv07ZWR8U8CkoLJDn0J1Jl+OVBJWEju+KcAVVKVPhookLyKDx40DnnDjdCSJ4+hwBZWlTYTqdDcigsfDnPfg8r5+JI6jwxVUsqMdPD3ZnIjg8arQA85Fu5I4jg5X0IXYlvDilPL6I1JX5AHnIt8lcRwdrqCrBwPgQZb6WwyrDauOjePocAVdL9gIN5LV32K3U5tDRXYIiWMPVDx4RNrUwhX0+NkrYQ/0PF/5NvuzwB1KtnnLbhgf1tZB6tIVUF3zlJyzBTXPXkOX6CCLJXEFIdVVeiiJbyEIYKWI4OJ8NdELbpekkPEoZ+fkYFju7Q2bhw5/I5Ki8w+C54p+MGnvEnJODSYFIXcrToI+rhXcOeJu9KuGlVWT4Qb6uPeh6sIeMg5lxI0OFOSIxAwYCJUVt0jfxgKrp/36QEEQkl12nvRRQlEQgo8c5Ue/EhbhonXvCOi3aqDs0BjZ2wrlYMWglPUaDRTqdBDTurVwHNmzl80krT2RZJCD9I/9mvRRQpUgc8DksVJEOfp27eB3X1+44usLsW3aCO2rO3SE8uJSMtaa4JrzwarBRoIQvOXYvqawqiCUgxUi3E6tW8Olejki13x9Id5GkhYe3UTkINqIEWYt2FYThMmu7drNIAcrRipHKimxXlK4Vgf6nDwSq6HwqkdkXuoGMoaHVQShHKwITBorhCdHyu5GlMSrHikFN8vJODkaLOhSXoGRHKwQVgaPZB8fwy/c6STz1gYemDgrQ44h29RtahskCL95rABMECvCHDkih9u2taok3O+wMngknMkk41ksFnQmJc1IDpu4OaRLJGWtiyLXUova6hHBPRLuldg4UiwShN+0mFCKjw9J2BJytFpDzPSVEeSaajCnekRwvWLjSDFb0Im4HYZE8PZgE20Ix7RaCNdohNgH5oeRa5viyOVCkrwa8Neu+FYliSdiliAsf1FOplZLErQG+YwkfJ5j5yEH7pLZ5NUybtcCEk9EtSB8Ihfl4O3AJmZNTmu18Eu9JHzYVZKUcjGfJG0uGIONi6gShN8kTha/2bxGliNyVqczkmTqTUBDqkcEX4nILdgmBeE3tzck1FA5+CyF646t2FG/mUR4r0tw1xyeu9OIb1PXQIuNQ7j4JwSTMYjcWsQVJH2XYy+gpDtV98lcpdQ8fw0902ZBiz0jTRJXmkHGysEVhDtkXJSlrJwQDIFaP4iYFAx5UVGNBsbH6+D12DkobSaXnk0kMuT4cN9YKK5Wfu3CFSTH6pgE0LTvA1GbE6AxPxgfr4PXY+dgioJ7fxARpgjICBMqjo0jxe4FVSv8glVWPxP+xEQHHJlLJCiBFcfGlGJTQQPGTBPG88Dz+JEKWh25nSsJ239YvEb4+9rzB0nyasmpLCGxRWwqCMf2PF7HBc/jRyooKHgeRG7eReaCYPvA4ZOEtQTXFDZxtXQ9PB0qn74g8RG7F9Rr0DjQ+fUnVYTH2I7gWsImbS4hp+Qfku1ekHe7HuDm1YFUER5jO+KZOIIkbAkJV3JJzg0WdPvCKShMXM0Fz1sqaPmaWIMErJS83y5C1okiyD5ZJBwbBEUGkGQtQZccBKUPqq0rCCVsGujKBc9bKuj7xREGCabw+GkQSdZSRmcvchxB0+csJjLkGB8eBuHFSYSZCSEwbK6fEdjG9mORbiDtWtCs+cvB07uLIGHUZ1PBS9PVIEV6nJCURuaKpMdGwKLubkZgG9vPFDYV1L77MGE8DzwvFSRW0OzvlgjtK1ZFyR6zC7iIwwlS+xEFTZ4RJgjQ+PaAiPVboJN/gOwxbibZuSJNXtCPy9aT9UYO/GVj54o0eUF4PXyUYIVIGRY4jcxT5K0QJD5vsWIQfAwRH1bleKsFjZ8SalIO0uQFhW+Ih269RxE5Ih0/DoDyygdkniJNXtCoz2cQKSwzQvn/a51VBB0rLyYvr3mMDZsnTHzC1LlCEkjMnCAiRQqeF/uqBeN7t+8NzVv5ESFyLNgfTeaKLFs0gQjCNrafKVx+PraV/BMIj5ZBfQVBUvp81AUm+uu44Hl2jBpa1T/Fq8H9y0/IXJHO87rB0Cm+RmAb288ULskVuRCSG6GKL2IXwOCw6Tah8+iRRASPvrMnkrlaC5fy13ch95Xe7liX9f/7HiUWbt9AxlsLuxWUWlNARPDYXpxGxlsLuxWEjJo5k8hg6T48kIyzJnYt6GDVSfDU/Pe6Qw4815jVg9i1IOTX0kyhSlg5HXoPgS0FKaS/tbF7QUjGkyKIydsP30QsE8AFHNvYfo2BQwh6kzgFKeAUpIBTkAJOQQo4BSngFKSAU5ACTkEKOAUp8C/W6QJysCcRhgAAAABJRU5ErkJggg==';
 
   function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
   function fmt(v, d) {
@@ -659,7 +231,7 @@
   }
 
   /* =========================================================
-     핵심 행렬 수학 엔진 (공통수학1 · 인공지능수학 · 경제수학)
+     핵심 수학 엔진 (검증용 _math 노출)
      ========================================================= */
   function matMul(A, B) {
     const m = A.length, k = A[0].length, n = B[0].length;
@@ -673,103 +245,148 @@
     }
     return C;
   }
-
   function matPow(M, pow) {
     const n = M.length;
     let res = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (__, j) => (i === j ? 1 : 0)));
     for (let p = 0; p < pow; p++) res = matMul(res, M);
     return res;
   }
-
-  function matAdd(A, B, sign) {
-    return A.map((row, i) => row.map((v, j) => v + sign * B[i][j]));
-  }
-
+  function matAdd(A, B, sign) { return A.map((row, i) => row.map((v, j) => v + sign * B[i][j])); }
   function det2(M) { return M[0][0] * M[1][1] - M[0][1] * M[1][0]; }
-
   function inv2(M) {
     const d = det2(M);
     if (Math.abs(d) < 1e-9) return null;
     return [[M[1][1] / d, -M[0][1] / d], [-M[1][0] / d, M[0][0] / d]];
   }
-
   function matEqual(A, B) {
-    for (let i = 0; i < A.length; i++) {
-      for (let j = 0; j < A[0].length; j++) {
-        if (Math.abs(A[i][j] - B[i][j]) > 1e-6) return false;
-      }
-    }
+    for (let i = 0; i < A.length; i++) for (let j = 0; j < A[0].length; j++) if (Math.abs(A[i][j] - B[i][j]) > 1e-6) return false;
     return true;
   }
-
   function conv2D(img, kernel) {
     const H = img.length - 2, W = img[0].length - 2;
     const out = Array.from({ length: H }, () => Array(W).fill(0));
-    for (let r = 0; r < H; r++) {
-      for (let c = 0; c < W; c++) {
-        let s = 0;
-        for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) s += img[r + i][c + j] * kernel[i][j];
-        out[r][c] = s;
-      }
+    for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
+      let s = 0;
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) s += img[r + i][c + j] * kernel[i][j];
+      out[r][c] = s;
     }
     return out;
   }
-
+  function findPaths(M, start, end, steps) {
+    const n = M.length;
+    const paths = [];
+    const dfs = (curr, depth, trail) => {
+      if (paths.length >= 24) return;
+      if (depth === steps) {
+        if (curr === end) paths.push(trail.slice());
+        return;
+      }
+      for (let nxt = 0; nxt < n; nxt++) {
+        if (M[curr][nxt] === 1) {
+          trail.push(nxt);
+          dfs(nxt, depth + 1, trail);
+          trail.pop();
+        }
+      }
+    };
+    dfs(start, 0, [start]);
+    return paths;
+  }
   function solveLeontief(A, d) {
     const IA = [[1 - A[0][0], -A[0][1]], [-A[1][0], 1 - A[1][1]]];
     const det = det2(IA);
     const viable = det > 1e-4 && IA[0][0] > 0 && IA[1][1] > 0;
-    if (!viable) return { IA, det, viable: false, inv: null, x: null };
+    if (!viable) return { IA, det, viable: false, inv: null, x: null, Ad: null, A2d: null };
     const inv = inv2(IA);
     const x = [inv[0][0] * d[0] + inv[0][1] * d[1], inv[1][0] * d[0] + inv[1][1] * d[1]];
-    return { IA, det, viable: true, inv, x };
+    const Ad = [A[0][0] * d[0] + A[0][1] * d[1], A[1][0] * d[0] + A[1][1] * d[1]];
+    const A2d = [A[0][0] * Ad[0] + A[0][1] * Ad[1], A[1][0] * Ad[0] + A[1][1] * Ad[1]];
+    return { IA, det, viable: true, inv, x, Ad, A2d };
   }
+  function actReLU(z) { return Math.max(0, z); }
+  function actSigmoid(z) { return 1 / (1 + Math.exp(-clamp(z, -20, 20))); }
 
   const IMG_PRESETS = {
     plus: [[0,0,1,1,0,0],[0,0,1,1,0,0],[1,1,1,1,1,1],[1,1,1,1,1,1],[0,0,1,1,0,0],[0,0,1,1,0,0]],
     box: [[1,1,1,1,1,1],[1,0,0,0,0,1],[1,0,0,0,0,1],[1,0,0,0,0,1],[1,0,0,0,0,1],[1,1,1,1,1,1]],
-    diag: [[1,0,0,0,0,0],[1,1,0,0,0,0],[0,1,1,0,0,0],[0,0,1,1,0,0],[0,0,0,1,1,0],[0,0,0,0,1,1]],
     letterT: [[1,1,1,1,1,1],[1,1,1,1,1,1],[0,0,1,1,0,0],[0,0,1,1,0,0],[0,0,1,1,0,0],[0,0,1,1,0,0]]
   };
 
-  const KERNELS = {
+  const IMG_FILTERS = {
+    bright: { label: '밝기 (A+k)', kind: 'basic', desc: '모든 픽셀 행렬 성분에 상수 k를 더하는 행렬 덧셈입니다.' },
+    contrast: { label: '대비 (k·A)', kind: 'basic', desc: '픽셀과 중간값(128)의 차이에 실수배 k를 곱합니다.' },
+    invert: { label: '반전 (255−A)', kind: 'basic', desc: '흑과 백을 뒤집는 행렬 뺄셈 연산입니다.' },
+    vEdge: { label: '세로 윤곽선', kind: 'conv', mat: [[-1,0,1],[-2,0,2],[-1,0,1]], desc: '왼쪽과 오른쪽 픽셀 밝기 차이를 구해 세로 경계(벽·나무·고양이)를 찾습니다.' },
+    hEdge: { label: '가로 윤곽선', kind: 'conv', mat: [[-1,-2,-1],[0,0,0],[1,2,1]], desc: '위와 아래 밝기 차이를 구해 가로 경계(지면선·창문 틀)를 찾습니다.' },
+    blur: { label: '흐림 (블러)', kind: 'conv', div: 9, mat: [[1,1,1],[1,1,1],[1,1,1]], desc: '주변 9개 픽셀의 평균값을 계산해 이미지를 부드럽게 만듭니다.' },
+    sharp: { label: '선명화 (샤픈)', kind: 'conv', mat: [[0,-1,0],[-1,5,-1],[0,-1,0]], desc: '가운데 픽셀을 강조하고 주변을 빼서 윤곽을 또렷하게 만듭니다.' }
+  };
+
+  const CNN_KERNELS = {
     vEdge: { name: '세로 윤곽선', mat: [[-1,0,1],[-1,0,1],[-1,0,1]] },
     hEdge: { name: '가로 윤곽선', mat: [[-1,-1,-1],[0,0,0],[1,1,1]] },
-    sharp: { name: '선명화', mat: [[0,-1,0],[-1,5,-1],[0,-1,0]] },
-    blur: { name: '평균 흐림', mat: [[1,1,1],[1,1,1],[1,1,1]] }
+    sharp: { name: '선명화', mat: [[0,-1,0],[-1,5,-1],[0,-1,0]] }
+  };
+
+  // 신경망 2D 분류기 학습용 샘플 점 (공부시간 x1, 과제점수 x2 → 합격 1 / 불합격 0)
+  const NN_POINTS = [
+    {x:-1.4,y:-1.2,c:0},{x:-1.1,y:-0.4,c:0},{x:-0.6,y:-1.3,c:0},{x:-0.3,y:-0.5,c:0},{x:-0.9,y:0.2,c:0},{x:0.2,y:-1.1,c:0},{x:-0.2,y:-0.9,c:0},{x:-1.5,y:0.5,c:0},
+    {x:0.5,y:1.2,c:1},{x:1.2,y:0.8,c:1},{x:0.8,y:0.3,c:1},{x:1.4,y:-0.1,c:1},{x:0.1,y:1.4,c:1},{x:0.9,y:1.1,c:1},{x:1.3,y:1.3,c:1},{x:-0.1,y:0.9,c:1}
+  ];
+
+  const MARKOV_SCENARIOS = {
+    weather: {
+      title: '🌦️ 내일 날씨 예측',
+      labels: ['맑음', '흐림', '비'],
+      colors: ['#f59e0b', '#64748b', '#2563eb'],
+      P: [[0.65, 0.25, 0.10], [0.25, 0.45, 0.30], [0.20, 0.30, 0.50]],
+      v0: [1, 0, 0],
+      story: '오늘(v₀)이 맑을 확률 100%일 때, 매일의 날씨 변화 확률표 P를 n번 곱하면 n일 뒤의 확률(v₀Pⁿ)이 됩니다.'
+    },
+    pagerank: {
+      title: '🔎 구글 페이지랭크',
+      labels: ['포털 A', '백과 B', '뉴스 C', '블로그 D'],
+      colors: ['#2563eb', '#0d9488', '#ea580c', '#7c3aed'],
+      P: [
+        [0.05, 0.45, 0.45, 0.05],
+        [0.35, 0.05, 0.30, 0.30],
+        [0.50, 0.25, 0.05, 0.20],
+        [0.60, 0.20, 0.15, 0.05]
+      ],
+      v0: [0.25, 0.25, 0.25, 0.25],
+      story: '4개 웹사이트를 링크 따라 무작위로 클릭할 때, n번 이동 후 가장 많이 머무는 페이지(포털 A)가 높은 검색 순위를 받습니다!'
+    }
   };
 
   function makeDefaultState() {
     return {
-      tab: 'ops', // ops | transform | ai | network | econ | map
-      aiSub: 'cnn', // cnn | nn
-      netSub: 'adj', // adj | markov
+      tab: 'ops',        // ops | transform | ai | network | econ | map
+      aiSub: 'img',      // img | cnn | nn
+      netSub: 'adj',     // adj | markov
       econSub: 'leontief', // leontief | shop
+      mapSub: 'pos',     // pos | benefits | apps | roadmap
+      modalTab: 0,
       // ops
-      opType: 'mulAB', // add | sub | scalar | mulAB | mulBA | sq | inv
-      scalarK: 2,
-      A: [[1, 2], [3, 4]],
-      B: [[2, 0], [1, 3]],
-      selCell: [0, 0],
+      opType: 'mulAB', scalarK: 2,
+      A: [[1, 2], [3, 4]], B: [[2, 0], [1, 3]], selCell: [0, 0],
       // transform
-      T: { a: 1, b: 0.4, c: 0, d: 1, theta: 0 },
-      vecV: { x: 1.5, y: 1.0 },
-      // ai
-      imgKey: 'plus',
-      img: IMG_PRESETS.plus.map(r => r.slice()),
-      kernKey: 'vEdge',
-      fCell: [1, 1],
-      nn: { x1: 1.0, x2: 0.5, w11: 0.8, w12: -0.4, w21: 0.5, w22: 0.9, b1: 0.1, b2: -0.2, act: 'relu' },
-      // network
-      adj: [[0,1,1,0],[1,0,1,1],[1,1,0,1],[0,1,1,0]],
-      adjPow: 2,
-      markovP: [[0.6, 0.3, 0.1], [0.2, 0.5, 0.3], [0.1, 0.3, 0.6]],
-      markovN: 4,
+      T: { a: 1, b: 0.4, c: 0, d: 1, theta: 0 }, vecV: { x: 1.5, y: 1.0 },
+      // ai - image
+      imgFilter: 'vEdge', imgBright: 40, imgContrast: 1.4,
+      imgGrid: IMG_PRESETS.plus.map(r => r.slice()), cnnKern: 'vEdge', fCell: [1, 1],
+      // ai - nn
+      nn: { w1: 1.2, w2: 1.0, b: -0.2, x1: 0.6, x2: 0.8, act: 'sigmoid' },
+      // network - adj
+      directed: false,
+      adjUndir: [[0,1,1,0],[1,0,0,1],[1,0,0,1],[0,1,1,0]],
+      adjDir: [[0,1,1,0],[0,0,0,1],[0,1,0,1],[1,0,0,0]],
+      adjPow: 2, adjSel: [0, 3],
+      // network - markov
+      mkScen: 'weather', markovN: 4,
       // econ
-      leoA: [[0.2, 0.3], [0.4, 0.1]],
-      leoD: [100, 80],
-      shopQ: [[12, 20, 8], [18, 15, 14]], // A지점, B지점 × 빵,커피,주스
-      shopP: [[2000, 1100, 900], [3500, 1400, 2100], [2800, 1200, 1600]], // 매출, 원가, 이익
+      leoA: [[0.2, 0.3], [0.4, 0.1]], leoD: [100, 80],
+      shopQ: [[12, 20, 8], [18, 15, 14]],
+      shopP: [[2000, 1100, 900], [3500, 1400, 2100], [2800, 1200, 1600]],
       shopCell: [0, 2]
     };
   }
@@ -779,54 +396,56 @@
     resizeObserver: null,
     rafId: null,
     draggingVec: false,
-    planeGeom: { size: 380, pad: 24, hr: 4, ppu: 40 },
+    srcImg: null,
+    srcPixels: null,
+    planeGeom: { size: 380, pad: 22, hr: 4, ppu: 40 },
     state: makeDefaultState(),
 
     mount(container) {
       let host = null;
       if (typeof container === 'string') host = document.querySelector(container);
       else if (container instanceof HTMLElement) host = container;
-      if (!host && window.MathLabUtils && window.MathLabUtils.getMountContainer) {
-        host = window.MathLabUtils.getMountContainer(container);
-      }
-      if (!host || !(host instanceof HTMLElement)) {
-        host = document.getElementById('mathlab-view') || document.body;
-      }
+      if (!host && window.MathLabUtils && window.MathLabUtils.getMountContainer) host = window.MathLabUtils.getMountContainer(container);
+      if (!host || !(host instanceof HTMLElement)) host = document.getElementById('mathlab-view') || document.body;
       this.host = host;
       this.renderShell();
       this.bindStaticEvents();
-      this.buildProofModal();
+      this.renderProofModal();
+      this.loadSceneImage();
       this.renderTab();
       window.addEventListener('resize', this._onResize);
     },
 
-    _onResize() { MatrixConceptApp.scheduleCanvasDraw(); },
+    loadSceneImage() {
+      const img = new Image();
+      img.onload = () => {
+        this.srcImg = img;
+        const off = document.createElement('canvas');
+        off.width = 72; off.height = 72;
+        const octx = off.getContext('2d');
+        octx.drawImage(img, 0, 0, 72, 72);
+        this.srcPixels = octx.getImageData(0, 0, 72, 72);
+        if (this.state.tab === 'ai' && this.state.aiSub === 'img') this.updateAIImageView();
+      };
+      img.src = SCENE_B64;
+    },
 
+    _onResize() { MatrixConceptApp.scheduleDraw(); },
     destroy() {
       if (this.resizeObserver) { this.resizeObserver.disconnect(); this.resizeObserver = null; }
       if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = null; }
       window.removeEventListener('resize', this._onResize);
     },
-
-    reset() {
-      this.state = makeDefaultState();
-      if (this.host) this.renderTab();
-    },
-
+    reset() { this.state = makeDefaultState(); if (this.host) this.renderTab(); },
     switchTab(tab) {
       const map = { graphic: 'transform', network: 'network', ai: 'ai', ops: 'ops', transform: 'transform', econ: 'econ', map: 'map' };
       this.state.tab = map[tab] || 'ops';
       this.renderTab();
     },
-
     goHome() {
       this.destroy();
-      if (window.LegacyBridge && typeof window.LegacyBridge.backHome === 'function') {
-        try { window.LegacyBridge.backHome(); return; } catch (e) {}
-      }
-      if (window.MathLabUtils && typeof window.MathLabUtils.goHome === 'function') {
-        window.MathLabUtils.goHome();
-      }
+      if (window.LegacyBridge && typeof window.LegacyBridge.backHome === 'function') { try { window.LegacyBridge.backHome(); return; } catch (e) {} }
+      if (window.MathLabUtils && typeof window.MathLabUtils.goHome === 'function') window.MathLabUtils.goHome();
     },
 
     renderShell() {
@@ -843,41 +462,34 @@
             </div>
             <button type="button" class="mx-modal-open-btn" id="mx-open-proof">📐 행렬 핵심 정리</button>
           </div>
-
           <div class="mx-main">
             <div class="mx-card mx-stage-card">
               <div class="mx-stage-bar" id="mx-stage-bar"></div>
               <div class="mx-stage-body" id="mx-stage-body"></div>
               <div class="mx-stage-hint">
-                <span id="mx-hint-text">결과 행렬 칸을 클릭하면 곱셈에 쓰인 행·열 내적이 강조됩니다.</span>
+                <span id="mx-hint-text"></span>
                 <span class="mx-pill-ok" id="mx-status-pill">공통수학1</span>
               </div>
             </div>
-
             <div class="mx-side">
               <div class="mx-card mx-formula-card">
-                <div class="mx-sec-head">
-                  <span id="mx-formula-title">행렬 수식</span>
-                  <span class="mx-badge" id="mx-subj-badge">공통수학1</span>
-                </div>
+                <div class="mx-sec-head"><span id="mx-formula-title">행렬 수식</span><span class="mx-badge" id="mx-subj-badge">공통수학1</span></div>
                 <div class="mx-formula-box" id="mx-formula-box"></div>
               </div>
-
               <div class="mx-card mx-ctrl-card" id="mx-ctrl-card"></div>
-
               <div class="mx-card mx-anatomy-card">
-                <div class="mx-sec-head"><span>핵심 원리 &amp; 교과 해설</span><span style="color:#2563eb;">실시간 분석</span></div>
+                <div class="mx-sec-head"><span>핵심 원리 &amp; 친절한 해설</span><span style="color:#2563eb;">교과 연계</span></div>
                 <div class="mx-anatomy-body" id="mx-anatomy-body"></div>
               </div>
             </div>
           </div>
-
           <div class="mx-modal-backdrop" id="mx-proof-modal" role="dialog" aria-modal="true" aria-labelledby="mx-proof-title">
             <div class="mx-modal">
               <div class="mx-modal-head">
-                <h2 id="mx-proof-title">📐 행렬 핵심 정리 (공통수학1 · 인공지능수학 · 경제수학)</h2>
+                <h2 id="mx-proof-title">📐 행렬 핵심 정리 (비유 · 도해 · 숫자 풀이 · 공식 · 함정)</h2>
                 <button type="button" class="mx-modal-close" id="mx-close-proof" aria-label="닫기">✕</button>
               </div>
+              <div class="mx-modal-tabs" id="mx-modal-tabs"></div>
               <div class="mx-modal-body" id="mx-proof-body"></div>
             </div>
           </div>
@@ -885,9 +497,7 @@
     },
 
     bindStaticEvents() {
-      this.host.querySelectorAll('.mx-tab-btn').forEach(b => {
-        b.addEventListener('click', () => this.switchTab(b.dataset.tab));
-      });
+      this.host.querySelectorAll('.mx-tab-btn').forEach(b => b.addEventListener('click', () => this.switchTab(b.dataset.tab)));
       const modal = document.getElementById('mx-proof-modal');
       document.getElementById('mx-open-proof').addEventListener('click', () => modal.classList.add('open'));
       document.getElementById('mx-close-proof').addEventListener('click', () => modal.classList.remove('open'));
@@ -897,10 +507,8 @@
     renderTab() {
       if (this.resizeObserver) { this.resizeObserver.disconnect(); this.resizeObserver = null; }
       this.host.querySelectorAll('.mx-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === this.state.tab));
-
       const stage = document.getElementById('mx-stage-body');
-      stage.classList.toggle('top-align', this.state.tab === 'map' || this.state.tab === 'econ');
-
+      stage.classList.toggle('top-align', this.state.tab === 'map');
       const t = this.state.tab;
       if (t === 'ops') this.renderOps();
       else if (t === 'transform') this.renderTransform();
@@ -910,24 +518,30 @@
       else this.renderMap();
     },
 
-    scheduleCanvasDraw() {
+    scheduleDraw() {
       if (this.rafId) return;
       this.rafId = requestAnimationFrame(() => {
         this.rafId = null;
         if (this.state.tab === 'transform') this.drawTransformCanvas();
+        else if (this.state.tab === 'ai' && this.state.aiSub === 'nn') this.drawNNCanvases();
         else if (this.state.tab === 'network' && this.state.netSub === 'adj') this.drawNetworkCanvas();
         else if (this.state.tab === 'network' && this.state.netSub === 'markov') this.drawMarkovCanvas();
         else if (this.state.tab === 'econ' && this.state.econSub === 'leontief') this.drawLeontiefCanvas();
+        else if (this.state.tab === 'econ' && this.state.econSub === 'shop') this.drawShopCanvas();
       });
     },
 
-    /* ---------------- 1. 연산·기초 (공통수학1) ---------------- */
+    /* ==================== 1. 연산·기초 (공통수학1) ==================== */
     renderOps() {
       const s = this.state;
       const bar = document.getElementById('mx-stage-bar');
       const ops = [['add','A+B'],['sub','A−B'],['scalar','kA'],['mulAB','A×B'],['mulBA','B×A'],['sq','A²'],['inv','A⁻¹']];
       bar.innerHTML = `<div class="mx-seg">${ops.map(([id, lb]) => `<button type="button" data-op="${id}" class="${s.opType === id ? 'active' : ''}">${lb}</button>`).join('')}</div>`;
-      bar.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { s.opType = b.dataset.op; this.renderOps(); }));
+      bar.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+        s.opType = b.dataset.op;
+        bar.querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
+        this.updateOpsView();
+      }));
 
       const ctrl = document.getElementById('mx-ctrl-card');
       ctrl.innerHTML = `
@@ -950,23 +564,22 @@
         else if (pr === 'zero') { s.A = [[1,1],[2,2]]; s.B = [[1,-1],[-1,1]]; s.opType = 'mulAB'; }
         else if (pr === 'inv') { s.A = [[2,1],[1,1]]; s.B = [[1,-1],[-1,2]]; s.opType = 'mulAB'; }
         else { s.A = [[1,0],[0,1]]; s.B = [[3,2],[1,4]]; s.opType = 'mulAB'; }
-        this.renderOps();
+        bar.querySelectorAll('button').forEach(x => x.classList.toggle('active', x.dataset.op === s.opType));
+        this.updateOpsView();
       }));
+      // 중요: ctrl.innerHTML 재렌더 금지 → 자동재생 ▶ 유지
       const rngK = document.getElementById('mx-rng-k'), numK = document.getElementById('mx-num-k');
-      rngK.addEventListener('input', () => { s.scalarK = parseFloat(rngK.value); numK.value = s.scalarK; this.updateOpsStage(); });
-      numK.addEventListener('change', () => { s.scalarK = clamp(parseFloat(numK.value) || 0, -5, 5); rngK.value = s.scalarK; this.updateOpsStage(); });
+      rngK.addEventListener('input', () => { s.scalarK = parseFloat(rngK.value); numK.value = s.scalarK; s.opType = 'scalar'; bar.querySelectorAll('button').forEach(x => x.classList.toggle('active', x.dataset.op === 'scalar')); this.updateOpsView(); });
+      numK.addEventListener('change', () => { s.scalarK = clamp(parseFloat(numK.value) || 0, -5, 5); rngK.value = s.scalarK; s.opType = 'scalar'; bar.querySelectorAll('button').forEach(x => x.classList.toggle('active', x.dataset.op === 'scalar')); this.updateOpsView(); });
 
-      this.updateOpsStage();
+      this.updateOpsView();
     },
 
-    updateOpsStage() {
+    updateOpsView() {
       const s = this.state;
       const stage = document.getElementById('mx-stage-body');
       const AB = matMul(s.A, s.B), BA = matMul(s.B, s.A);
-      const isComm = matEqual(AB, BA);
-      const dA = det2(s.A);
-      const invA = inv2(s.A);
-
+      const isComm = matEqual(AB, BA), dA = det2(s.A), invA = inv2(s.A);
       let L = s.A, R = s.B, opSym = '×', res = AB, lName = '행렬 A', rName = '행렬 B', resName = '결과 AB';
       if (s.opType === 'add') { opSym = '+'; res = matAdd(s.A, s.B, 1); resName = 'A + B'; }
       else if (s.opType === 'sub') { opSym = '−'; res = matAdd(s.A, s.B, -1); resName = 'A − B'; }
@@ -977,91 +590,66 @@
 
       const [sr, sc] = s.selCell;
       const isMul = ['mulAB','mulBA','sq'].includes(s.opType);
-
       const makeInputMat = (mat, idKey, title, hlRow) => `
-        <div class="mx-mat-wrap">
-          <span class="mx-mat-label">${title}</span>
-          <div class="mx-bracket g2">
-            ${[0,1].map(i => [0,1].map(j => {
-              const cls = isMul ? (hlRow && i === sr ? 'hl-row' : (!hlRow && j === sc ? 'hl-col' : '')) : (i === sr && j === sc ? 'hl-both' : '');
-              return `<div class="mx-cell ${cls}"><input type="number" step="0.5" data-m="${idKey}" data-r="${i}" data-c="${j}" value="${mat[i][j]}"></div>`;
-            }).join('')).join('')}
-          </div>
+        <div class="mx-mat-wrap"><span class="mx-mat-label">${title}</span>
+          <div class="mx-bracket g2">${[0,1].map(i => [0,1].map(j => {
+            const cls = isMul ? (hlRow && i === sr ? 'hl-row' : (!hlRow && j === sc ? 'hl-col' : '')) : (i === sr && j === sc ? 'hl-both' : '');
+            return `<div class="mx-cell ${cls}"><input type="number" step="0.5" data-m="${idKey}" data-r="${i}" data-c="${j}" value="${mat[i][j]}"></div>`;
+          }).join('')).join('')}</div>
         </div>`;
 
-      const resHtml = res ? `
-        <div class="mx-mat-wrap">
-          <span class="mx-mat-label">${resName}</span>
-          <div class="mx-bracket g2">
-            ${[0,1].map(i => [0,1].map(j => `<button type="button" class="mx-cell clickable ${i === sr && j === sc ? 'active' : ''}" data-rc="${i},${j}">${fmt(res[i][j], 2)}</button>`).join('')).join('')}
-          </div>
-        </div>` : `<div class="mx-mat-wrap"><span class="mx-mat-label">역행렬 없음</span><div class="mx-pill-warn" style="padding:14px 12px;">det(A) = 0</div></div>`;
+      const resHtml = res
+        ? `<div class="mx-mat-wrap"><span class="mx-mat-label">${resName}</span><div class="mx-bracket g2">${[0,1].map(i => [0,1].map(j => `<button type="button" class="mx-cell clickable ${i === sr && j === sc ? 'active' : ''}" data-rc="${i},${j}">${fmt(res[i][j], 2)}</button>`).join('')).join('')}</div></div>`
+        : `<div class="mx-mat-wrap"><span class="mx-mat-label">역행렬 없음</span><div class="mx-pill-warn" style="padding:14px 12px;">det(A) = 0</div></div>`;
 
-      let dotMsg = '';
-      if (isMul && res) {
-        dotMsg = `c<sub>${sr+1}${sc+1}</sub> = (${fmt(L[sr][0],1)} × ${fmt(R[0][sc],1)}) + (${fmt(L[sr][1],1)} × ${fmt(R[1][sc],1)}) = <strong>${fmt(res[sr][sc], 2)}</strong>`;
-      } else if (s.opType === 'inv') {
-        dotMsg = invA ? `det(A) = ${fmt(dA, 2)} ≠ 0 → 역행렬 A⁻¹가 존재합니다!` : `det(A) = ad−bc = 0 이므로 역행렬이 존재하지 않습니다.`;
-      } else if (s.opType === 'scalar') {
-        dotMsg = `모든 성분에 ${fmt(s.scalarK, 1)}배 → c<sub>${sr+1}${sc+1}</sub> = ${fmt(s.scalarK, 1)} × ${fmt(s.A[sr][sc], 1)} = <strong>${fmt(res[sr][sc], 2)}</strong>`;
-      } else {
-        dotMsg = `같은 위치 성분끼리 계산 → c<sub>${sr+1}${sc+1}</sub> = ${fmt(s.A[sr][sc], 1)} ${opSym} ${fmt(s.B[sr][sc], 1)} = <strong>${fmt(res[sr][sc], 2)}</strong>`;
-      }
+      let dotMsg = isMul && res
+        ? `c<sub>${sr+1}${sc+1}</sub> = (${fmt(L[sr][0],1)}×${fmt(R[0][sc],1)}) + (${fmt(L[sr][1],1)}×${fmt(R[1][sc],1)}) = <strong>${fmt(res[sr][sc], 2)}</strong>`
+        : (s.opType === 'inv' ? (invA ? `det(A)=${fmt(dA,2)} ≠ 0 이므로 역행렬 A⁻¹가 존재합니다.` : 'det(A)=0 이므로 역행렬이 존재하지 않습니다.') : (s.opType === 'scalar' ? `모든 성분에 ${fmt(s.scalarK,1)}배 → c<sub>${sr+1}${sc+1}</sub> = <strong>${fmt(res[sr][sc],2)}</strong>` : `같은 위치 성분끼리 계산 → c<sub>${sr+1}${sc+1}</sub> = <strong>${fmt(res[sr][sc],2)}</strong>`));
 
       stage.innerHTML = `
         <div class="mx-eq-row">
           ${s.opType === 'scalar' ? `<span class="mx-op-sym">${fmt(s.scalarK,1)}</span>` : ''}
           ${makeInputMat(L, s.opType === 'mulBA' ? 'B' : 'A', lName, true)}
           ${R ? `<span class="mx-op-sym">${opSym}</span>${makeInputMat(R, s.opType === 'mulBA' ? 'A' : (s.opType === 'sq' ? 'A' : 'B'), rName, false)}` : ''}
-          <span class="mx-op-sym">=</span>
-          ${resHtml}
+          <span class="mx-op-sym">=</span>${resHtml}
         </div>
         <div class="mx-dot-explain">${dotMsg}</div>
-        <div class="mx-comm-banner">
-          <span class="${isComm ? 'mx-pill-ok' : 'mx-pill-warn'}">${isComm ? 'AB = BA (교환 가능)' : 'AB ≠ BA (교환법칙 불성립!)'}</span>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:center;">
+          <span class="${isComm ? 'mx-pill-ok' : 'mx-pill-warn'}">${isComm ? 'AB = BA (교환 가능)' : 'AB ≠ BA (순서 중요!)'}</span>
           <span class="mx-pill-ok">det(A) = ${fmt(dA, 2)}</span>
           ${matEqual(AB, [[0,0],[0,0]]) ? `<span class="mx-pill-warn">영인자 발견: AB = O!</span>` : ''}
         </div>`;
 
-      stage.querySelectorAll('input[data-m]').forEach(inp => {
-        inp.addEventListener('change', () => {
-          const val = parseFloat(inp.value) || 0;
-          const mKey = inp.dataset.m, r = Number(inp.dataset.r), c = Number(inp.dataset.c);
-          s[mKey][r][c] = clamp(val, -20, 20);
-          this.updateOpsStage();
-        });
-      });
-      stage.querySelectorAll('button[data-rc]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const [r, c] = btn.dataset.rc.split(',').map(Number);
-          s.selCell = [r, c];
-          this.updateOpsStage();
-        });
-      });
+      stage.querySelectorAll('input[data-m]').forEach(inp => inp.addEventListener('change', () => {
+        s[inp.dataset.m][Number(inp.dataset.r)][Number(inp.dataset.c)] = clamp(parseFloat(inp.value) || 0, -20, 20);
+        this.updateOpsView();
+      }));
+      stage.querySelectorAll('button[data-rc]').forEach(btn => btn.addEventListener('click', () => {
+        s.selCell = btn.dataset.rc.split(',').map(Number); this.updateOpsView();
+      }));
 
       document.getElementById('mx-formula-title').textContent = '선택 연산 & 행렬식';
       const b = document.getElementById('mx-subj-badge'); b.textContent = '공통수학1'; b.className = 'mx-badge';
       document.getElementById('mx-status-pill').textContent = '공통수학1 · 행렬';
-      document.getElementById('mx-hint-text').textContent = 'A, B 숫자를 직접 바꾸고 결과 행렬의 칸을 눌러 행·열 내적을 확인하세요.';
-      renderTex(document.getElementById('mx-formula-box'), `\\det(A) = ad - bc = (${fmt(s.A[0][0],1)})(${fmt(s.A[1][1],1)}) - (${fmt(s.A[0][1],1)})(${fmt(s.A[1][0],1)}) = ${fmt(dA,2)}`, `det(A)=${fmt(dA,2)}`, false);
+      document.getElementById('mx-hint-text').textContent = '결과 칸을 클릭해 행·열 내적 계산을 확인하고, k 슬라이더 [▶]로 실수배를 관찰하세요.';
+      renderTex(document.getElementById('mx-formula-box'), `\\det(A)=ad-bc=${fmt(dA,2)}`, `det(A)=${fmt(dA,2)}`, false);
       document.getElementById('mx-anatomy-body').innerHTML = `
         <table class="mx-prop-table"><tbody>
-          <tr><td class="lbl">교환법칙</td><td>${isComm ? 'AB = BA 성립 (특수한 경우)' : '<strong>AB ≠ BA</strong> (순서가 매우 중요!)'}</td></tr>
-          <tr><td class="lbl">역행렬 존재</td><td>${Math.abs(dA) > 1e-6 ? '가능 (det(A) ≠ 0)' : '불가능 (det(A) = 0)'}</td></tr>
-          <tr><td class="lbl">영인자 확인</td><td>${matEqual(AB, [[0,0],[0,0]]) ? 'A≠O, B≠O 인데 AB=O 성립!' : '현재 AB ≠ O'}</td></tr>
+          <tr><td class="lbl">교환법칙</td><td class="left">${isComm ? 'AB = BA 성립' : '<strong>AB ≠ BA</strong> (곱하는 순서가 결과를 바꿈)'}</td></tr>
+          <tr><td class="lbl">역행렬 존재</td><td class="left">${Math.abs(dA) > 1e-6 ? '가능 (det(A) ≠ 0)' : '불가능 (det(A) = 0)'}</td></tr>
+          <tr><td class="lbl">영인자 확인</td><td class="left">${matEqual(AB, [[0,0],[0,0]]) ? 'A≠O, B≠O 인데 AB=O 성립!' : '현재 AB ≠ O'}</td></tr>
         </tbody></table>
-        <div class="mx-info-box"><strong>왜 행렬을 배울까?</strong> 수만 개의 숫자·연립방정식을 한 글자(A, B)로 묶어 다루며, 순서에 따른 변환 합성(AB≠BA)까지 정확히 표현합니다.</div>`;
+        <div class="mx-info-box"><strong>왜 행렬을 곱할 때 행과 열을 곱해 더할까?</strong><br>카페 매출처럼 <em>(구매량 행) × (단가 열)</em>을 한 번에 계산하고, 변환 두 개를 연달아 합성하기 위해서입니다. 상단 <strong>[📐 행렬 핵심 정리]</strong> 1번 탭에서 자세한 그림을 보세요!</div>`;
     },
 
-    /* ---------------- 2. 선형변환 (1:1 정사각) ---------------- */
+    /* ==================== 2. 선형변환 (1:1 정사각 + 집 도형) ==================== */
     renderTransform() {
       const s = this.state;
-      document.getElementById('mx-stage-bar').innerHTML = `<div class="mx-bar-group"><span class="mx-badge">단위벡터 e₁(빨강) · e₂(파랑) · 드래그 v(보라)</span></div>`;
+      document.getElementById('mx-stage-bar').innerHTML = `<span class="mx-badge">기저벡터 e₁′(빨강)·e₂′(파랑)·집 도형 방향(F) 확인</span>`;
       document.getElementById('mx-stage-body').innerHTML = `<canvas id="mx-canvas"></canvas>`;
-
       const ctrl = document.getElementById('mx-ctrl-card');
       ctrl.innerHTML = `
-        <div class="mx-sec-head"><span>선형변환 프리셋 &amp; 성분 조절</span><span style="color:#2563eb;">1:1 좌표평면</span></div>
+        <div class="mx-sec-head"><span>선형변환 프리셋 &amp; 성분</span><span style="color:#2563eb;">1:1 좌표평면</span></div>
         <div class="mx-presets">
           <button type="button" class="mx-preset-btn" data-p="id">항등 E</button>
           <button type="button" class="mx-preset-btn" data-p="rot45">회전 45°</button>
@@ -1072,16 +660,16 @@
         </div>
         <div class="mx-params-grid">
           ${[['a','a (e₁ x)'],['b','b (e₂ x)'],['c','c (e₁ y)'],['d','d (e₂ y)']].map(([k, lb]) => `
-            <div class="mx-param">
-              <div class="mx-param-top"><span class="mx-param-name">${lb}</span><input type="number" class="mx-num-input" id="mx-num-${k}" min="-2.5" max="2.5" step="0.1" value="${s.T[k]}"></div>
-              <div class="mx-range-row"><input type="range" id="mx-rng-${k}" min="-2" max="2" step="0.1" value="${clamp(s.T[k],-2,2)}"></div>
-            </div>`).join('')}
-          <div class="mx-param span2">
-            <div class="mx-param-top"><span class="mx-param-name">회전각 θ (°)</span><input type="number" class="mx-num-input" id="mx-num-th" min="0" max="360" step="5" value="${s.T.theta}"></div>
-            <div class="mx-range-row"><input type="range" id="mx-rng-th" min="0" max="360" step="5" value="${s.T.theta}"></div>
-          </div>
+            <div class="mx-param"><div class="mx-param-top"><span class="mx-param-name">${lb}</span><input type="number" class="mx-num-input" id="mx-num-${k}" min="-2.5" max="2.5" step="0.1" value="${s.T[k]}"></div>
+            <div class="mx-range-row"><input type="range" id="mx-rng-${k}" min="-2" max="2" step="0.1" value="${clamp(s.T[k],-2,2)}"></div></div>`).join('')}
+          <div class="mx-param span2"><div class="mx-param-top"><span class="mx-param-name">회전각 θ (°) · [▶] 자동 회전</span><input type="number" class="mx-num-input" id="mx-num-th" min="0" max="360" step="5" value="${s.T.theta}"></div>
+          <div class="mx-range-row"><input type="range" id="mx-rng-th" min="0" max="360" step="5" value="${s.T.theta}"></div></div>
         </div>`;
 
+      const syncTInputs = () => {
+        ['a','b','c','d'].forEach(k => { document.getElementById(`mx-rng-${k}`).value = clamp(s.T[k], -2, 2); document.getElementById(`mx-num-${k}`).value = fmt(s.T[k], 2); });
+        document.getElementById('mx-rng-th').value = s.T.theta; document.getElementById('mx-num-th').value = s.T.theta;
+      };
       ctrl.querySelectorAll('.mx-preset-btn').forEach(btn => btn.addEventListener('click', () => {
         const p = btn.dataset.p;
         if (p === 'id') Object.assign(s.T, { a:1, b:0, c:0, d:1, theta:0 });
@@ -1090,67 +678,47 @@
         else if (p === 'flip') Object.assign(s.T, { a:-1, b:0, c:0, d:1, theta:0 });
         else if (p === 'shear') Object.assign(s.T, { a:1, b:0.8, c:0, d:1, theta:0 });
         else Object.assign(s.T, { a:1, b:1, c:0.5, d:0.5, theta:0 });
-        ['a','b','c','d'].forEach(k => { document.getElementById(`mx-rng-${k}`).value = s.T[k]; document.getElementById(`mx-num-${k}`).value = fmt(s.T[k], 2); });
-        document.getElementById('mx-rng-th').value = s.T.theta; document.getElementById('mx-num-th').value = s.T.theta;
-        this.updateTransformInfo();
-        this.drawTransformCanvas();
+        syncTInputs(); this.updateTransformInfo(); this.drawTransformCanvas();
       }));
-
       ['a','b','c','d'].forEach(k => {
         const rng = document.getElementById(`mx-rng-${k}`), num = document.getElementById(`mx-num-${k}`);
-        const apply = v => { s.T[k] = clamp(v, -2.5, 2.5); rng.value = clamp(s.T[k], -2, 2); num.value = fmt(s.T[k], 2); this.updateTransformInfo(); this.drawTransformCanvas(); };
-        rng.addEventListener('input', () => apply(parseFloat(rng.value)));
-        num.addEventListener('change', () => apply(parseFloat(num.value) || 0));
+        rng.addEventListener('input', () => { s.T[k] = parseFloat(rng.value); num.value = fmt(s.T[k], 2); this.updateTransformInfo(); this.drawTransformCanvas(); });
+        num.addEventListener('change', () => { s.T[k] = clamp(parseFloat(num.value) || 0, -2.5, 2.5); rng.value = clamp(s.T[k], -2, 2); this.updateTransformInfo(); this.drawTransformCanvas(); });
       });
       const rTh = document.getElementById('mx-rng-th'), nTh = document.getElementById('mx-num-th');
       const applyTh = deg => {
-        s.T.theta = deg;
-        const rad = deg * Math.PI / 180;
+        s.T.theta = deg; const rad = deg * Math.PI / 180;
         s.T.a = Math.cos(rad); s.T.b = -Math.sin(rad); s.T.c = Math.sin(rad); s.T.d = Math.cos(rad);
-        ['a','b','c','d'].forEach(k => { document.getElementById(`mx-rng-${k}`).value = clamp(s.T[k], -2, 2); document.getElementById(`mx-num-${k}`).value = fmt(s.T[k], 2); });
-        rTh.value = deg; nTh.value = deg;
-        this.updateTransformInfo();
-        this.drawTransformCanvas();
+        syncTInputs(); this.updateTransformInfo(); this.drawTransformCanvas();
       };
       rTh.addEventListener('input', () => applyTh(parseFloat(rTh.value)));
       nTh.addEventListener('change', () => applyTh(clamp(parseFloat(nTh.value) || 0, 0, 360)));
 
-      const cv = document.getElementById('mx-canvas');
-      const stage = document.getElementById('mx-stage-body');
+      const cv = document.getElementById('mx-canvas'), stage = document.getElementById('mx-stage-body');
       const dragV = e => {
-        const rect = cv.getBoundingClientRect();
-        const { pad, hr, ppu } = this.planeGeom;
+        const rect = cv.getBoundingClientRect(), { pad, hr, ppu } = this.planeGeom;
         s.vecV.x = clamp(Math.round(((e.clientX - rect.left - pad) / ppu - hr) * 10) / 10, -3.5, 3.5);
         s.vecV.y = clamp(Math.round((hr - (e.clientY - rect.top - pad) / ppu) * 10) / 10, -3.5, 3.5);
-        this.updateTransformInfo();
-        this.drawTransformCanvas();
+        this.updateTransformInfo(); this.drawTransformCanvas();
       };
       cv.addEventListener('pointerdown', e => { this.draggingVec = true; try { cv.setPointerCapture(e.pointerId); } catch (err) {} dragV(e); });
       cv.addEventListener('pointermove', e => { if (this.draggingVec) dragV(e); });
       const stop = e => { this.draggingVec = false; try { cv.releasePointerCapture(e.pointerId); } catch (err) {} };
       cv.addEventListener('pointerup', stop); cv.addEventListener('pointercancel', stop);
 
-      if (window.ResizeObserver) {
-        this.resizeObserver = new ResizeObserver(() => this.scheduleCanvasDraw());
-        this.resizeObserver.observe(stage);
-      }
-      this.updateTransformInfo();
-      this.drawTransformCanvas();
+      if (window.ResizeObserver) { this.resizeObserver = new ResizeObserver(() => this.scheduleDraw()); this.resizeObserver.observe(stage); }
+      this.updateTransformInfo(); this.drawTransformCanvas();
     },
 
     drawTransformCanvas() {
-      const cv = document.getElementById('mx-canvas');
-      const wrap = document.getElementById('mx-stage-body');
+      const cv = document.getElementById('mx-canvas'), wrap = document.getElementById('mx-stage-body');
       if (!cv || !wrap) return;
       const availW = Math.max(200, wrap.clientWidth - 20);
       const availH = window.innerWidth <= 900 ? Math.min(availW, 330) : Math.max(220, wrap.clientHeight - 20);
-      const size = Math.floor(Math.min(availW, availH));
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const size = Math.floor(Math.min(availW, availH)), dpr = Math.min(window.devicePixelRatio || 1, 2);
       cv.style.width = size + 'px'; cv.style.height = size + 'px';
       cv.width = Math.floor(size * dpr); cv.height = Math.floor(size * dpr);
-      const ctx = cv.getContext('2d');
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
+      const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const pad = 22, hr = 4, ppu = (size - pad * 2) / (2 * hr);
       this.planeGeom = { size, pad, hr, ppu };
       const { a, b, c, d } = this.state.T;
@@ -1158,444 +726,818 @@
       const tr = (x, y) => [a * x + b * y, c * x + d * y];
 
       ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, size, size);
-      // 원본 격자
       ctx.strokeStyle = '#f1f5f9'; ctx.lineWidth = 1;
       for (let k = -hr; k <= hr; k++) {
         ctx.beginPath(); ctx.moveTo(toX(k), pad); ctx.lineTo(toX(k), size - pad); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(pad, toY(k)); ctx.lineTo(size - pad, toY(k)); ctx.stroke();
       }
-
       ctx.save(); ctx.beginPath(); ctx.rect(pad, pad, size - pad * 2, size - pad * 2); ctx.clip();
-      // 변환된 격자
-      ctx.strokeStyle = 'rgba(37, 99, 235, 0.22)'; ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(37,99,235,0.22)'; ctx.lineWidth = 1;
       for (let k = -4; k <= 4; k++) {
-        const p1 = tr(k, -5), p2 = tr(k, 5);
+        const p1 = tr(k, -5), p2 = tr(k, 5), q1 = tr(-5, k), q2 = tr(5, k);
         ctx.beginPath(); ctx.moveTo(toX(p1[0]), toY(p1[1])); ctx.lineTo(toX(p2[0]), toY(p2[1])); ctx.stroke();
-        const q1 = tr(-5, k), q2 = tr(5, k);
         ctx.beginPath(); ctx.moveTo(toX(q1[0]), toY(q1[1])); ctx.lineTo(toX(q2[0]), toY(q2[1])); ctx.stroke();
       }
+      // 방향성이 뚜렷한 F-깃발/집 모양 변환 (det < 0 반전 즉시 식별)
+      const house = [[0,0],[1,0],[1,0.9],[0.5,1.45],[0,0.9]].map(([x,y]) => tr(x,y));
+      ctx.fillStyle = 'rgba(124,58,237,0.16)'; ctx.strokeStyle = '#7c3aed'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); house.forEach(([x,y], i) => i === 0 ? ctx.moveTo(toX(x), toY(y)) : ctx.lineTo(toX(x), toY(y))); ctx.closePath(); ctx.fill(); ctx.stroke();
+      const fPoly = [[0.28,0.18],[0.28,0.78],[0.68,0.78]].map(([x,y]) => tr(x,y));
+      const fMid = [[0.28,0.5],[0.56,0.5]].map(([x,y]) => tr(x,y));
+      ctx.strokeStyle = '#ea580c'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); fPoly.forEach(([x,y], i) => i === 0 ? ctx.moveTo(toX(x), toY(y)) : ctx.lineTo(toX(x), toY(y))); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(toX(fMid[0][0]), toY(fMid[0][1])); ctx.lineTo(toX(fMid[1][0]), toY(fMid[1][1])); ctx.stroke();
 
-      // 단위 정사각형 → 평행사변형
-      const sq = [[0,0],[1,0],[1,1],[0,1]].map(([x,y]) => tr(x,y));
-      ctx.fillStyle = 'rgba(124, 58, 237, 0.16)'; ctx.strokeStyle = '#7c3aed'; ctx.lineWidth = 2;
-      ctx.beginPath(); sq.forEach(([x,y], i) => i === 0 ? ctx.moveTo(toX(x), toY(y)) : ctx.lineTo(toX(x), toY(y))); ctx.closePath(); ctx.fill(); ctx.stroke();
-
-      // 축
       ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(pad, toY(0)); ctx.lineTo(size - pad, toY(0)); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(toX(0), pad); ctx.lineTo(toX(0), size - pad); ctx.stroke();
-
       const drawArrow = (x, y, col, label) => {
-        ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 2.8;
+        ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 2.6;
         ctx.beginPath(); ctx.moveTo(toX(0), toY(0)); ctx.lineTo(toX(x), toY(y)); ctx.stroke();
-        ctx.beginPath(); ctx.arc(toX(x), toY(y), 4.2, 0, Math.PI * 2); ctx.fill();
-        ctx.font = '800 10px Pretendard, sans-serif';
-        ctx.fillText(label, toX(x) + 6, toY(y) - 6);
+        ctx.beginPath(); ctx.arc(toX(x), toY(y), 4, 0, Math.PI * 2); ctx.fill();
+        ctx.font = '800 10px Pretendard, sans-serif'; ctx.fillText(label, toX(x) + 6, toY(y) - 6);
       };
-      drawArrow(a, c, '#dc2626', 'e₁′');
-      drawArrow(b, d, '#2563eb', 'e₂′');
+      drawArrow(a, c, '#dc2626', 'e₁′'); drawArrow(b, d, '#2563eb', 'e₂′');
       const v = this.state.vecV, av = tr(v.x, v.y);
       ctx.save(); ctx.setLineDash([4,3]); drawArrow(v.x, v.y, '#94a3b8', 'v'); ctx.restore();
       drawArrow(av[0], av[1], '#7c3aed', 'Av');
       ctx.restore();
-
       ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1; ctx.strokeRect(pad + 0.5, pad + 0.5, size - pad * 2 - 1, size - pad * 2 - 1);
       document.getElementById('mx-status-pill').textContent = `1:1 정사각 (${size}×${size}px) ✓`;
     },
 
     updateTransformInfo() {
-      const { a, b, c, d } = this.state.T;
-      const det = a * d - b * c;
-      const v = this.state.vecV;
-      const avx = a * v.x + b * v.y, avy = c * v.x + d * v.y;
+      const { a, b, c, d } = this.state.T, det = a * d - b * c, v = this.state.vecV;
       document.getElementById('mx-formula-title').textContent = '2D 선형변환 행렬';
       const badge = document.getElementById('mx-subj-badge'); badge.textContent = '공통수학1 · 기하'; badge.className = 'mx-badge';
-      document.getElementById('mx-hint-text').textContent = '평면 위 보라색 벡터 Av 또는 회색 v를 클릭/드래그해 변환을 직접 확인하세요.';
-      renderTex(document.getElementById('mx-formula-box'), `\\begin{pmatrix}${fmt(a,2)}&${fmt(b,2)}\\\\${fmt(c,2)}&${fmt(d,2)}\\end{pmatrix}\\begin{pmatrix}${fmt(v.x,1)}\\\\${fmt(v.y,1)}\\end{pmatrix}=\\begin{pmatrix}${fmt(avx,2)}\\\\${fmt(avy,2)}\\end{pmatrix}`, 'Av', false);
+      document.getElementById('mx-hint-text').textContent = '주황색 F가 뒤집히면 det(A) &lt; 0(거울 대칭)입니다! θ 슬라이더 [▶]로 회전을 보세요.';
+      renderTex(document.getElementById('mx-formula-box'), `\\begin{pmatrix}${fmt(a,2)}&${fmt(b,2)}\\\\${fmt(c,2)}&${fmt(d,2)}\\end{pmatrix}\\begin{pmatrix}${fmt(v.x,1)}\\\\${fmt(v.y,1)}\\end{pmatrix}=\\begin{pmatrix}${fmt(a*v.x+b*v.y,2)}\\\\${fmt(c*v.x+d*v.y,2)}\\end{pmatrix}`, 'Av', false);
       document.getElementById('mx-anatomy-body').innerHTML = `
         <table class="mx-prop-table"><tbody>
-          <tr><td class="lbl">행렬식 det(A)</td><td><strong>${fmt(det, 2)}</strong> (넓이 배율 ${fmt(Math.abs(det), 2)}배)</td></tr>
-          <tr><td class="lbl">방향성</td><td>${Math.abs(det) < 0.02 ? '차원 붕괴 (직선/점)' : (det > 0 ? '유지 (반전 없음)' : '뒤집힘 (거울 대칭 포함)')}</td></tr>
-          <tr><td class="lbl">역변환 가능</td><td>${Math.abs(det) >= 0.02 ? '가능 (A⁻¹ 존재)' : '불가능 (원본 복구 불가)'}</td></tr>
+          <tr><td class="lbl">행렬식 det(A)</td><td class="left"><strong>${fmt(det, 2)}</strong> (넓이 ${fmt(Math.abs(det), 2)}배)</td></tr>
+          <tr><td class="lbl">방향 (F 모양)</td><td class="left">${Math.abs(det) < 0.02 ? '납작하게 붕괴 (직선/점)' : (det > 0 ? '정상 방향 유지' : '<strong>거울 뒤집힘!</strong>')}</td></tr>
+          <tr><td class="lbl">역변환 가능</td><td class="left">${Math.abs(det) >= 0.02 ? '가능 (원본 복구 가능)' : '불가능 (정보 손실)'}</td></tr>
         </tbody></table>
-        <div class="mx-info-box"><strong>게임·3D 그래픽스의 핵심:</strong> 1열 (a, c)는 빨간 기저벡터 e₁이, 2열 (b, d)는 파란 기저벡터 e₂가 도착하는 좌표입니다.</div>`;
+        <div class="mx-info-box"><strong>게임·3D 그래픽스의 원리:</strong> 2D 도형 안의 점 수만 개를 일일이 옮기지 않고, 1열(e₁′)과 2열(e₂′) 두 벡터만 정하면 전체 화면이 통째로 회전·확대·대칭됩니다!</div>`;
     },
 
-    /* ---------------- 3. AI·이미지 (인공지능수학) ---------------- */
+    /* ==================== 3. AI·이미지 (인공지능수학) ==================== */
     renderAI() {
       const s = this.state;
       const bar = document.getElementById('mx-stage-bar');
-      bar.innerHTML = `<div class="mx-seg"><button type="button" data-sub="cnn" class="${s.aiSub === 'cnn' ? 'active' : ''}">🖼️ 이미지 CNN 합성곱</button><button type="button" data-sub="nn" class="${s.aiSub === 'nn' ? 'active' : ''}">🧠 신경망 순전파 (Wx+b)</button></div>`;
+      bar.innerHTML = `<div class="mx-seg">
+        <button type="button" data-sub="img" class="${s.aiSub === 'img' ? 'active' : ''}">🖼️ 실제 이미지 행렬</button>
+        <button type="button" data-sub="cnn" class="${s.aiSub === 'cnn' ? 'active' : ''}">🔍 6×6 합성곱 창문</button>
+        <button type="button" data-sub="nn" class="${s.aiSub === 'nn' ? 'active' : ''}">🧠 신경망 분류기</button>
+      </div>`;
       bar.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { s.aiSub = b.dataset.sub; this.renderAI(); }));
-
       const badge = document.getElementById('mx-subj-badge'); badge.textContent = '인공지능수학'; badge.className = 'mx-badge violet';
       document.getElementById('mx-status-pill').textContent = '인공지능수학 · AI 행렬';
 
-      if (s.aiSub === 'cnn') {
-        const kern = KERNELS[s.kernKey].mat;
-        const fmap = conv2D(s.img, kern);
-        const [fr, fc] = s.fCell;
-        let calcTerms = [];
-        for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
-          const pv = s.img[fr + i][fc + j], kv = kern[i][j];
-          if (pv !== 0 && kv !== 0) calcTerms.push(`${pv}×(${kv})`);
-        }
-        const stage = document.getElementById('mx-stage-body');
-        stage.innerHTML = `
-          <div class="mx-cnn-row">
-            <div class="mx-mat-wrap">
-              <span class="mx-mat-label">6×6 이미지 픽셀 (클릭 편집)</span>
-              <div class="mx-pix-grid">${s.img.map((row, r) => row.map((v, c) => {
-                const inP = r >= fr && r < fr + 3 && c >= fc && c < fc + 3;
-                return `<button type="button" class="mx-pix ${v ? 'on' : 'off'} ${inP ? 'patch' : ''}" data-px="${r},${c}">${v}</button>`;
-              }).join('')).join('')}</div>
-            </div>
-            <span class="mx-op-sym">∗</span>
-            <div class="mx-mat-wrap">
-              <span class="mx-mat-label">3×3 필터 (${KERNELS[s.kernKey].name})</span>
-              <div class="mx-bracket g3">${kern.flat().map(v => `<div class="mx-cell" style="height:30px; font-size:0.78rem;">${v}</div>`).join('')}</div>
-            </div>
-            <span class="mx-op-sym">=</span>
-            <div class="mx-mat-wrap">
-              <span class="mx-mat-label">4×4 특징맵 (클릭 확인)</span>
-              <div class="mx-fmap-grid">${fmap.map((row, r) => row.map((v, c) => {
-                const norm = clamp(v / 4, -1, 1);
-                const bg = norm > 0 ? `rgba(37,99,235,${(0.12 + norm * 0.55).toFixed(2)})` : (norm < 0 ? `rgba(225,29,72,${(0.12 + (-norm) * 0.55).toFixed(2)})` : '#f8fafc');
-                return `<button type="button" class="mx-fmap-cell ${r === fr && c === fc ? 'active' : ''}" style="background:${bg}" data-fm="${r},${c}">${v}</button>`;
-              }).join('')).join('')}</div>
-            </div>
-          </div>
-          <div class="mx-dot-explain">선택 특징맵(${fr+1},${fc+1}) = ${calcTerms.length ? calcTerms.join(' + ') : '0'} = <strong>${fmap[fr][fc]}</strong></div>`;
-        stage.querySelectorAll('button[data-px]').forEach(b => b.addEventListener('click', () => {
-          const [r, c] = b.dataset.px.split(',').map(Number);
-          s.img[r][c] = s.img[r][c] ? 0 : 1;
-          this.renderAI();
-        }));
-        stage.querySelectorAll('button[data-fm]').forEach(b => b.addEventListener('click', () => {
-          s.fCell = b.dataset.fm.split(',').map(Number);
-          this.renderAI();
-        }));
-
-        const ctrl = document.getElementById('mx-ctrl-card');
-        ctrl.innerHTML = `
-          <div class="mx-sec-head"><span>이미지 패턴 프리셋</span></div>
-          <div class="mx-presets">${[['plus','십자(+)'],['box','테두리'],['diag','대각선'],['letterT','문자 T']].map(([k, lb]) => `<button type="button" class="mx-preset-btn" data-ip="${k}">${lb}</button>`).join('')}</div>
-          <div class="mx-sec-head" style="margin-top:6px;"><span>3×3 CNN 합성곱 필터 선택</span></div>
-          <div class="mx-presets">${Object.entries(KERNELS).map(([k, o]) => `<button type="button" class="mx-preset-btn" style="${s.kernKey === k ? 'background:#dbeafe; border-color:#2563eb; color:#1d4ed8;' : ''}" data-kk="${k}">${o.name}</button>`).join('')}</div>`;
-        ctrl.querySelectorAll('[data-ip]').forEach(b => b.addEventListener('click', () => { s.imgKey = b.dataset.ip; s.img = IMG_PRESETS[s.imgKey].map(r => r.slice()); this.renderAI(); }));
-        ctrl.querySelectorAll('[data-kk]').forEach(b => b.addEventListener('click', () => { s.kernKey = b.dataset.kk; this.renderAI(); }));
-
-        document.getElementById('mx-formula-title').textContent = '합성곱(Convolution) 연산';
-        document.getElementById('mx-hint-text').textContent = '픽셀을 눌러 그림을 바꾸고 특징맵 칸을 클릭해 필터 계산을 확인하세요.';
-        renderTex(document.getElementById('mx-formula-box'), `(I * K)_{r,c} = \\sum_{i=0}^{2}\\sum_{j=0}^{2} I_{r+i,c+j}\\,K_{i,j}`, 'CNN Convolution', false);
-        document.getElementById('mx-anatomy-body').innerHTML = `<div class="mx-info-box"><strong>인공지능이 사진을 인식하는 법:</strong> 모든 픽셀은 0~255 숫자의 행렬입니다. 작은 필터 행렬(K)을 미끄러뜨리며 원소별 곱의 합을 구하면 세로선·가로선 같은 핵심 특징이 자동으로 추출됩니다.</div>`;
-      } else {
-        const nn = s.nn;
-        const z1 = nn.w11 * nn.x1 + nn.w12 * nn.x2 + nn.b1;
-        const z2 = nn.w21 * nn.x1 + nn.w22 * nn.x2 + nn.b2;
-        const actFn = z => nn.act === 'relu' ? Math.max(0, z) : 1 / (1 + Math.exp(-z));
-        const y1 = actFn(z1), y2 = actFn(z2);
-        document.getElementById('mx-stage-body').innerHTML = `
-          <div class="mx-eq-row">
-            <div class="mx-mat-wrap"><span class="mx-mat-label">가중치 W</span><div class="mx-bracket g2"><div class="mx-cell">${fmt(nn.w11,1)}</div><div class="mx-cell">${fmt(nn.w12,1)}</div><div class="mx-cell">${fmt(nn.w21,1)}</div><div class="mx-cell">${fmt(nn.w22,1)}</div></div></div>
-            <span class="mx-op-sym">·</span>
-            <div class="mx-mat-wrap"><span class="mx-mat-label">입력 x</span><div class="mx-bracket" style="grid-template-columns:54px;"><div class="mx-cell hl-col">${fmt(nn.x1,1)}</div><div class="mx-cell hl-col">${fmt(nn.x2,1)}</div></div></div>
-            <span class="mx-op-sym">+</span>
-            <div class="mx-mat-wrap"><span class="mx-mat-label">편향 b</span><div class="mx-bracket" style="grid-template-columns:54px;"><div class="mx-cell">${fmt(nn.b1,1)}</div><div class="mx-cell">${fmt(nn.b2,1)}</div></div></div>
-            <span class="mx-op-sym">→</span>
-            <div class="mx-mat-wrap"><span class="mx-mat-label">출력 σ(z)</span><div class="mx-bracket" style="grid-template-columns:58px;"><div class="mx-cell hl-both">${fmt(y1,2)}</div><div class="mx-cell hl-both">${fmt(y2,2)}</div></div></div>
-          </div>
-          <div class="mx-dot-explain">z₁ = ${fmt(z1,2)} → <strong>${nn.act === 'relu' ? 'ReLU' : 'Sigmoid'}(z₁) = ${fmt(y1,2)}</strong> &nbsp;|&nbsp; z₂ = ${fmt(z2,2)} → <strong>${fmt(y2,2)}</strong></div>`;
-        const ctrl = document.getElementById('mx-ctrl-card');
-        ctrl.innerHTML = `
-          <div class="mx-sec-head"><span>신경망 입력·가중치 조절</span><div class="mx-seg"><button type="button" data-act="relu" class="${nn.act === 'relu' ? 'active' : ''}">ReLU</button><button type="button" data-act="sig" class="${nn.act === 'sig' ? 'active' : ''}">Sigmoid</button></div></div>
-          <div class="mx-params-grid">
-            ${[['x1','입력 x₁',-2,2],['x2','입력 x₂',-2,2],['w11','w₁₁',-2,2],['w12','w₁₂',-2,2],['w21','w₂₁',-2,2],['w22','w₂₂',-2,2]].map(([k,lb,mn,mx]) => `
-              <div class="mx-param"><div class="mx-param-top"><span class="mx-param-name">${lb}</span><input type="number" class="mx-num-input" data-nn="${k}" min="${mn}" max="${mx}" step="0.1" value="${nn[k]}"></div>
-              <div class="mx-range-row"><input type="range" data-nnr="${k}" min="${mn}" max="${mx}" step="0.1" value="${nn[k]}"></div></div>`).join('')}
-          </div>`;
-        ctrl.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => { nn.act = b.dataset.act; this.renderAI(); }));
-        ctrl.querySelectorAll('[data-nnr]').forEach(r => r.addEventListener('input', () => { nn[r.dataset.nnr] = parseFloat(r.value); this.renderAI(); }));
-        ctrl.querySelectorAll('[data-nn]').forEach(n => n.addEventListener('change', () => { nn[n.dataset.nn] = clamp(parseFloat(n.value) || 0, -2, 2); this.renderAI(); }));
-        document.getElementById('mx-formula-title').textContent = '딥러닝 순전파 행렬식';
-        renderTex(document.getElementById('mx-formula-box'), `\\mathbf{y} = \\sigma(W\\mathbf{x} + \\mathbf{b})`, 'y = σ(Wx + b)', false);
-        document.getElementById('mx-anatomy-body').innerHTML = `<div class="mx-info-box"><strong>GPU가 AI의 심장인 이유:</strong> 수천 개 뉴런의 가중치 합을 한 번의 행렬 곱셈 <strong>Wx + b</strong>로 묶어 GPU에서 수만 개씩 병렬 계산합니다.</div>`;
-      }
+      if (s.aiSub === 'img') this.renderAIImageMode();
+      else if (s.aiSub === 'cnn') this.renderAICNNMode();
+      else this.renderAINNMode();
     },
 
-    /* ---------------- 4. 그래프·마르코프 ---------------- */
+    renderAIImageMode() {
+      const s = this.state;
+      document.getElementById('mx-stage-body').innerHTML = `
+        <div class="mx-img-compare">
+          <div class="mx-img-box"><canvas id="mx-img-src" width="72" height="72"></canvas><span>원본 이미지 (72×72 행렬 A)</span></div>
+          <span class="mx-op-sym">→</span>
+          <div class="mx-img-box"><canvas id="mx-img-dst" width="72" height="72"></canvas><span id="mx-img-dst-lbl">변환 결과</span></div>
+        </div>
+        <div class="mx-dot-explain" id="mx-img-desc"></div>`;
+
+      const ctrl = document.getElementById('mx-ctrl-card');
+      ctrl.innerHTML = `
+        <div class="mx-sec-head"><span>교과 행렬 연산 (고교 필수)</span></div>
+        <div class="mx-presets">${[['bright','밝기 (A+k)'],['contrast','대비 (k·A)'],['invert','반전 (255−A)']].map(([k, lb]) => `<button type="button" class="mx-preset-btn ${s.imgFilter === k ? 'active' : ''}" data-fk="${k}">${lb}</button>`).join('')}</div>
+        <div class="mx-sec-head"><span>심화: 3×3 AI 필터 (윤곽선 찾기)</span></div>
+        <div class="mx-presets">${[['vEdge','세로 윤곽선'],['hEdge','가로 윤곽선'],['blur','흐림(블러)'],['sharp','선명화(샤픈)']].map(([k, lb]) => `<button type="button" class="mx-preset-btn ${s.imgFilter === k ? 'active' : ''}" data-fk="${k}">${lb}</button>`).join('')}</div>
+        <div class="mx-params-grid">
+          <div class="mx-param"><div class="mx-param-top"><span class="mx-param-name">밝기 k</span><input type="number" class="mx-num-input" id="mx-num-br" min="-120" max="120" step="10" value="${s.imgBright}"></div>
+          <div class="mx-range-row"><input type="range" id="mx-rng-br" min="-120" max="120" step="10" value="${s.imgBright}"></div></div>
+          <div class="mx-param"><div class="mx-param-top"><span class="mx-param-name">대비 배수</span><input type="number" class="mx-num-input" id="mx-num-ct" min="0.2" max="2.5" step="0.1" value="${s.imgContrast}"></div>
+          <div class="mx-range-row"><input type="range" id="mx-rng-ct" min="0.2" max="2.5" step="0.1" value="${s.imgContrast}"></div></div>
+        </div>`;
+
+      ctrl.querySelectorAll('[data-fk]').forEach(btn => btn.addEventListener('click', () => {
+        s.imgFilter = btn.dataset.fk;
+        ctrl.querySelectorAll('[data-fk]').forEach(x => x.classList.toggle('active', x === btn));
+        this.updateAIImageView();
+      }));
+      // 자동재생 ▶ 보장: ctrl.innerHTML 재생성 금지
+      const rBr = document.getElementById('mx-rng-br'), nBr = document.getElementById('mx-num-br');
+      rBr.addEventListener('input', () => { s.imgBright = parseFloat(rBr.value); nBr.value = s.imgBright; s.imgFilter = 'bright'; ctrl.querySelectorAll('[data-fk]').forEach(x => x.classList.toggle('active', x.dataset.fk === 'bright')); this.updateAIImageView(); });
+      nBr.addEventListener('change', () => { s.imgBright = clamp(parseFloat(nBr.value)||0, -120, 120); rBr.value = s.imgBright; s.imgFilter = 'bright'; this.updateAIImageView(); });
+      const rCt = document.getElementById('mx-rng-ct'), nCt = document.getElementById('mx-num-ct');
+      rCt.addEventListener('input', () => { s.imgContrast = parseFloat(rCt.value); nCt.value = fmt(s.imgContrast,1); s.imgFilter = 'contrast'; ctrl.querySelectorAll('[data-fk]').forEach(x => x.classList.toggle('active', x.dataset.fk === 'contrast')); this.updateAIImageView(); });
+      nCt.addEventListener('change', () => { s.imgContrast = clamp(parseFloat(nCt.value)||1, 0.2, 2.5); rCt.value = s.imgContrast; s.imgFilter = 'contrast'; this.updateAIImageView(); });
+
+      this.updateAIImageView();
+    },
+
+    updateAIImageView() {
+      const s = this.state, f = IMG_FILTERS[s.imgFilter];
+      const srcCv = document.getElementById('mx-img-src'), dstCv = document.getElementById('mx-img-dst');
+      if (!srcCv || !dstCv || !this.srcPixels) return;
+      srcCv.getContext('2d').putImageData(this.srcPixels, 0, 0);
+      const W = 72, H = 72, src = this.srcPixels.data;
+      const out = dstCv.getContext('2d').createImageData(W, H), dst = out.data;
+
+      if (s.imgFilter === 'bright') {
+        for (let i = 0; i < src.length; i += 4) {
+          dst[i] = clamp(src[i] + s.imgBright, 0, 255);
+          dst[i+1] = clamp(src[i+1] + s.imgBright, 0, 255);
+          dst[i+2] = clamp(src[i+2] + s.imgBright, 0, 255);
+          dst[i+3] = 255;
+        }
+      } else if (s.imgFilter === 'contrast') {
+        for (let i = 0; i < src.length; i += 4) {
+          dst[i] = clamp((src[i] - 128) * s.imgContrast + 128, 0, 255);
+          dst[i+1] = clamp((src[i+1] - 128) * s.imgContrast + 128, 0, 255);
+          dst[i+2] = clamp((src[i+2] - 128) * s.imgContrast + 128, 0, 255);
+          dst[i+3] = 255;
+        }
+      } else if (s.imgFilter === 'invert') {
+        for (let i = 0; i < src.length; i += 4) {
+          dst[i] = 255 - src[i]; dst[i+1] = 255 - src[i+1]; dst[i+2] = 255 - src[i+2]; dst[i+3] = 255;
+        }
+      } else {
+        const mat = f.mat, div = f.div || 1;
+        const isEdge = s.imgFilter === 'vEdge' || s.imgFilter === 'hEdge';
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+          let sr = 0, sg = 0, sb = 0;
+          for (let ky = -1; ky <= 1; ky++) for (let kx = -1; kx <= 1; kx++) {
+            const yy = clamp(y + ky, 0, H - 1), xx = clamp(x + kx, 0, W - 1);
+            const idx = (yy * W + xx) * 4, w = mat[ky + 1][kx + 1];
+            sr += src[idx] * w; sg += src[idx+1] * w; sb += src[idx+2] * w;
+          }
+          const oidx = (y * W + x) * 4;
+          if (isEdge) {
+            const lum = Math.min(255, Math.abs(sr * 0.3 + sg * 0.59 + sb * 0.11));
+            dst[oidx] = lum; dst[oidx+1] = lum; dst[oidx+2] = lum; dst[oidx+3] = 255;
+          } else {
+            dst[oidx] = clamp(sr / div, 0, 255); dst[oidx+1] = clamp(sg / div, 0, 255); dst[oidx+2] = clamp(sb / div, 0, 255); dst[oidx+3] = 255;
+          }
+        }
+      }
+      dstCv.getContext('2d').putImageData(out, 0, 0);
+      document.getElementById('mx-img-dst-lbl').textContent = `적용: ${f.label}`;
+      document.getElementById('mx-img-desc').innerHTML = `<strong>${f.label}:</strong> ${f.desc}`;
+      document.getElementById('mx-formula-title').textContent = f.kind === 'basic' ? '고교 인공지능수학 이미지 연산' : '심화: 3×3 필터 합성곱';
+      document.getElementById('mx-hint-text').textContent = '밝기·대비 슬라이더 옆 [▶] 버튼을 누르면 실제 그림이 실시간으로 변합니다!';
+      renderTex(document.getElementById('mx-formula-box'),
+        s.imgFilter === 'bright' ? `A' = A + ${s.imgBright}` : (s.imgFilter === 'contrast' ? `A' = ${fmt(s.imgContrast,1)}(A-128)+128` : (s.imgFilter === 'invert' ? `A' = 255 - A` : `K = \\begin{pmatrix}${f.mat.map(r => r.join('&')).join('\\\\')}\\end{pmatrix}`)),
+        f.label, false);
+      document.getElementById('mx-anatomy-body').innerHTML = `
+        <div class="mx-info-box"><strong>왜 사진이 행렬일까?</strong><br>컴퓨터는 고양이·집·나무 그림을 <code>0(검정)~255(흰색)</code> 숫자로 채워진 표(행렬)로 저장합니다.</div>
+        <div class="mx-info-box warn"><strong>고교 교육과정 구분:</strong> <em>밝기(A+k)·대비(kA)·반전(255−A)</em>은 2022 개정 인공지능수학의 핵심 행렬 연산이고, <em>세로/가로 윤곽선 필터</em>는 AI(CNN)가 사진에서 모양을 찾는 심화 원리입니다.</div>`;
+    },
+
+    renderAICNNMode() {
+      const s = this.state, kern = CNN_KERNELS[s.cnnKern].mat, fmap = conv2D(s.imgGrid, kern), [fr, fc] = s.fCell;
+      let terms = [];
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) if (s.imgGrid[fr+i][fc+j] && kern[i][j]) terms.push(`${s.imgGrid[fr+i][fc+j]}×(${kern[i][j]})`);
+      const stage = document.getElementById('mx-stage-body');
+      stage.innerHTML = `
+        <div class="mx-cnn-row">
+          <div class="mx-mat-wrap"><span class="mx-mat-label">6×6 픽셀 행렬</span>
+            <div class="mx-pix-grid">${s.imgGrid.map((row, r) => row.map((v, c) => `<button type="button" class="mx-pix ${v?'on':'off'} ${r>=fr&&r<fr+3&&c>=fc&&c<fc+3?'patch':''}" data-px="${r},${c}">${v}</button>`).join('')).join('')}</div>
+          </div>
+          <span class="mx-op-sym">∗</span>
+          <div class="mx-mat-wrap"><span class="mx-mat-label">3×3 창문 (${CNN_KERNELS[s.cnnKern].name})</span>
+            <div class="mx-bracket g3">${kern.flat().map(v => `<div class="mx-cell" style="height:29px; font-size:0.78rem;">${v}</div>`).join('')}</div>
+          </div>
+          <span class="mx-op-sym">=</span>
+          <div class="mx-mat-wrap"><span class="mx-mat-label">4×4 특징맵 (클릭)</span>
+            <div class="mx-fmap-grid">${fmap.map((row, r) => row.map((v, c) => {
+              const norm = clamp(v / 3, -1, 1);
+              const bg = norm > 0 ? `rgba(37,99,235,${(0.14+norm*0.5).toFixed(2)})` : (norm < 0 ? `rgba(225,29,72,${(0.14-norm*0.5).toFixed(2)})` : '#f8fafc');
+              return `<button type="button" class="mx-fmap-cell ${r===fr&&c===fc?'active':''}" style="background:${bg}" data-fm="${r},${c}">${v}</button>`;
+            }).join('')).join('')}</div>
+          </div>
+        </div>
+        <div class="mx-dot-explain">주황색 3×3 창문(${fr+1}~${fr+3}행, ${fc+1}~${fc+3}열) 같은 자리끼리 곱해 합: ${terms.length ? terms.join(' + ') : '0'} = <strong>${fmap[fr][fc]}</strong></div>`;
+      stage.querySelectorAll('[data-px]').forEach(b => b.addEventListener('click', () => { const [r,c] = b.dataset.px.split(',').map(Number); s.imgGrid[r][c] = s.imgGrid[r][c] ? 0 : 1; this.renderAICNNMode(); }));
+      stage.querySelectorAll('[data-fm]').forEach(b => b.addEventListener('click', () => { s.fCell = b.dataset.fm.split(',').map(Number); this.renderAICNNMode(); }));
+
+      const ctrl = document.getElementById('mx-ctrl-card');
+      ctrl.innerHTML = `
+        <div class="mx-sec-head"><span>창문 한 칸씩 슬라이드 이동</span><span style="color:#ea580c;">(${fr+1}, ${fc+1}) / 16칸</span></div>
+        <div class="mx-presets">
+          <button type="button" class="mx-mini-btn" id="mx-cnn-prev">◀ 이전 칸</button>
+          <button type="button" class="mx-mini-btn active" id="mx-cnn-next">다음 칸 ▶</button>
+        </div>
+        <div class="mx-sec-head"><span>패턴 &amp; 3×3 필터</span></div>
+        <div class="mx-presets">
+          ${[['plus','십자(+)'],['box','테두리'],['letterT','문자 T']].map(([k,lb]) => `<button type="button" class="mx-preset-btn" data-ip="${k}">${lb}</button>`).join('')}
+          ${Object.entries(CNN_KERNELS).map(([k,o]) => `<button type="button" class="mx-preset-btn ${s.cnnKern===k?'active':''}" data-kk="${k}">${o.name}</button>`).join('')}
+        </div>`;
+      document.getElementById('mx-cnn-prev').addEventListener('click', () => { const idx = (fr * 4 + fc + 15) % 16; s.fCell = [Math.floor(idx / 4), idx % 4]; this.renderAICNNMode(); });
+      document.getElementById('mx-cnn-next').addEventListener('click', () => { const idx = (fr * 4 + fc + 1) % 16; s.fCell = [Math.floor(idx / 4), idx % 4]; this.renderAICNNMode(); });
+      ctrl.querySelectorAll('[data-ip]').forEach(b => b.addEventListener('click', () => { s.imgGrid = IMG_PRESETS[b.dataset.ip].map(r => r.slice()); this.renderAICNNMode(); }));
+      ctrl.querySelectorAll('[data-kk]').forEach(b => b.addEventListener('click', () => { s.cnnKern = b.dataset.kk; this.renderAICNNMode(); }));
+
+      document.getElementById('mx-formula-title').textContent = '왜 6×6에서 3×3을 밀면 4×4일까?';
+      document.getElementById('mx-hint-text').textContent = '[다음 칸 ▶]을 눌러 3×3 돋보기 창문이 6×6 위를 미끄러지는 모습을 관찰하세요.';
+      renderTex(document.getElementById('mx-formula-box'), `6 - 3 + 1 = 4 \\implies 4\\times 4\\text{ 특징맵}`, '6 - 3 + 1 = 4', false);
+      document.getElementById('mx-anatomy-body').innerHTML = `
+        <div class="mx-info-box warn"><strong>오해 해소!</strong> 합성곱(∗)은 일반 <strong>행렬곱(×)이 아닙니다</strong>. 일반 행렬곱은 6×6과 3×3이 크기가 맞지 않아 곱할 수 없지만, 합성곱은 3×3 필터를 사진 위에서 <strong>1칸씩 밀어 겹친 9개 숫자끼리 곱해 더하는 연산</strong>입니다.</div>
+        <div class="mx-info-box"><strong>왜 결과가 4×4인가요?</strong> 가로 6칸 위에 폭 3칸 창문을 놓을 수 있는 자리가 <strong>(1~3), (2~4), (3~5), (4~6) 총 4곳</strong>이고 세로도 4곳이므로 <strong>4×4</strong> 행렬이 만들어집니다!</div>`;
+    },
+
+    renderAINNMode() {
+      const s = this.state, nn = s.nn;
+      document.getElementById('mx-stage-body').innerHTML = `
+        <div class="mx-nn-dual">
+          <div class="mx-cv-panel"><small>AI 합격 판별 경계면 (w₁x₁ + w₂x₂ + b = 0)</small><canvas id="mx-nn-bound" width="260" height="230"></canvas></div>
+          <div class="mx-cv-panel"><small id="mx-nn-act-title">활성화 함수 곡선 (현재 z 위치)</small><canvas id="mx-nn-act" width="220" height="230"></canvas></div>
+        </div>
+        <div class="mx-dot-explain" id="mx-nn-readout"></div>`;
+
+      const ctrl = document.getElementById('mx-ctrl-card');
+      ctrl.innerHTML = `
+        <div class="mx-sec-head"><span>활성화 함수 선택</span><div class="mx-seg"><button type="button" data-act="sigmoid" class="${nn.act==='sigmoid'?'active':''}">Sigmoid (0~1)</button><button type="button" data-act="relu" class="${nn.act==='relu'?'active':''}">ReLU (스위치)</button></div></div>
+        <div class="mx-params-grid">
+          ${[['w1','가중치 w₁',-2.5,2.5,0.1],['w2','가중치 w₂',-2.5,2.5,0.1],['b','편향 b (문턱)',-2.5,2.5,0.1],['x1','점 x₁(공부)',-1.5,1.5,0.1]].map(([k,lb,mn,mx,st]) => `
+            <div class="mx-param"><div class="mx-param-top"><span class="mx-param-name">${lb}</span><input type="number" class="mx-num-input" id="mx-nni-${k}" min="${mn}" max="${mx}" step="${st}" value="${nn[k]}"></div>
+            <div class="mx-range-row"><input type="range" id="mx-nnr-${k}" min="${mn}" max="${mx}" step="${st}" value="${nn[k]}"></div></div>`).join('')}
+        </div>`;
+
+      ctrl.querySelectorAll('[data-act]').forEach(btn => btn.addEventListener('click', () => {
+        nn.act = btn.dataset.act;
+        ctrl.querySelectorAll('[data-act]').forEach(x => x.classList.toggle('active', x === btn));
+        this.updateAINNView();
+      }));
+      // 자동재생 ▶ 보장: ctrl.innerHTML 재생성 금지
+      ['w1','w2','b','x1'].forEach(k => {
+        const rng = document.getElementById(`mx-nnr-${k}`), num = document.getElementById(`mx-nni-${k}`);
+        rng.addEventListener('input', () => { nn[k] = parseFloat(rng.value); num.value = fmt(nn[k], 1); this.updateAINNView(); });
+        num.addEventListener('change', () => { nn[k] = clamp(parseFloat(num.value)||0, parseFloat(rng.min), parseFloat(rng.max)); rng.value = nn[k]; this.updateAINNView(); });
+      });
+      this.updateAINNView();
+    },
+
+    updateAINNView() {
+      const nn = this.state.nn;
+      const z = nn.w1 * nn.x1 + nn.w2 * nn.x2 + nn.b;
+      const y = nn.act === 'relu' ? actReLU(z) : actSigmoid(z);
+      document.getElementById('mx-nn-readout').innerHTML = `가중치 합 <strong>z = w₁x₁ + w₂x₂ + b = ${fmt(z, 2)}</strong> → <strong>${nn.act === 'relu' ? 'ReLU' : 'Sigmoid'}(z) = ${fmt(y, 3)}</strong> ${nn.act === 'sigmoid' ? `(합격 확률 ${(y*100).toFixed(1)}%)` : '(음수→0 차단, 양수→통과)'}`;
+      document.getElementById('mx-nn-act-title').textContent = nn.act === 'relu' ? 'ReLU(z) = max(0, z)' : 'Sigmoid(z) = 1 / (1 + e⁻ᶻ)';
+      document.getElementById('mx-formula-title').textContent = '신경망 한 층의 행렬 계산';
+      document.getElementById('mx-hint-text').textContent = 'w₁·w₂·b 슬라이더 옆 [▶] 버튼으로 분류 직선이 돌아가는 모습을 보세요!';
+      renderTex(document.getElementById('mx-formula-box'), `y = \\sigma\\!\\left(\\begin{pmatrix}${fmt(nn.w1,1)}&${fmt(nn.w2,1)}\\end{pmatrix}\\begin{pmatrix}${fmt(nn.x1,1)}\\\\${fmt(nn.x2,1)}\\end{pmatrix}+${fmt(nn.b,1)}\\right)=${fmt(y,2)}`, 'y=σ(Wx+b)', false);
+      document.getElementById('mx-anatomy-body').innerHTML = `
+        <div class="mx-info-box"><strong>가중치 W와 편향 b의 시각적 역할:</strong><br>• <strong>w₁, w₂:</strong> 분류 직선의 <em>기울기와 방향</em>(어떤 과목이 더 중요한가)<br>• <strong>b:</strong> 직선의 <em>평행이동</em>(합격 문턱 높이)</div>
+        <div class="mx-info-box"><strong>ReLU vs Sigmoid 한 줄 비교:</strong><br>• <strong>ReLU:</strong> 음수는 0으로 끄고 양수만 통과시키는 '스위치' (깊은 신경망 은닉층 표준)<br>• <strong>Sigmoid:</strong> 어떤 큰 숫자도 0~1(0~100% 확률)로 압축하는 'S자 곡선'</div>`;
+      this.drawNNCanvases();
+    },
+
+    drawNNCanvases() {
+      const nn = this.state.nn;
+      const bCv = document.getElementById('mx-nn-bound'), aCv = document.getElementById('mx-nn-act');
+      if (!bCv || !aCv) return;
+      // 좌: 2D 분류 경계면
+      const bCtx = bCv.getContext('2d'), W = bCv.width, H = bCv.height;
+      bCtx.fillStyle = '#ffffff'; bCtx.fillRect(0, 0, W, H);
+      const step = 10;
+      for (let py = 0; py < H; py += step) for (let px = 0; px < W; px += step) {
+        const x1 = (px / W) * 4 - 2, x2 = 2 - (py / H) * 4;
+        const prob = actSigmoid(nn.w1 * x1 + nn.w2 * x2 + nn.b);
+        bCtx.fillStyle = prob >= 0.5 ? `rgba(37,99,235,${(0.06 + (prob-0.5)*0.45).toFixed(2)})` : `rgba(225,29,72,${(0.06 + (0.5-prob)*0.45).toFixed(2)})`;
+        bCtx.fillRect(px, py, step, step);
+      }
+      const toX = x => ((x + 2) / 4) * W, toY = y => ((2 - y) / 4) * H;
+      bCtx.strokeStyle = 'rgba(15,23,42,0.22)'; bCtx.lineWidth = 1;
+      bCtx.beginPath(); bCtx.moveTo(0, toY(0)); bCtx.lineTo(W, toY(0)); bCtx.stroke();
+      bCtx.beginPath(); bCtx.moveTo(toX(0), 0); bCtx.lineTo(toX(0), H); bCtx.stroke();
+      if (Math.abs(nn.w2) > 0.05) {
+        bCtx.strokeStyle = '#0f172a'; bCtx.lineWidth = 2.2; bCtx.beginPath();
+        bCtx.moveTo(toX(-2), toY((-nn.w1 * -2 - nn.b) / nn.w2));
+        bCtx.lineTo(toX(2), toY((-nn.w1 * 2 - nn.b) / nn.w2)); bCtx.stroke();
+      }
+      NN_POINTS.forEach(pt => {
+        bCtx.fillStyle = pt.c ? '#2563eb' : '#e11d48'; bCtx.strokeStyle = '#ffffff'; bCtx.lineWidth = 1.5;
+        bCtx.beginPath(); bCtx.arc(toX(pt.x), toY(pt.y), 4.5, 0, Math.PI * 2); bCtx.fill(); bCtx.stroke();
+      });
+      bCtx.fillStyle = '#f59e0b'; bCtx.strokeStyle = '#0f172a'; bCtx.lineWidth = 1.5;
+      bCtx.beginPath(); bCtx.arc(toX(nn.x1), toY(nn.x2), 6, 0, Math.PI * 2); bCtx.fill(); bCtx.stroke();
+
+      // 우: 활성화 함수 곡선
+      const aCtx = aCv.getContext('2d'), AW = aCv.width, AH = aCv.height, pad = 22;
+      aCtx.fillStyle = '#ffffff'; aCtx.fillRect(0, 0, AW, AH);
+      const axX = z => pad + ((z + 4) / 8) * (AW - pad * 2);
+      const yMax = nn.act === 'relu' ? 4 : 1.15, yMin = nn.act === 'relu' ? -0.5 : -0.1;
+      const axY = y => AH - pad - ((y - yMin) / (yMax - yMin)) * (AH - pad * 2);
+      aCtx.strokeStyle = '#cbd5e1'; aCtx.lineWidth = 1;
+      aCtx.beginPath(); aCtx.moveTo(pad, axY(0)); aCtx.lineTo(AW - pad, axY(0)); aCtx.stroke();
+      aCtx.beginPath(); aCtx.moveTo(axX(0), pad); aCtx.lineTo(axX(0), AH - pad); aCtx.stroke();
+      aCtx.strokeStyle = nn.act === 'relu' ? '#ea580c' : '#7c3aed'; aCtx.lineWidth = 2.8; aCtx.beginPath();
+      for (let i = 0; i <= 80; i++) {
+        const zv = -4 + 8 * (i / 80);
+        const yv = nn.act === 'relu' ? actReLU(zv) : actSigmoid(zv);
+        if (i === 0) aCtx.moveTo(axX(zv), axY(yv)); else aCtx.lineTo(axX(zv), axY(yv));
+      }
+      aCtx.stroke();
+      const zNow = clamp(nn.w1 * nn.x1 + nn.w2 * nn.x2 + nn.b, -4, 4);
+      const yNow = nn.act === 'relu' ? actReLU(zNow) : actSigmoid(zNow);
+      aCtx.fillStyle = '#e11d48'; aCtx.beginPath(); aCtx.arc(axX(zNow), axY(yNow), 5.5, 0, Math.PI * 2); aCtx.fill();
+      aCtx.fillStyle = '#0f172a'; aCtx.font = '800 10px Pretendard, sans-serif';
+      aCtx.fillText(`z=${fmt(zNow,1)}`, axX(zNow) - 14, Math.max(14, axY(yNow) - 10));
+    },
+
+    /* ==================== 4. 그래프·마르코프 (방향/무방향 + 날씨/페이지랭크) ==================== */
     renderNetwork() {
       const s = this.state;
       const bar = document.getElementById('mx-stage-bar');
-      bar.innerHTML = `<div class="mx-seg"><button type="button" data-ns="adj" class="${s.netSub === 'adj' ? 'active' : ''}">🔗 인접행렬 Mⁿ</button><button type="button" data-ns="markov" class="${s.netSub === 'markov' ? 'active' : ''}">🎲 마르코프 체인 Pⁿ</button></div>`;
+      bar.innerHTML = `<div class="mx-seg">
+        <button type="button" data-ns="adj" class="${s.netSub==='adj'?'active':''}">🔗 인접행렬 Mⁿ</button>
+        <button type="button" data-ns="markov" class="${s.netSub==='markov'?'active':''}">🎲 마르코프 &amp; 페이지랭크</button>
+      </div>`;
       bar.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { s.netSub = b.dataset.ns; this.renderNetwork(); }));
       const badge = document.getElementById('mx-subj-badge'); badge.textContent = '인공지능수학 · 이산수학'; badge.className = 'mx-badge teal';
-      document.getElementById('mx-status-pill').textContent = '그래프 & 마르코프 체인';
+      document.getElementById('mx-status-pill').textContent = '그래프 & 마르코프';
+      if (s.netSub === 'adj') this.renderAdjMode(); else this.renderMarkovMode();
+    },
 
-      document.getElementById('mx-stage-body').innerHTML = `<canvas id="mx-canvas"></canvas>`;
+    renderAdjMode() {
+      const s = this.state;
+      const M = s.directed ? s.adjDir : s.adjUndir;
+      const names = s.directed ? ['서울','대전','대구','부산'] : ['A','B','C','D'];
+      const shortN = ['A','B','C','D'];
+      const Mp = matPow(M, s.adjPow);
+      const [si, sj] = s.adjSel;
+      const paths = findPaths(M, si, sj, s.adjPow);
+
+      document.getElementById('mx-stage-body').innerHTML = `
+        <canvas id="mx-canvas"></canvas>
+        <div class="mx-dot-explain"><strong>${names[si]} → ${names[sj]} (${s.adjPow}단계 경로 ${Mp[si][sj]}개):</strong> ${paths.length ? paths.slice(0, 5).map(p => p.map(x => shortN[x]).join('→')).join(' , ') + (paths.length > 5 ? ' …' : '') : '경로 없음'}</div>`;
+
       const ctrl = document.getElementById('mx-ctrl-card');
-      if (s.netSub === 'adj') {
-        const names = ['A','B','C','D'];
-        ctrl.innerHTML = `
-          <div class="mx-sec-head"><span>거듭제곱 선택</span><div class="mx-seg">${[1,2,3].map(p => `<button type="button" data-pw="${p}" class="${s.adjPow === p ? 'active' : ''}">M${p === 1 ? '' : (p === 2 ? '²' : '³')}</button>`).join('')}</div></div>
-          <div class="mx-adj-grid">
-            <div></div>${names.map(n => `<div class="mx-adj-hdr">${n}</div>`).join('')}
-            ${names.map((rn, i) => `<div class="mx-adj-hdr">${rn}</div>${names.map((_, j) => `<button type="button" class="mx-adj-btn ${s.adj[i][j] ? 'on' : ''}" data-ad="${i},${j}" ${i === j ? 'disabled' : ''}>${s.adj[i][j]}</button>`).join('')}`).join('')}
-          </div>`;
-        ctrl.querySelectorAll('[data-pw]').forEach(b => b.addEventListener('click', () => { s.adjPow = Number(b.dataset.pw); this.renderNetwork(); }));
-        ctrl.querySelectorAll('[data-ad]').forEach(b => b.addEventListener('click', () => {
-          const [i, j] = b.dataset.ad.split(',').map(Number);
-          const v = s.adj[i][j] ? 0 : 1;
-          s.adj[i][j] = v; s.adj[j][i] = v;
-          this.renderNetwork();
-        }));
-        const Mp = matPow(s.adj, s.adjPow);
-        document.getElementById('mx-formula-title').textContent = `인접행렬 M^${s.adjPow} (${s.adjPow}단계 경로 수)`;
-        document.getElementById('mx-hint-text').textContent = '우측 인접행렬 버튼을 눌러 연결을 바꾸고 A→D 경로 개수를 확인하세요.';
-        renderTex(document.getElementById('mx-formula-box'), `M^{${s.adjPow}}=\\begin{pmatrix}${Mp.map(r => r.join('&')).join('\\\\')}\\end{pmatrix}`, 'M^k', false);
-        document.getElementById('mx-anatomy-body').innerHTML = `<div class="mx-info-box"><strong>친구 추천·노선망 분석:</strong> 직접 연결 행렬 M을 제곱하면 M²의 (i,j) 성분은 정확히 <strong>두 번 이동해서 갈 수 있는 경로의 개수</strong>를 알려줍니다.</div>`;
-        this.drawNetworkCanvas();
-      } else {
-        const Pn = matPow(s.markovP, s.markovN);
-        const v0 = [1, 0, 0];
-        const vn = [0,1,2].map(j => v0[0]*Pn[0][j] + v0[1]*Pn[1][j] + v0[2]*Pn[2][j]);
-        ctrl.innerHTML = `
-          <div class="mx-sec-head"><span>전이 단계 n (▶ 자동 수렴 관찰)</span><span style="color:#0d9488;">시작: 맑음 100%</span></div>
-          <div class="mx-param">
-            <div class="mx-param-top"><span class="mx-param-name">단계 수 n</span><input type="number" class="mx-num-input" id="mx-num-mn" min="1" max="20" step="1" value="${s.markovN}"></div>
-            <div class="mx-range-row"><input type="range" id="mx-rng-mn" min="1" max="20" step="1" value="${s.markovN}"></div>
-          </div>
-          <table class="mx-prop-table" style="margin-top:6px;">
-            <thead><tr><th>출발 \\ 도착</th><th>맑음</th><th>흐림</th><th>비</th></tr></thead>
-            <tbody>${['맑음','흐림','비'].map((lb,i) => `<tr><td class="lbl">${lb}</td><td>${fmt(s.markovP[i][0],2)}</td><td>${fmt(s.markovP[i][1],2)}</td><td>${fmt(s.markovP[i][2],2)}</td></tr>`).join('')}</tbody>
-          </table>`;
-        const rn = document.getElementById('mx-rng-mn'), nn = document.getElementById('mx-num-mn');
-        rn.addEventListener('input', () => { s.markovN = Number(rn.value); nn.value = s.markovN; this.renderNetwork(); });
-        nn.addEventListener('change', () => { s.markovN = clamp(Math.round(Number(nn.value)||1), 1, 20); rn.value = s.markovN; this.renderNetwork(); });
+      ctrl.innerHTML = `
+        <div class="mx-sec-head"><span>그래프 방향성</span><div class="mx-seg"><button type="button" data-dir="0" class="${!s.directed?'active':''}">🤝 무방향 (SNS)</button><button type="button" data-dir="1" class="${s.directed?'active':''}">➡️ 방향 (노선망)</button></div></div>
+        <div class="mx-sec-head"><span>거듭제곱 선택</span><div class="mx-seg">${[1,2,3].map(p => `<button type="button" data-pw="${p}" class="${s.adjPow===p?'active':''}">M${p===1?'':(p===2?'²':'³')}</button>`).join('')}</div></div>
+        <div class="mx-adj-grid">
+          <div></div>${shortN.map(n => `<div class="mx-adj-hdr">${n}</div>`).join('')}
+          ${shortN.map((rn, i) => `<div class="mx-adj-hdr">${rn}</div>${shortN.map((_, j) => `<button type="button" class="mx-adj-btn ${M[i][j]?'on':''}" data-ad="${i},${j}" ${i===j?'disabled':''}>${M[i][j]}</button>`).join('')}`).join('')}
+        </div>`;
+      ctrl.querySelectorAll('[data-dir]').forEach(b => b.addEventListener('click', () => { s.directed = b.dataset.dir === '1'; this.renderAdjMode(); }));
+      ctrl.querySelectorAll('[data-pw]').forEach(b => b.addEventListener('click', () => { s.adjPow = Number(b.dataset.pw); this.renderAdjMode(); }));
+      ctrl.querySelectorAll('[data-ad]').forEach(b => b.addEventListener('click', () => {
+        const [i, j] = b.dataset.ad.split(',').map(Number);
+        const v = M[i][j] ? 0 : 1;
+        M[i][j] = v; if (!s.directed) M[j][i] = v;
+        this.renderAdjMode();
+      }));
 
-        document.getElementById('mx-formula-title').textContent = `마르코프 상태 확률 (n = ${s.markovN})`;
-        document.getElementById('mx-hint-text').textContent = '단계 n 슬라이더 옆 [▶] 버튼을 눌러 정상 분포로 수렴하는 모습을 관찰하세요.';
-        renderTex(document.getElementById('mx-formula-box'), `\\mathbf{v}_{${s.markovN}} = \\mathbf{v}_0 P^{${s.markovN}} = (${vn.map(x => fmt(x,3)).join(',\\;')})`, 'v_n = v_0 P^n', false);
-        document.getElementById('mx-anatomy-body').innerHTML = `<div class="mx-info-box"><strong>페이지랭크의 원리:</strong> 모든 행의 합이 1인 확률 전이행렬 P를 계속 곱하면(Pⁿ), 처음 상태와 무관하게 일정한 <strong>정상 분포</strong>에 수렴합니다. 구글 검색 순위도 이 원리로 계산됩니다.</div>`;
-        this.drawMarkovCanvas();
-      }
-      if (window.ResizeObserver) {
-        this.resizeObserver = new ResizeObserver(() => this.scheduleCanvasDraw());
-        this.resizeObserver.observe(document.getElementById('mx-stage-body'));
-      }
+      document.getElementById('mx-formula-title').textContent = `결과 M^${s.adjPow} (칸 클릭 → 경로 강조)`;
+      document.getElementById('mx-hint-text').textContent = '오른쪽 위 행렬이나 아래 버튼을 눌러 연결과 출발/도착 경로를 확인하세요.';
+      document.getElementById('mx-formula-box').innerHTML = `<div class="mx-bracket g4" style="border-width:2px; padding:4px 6px; box-shadow:none;">${Mp.map((r,i) => r.map((v,j) => `<button type="button" class="mx-cell clickable ${i===si&&j===sj?'active':''}" style="height:24px; font-size:0.74rem;" data-selp="${i},${j}">${v}</button>`).join('')).join('')}</div>`;
+      document.getElementById('mx-formula-box').querySelectorAll('[data-selp]').forEach(b => b.addEventListener('click', () => { s.adjSel = b.dataset.selp.split(',').map(Number); this.renderAdjMode(); }));
+      document.getElementById('mx-anatomy-body').innerHTML = `
+        <div class="mx-info-box"><strong>왜 제곱하면 경로 개수가 나올까?</strong><br>(M²)ᵢⱼ = Σ Mᵢₖ · Mₖⱼ 는 <em>"중간 거점 k를 거쳐 가는 경우의 수"</em>를 곱의 법칙과 합의 법칙으로 자동 합산한 식입니다!</div>
+        <div class="mx-info-box"><strong>${s.directed ? '방향 그래프 (비대칭 행렬):' : '무방향 그래프 (대칭 행렬):'}</strong> ${s.directed ? '서울→부산 직항이 있어도 부산→서울이 없을 수 있어 일방통행 항공 노선이나 웹 링크를 표현합니다.' : '서로 친구면 항상 양쪽 모두 1입니다. 직접 친구가 아닌데(M=0) M² 값이 큰 사람을 SNS가 "알 수도 있는 친구"로 추천합니다!'}</div>`;
+      this.drawNetworkCanvas();
+      if (window.ResizeObserver) { this.resizeObserver = new ResizeObserver(() => this.scheduleDraw()); this.resizeObserver.observe(document.getElementById('mx-stage-body')); }
     },
 
     drawNetworkCanvas() {
       const cv = document.getElementById('mx-canvas'), wrap = document.getElementById('mx-stage-body');
       if (!cv || !wrap) return;
-      const W = Math.max(240, wrap.clientWidth - 20), H = Math.max(220, Math.min(wrap.clientHeight - 20, 340));
+      const W = Math.max(240, wrap.clientWidth - 20), H = Math.max(200, Math.min(wrap.clientHeight - 74, 300));
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.width = Math.floor(W * dpr); cv.height = Math.floor(H * dpr);
       const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
-      const nodes = [{x:W*0.2,y:H*0.5,n:'A'},{x:W*0.5,y:H*0.2,n:'B'},{x:W*0.5,y:H*0.8,n:'C'},{x:W*0.8,y:H*0.5,n:'D'}];
-      for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) {
-        if (this.state.adj[i][j]) {
-          ctx.strokeStyle = this.state.adjPow > 1 ? '#ea580c' : '#94a3b8';
-          ctx.lineWidth = this.state.adjPow > 1 ? 3 : 2;
-          ctx.beginPath(); ctx.moveTo(nodes[i].x, nodes[i].y); ctx.lineTo(nodes[j].x, nodes[j].y); ctx.stroke();
+      const s = this.state, M = s.directed ? s.adjDir : s.adjUndir;
+      const labels = s.directed ? ['A 서울','B 대전','C 대구','D 부산'] : ['A','B','C','D'];
+      const nodes = [{x:W*0.18,y:H*0.5},{x:W*0.5,y:H*0.2},{x:W*0.5,y:H*0.8},{x:W*0.82,y:H*0.5}];
+      const paths = findPaths(M, s.adjSel[0], s.adjSel[1], s.adjPow);
+      const hlEdges = new Set();
+      paths.forEach(p => { for (let i = 0; i < p.length - 1; i++) hlEdges.add(`${p[i]}-${p[i+1]}`); });
+
+      const drawEdge = (i, j, isHl) => {
+        const a = nodes[i], b = nodes[j], dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
+        const off = s.directed && M[j][i] ? 6 : 0;
+        const nx = (-dy / len) * off, ny = (dx / len) * off;
+        const sx = a.x + (dx / len) * 23 + nx, sy = a.y + (dy / len) * 23 + ny;
+        const ex = b.x - (dx / len) * 23 + nx, ey = b.y - (dy / len) * 23 + ny;
+        ctx.strokeStyle = isHl ? '#ea580c' : '#cbd5e1'; ctx.lineWidth = isHl ? 3.4 : 2;
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
+        if (s.directed) {
+          const ang = Math.atan2(ey - sy, ex - sx);
+          ctx.fillStyle = isHl ? '#ea580c' : '#94a3b8';
+          ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex - 9 * Math.cos(ang - 0.4), ey - 9 * Math.sin(ang - 0.4)); ctx.lineTo(ex - 9 * Math.cos(ang + 0.4), ey - 9 * Math.sin(ang + 0.4)); ctx.closePath(); ctx.fill();
         }
+      };
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
+        if (!M[i][j]) continue;
+        if (!s.directed && j < i) continue;
+        const isHl = hlEdges.has(`${i}-${j}`) || (!s.directed && hlEdges.has(`${j}-${i}`));
+        drawEdge(i, j, isHl);
       }
-      nodes.forEach(nd => {
-        ctx.fillStyle = '#0d9488'; ctx.beginPath(); ctx.arc(nd.x, nd.y, 20, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#ffffff'; ctx.font = '900 14px Pretendard, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(nd.n, nd.x, nd.y);
+      nodes.forEach((nd, i) => {
+        const isEnd = i === s.adjSel[0] || i === s.adjSel[1];
+        ctx.fillStyle = i === s.adjSel[0] ? '#2563eb' : (i === s.adjSel[1] ? '#ea580c' : '#0d9488');
+        ctx.beginPath(); ctx.arc(nd.x, nd.y, isEnd ? 22 : 19, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.font = '800 11px Pretendard, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(labels[i], nd.x, nd.y);
       });
+    },
+
+    renderMarkovMode() {
+      const s = this.state, sc = MARKOV_SCENARIOS[s.mkScen];
+      document.getElementById('mx-stage-body').innerHTML = `<canvas id="mx-canvas"></canvas>`;
+      const ctrl = document.getElementById('mx-ctrl-card');
+      ctrl.innerHTML = `
+        <div class="mx-sec-head"><span>시나리오 선택</span><div class="mx-seg"><button type="button" data-ms="weather" class="${s.mkScen==='weather'?'active':''}">🌦️ 날씨 예측</button><button type="button" data-ms="pagerank" class="${s.mkScen==='pagerank'?'active':''}">🔎 페이지랭크</button></div></div>
+        <div class="mx-param">
+          <div class="mx-param-top"><span class="mx-param-name">전이 단계 n · [▶] 자동 수렴 관찰</span><input type="number" class="mx-num-input" id="mx-num-mn" min="0" max="20" step="1" value="${s.markovN}"></div>
+          <div class="mx-range-row"><input type="range" id="mx-rng-mn" min="0" max="20" step="1" value="${s.markovN}"></div>
+        </div>
+        <table class="mx-prop-table" style="margin-top:6px;">
+          <thead><tr><th>출발\\도착</th>${sc.labels.map(lb => `<th>${lb.replace(/\s.*/,'')}</th>`).join('')}</tr></thead>
+          <tbody>${sc.labels.map((lb,i) => `<tr><td class="lbl">${lb}</td>${sc.P[i].map(v => `<td>${Math.round(v*100)}%</td>`).join('')}</tr>`).join('')}</tbody>
+        </table>`;
+      ctrl.querySelectorAll('[data-ms]').forEach(b => b.addEventListener('click', () => { s.mkScen = b.dataset.ms; this.renderMarkovMode(); }));
+      // 자동재생 ▶ 보장: ctrl.innerHTML 재생성 금지
+      const rn = document.getElementById('mx-rng-mn'), nn = document.getElementById('mx-num-mn');
+      rn.addEventListener('input', () => { s.markovN = Number(rn.value); nn.value = s.markovN; this.updateMarkovView(); });
+      nn.addEventListener('change', () => { s.markovN = clamp(Math.round(Number(nn.value)||0), 0, 20); rn.value = s.markovN; this.updateMarkovView(); });
+      this.updateMarkovView();
+      if (window.ResizeObserver) { this.resizeObserver = new ResizeObserver(() => this.scheduleDraw()); this.resizeObserver.observe(document.getElementById('mx-stage-body')); }
+    },
+
+    updateMarkovView() {
+      const s = this.state, sc = MARKOV_SCENARIOS[s.mkScen];
+      const Pn = matPow(sc.P, s.markovN);
+      const vn = sc.labels.map((_, j) => sc.v0.reduce((acc, val, i) => acc + val * Pn[i][j], 0));
+      document.getElementById('mx-formula-title').textContent = `${sc.title} (n = ${s.markovN}단계)`;
+      document.getElementById('mx-hint-text').textContent = '단계 n 슬라이더 옆 [▶]를 누르면 노드 크기와 수렴 막대가 실시간으로 수렴합니다!';
+      renderTex(document.getElementById('mx-formula-box'), `\\mathbf{v}_{${s.markovN}} = \\mathbf{v}_0 P^{${s.markovN}} = (${vn.map(x => fmt(x,2)).join(',\\;')})`, 'v_n = v_0 P^n', false);
+      document.getElementById('mx-anatomy-body').innerHTML = `
+        <div class="mx-info-box"><strong>${sc.title}가 행렬인 이유:</strong><br>${sc.story}</div>
+        <div class="mx-info-box"><strong>놀라운 수학적 성질:</strong> 각 행의 합이 1(100%)인 전이행렬 P를 계속 곱하면 초기 상태와 무관하게 일정한 <strong>정상 분포(평형 확률)</strong>에 수렴합니다!</div>`;
+      this.drawMarkovCanvas();
     },
 
     drawMarkovCanvas() {
       const cv = document.getElementById('mx-canvas'), wrap = document.getElementById('mx-stage-body');
       if (!cv || !wrap) return;
-      const W = Math.max(240, wrap.clientWidth - 20), H = Math.max(220, Math.min(wrap.clientHeight - 20, 320));
+      const W = Math.max(260, wrap.clientWidth - 20), H = Math.max(240, Math.min(wrap.clientHeight - 20, 360));
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.width = Math.floor(W * dpr); cv.height = Math.floor(H * dpr);
       const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
-      const Pn = matPow(this.state.markovP, this.state.markovN);
-      const labels = ['맑음', '흐림', '비'];
-      const cols = ['#f59e0b', '#64748b', '#2563eb'];
-      const bw = Math.min(82, (W - 100) / 3);
-      const gap = (W - bw * 3) / 4;
-      labels.forEach((lb, j) => {
-        const val = Pn[0][j];
-        const x = gap + j * (bw + gap);
-        const h = val * (H - 76);
-        const y = H - 40 - h;
-        ctx.fillStyle = cols[j]; ctx.fillRect(x, y, bw, h);
-        ctx.fillStyle = '#0f172a'; ctx.font = '900 13px Pretendard, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(`${(val * 100).toFixed(1)}%`, x + bw / 2, y - 10);
-        ctx.fillStyle = '#475569'; ctx.font = '800 12px Pretendard, sans-serif';
-        ctx.fillText(lb, x + bw / 2, H - 20);
+      const s = this.state, sc = MARKOV_SCENARIOS[s.mkScen], m = sc.labels.length;
+      const Pn = matPow(sc.P, s.markovN);
+      const vn = sc.labels.map((_, j) => sc.v0.reduce((acc, val, i) => acc + val * Pn[i][j], 0));
+
+      // 상단: 확률 비례 노드 다이어그램
+      const topH = H * 0.44;
+      const nodePos = sc.labels.map((_, i) => ({ x: (W / (m + 1)) * (i + 1), y: topH * 0.52 }));
+      nodePos.forEach((p, i) => {
+        const rad = 16 + vn[i] * 34;
+        ctx.fillStyle = sc.colors[i]; ctx.globalAlpha = 0.88;
+        ctx.beginPath(); ctx.arc(p.x, p.y, rad, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+        ctx.fillStyle = '#ffffff'; ctx.font = '900 11px Pretendard, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(`${(vn[i]*100).toFixed(1)}%`, p.x, p.y);
+        ctx.fillStyle = '#334155'; ctx.font = '800 11px Pretendard, sans-serif';
+        ctx.fillText(sc.labels[i], p.x, topH - 4);
       });
+
+      // 하단: n=0~20 수렴 꺾은선 그래프
+      const padL = 40, padR = 16, gy0 = topH + 18, gy1 = H - 24, gh = gy1 - gy0, gw = W - padL - padR;
+      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+      [0, 0.5, 1].forEach(t => {
+        const y = gy1 - t * gh;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+        ctx.fillStyle = '#64748b'; ctx.font = '600 9.5px Pretendard, sans-serif'; ctx.textAlign = 'right';
+        ctx.fillText(`${t*100}%`, padL - 5, y + 3);
+      });
+      const hist = [sc.v0.slice()];
+      let cur = sc.v0.slice();
+      for (let step = 1; step <= 20; step++) {
+        cur = sc.labels.map((_, j) => cur.reduce((acc, val, i) => acc + val * sc.P[i][j], 0));
+        hist.push(cur);
+      }
+      sc.labels.forEach((_, j) => {
+        ctx.strokeStyle = sc.colors[j]; ctx.lineWidth = 2.2; ctx.beginPath();
+        for (let st = 0; st <= 20; st++) {
+          const x = padL + (st / 20) * gw, y = gy1 - Math.min(1, hist[st][j]) * gh;
+          if (st === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      });
+      const curX = padL + (s.markovN / 20) * gw;
+      ctx.save(); ctx.setLineDash([4,3]); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(curX, gy0); ctx.lineTo(curX, gy1); ctx.stroke(); ctx.restore();
+      ctx.fillStyle = '#0f172a'; ctx.font = '800 10px Pretendard, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(`n=${s.markovN}`, curX, gy1 + 14);
     },
 
-    /* ---------------- 5. 경제·산업연관 (경제수학) ---------------- */
+    /* ==================== 5. 경제·산업연관 (경제수학) ==================== */
     renderEcon() {
       const s = this.state;
       const bar = document.getElementById('mx-stage-bar');
-      bar.innerHTML = `<div class="mx-seg"><button type="button" data-es="leontief" class="${s.econSub === 'leontief' ? 'active' : ''}">🏭 레온티예프 산업연관표</button><button type="button" data-es="shop" class="${s.econSub === 'shop' ? 'active' : ''}">🛒 매출·원가·이익 (QP=R)</button></div>`;
+      bar.innerHTML = `<div class="mx-seg">
+        <button type="button" data-es="leontief" class="${s.econSub==='leontief'?'active':''}">🏭 레온티예프 산업연관</button>
+        <button type="button" data-es="shop" class="${s.econSub==='shop'?'active':''}">🛒 카페 매출·이익 (QP=R)</button>
+      </div>`;
       bar.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { s.econSub = b.dataset.es; this.renderEcon(); }));
       const badge = document.getElementById('mx-subj-badge'); badge.textContent = '경제수학'; badge.className = 'mx-badge amber';
       document.getElementById('mx-status-pill').textContent = '경제수학 · 행렬과 경제';
+      if (s.econSub === 'leontief') this.renderLeontiefMode(); else this.renderShopMode();
+    },
 
-      if (s.econSub === 'leontief') {
-        const res = solveLeontief(s.leoA, s.leoD);
-        document.getElementById('mx-stage-body').innerHTML = `<canvas id="mx-canvas"></canvas>`;
-        const ctrl = document.getElementById('mx-ctrl-card');
-        ctrl.innerHTML = `
-          <div class="mx-sec-head"><span>최종수요 d &amp; 투입계수 A</span><span class="${res.viable ? 'mx-pill-ok' : 'mx-pill-warn'}">${res.viable ? '생산 가능 ✓' : '조건 위반!'}</span></div>
-          <div class="mx-params-grid">
-            <div class="mx-param"><div class="mx-param-top"><span class="mx-param-name">농업 수요 d₁</span><input type="number" class="mx-num-input" data-ld="0" min="0" max="300" step="10" value="${s.leoD[0]}"></div><div class="mx-range-row"><input type="range" data-ldr="0" min="0" max="200" step="10" value="${s.leoD[0]}"></div></div>
-            <div class="mx-param"><div class="mx-param-top"><span class="mx-param-name">공업 수요 d₂</span><input type="number" class="mx-num-input" data-ld="1" min="0" max="300" step="10" value="${s.leoD[1]}"></div><div class="mx-range-row"><input type="range" data-ldr="1" min="0" max="200" step="10" value="${s.leoD[1]}"></div></div>
-            <div class="mx-param"><div class="mx-param-top"><span class="mx-param-name">농←농 a₁₁</span><input type="number" class="mx-num-input" data-la="0,0" min="0" max="0.8" step="0.05" value="${s.leoA[0][0]}"></div></div>
-            <div class="mx-param"><div class="mx-param-top"><span class="mx-param-name">농←공 a₁₂</span><input type="number" class="mx-num-input" data-la="0,1" min="0" max="0.8" step="0.05" value="${s.leoA[0][1]}"></div></div>
-            <div class="mx-param"><div class="mx-param-top"><span class="mx-param-name">공←농 a₂₁</span><input type="number" class="mx-num-input" data-la="1,0" min="0" max="0.8" step="0.05" value="${s.leoA[1][0]}"></div></div>
-            <div class="mx-param"><div class="mx-param-top"><span class="mx-param-name">공←공 a₂₂</span><input type="number" class="mx-num-input" data-la="1,1" min="0" max="0.8" step="0.05" value="${s.leoA[1][1]}"></div></div>
-          </div>`;
-        ctrl.querySelectorAll('[data-ldr]').forEach(r => r.addEventListener('input', () => { s.leoD[Number(r.dataset.ldr)] = parseFloat(r.value); this.renderEcon(); }));
-        ctrl.querySelectorAll('[data-ld]').forEach(n => n.addEventListener('change', () => { s.leoD[Number(n.dataset.ld)] = clamp(parseFloat(n.value)||0, 0, 300); this.renderEcon(); }));
-        ctrl.querySelectorAll('[data-la]').forEach(n => n.addEventListener('change', () => { const [i,j] = n.dataset.la.split(',').map(Number); s.leoA[i][j] = clamp(parseFloat(n.value)||0, 0, 0.9); this.renderEcon(); }));
+    renderLeontiefMode() {
+      const s = this.state;
+      document.getElementById('mx-stage-body').innerHTML = `<canvas id="mx-canvas"></canvas>`;
+      const ctrl = document.getElementById('mx-ctrl-card');
+      ctrl.innerHTML = `
+        <div class="mx-sec-head"><span>최종수요 d (▶ 자동재생) &amp; 투입계수 A</span><span id="mx-leo-flag" class="mx-pill-ok">생산 가능 ✓</span></div>
+        <div class="mx-params-grid">
+          <div class="mx-param"><div class="mx-param-top"><span class="mx-param-name">농업 수요 d₁</span><input type="number" class="mx-num-input" id="mx-li-d0" min="0" max="300" step="10" value="${s.leoD[0]}"></div><div class="mx-range-row"><input type="range" id="mx-lr-d0" min="0" max="200" step="10" value="${s.leoD[0]}"></div></div>
+          <div class="mx-param"><div class="mx-param-top"><span class="mx-param-name">공업 수요 d₂</span><input type="number" class="mx-num-input" id="mx-li-d1" min="0" max="300" step="10" value="${s.leoD[1]}"></div><div class="mx-range-row"><input type="range" id="mx-lr-d1" min="0" max="200" step="10" value="${s.leoD[1]}"></div></div>
+          <div class="mx-param"><div class="mx-param-top"><span class="mx-param-name">농←농 a₁₁</span><input type="number" class="mx-num-input" data-la="0,0" min="0" max="0.8" step="0.05" value="${s.leoA[0][0]}"></div></div>
+          <div class="mx-param"><div class="mx-param-top"><span class="mx-param-name">농←공 a₁₂</span><input type="number" class="mx-num-input" data-la="0,1" min="0" max="0.8" step="0.05" value="${s.leoA[0][1]}"></div></div>
+          <div class="mx-param"><div class="mx-param-top"><span class="mx-param-name">공←농 a₂₁</span><input type="number" class="mx-num-input" data-la="1,0" min="0" max="0.8" step="0.05" value="${s.leoA[1][0]}"></div></div>
+          <div class="mx-param"><div class="mx-param-top"><span class="mx-param-name">공←공 a₂₂</span><input type="number" class="mx-num-input" data-la="1,1" min="0" max="0.8" step="0.05" value="${s.leoA[1][1]}"></div></div>
+        </div>`;
+      // 자동재생 ▶ 보장: ctrl.innerHTML 재생성 금지
+      [0, 1].forEach(i => {
+        const r = document.getElementById(`mx-lr-d${i}`), n = document.getElementById(`mx-li-d${i}`);
+        r.addEventListener('input', () => { s.leoD[i] = parseFloat(r.value); n.value = s.leoD[i]; this.updateLeontiefView(); });
+        n.addEventListener('change', () => { s.leoD[i] = clamp(parseFloat(n.value)||0, 0, 300); r.value = clamp(s.leoD[i], 0, 200); this.updateLeontiefView(); });
+      });
+      ctrl.querySelectorAll('[data-la]').forEach(n => n.addEventListener('change', () => { const [i,j] = n.dataset.la.split(',').map(Number); s.leoA[i][j] = clamp(parseFloat(n.value)||0, 0, 0.9); this.updateLeontiefView(); }));
+      this.updateLeontiefView();
+      if (window.ResizeObserver) { this.resizeObserver = new ResizeObserver(() => this.scheduleDraw()); this.resizeObserver.observe(document.getElementById('mx-stage-body')); }
+    },
 
-        document.getElementById('mx-formula-title').textContent = '레온티예프 균형 방정식';
-        document.getElementById('mx-hint-text').textContent = '최종수요 d를 늘리면 중간재 연쇄 효과로 총생산 x는 d보다 훨씬 크게 늘어납니다.';
-        renderTex(document.getElementById('mx-formula-box'), `\\mathbf{x} = (I-A)^{-1}\\mathbf{d}`, 'x = (I-A)^-1 d', false);
-        document.getElementById('mx-anatomy-body').innerHTML = res.viable
-          ? `<table class="mx-prop-table"><tbody>
-              <tr><td class="lbl">농업 총생산 x₁</td><td><strong>${fmt(res.x[0], 1)}</strong> (최종수요 ${s.leoD[0]})</td></tr>
-              <tr><td class="lbl">공업 총생산 x₂</td><td><strong>${fmt(res.x[1], 1)}</strong> (최종수요 ${s.leoD[1]})</td></tr>
-              <tr><td class="lbl">det(I − A)</td><td>${fmt(res.det, 3)} (&gt; 0 · 생산 가능)</td></tr>
-            </tbody></table>
-            <div class="mx-info-box"><strong>노벨 경제학상 수상 모델:</strong> 한 산업의 수요가 늘면 연쇄적으로 다른 산업의 투입도 필요합니다. 역행렬 (I−A)⁻¹이 바로 <strong>생산유발계수</strong>입니다.</div>`
-          : `<div class="mx-info-box" style="border-color:#fda4af; background:#fff1f2;"><strong>호킨스-사이먼 조건 위반!</strong> 투입계수가 너무 커서 생산할수록 더 많은 자원이 소모됩니다. aᵢⱼ 값을 줄여보세요.</div>`;
-        this.drawLeontiefCanvas();
-        if (window.ResizeObserver) {
-          this.resizeObserver = new ResizeObserver(() => this.scheduleCanvasDraw());
-          this.resizeObserver.observe(document.getElementById('mx-stage-body'));
-        }
-      } else {
-        const R = matMul(s.shopQ, s.shopP);
-        const [sr, sc] = s.shopCell;
-        const items = ['빵','커피','주스'], cols = ['매출','원가','이익'], branches = ['A지점','B지점'];
-        document.getElementById('mx-stage-body').innerHTML = `
-          <div class="mx-eq-row">
-            <div class="mx-mat-wrap"><span class="mx-mat-label">판매량 Q (지점×품목)</span><div class="mx-bracket g3">${s.shopQ.map((row,i) => row.map((v,j) => `<div class="mx-cell ${i===sr?'hl-row':''}">${v}</div>`).join('')).join('')}</div></div>
-            <span class="mx-op-sym">×</span>
-            <div class="mx-mat-wrap"><span class="mx-mat-label">단가표 P (품목×항목)</span><div class="mx-bracket g3">${s.shopP.map(row => row.map((v,j) => `<div class="mx-cell ${j===sc?'hl-col':''}" style="font-size:0.74rem;">${v}</div>`).join('')).join('')}</div></div>
-            <span class="mx-op-sym">=</span>
-            <div class="mx-mat-wrap"><span class="mx-mat-label">결과 R (지점×항목)</span><div class="mx-bracket g3">${R.map((row,i) => row.map((v,j) => `<button type="button" class="mx-cell clickable ${i===sr&&j===sc?'active':''}" style="font-size:0.72rem;" data-sc="${i},${j}">${Math.round(v/1000)}천</button>`).join('')).join('')}</div></div>
-          </div>
-          <div class="mx-dot-explain"><strong>${branches[sr]} 총${cols[sc]}</strong> = ${items.map((it,t) => `${it}(${s.shopQ[sr][t]}×${s.shopP[t][sc].toLocaleString()})`).join(' + ')} = <strong>${R[sr][sc].toLocaleString()}원</strong></div>`;
-        document.getElementById('mx-stage-body').querySelectorAll('[data-sc]').forEach(b => b.addEventListener('click', () => { s.shopCell = b.dataset.sc.split(',').map(Number); this.renderEcon(); }));
-        document.getElementById('mx-ctrl-card').innerHTML = `<div class="mx-sec-head"><span>판매량 조절 (A지점)</span></div><div class="mx-params-grid">${items.map((it,t) => `<div class="mx-param"><div class="mx-param-top"><span class="mx-param-name">${it} 수량</span><input type="number" class="mx-num-input" data-sq="${t}" min="0" max="50" value="${s.shopQ[0][t]}"></div></div>`).join('')}</div>`;
-        document.getElementById('mx-ctrl-card').querySelectorAll('[data-sq]').forEach(n => n.addEventListener('change', () => { s.shopQ[0][Number(n.dataset.sq)] = clamp(parseInt(n.value,10)||0, 0, 50); this.renderEcon(); }));
-        document.getElementById('mx-formula-title').textContent = '매출·원가·이익 행렬곱';
-        document.getElementById('mx-hint-text').textContent = '결과 R의 칸을 클릭하면 지점별 총매출·원가·이익 계산 과정을 볼 수 있습니다.';
-        renderTex(document.getElementById('mx-formula-box'), `R = Q_{2\\times 3}\\,P_{3\\times 3}`, 'R = QP', false);
-        document.getElementById('mx-anatomy-body').innerHTML = `<div class="mx-info-box"><strong>엑셀·회계 자동화의 본질:</strong> 수백 개 지점과 수천 개 품목의 매출·원가·순이익을 단 한 번의 행렬 곱셈 <strong>QP = R</strong>로 계산합니다.</div>`;
-      }
+    updateLeontiefView() {
+      const s = this.state, res = solveLeontief(s.leoA, s.leoD);
+      const flag = document.getElementById('mx-leo-flag');
+      if (flag) { flag.textContent = res.viable ? '생산 가능 ✓' : '조건 위반!'; flag.className = res.viable ? 'mx-pill-ok' : 'mx-pill-warn'; }
+      document.getElementById('mx-formula-title').textContent = '레온티예프 균형 방정식 (무한등비급수)';
+      document.getElementById('mx-hint-text').textContent = 'd₁ 슬라이더 옆 [▶]로 최종수요가 커질 때 연쇄 파급효과가 어떻게 불어나는지 보세요!';
+      renderTex(document.getElementById('mx-formula-box'), `\\mathbf{x}=(I-A)^{-1}\\mathbf{d}=(I+A+A^2+\\cdots)\\mathbf{d}`, 'x=(I-A)^-1 d', false);
+      document.getElementById('mx-anatomy-body').innerHTML = res.viable
+        ? `<table class="mx-prop-table"><tbody>
+            <tr><td class="lbl">농업 총생산 x₁</td><td><strong>${fmt(res.x[0],1)}</strong> (수요 ${s.leoD[0]} + 유발 ${fmt(res.x[0]-s.leoD[0],1)})</td></tr>
+            <tr><td class="lbl">공업 총생산 x₂</td><td><strong>${fmt(res.x[1],1)}</strong> (수요 ${s.leoD[1]} + 유발 ${fmt(res.x[1]-s.leoD[1],1)})</td></tr>
+            <tr><td class="lbl">det(I − A)</td><td>${fmt(res.det, 3)} (&gt; 0 호킨스-사이먼 충족)</td></tr>
+          </tbody></table>
+          <div class="mx-info-box"><strong>왜 100만 주문해도 190을 만들어야 할까?</strong><br>농사를 지으려면 공업(트랙터·비료)이 필요하고, 공장을 돌리려면 농업(식량)이 필요해 연쇄 주문(<em>d + Ad + A²d + …</em>)이 끝없이 발생하기 때문입니다!</div>`
+        : `<div class="mx-info-box warn"><strong>호킨스-사이먼 조건 위반!</strong> 중간재 투입 비율이 너무 커서 생산할수록 손해입니다. aᵢⱼ 값을 낮춰보세요.</div>`;
+      this.drawLeontiefCanvas();
     },
 
     drawLeontiefCanvas() {
       const cv = document.getElementById('mx-canvas'), wrap = document.getElementById('mx-stage-body');
       if (!cv || !wrap) return;
-      const W = Math.max(240, wrap.clientWidth - 20), H = Math.max(220, Math.min(wrap.clientHeight - 20, 320));
+      const W = Math.max(260, wrap.clientWidth - 20), H = Math.max(220, Math.min(wrap.clientHeight - 20, 340));
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.width = Math.floor(W * dpr); cv.height = Math.floor(H * dpr);
       const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
-      const res = solveLeontief(this.state.leoA, this.state.leoD);
-      if (!res.viable) {
-        ctx.fillStyle = '#be123c'; ctx.font = '900 14px Pretendard, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText('호킨스-사이먼 조건 위반 (det(I-A) ≤ 0)', W / 2, H / 2); return;
-      }
-      const maxV = Math.max(res.x[0], res.x[1], 10) * 1.2;
-      const labels = ['농업 (x₁)', '공업 (x₂)'];
-      const bw = Math.min(92, (W - 120) / 2), gap = (W - bw * 2) / 3;
-      labels.forEach((lb, i) => {
-        const x = gap + i * (bw + gap);
-        const totH = (res.x[i] / maxV) * (H - 72);
-        const dH = (this.state.leoD[i] / maxV) * (H - 72);
-        const midH = Math.max(0, totH - dH);
-        const y0 = H - 38;
-        ctx.fillStyle = '#2563eb'; ctx.fillRect(x, y0 - dH, bw, dH);
-        ctx.fillStyle = '#f59e0b'; ctx.fillRect(x, y0 - totH, bw, midH);
-        ctx.fillStyle = '#0f172a'; ctx.font = '900 12px Pretendard, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(`총 ${fmt(res.x[i],1)}`, x + bw / 2, y0 - totH - 8);
-        ctx.fillStyle = '#475569'; ctx.fillText(lb, x + bw / 2, H - 18);
+      const s = this.state, res = solveLeontief(s.leoA, s.leoD);
+      if (!res.viable) { ctx.fillStyle = '#be123c'; ctx.font = '900 14px Pretendard, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('호킨스-사이먼 조건 위반 (det(I-A) ≤ 0)', W/2, H/2); return; }
+
+      // 좌측: 농업 ↔ 공업 상호 투입 흐름도
+      const cx1 = W * 0.16, cx2 = W * 0.42, cy = H * 0.5;
+      ctx.strokeStyle = '#ea580c'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(cx1 + 26, cy - 12); ctx.quadraticCurveTo((cx1+cx2)/2, cy - 48, cx2 - 26, cy - 12); ctx.stroke();
+      ctx.strokeStyle = '#0d9488';
+      ctx.beginPath(); ctx.moveTo(cx2 - 26, cy + 12); ctx.quadraticCurveTo((cx1+cx2)/2, cy + 48, cx1 + 26, cy + 12); ctx.stroke();
+      ctx.fillStyle = '#0f172a'; ctx.font = '800 10px Pretendard, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(`농→공 ${Math.round(s.leoA[0][1]*100)}%`, (cx1+cx2)/2, cy - 40);
+      ctx.fillText(`공→농 ${Math.round(s.leoA[1][0]*100)}%`, (cx1+cx2)/2, cy + 48);
+      [[cx1,'농업','#16a34a'],[cx2,'공업','#2563eb']].forEach(([x, lb, col]) => {
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, cy, 28, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.font = '900 12px Pretendard, sans-serif'; ctx.fillText(lb, x, cy + 4);
       });
-      ctx.font = '700 11px Pretendard, sans-serif'; ctx.textAlign = 'left';
-      ctx.fillStyle = '#2563eb'; ctx.fillRect(14, 12, 10, 10); ctx.fillStyle = '#334155'; ctx.fillText('최종수요 (d)', 29, 21);
-      ctx.fillStyle = '#f59e0b'; ctx.fillRect(110, 12, 10, 10); ctx.fillStyle = '#334155'; ctx.fillText('중간재 유발 (Ax)', 125, 21);
+
+      // 우측: 단계별 파급 누적 막대 (d + Ad + A²d + 이후)
+      const rx0 = W * 0.56, rw = W * 0.4, maxV = Math.max(res.x[0], res.x[1], 10) * 1.2;
+      const bw = Math.min(68, (rw - 36) / 2), gap = (rw - bw * 2) / 3, y0 = H - 36, usable = H - 76;
+      ['농업 x₁', '공업 x₂'].forEach((lb, i) => {
+        const x = rx0 + gap + i * (bw + gap);
+        const h1 = (s.leoD[i] / maxV) * usable;
+        const h2 = (res.Ad[i] / maxV) * usable;
+        const h3 = (res.A2d[i] / maxV) * usable;
+        const hTot = (res.x[i] / maxV) * usable;
+        const hRest = Math.max(0, hTot - h1 - h2 - h3);
+        ctx.fillStyle = '#2563eb'; ctx.fillRect(x, y0 - h1, bw, h1);
+        ctx.fillStyle = '#f59e0b'; ctx.fillRect(x, y0 - h1 - h2, bw, h2);
+        ctx.fillStyle = '#ea580c'; ctx.fillRect(x, y0 - h1 - h2 - h3, bw, h3);
+        ctx.fillStyle = '#7c3aed'; ctx.fillRect(x, y0 - hTot, bw, hRest);
+        ctx.fillStyle = '#0f172a'; ctx.font = '900 11px Pretendard, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(`총 ${fmt(res.x[i],1)}`, x + bw / 2, y0 - hTot - 8);
+        ctx.fillStyle = '#475569'; ctx.fillText(lb, x + bw / 2, H - 16);
+      });
+      ctx.font = '700 9.5px Pretendard, sans-serif'; ctx.textAlign = 'left';
+      [['#2563eb','1차 d'],['#f59e0b','2차 Ad'],['#ea580c','3차 A²d'],['#7c3aed','4차+']].forEach(([c,t], idx) => {
+        const lx = rx0 + idx * 54; ctx.fillStyle = c; ctx.fillRect(lx, 12, 8, 8); ctx.fillStyle = '#334155'; ctx.fillText(t, lx + 11, 20);
+      });
     },
 
-    /* ---------------- 6. 행렬 지도 (위치·이점·응용 총정리) ---------------- */
+    renderShopMode() {
+      const s = this.state, items = ['빵','커피','주스'];
+      document.getElementById('mx-stage-body').innerHTML = `<div id="mx-shop-mat"></div><canvas id="mx-canvas" style="margin-top:4px;"></canvas>`;
+      const ctrl = document.getElementById('mx-ctrl-card');
+      ctrl.innerHTML = `<div class="mx-sec-head"><span>A지점 판매량 (▶ 자동재생)</span></div><div class="mx-params-grid">${items.map((it,t) => `<div class="mx-param"><div class="mx-param-top"><span class="mx-param-name">${it} 수량</span><input type="number" class="mx-num-input" id="mx-si-${t}" min="0" max="50" value="${s.shopQ[0][t]}"></div><div class="mx-range-row"><input type="range" id="mx-sr-${t}" min="0" max="50" step="1" value="${s.shopQ[0][t]}"></div></div>`).join('')}</div>`;
+      // 자동재생 ▶ 보장: ctrl.innerHTML 재생성 금지
+      items.forEach((_, t) => {
+        const r = document.getElementById(`mx-sr-${t}`), n = document.getElementById(`mx-si-${t}`);
+        r.addEventListener('input', () => { s.shopQ[0][t] = Number(r.value); n.value = s.shopQ[0][t]; this.updateShopView(); });
+        n.addEventListener('change', () => { s.shopQ[0][t] = clamp(parseInt(n.value,10)||0, 0, 50); r.value = s.shopQ[0][t]; this.updateShopView(); });
+      });
+      this.updateShopView();
+    },
+
+    updateShopView() {
+      const s = this.state, R = matMul(s.shopQ, s.shopP), [sr, sc] = s.shopCell;
+      const items = ['빵','커피','주스'], cols = ['매출','원가','이익'], br = ['A지점','B지점'];
+      const box = document.getElementById('mx-shop-mat');
+      if (box) {
+        box.innerHTML = `<div class="mx-eq-row">
+          <div class="mx-mat-wrap"><span class="mx-mat-label">판매량 Q</span><div class="mx-bracket g3">${s.shopQ.map((r,i)=>r.map(v=>`<div class="mx-cell ${i===sr?'hl-row':''}" style="height:30px;">${v}</div>`).join('')).join('')}</div></div>
+          <span class="mx-op-sym">×</span>
+          <div class="mx-mat-wrap"><span class="mx-mat-label">단가표 P</span><div class="mx-bracket g3">${s.shopP.map(r=>r.map((v,j)=>`<div class="mx-cell ${j===sc?'hl-col':''}" style="height:30px; font-size:0.72rem;">${v}</div>`).join('')).join('')}</div></div>
+          <span class="mx-op-sym">=</span>
+          <div class="mx-mat-wrap"><span class="mx-mat-label">결과 R</span><div class="mx-bracket g3">${R.map((r,i)=>r.map((v,j)=>`<button type="button" class="mx-cell clickable ${i===sr&&j===sc?'active':''}" style="height:30px; font-size:0.7rem;" data-sc="${i},${j}">${Math.round(v/1000)}천</button>`).join('')).join('')}</div></div>
+        </div>
+        <div class="mx-dot-explain" style="margin-top:6px;"><strong>${br[sr]} 총${cols[sc]}</strong> = ${items.map((it,t)=>`${it}(${s.shopQ[sr][t]}×${s.shopP[t][sc].toLocaleString()})`).join(' + ')} = <strong>${R[sr][sc].toLocaleString()}원</strong></div>`;
+        box.querySelectorAll('[data-sc]').forEach(b => b.addEventListener('click', () => { s.shopCell = b.dataset.sc.split(',').map(Number); this.updateShopView(); }));
+      }
+      document.getElementById('mx-formula-title').textContent = '매출·원가·이익 행렬곱';
+      document.getElementById('mx-hint-text').textContent = '수량 슬라이더 [▶] 버튼으로 A지점 매출·순이익 막대 변화를 관찰하세요.';
+      renderTex(document.getElementById('mx-formula-box'), `R = Q_{2\\times 3}\\,P_{3\\times 3}`, 'R = QP', false);
+      document.getElementById('mx-anatomy-body').innerHTML = `<div class="mx-info-box"><strong>기업 회계와 행렬:</strong> 지점이 1,000개, 메뉴가 500개여도 행렬 곱셈 식은 단 한 줄 <strong>QP = R</strong>입니다.</div>`;
+      this.drawShopCanvas();
+    },
+
+    drawShopCanvas() {
+      const cv = document.getElementById('mx-canvas'), wrap = document.getElementById('mx-stage-body');
+      if (!cv || !wrap) return;
+      const R = matMul(this.state.shopQ, this.state.shopP);
+      const W = Math.max(260, Math.min(wrap.clientWidth - 20, 520)), H = 128;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.width = Math.floor(W * dpr); cv.height = Math.floor(H * dpr);
+      const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+      const maxV = Math.max(R[0][0], R[1][0], 10000) * 1.15;
+      const cols = ['#2563eb', '#94a3b8', '#10b981'], names = ['매출', '원가', '이익'];
+      ['A지점', 'B지점'].forEach((br, i) => {
+        const bx = i === 0 ? W * 0.08 : W * 0.54, bw = (W * 0.36) / 3;
+        names.forEach((nm, j) => {
+          const h = (R[i][j] / maxV) * (H - 42), x = bx + j * (bw + 4);
+          ctx.fillStyle = cols[j]; ctx.fillRect(x, H - 22 - h, bw, h);
+          ctx.fillStyle = '#0f172a'; ctx.font = '700 9px Pretendard, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(`${Math.round(R[i][j]/1000)}천`, x + bw / 2, H - 26 - h);
+        });
+        ctx.fillStyle = '#334155'; ctx.font = '900 11px Pretendard, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(br, bx + (bw * 3 + 8) / 2, H - 6);
+      });
+    },
+
+    /* ==================== 6. 행렬 지도 (심층 4서브탭) ==================== */
     renderMap() {
-      document.getElementById('mx-stage-bar').innerHTML = `<span class="mx-badge teal">한눈에 보는 행렬의 위치 · 이점 · 6대 응용</span>`;
-      const stage = document.getElementById('mx-stage-body');
-      stage.innerHTML = `
-        <div class="mx-map-grid">
-          <div class="mx-hub-banner">
-            <strong style="font-size:0.86rem;">수학에서 행렬은 모든 영역을 연결하는 공용 언어입니다</strong>
-            <div class="mx-hub-nodes">
-              <span class="mx-hub-chip">대수 (연립방정식)</span>
-              <span class="mx-hub-chip">기하 (회전·변환)</span>
-              <span class="mx-hub-chip center">🌐 행렬 (선형대수)</span>
-              <span class="mx-hub-chip">확률 (마르코프)</span>
-              <span class="mx-hub-chip">데이터·AI·경제</span>
-            </div>
-          </div>
-          <div class="mx-app-card" data-go="transform"><h4>🎬 3D 그래픽스 · 게임</h4><p>캐릭터 회전·확대·투영 변환을 4×4 행렬 곱으로 한 번에 처리합니다.</p><span>→ 선형변환 실험하기</span></div>
-          <div class="mx-app-card" data-go="ai"><h4>🖼️ AI 이미지 인식 (CNN)</h4><p>픽셀 행렬에 필터 행렬을 곱해 윤곽선과 패턴을 자동 추출합니다.</p><span>→ AI·이미지 실험하기</span></div>
-          <div class="mx-app-card" data-go="ai"><h4>🤖 딥러닝·생성형 AI</h4><p>신경망 계산 Wx+b와 어텐션 연산을 GPU에서 병렬 실행합니다.</p><span>→ 신경망 실험하기</span></div>
-          <div class="mx-app-card" data-go="network"><h4>🔎 검색엔진 페이지랭크</h4><p>웹 링크 전이행렬 Pⁿ의 수렴으로 중요한 페이지를 판별합니다.</p><span>→ 마르코프 실험하기</span></div>
-          <div class="mx-app-card" data-go="network"><h4>👥 SNS 친구 추천·교통망</h4><p>인접행렬 M², M³로 간접 연결 경로 개수를 순식간에 찾습니다.</p><span>→ 인접행렬 실험하기</span></div>
-          <div class="mx-app-card" data-go="econ"><h4>💼 경제 산업연관 분석</h4><p>생산유발계수 (I−A)⁻¹로 국가 산업 전체의 파급효과를 계산합니다.</p><span>→ 경제·산업연관 실험하기</span></div>
-        </div>`;
-      stage.querySelectorAll('[data-go]').forEach(c => c.addEventListener('click', () => this.switchTab(c.dataset.go)));
+      const s = this.state;
+      const bar = document.getElementById('mx-stage-bar');
+      bar.innerHTML = `<div class="mx-seg">
+        <button type="button" data-ms="pos" class="${s.mapSub==='pos'?'active':''}">📍 수학에서의 위치</button>
+        <button type="button" data-ms="benefits" class="${s.mapSub==='benefits'?'active':''}">⚡ 4대 이점 (비교)</button>
+        <button type="button" data-ms="apps" class="${s.mapSub==='apps'?'active':''}">🌍 6대 응용 사례</button>
+        <button type="button" data-ms="roadmap" class="${s.mapSub==='roadmap'?'active':''}">📚 3과목 로드맵</button>
+      </div>`;
+      bar.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { s.mapSub = b.dataset.ms; this.renderMap(); }));
 
-      document.getElementById('mx-formula-title').textContent = '행렬의 4대 핵심 이점';
-      const b = document.getElementById('mx-subj-badge'); b.textContent = '3과목 통합'; b.className = 'mx-badge violet';
-      document.getElementById('mx-status-pill').textContent = '공통수학1 · AI수학 · 경제수학';
-      document.getElementById('mx-hint-text').textContent = '각 응용 카드를 클릭하면 해당 실험실 탭으로 바로 이동합니다.';
-      renderTex(document.getElementById('mx-formula-box'), `A\\mathbf{x} = \\mathbf{b} \\;\\Longrightarrow\\; \\mathbf{x} = A^{-1}\\mathbf{b}`, 'Ax = b', false);
-      document.getElementById('mx-ctrl-card').innerHTML = `
-        <div class="mx-sec-head"><span>행렬을 쓰면 얻는 4가지 이점</span></div>
-        <div class="mx-info-box" style="margin-top:0;">
-          <strong>1. 압축 표현:</strong> 수백 개 식을 한 줄 <em>Ax=b</em>로 정리<br>
-          <strong>2. 연산 합성:</strong> 여러 변환·단계를 행렬곱 하나로 통합<br>
-          <strong>3. GPU 병렬화:</strong> 수만 개 곱셈을 동시에 초고속 처리<br>
-          <strong>4. 구조 판별:</strong> 행렬식(det)으로 해의 존재·넓이·안정성 판단
+      const stage = document.getElementById('mx-stage-body');
+      if (s.mapSub === 'pos') {
+        stage.innerHTML = `
+          <svg viewBox="0 0 600 260" style="width:100%; max-width:600px; margin:0 auto; display:block; background:#fff; border:1px solid #e2e8f0; border-radius:12px;">
+            <line x1="300" y1="130" x2="110" y2="55" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="5,4"/>
+            <line x1="300" y1="130" x2="490" y2="55" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="5,4"/>
+            <line x1="300" y1="130" x2="110" y2="205" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="5,4"/>
+            <line x1="300" y1="130" x2="490" y2="205" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="5,4"/>
+            <rect x="225" y="96" width="150" height="68" rx="16" fill="#0f172a"/><text x="300" y="126" fill="#fff" font-size="14" font-weight="900" text-anchor="middle">🌐 행렬 (선형대수)</text><text x="300" y="147" fill="#93c5fd" font-size="11" font-weight="700" text-anchor="middle">현대 수학·공학 공용어</text>
+            <rect x="30" y="26" width="160" height="54" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="110" y="50" fill="#1e40af" font-size="12" font-weight="900" text-anchor="middle">대수 (Ax = b)</text><text x="110" y="68" fill="#475569" font-size="10" text-anchor="middle">연립방정식·역행렬</text>
+            <rect x="410" y="26" width="160" height="54" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/><text x="490" y="50" fill="#5b21b6" font-size="12" font-weight="900" text-anchor="middle">기하 (회전·변환)</text><text x="490" y="68" fill="#475569" font-size="10" text-anchor="middle">3D 그래픽스·넓이 배율</text>
+            <rect x="30" y="180" width="160" height="54" rx="12" fill="#ecfdf5" stroke="#0d9488" stroke-width="2"/><text x="110" y="204" fill="#0f766e" font-size="12" font-weight="900" text-anchor="middle">확률·이산 (Pⁿ, Mⁿ)</text><text x="110" y="222" fill="#475569" font-size="10" text-anchor="middle">마르코프·SNS 추천</text>
+            <rect x="410" y="180" width="160" height="54" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/><text x="490" y="204" fill="#c2410c" font-size="12" font-weight="900" text-anchor="middle">AI · 경제 데이터</text><text x="490" y="222" fill="#475569" font-size="10" text-anchor="middle">딥러닝·레온티예프</text>
+          </svg>
+          <div class="mx-info-box"><strong>왜 행렬이 수학의 허브인가?</strong> 숫자를 하나씩 다루던 중·고교 수학이 수천 개의 변수와 차원을 다루는 순간, 대수·기하·확률·경제 모두 <em>"행렬이라는 하나의 언어"</em>로 번역되어 GPU에서 초고속 계산됩니다.</div>`;
+      } else if (s.mapSub === 'benefits') {
+        stage.innerHTML = `<table class="mx-prop-table" style="background:#fff; border-radius:10px; overflow:hidden;">
+          <thead><tr><th>이점</th><th style="text-align:left;">행렬 없이 풀 때 (이전)</th><th style="text-align:left;">행렬을 쓸 때 (이후)</th></tr></thead>
+          <tbody>
+            <tr><td class="lbl">1. 압축 표현</td><td class="left">미지수 100개 → 식 100줄 나열</td><td class="left"><strong>Ax = b</strong> 단 한 줄로 표현</td></tr>
+            <tr><td class="lbl">2. 연산 합성</td><td class="left">회전→확대→대칭마다 공식 재계산</td><td class="left">행렬 3개를 미리 곱해 <strong>하나의 M</strong>으로 통합</td></tr>
+            <tr><td class="lbl">3. 병렬 처리</td><td class="left">CPU가 하나씩 순서대로 계산</td><td class="left">GPU가 수만 개 곱셈을 <strong>동시에</strong> 초고속 처리</td></tr>
+            <tr><td class="lbl">4. 구조 판별</td><td class="left">해의 존재를 끝까지 풀어봐야 앎</td><td class="left"><strong>det(A) ≠ 0</strong> 한 번으로 가역성·넓이 판별</td></tr>
+          </tbody></table>`;
+      } else if (s.mapSub === 'apps') {
+        stage.innerHTML = `<div class="mx-map-grid">
+          <div class="mx-app-card" data-go="transform"><h4>🎬 3D 그래픽스 · 게임</h4><p>회전·확대·투영을 행렬곱으로 묶어 초당 60~120프레임으로 그립니다.</p><span>→ 선형변환 실험하기</span></div>
+          <div class="mx-app-card" data-go="ai"><h4>🖼️ 이미지 처리 · CNN</h4><p>픽셀 행렬에 덧셈·실수배·윤곽선 필터를 적용해 특징을 찾습니다.</p><span>→ 실제 이미지 실험하기</span></div>
+          <div class="mx-app-card" data-go="ai"><h4>🤖 딥러닝 · 챗봇 AI</h4><p>신경망 계산 σ(Wx+b)와 어텐션 행렬곱으로 언어를 이해·생성합니다.</p><span>→ 신경망 분류기 실험하기</span></div>
+          <div class="mx-app-card" data-go="network"><h4>🔎 구글 페이지랭크</h4><p>웹 링크 전이행렬 Pⁿ의 정상 분포로 가장 중요한 사이트를 찾습니다.</p><span>→ 마르코프 실험하기</span></div>
+          <div class="mx-app-card" data-go="network"><h4>👥 SNS 친구 추천 · 노선망</h4><p>인접행렬 M², M³로 간접 연결 경로 개수를 순식간에 찾습니다.</p><span>→ 인접행렬 실험하기</span></div>
+          <div class="mx-app-card" data-go="econ"><h4>💼 레온티예프 산업연관</h4><p>(I−A)⁻¹로 국가 산업 전체의 연쇄 생산유발효과를 예측합니다.</p><span>→ 경제·산업연관 실험하기</span></div>
         </div>`;
-      document.getElementById('mx-anatomy-body').innerHTML = `
-        <table class="mx-prop-table"><tbody>
-          <tr><td class="lbl">공통수학1</td><td>행렬의 뜻, 연산, 교환법칙 불성립, 영인자</td></tr>
-          <tr><td class="lbl">기하 (확장)</td><td>2D/3D 선형변환, 행렬식, 역변환</td></tr>
-          <tr><td class="lbl">인공지능수학</td><td>이미지 행렬, CNN, 신경망 Wx+b, 마르코프</td></tr>
-          <tr><td class="lbl">경제수학</td><td>매출·원가 행렬곱, 레온티예프 산업연관표</td></tr>
-        </tbody></table>`;
+        stage.querySelectorAll('[data-go]').forEach(c => c.addEventListener('click', () => this.switchTab(c.dataset.go)));
+      } else {
+        stage.innerHTML = `<table class="mx-prop-table" style="background:#fff; border-radius:10px; overflow:hidden;">
+          <thead><tr><th>교과 과정</th><th style="text-align:left;">핵심 개념</th><th style="text-align:left;">연계 실험실 탭</th></tr></thead>
+          <tbody>
+            <tr><td class="lbl">공통수학1</td><td class="left">행렬의 뜻, 덧셈·뺄셈·실수배·곱셈, 교환법칙 불성립, 영인자</td><td class="left">🧮 연산·기초</td></tr>
+            <tr><td class="lbl">기하 (확장)</td><td class="left">벡터와 행렬, 2D/3D 선형변환, 행렬식(넓이 배율), 역변환</td><td class="left">📐 선형변환</td></tr>
+            <tr><td class="lbl">인공지능수학</td><td class="left">이미지 픽셀 행렬 연산, CNN 필터(심화), 신경망 σ(Wx+b), 마르코프</td><td class="left">🤖 AI·이미지 / 🕸️ 그래프</td></tr>
+            <tr><td class="lbl">경제수학</td><td class="left">매출·원가·이익 행렬곱(QP=R), 레온티예프 산업연관표</td><td class="left">💼 경제·산업연관</td></tr>
+            <tr><td class="lbl">대학 선형대수학</td><td class="left">고유값·고유벡터, 특이값 분해(SVD), 주성분 분석(PCA)</td><td class="left">확장 탐구</td></tr>
+          </tbody></table>`;
+      }
+
+      document.getElementById('mx-formula-title').textContent = '핵심 관통 공식';
+      const b = document.getElementById('mx-subj-badge'); b.textContent = '3과목 통합 지도'; b.className = 'mx-badge violet';
+      document.getElementById('mx-status-pill').textContent = '행렬 지식 지도';
+      document.getElementById('mx-hint-text').textContent = '상단 서브탭으로 위치·이점·6대 응용·3과목 로드맵을 탐색해 보세요.';
+      renderTex(document.getElementById('mx-formula-box'), `\\text{수} \\to \\text{벡터} \\to \\text{행렬 } A \\;(\\text{변환, AI, 경제, 네트워크})`, 'Number → Vector → Matrix', false);
+      document.getElementById('mx-ctrl-card').innerHTML = `<div class="mx-sec-head"><span>빠른 실험 이동</span></div><div class="mx-presets">${[['ops','연산·기초'],['transform','선형변환'],['ai','AI·이미지'],['network','그래프·마르코프'],['econ','경제·산업연관']].map(([t,lb])=>`<button type="button" class="mx-preset-btn" data-jg="${t}">${lb}</button>`).join('')}</div>`;
+      document.getElementById('mx-ctrl-card').querySelectorAll('[data-jg]').forEach(btn => btn.addEventListener('click', () => this.switchTab(btn.dataset.jg)));
+      document.getElementById('mx-anatomy-body').innerHTML = `<div class="mx-info-box">더 깊은 원리(비유·그림·숫자 풀이·함정)는 오른쪽 위 <strong>[📐 행렬 핵심 정리]</strong> 5개 주제 탭에서 확인하세요!</div>`;
     },
 
-    buildProofModal() {
-      const body = document.getElementById('mx-proof-body');
-      if (!body) return;
-      const cards = [
-        { title: '1. 행렬 곱셈과 교환법칙 불성립 (공통수학1)', desc: '곱셈은 앞 행렬의 행과 뒤 행렬의 열의 내적입니다. 순서가 바뀌면 다른 결과가 나오며(AB ≠ BA), 영행렬이 아닌 두 행렬의 곱이 O가 될 수 있습니다.', tex: `AB \\neq BA, \\qquad c_{ij} = \\sum_{t=1}^{n} a_{it}b_{tj}` },
-        { title: '2. 2×2 행렬식과 역행렬 · 선형변환', desc: 'ad−bc는 변환 후 도형 넓이 배율입니다. 0이 아니면 역행렬이 존재해 원래 상태로 되돌릴 수 있습니다.', tex: `A^{-1} = \\frac{1}{ad-bc}\\begin{pmatrix}d&-b\\\\-c&a\\end{pmatrix} \\quad (ad-bc \\neq 0)` },
-        { title: '3. 인공지능수학: CNN · 신경망 · 마르코프 체인', desc: '이미지 특징 추출, 딥러닝 층 계산, 웹 페이지 순위 계산이 모두 행렬 연산으로 이루어집니다.', tex: `\\mathbf{y} = \\sigma(W\\mathbf{x}+\\mathbf{b}), \\qquad \\mathbf{v}_n = \\mathbf{v}_0 P^n` },
-        { title: '4. 경제수학: 레온티예프 산업연관 방정식', desc: '총생산 x는 중간재 투입 Ax와 최종수요 d의 합입니다. (I−A)⁻¹이 생산유발계수행렬입니다.', tex: `\\mathbf{x} = A\\mathbf{x}+\\mathbf{d} \\implies (I-A)\\mathbf{x}=\\mathbf{d} \\implies \\mathbf{x}=(I-A)^{-1}\\mathbf{d}` }
+    /* ==================== 심층 5탭 핵심 정리 모달 ==================== */
+    renderProofModal() {
+      const tabs = [
+        {
+          btn: '1. 곱셈의 이유',
+          intuition: '왜 행렬 곱셈은 같은 자리끼리 곱하지 않고 "앞의 행 × 뒤의 열"을 더할까요? 카페 A지점에서 빵 2개·커피 3잔을 팔았을 때, 총매출을 구하려면 (수량 행)과 (가격 열)을 곱해 더해야 하기 때문입니다!',
+          svg: `<svg viewBox="0 0 360 72" style="width:100%; max-width:340px; display:block; margin:0 auto;"><rect x="18" y="14" width="90" height="22" rx="5" fill="#ffedd5" stroke="#ea580c"/><text x="63" y="29" font-size="11" font-weight="800" fill="#9a3412" text-anchor="middle">빵 2 · 커피 3</text><text x="128" y="30" font-size="15" font-weight="900" fill="#475569">×</text><rect x="150" y="6" width="66" height="54" rx="5" fill="#dbeafe" stroke="#2563eb"/><text x="183" y="25" font-size="10.5" font-weight="800" fill="#1e40af" text-anchor="middle">2,000원</text><text x="183" y="48" font-size="10.5" font-weight="800" fill="#1e40af" text-anchor="middle">3,500원</text><text x="234" y="30" font-size="15" font-weight="900" fill="#475569">=</text><rect x="256" y="14" width="86" height="22" rx="5" fill="#ecfdf5" stroke="#059669"/><text x="299" y="29" font-size="11" font-weight="900" fill="#047857" text-anchor="middle">14,500원</text></svg>`,
+          example: 'c₁₁ = (2 × 2,000) + (3 × 3,500) = 4,000 + 10,500 = 14,500원. 앞 행렬의 열 개수와 뒤 행렬의 행 개수가 같아야(m×k · k×n) 짝을 지을 수 있습니다.',
+          tex: `C = A_{m\\times k} B_{k\\times n} \\implies c_{ij} = \\sum_{t=1}^{k} a_{it}b_{tj}`,
+          trap: '앞 행렬과 뒤 행렬의 모양이 (6×6)과 (3×3)처럼 안 맞으면 일반 행렬곱(×)은 불가능합니다! AI 이미지의 합성곱(∗)은 이와 다른 슬라이딩 창문 연산입니다.'
+        },
+        {
+          btn: '2. AB≠BA & 영인자',
+          intuition: '실생활에서 "양말 신고 신발 신기"와 "신발 신고 양말 신기"는 결과가 완전히 다릅니다. 행렬 곱셈도 "회전 후 밀림"과 "밀림 후 회전"이 다르기 때문에 교환법칙(AB=BA)이 깨집니다!',
+          svg: `<svg viewBox="0 0 360 66" style="width:100%; max-width:340px; display:block; margin:0 auto;"><rect x="14" y="10" width="146" height="44" rx="8" fill="#eff6ff" stroke="#2563eb"/><text x="87" y="28" font-size="11" font-weight="900" fill="#1e40af" text-anchor="middle">AB: (1,2;3,4)(2,0;1,3)</text><text x="87" y="45" font-size="11" font-weight="800" fill="#0f172a" text-anchor="middle">= (4, 6 ; 10, 12)</text><text x="180" y="38" font-size="16" font-weight="900" fill="#e11d48" text-anchor="middle">≠</text><rect x="200" y="10" width="146" height="44" rx="8" fill="#fff7ed" stroke="#ea580c"/><text x="273" y="28" font-size="11" font-weight="900" fill="#9a3412" text-anchor="middle">BA: (2,0;1,3)(1,2;3,4)</text><text x="273" y="45" font-size="11" font-weight="800" fill="#0f172a" text-anchor="middle">= (2, 4 ; 10, 14)</text></svg>`,
+          example: '영인자 예시: A = [[1,1],[2,2]] ≠ O, B = [[1,-1],[-1,1]] ≠ O 인데도 곱하면 AB = [[0,0],[0,0]] = O가 됩니다.',
+          tex: `AB \\neq BA, \\qquad A\\neq O,\\; B\\neq O \\;\\text{이어도}\\; AB = O\\;\\text{가능}`,
+          trap: '실수처럼 AB = AC라고 해서 양변의 A를 함부로 지우면 틀립니다! 반드시 A⁻¹가 존재(det(A) ≠ 0)할 때만 소거할 수 있습니다.'
+        },
+        {
+          btn: '3. 행렬식·역행렬',
+          intuition: '행렬식 det(A) = ad − bc 는 1×1 단위 정사각형을 행렬 A로 변환했을 때 "넓이가 몇 배가 되고, 앞뒤가 뒤집혔는지" 알려주는 숫자입니다.',
+          svg: `<svg viewBox="0 0 360 68" style="width:100%; max-width:340px; display:block; margin:0 auto;"><rect x="30" y="16" width="38" height="38" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="49" y="65" font-size="10" font-weight="800" fill="#1e40af" text-anchor="middle">넓이 1</text><text x="108" y="39" font-size="12" font-weight="900" fill="#475569">→ A →</text><polygon points="180,54 240,54 258,16 198,16" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/><text x="220" y="65" font-size="10" font-weight="800" fill="#5b21b6" text-anchor="middle">넓이 |ad−bc|</text><line x1="290" y1="50" x2="340" y2="18" stroke="#e11d48" stroke-width="3"/><text x="315" y="65" font-size="10" font-weight="800" fill="#be123c" text-anchor="middle">det=0 붕괴!</text></svg>`,
+          example: 'A = [[2,1],[1,1]]이면 det(A) = 2×1 − 1×1 = 1 ≠ 0 → A⁻¹ = [[1,-1],[-1,2]]. 곱하면 AA⁻¹ = [[1,0],[0,1]] 단위행렬로 복원됩니다.',
+          tex: `A^{-1} = \\frac{1}{ad-bc}\\begin{pmatrix}d&-b\\\\-c&a\\end{pmatrix} \\quad (ad-bc \\neq 0)`,
+          trap: 'det(A) = 0이면 평면이 선분·점으로 찌그러져 정보가 사라졌으므로 어떤 행렬을 곱해도 원래 모양으로 되돌릴 수 없습니다.'
+        },
+        {
+          btn: '4. AI·이미지·마르코프',
+          intuition: '이미지는 0~255 숫자의 행렬이고, 딥러닝 신경망은 가중치 행렬 곱(Wx+b)을 수천 번 병렬로 실행하며, 구글 페이지랭크는 링크 이동 확률표 P를 거듭제곱(Pⁿ)해 핵심 사이트를 찾습니다.',
+          svg: `<svg viewBox="0 0 360 64" style="width:100%; max-width:340px; display:block; margin:0 auto;"><rect x="14" y="12" width="96" height="40" rx="8" fill="#dbeafe" stroke="#2563eb"/><text x="62" y="30" font-size="10.5" font-weight="900" fill="#1e40af" text-anchor="middle">픽셀 행렬 A</text><text x="62" y="44" font-size="9.5" fill="#334155" text-anchor="middle">A+k, kA, 필터</text><rect x="132" y="12" width="96" height="40" rx="8" fill="#ede9fe" stroke="#7c3aed"/><text x="180" y="30" font-size="10.5" font-weight="900" fill="#5b21b6" text-anchor="middle">신경망 σ(Wx+b)</text><text x="180" y="44" font-size="9.5" fill="#334155" text-anchor="middle">ReLU · Sigmoid</text><rect x="250" y="12" width="96" height="40" rx="8" fill="#ecfdf5" stroke="#0d9488"/><text x="298" y="30" font-size="10.5" font-weight="900" fill="#0f766e" text-anchor="middle">마르코프 Pⁿ</text><text x="298" y="44" font-size="9.5" fill="#334155" text-anchor="middle">날씨 · 페이지랭크</text></svg>`,
+          example: '6×6 이미지에 3×3 필터를 밀면 4×4(6−3+1=4) 특징맵이 생성되고, Sigmoid(0) = 0.5(50%), ReLU(-2) = 0, ReLU(2) = 2 입니다.',
+          tex: `\\mathbf{y}=\\sigma(W\\mathbf{x}+\\mathbf{b}), \\qquad \\mathbf{v}_n = \\mathbf{v}_0 P^n`,
+          trap: 'AI의 합성곱(∗)은 일반 행렬곱(×)과 다릅니다. 또 마르코프 전이행렬 P는 반드시 모든 행의 확률 합이 1(100%)이어야 합니다.'
+        },
+        {
+          btn: '5. 경제·산업연관',
+          intuition: '소비자가 자동차 1대만 주문해도 철강·고무·전기가 필요하고, 철강을 만들려면 다시 석탄과 전기가 필요합니다. 이 연쇄 파급을 한 번에 계산하는 것이 레온티예프 산업연관표입니다.',
+          svg: `<svg viewBox="0 0 360 66" style="width:100%; max-width:340px; display:block; margin:0 auto;"><rect x="16" y="16" width="66" height="34" rx="8" fill="#dbeafe" stroke="#2563eb"/><text x="49" y="37" font-size="11" font-weight="900" fill="#1e40af" text-anchor="middle">수요 d</text><text x="97" y="38" font-size="14" font-weight="900" fill="#475569">+</text><rect x="114" y="16" width="66" height="34" rx="8" fill="#fef3c7" stroke="#f59e0b"/><text x="147" y="37" font-size="11" font-weight="900" fill="#b45309" text-anchor="middle">유발 Ad</text><text x="195" y="38" font-size="14" font-weight="900" fill="#475569">+</text><rect x="212" y="16" width="66" height="34" rx="8" fill="#ffedd5" stroke="#ea580c"/><text x="245" y="37" font-size="11" font-weight="900" fill="#c2410c" text-anchor="middle">A²d + …</text><text x="292" y="38" font-size="14" font-weight="900" fill="#475569">=</text><rect x="308" y="16" width="42" height="34" rx="8" fill="#ede9fe" stroke="#7c3aed"/><text x="329" y="37" font-size="11" font-weight="900" fill="#5b21b6" text-anchor="middle">총 x</text></svg>`,
+          example: '투입계수 A = [[0.2, 0.3], [0.4, 0.1]], 수요 d = [100, 80]이면 det(I−A) = 0.8×0.9 − 0.12 = 0.6 > 0 → 총생산 x ≈ [190, 173.3] 입니다.',
+          tex: `\\mathbf{x}=A\\mathbf{x}+\\mathbf{d} \\implies \\mathbf{x}=(I-A)^{-1}\\mathbf{d} = (I+A+A^2+\\cdots)\\mathbf{d}`,
+          trap: 'det(I−A) ≤ 0이면(호킨스-사이먼 조건 위반) 1원을 생산하려고 1원 넘게 자원이 드는 비효율 경제가 되어 총생산 해가 음수·발산합니다.'
+        }
       ];
-      body.innerHTML = cards.map((c, i) => `<div class="mx-proof-card"><h3>${esc(c.title)}</h3><p>${esc(c.desc)}</p><div class="mx-proof-tex" id="mx-ptex-${i}"></div></div>`).join('');
-      cards.forEach((c, i) => renderTex(document.getElementById(`mx-ptex-${i}`), c.tex, c.tex, true));
+
+      const tabBar = document.getElementById('mx-modal-tabs');
+      const body = document.getElementById('mx-proof-body');
+      const drawModal = idx => {
+        this.state.modalTab = idx;
+        tabBar.querySelectorAll('.mx-mtab').forEach((b, i) => b.classList.toggle('active', i === idx));
+        const t = tabs[idx];
+        body.innerHTML = `
+          <div class="mx-proof-card"><h3>① 핵심 직관 &amp; 일상 비유</h3><p>${esc(t.intuition)}</p></div>
+          <div class="mx-proof-card"><h3>② 시각 도해</h3>${t.svg}</div>
+          <div class="mx-proof-card"><h3>③ 구체적 숫자 풀이</h3><p>${esc(t.example)}</p><div class="mx-proof-tex" id="mx-mtex"></div></div>
+          <div class="mx-proof-card trap"><h3>④ 자주 틀리는 함정 (주의!)</h3><p>${esc(t.trap)}</p></div>`;
+        renderTex(document.getElementById('mx-mtex'), t.tex, t.tex, true);
+      };
+      tabBar.innerHTML = tabs.map((t, i) => `<button type="button" class="mx-mtab ${i===0?'active':''}" data-mi="${i}">${t.btn}</button>`).join('');
+      tabBar.querySelectorAll('.mx-mtab').forEach(b => b.addEventListener('click', () => drawModal(Number(b.dataset.mi))));
+      drawModal(0);
     }
   };
 
   window.MatrixConceptApp = MatrixConceptApp;
-  window.MatrixConceptApp._math = { matMul, matPow, det2, inv2, conv2D, solveLeontief };
+  window.MatrixConceptApp._math = { matMul, matPow, det2, inv2, conv2D, findPaths, solveLeontief, actReLU, actSigmoid, MARKOV_SCENARIOS };
 
   function registerMyApp() {
     if (typeof window.MathLabGames !== 'undefined' && typeof window.MathLabGames.register === 'function') {
@@ -1615,17 +1557,13 @@
       }
     }
   }
-
   registerMyApp();
   window.addEventListener('DOMContentLoaded', registerMyApp);
   setTimeout(registerMyApp, 100);
   setTimeout(registerMyApp, 500);
-
   window.initMatrixApp = function () {
     registerMyApp();
-    if (typeof window.MathLabGames !== 'undefined' && typeof window.MathLabGames.mount === 'function') {
-      try { window.MathLabGames.mount('matrix-concept'); return; } catch (e) {}
-    }
+    if (typeof window.MathLabGames !== 'undefined' && typeof window.MathLabGames.mount === 'function') { try { window.MathLabGames.mount('matrix-concept'); return; } catch (e) {} }
     MatrixConceptApp.mount(document.getElementById('mathlab-view') || document.body);
   };
 })();
