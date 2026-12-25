@@ -384,7 +384,7 @@
     {
       "id": "rational-irrational-functions",
       "launchId": "rat-irr-concept",
-      "title": "유리·무리함수 공작소",
+      "title": "유리·무리함수 실험실",
       "icon": "🪞",
       "appType": "concept",
       "curriculumRole": "concept",
@@ -393,15 +393,17 @@
       "curriculumSubject": "공통수학2",
       "curriculumUnit": "함수와 그래프",
       "gradeLevel": "고등학교",
-      "summary": "",
-      "description": "점근선과 곡선의 마법",
+      "summary": "1:1 정사각 좌표평면에서 유리함수(표준형↔일반형·점근선·|k| 넓이 불변·대칭축), 무리함수(4방향·정의역/치역), 이차함수 역함수 대칭, 직선과의 위치관계(접선 D=0)를 탐구하는 실험실",
+      "description": "유리함수의 점근선·대칭중심·|k| 넓이 상자와 무리함수의 4방향 개형, 역함수 제한 정의역, 직선 y=mx+k와의 교점 개수를 1:1 정사각 좌표평면에서 직접 드래그하며 확인합니다.",
       "concepts": [
         "유리함수",
         "무리함수",
         "점근선",
-        "정의역",
-        "치역",
-        "그래프 변환"
+        "대칭축",
+        "정의역·치역",
+        "역함수 대칭",
+        "판별식과 접선",
+        "표준형·일반형"
       ],
       "useCases": [],
       "difficulty": "어려움",
@@ -411,21 +413,26 @@
         "유리함수",
         "무리함수",
         "점근선",
-        "그래프",
-        "함수",
-        "고등"
+        "역함수",
+        "직선위치관계",
+        "1:1좌표평면",
+        "공통수학2"
       ],
       "keywords": [
         "유리함수",
         "무리함수",
         "점근선",
+        "대칭축",
         "정의역",
         "치역",
-        "그래프"
+        "역함수",
+        "접선",
+        "직선"
       ],
       "fileName": "concepts_rat_irr_logic.html",
       "path": "apps/concepts/concepts_rat_irr_logic.html",
-      "order": 9
+      "order": 9,
+      "hideRanking": true
     },
     {
       "id": "asymptote-escape",

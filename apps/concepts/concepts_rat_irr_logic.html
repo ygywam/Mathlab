@@ -1,329 +1,1419 @@
+<style>
+/* 유리·무리함수 실험실 · 라이트모드 무스크롤 2열 & 1:1 정사각 좌표평면 (외부 CDN 없음) */
+#ri-shell, #ri-shell * { box-sizing: border-box; }
+#ri-shell {
+  --ri-card: #ffffff;
+  --ri-line: #e2e8f0;
+  --ri-line-strong: #cbd5e1;
+  --ri-text: #0f172a;
+  --ri-muted: #64748b;
+  --ri-rat: #0d9488;
+  --ri-irr: #2563eb;
+  --ri-inv: #7c3aed;
+  --ri-line-c: #ea580c;
+  color: var(--ri-text);
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Segoe UI', sans-serif;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (min-width: 901px) {
+  #mathlab-view:has(#ri-shell) {
+    max-width: 1460px;
+    padding: 8px 14px 8px !important;
+  }
+  #ri-shell {
+    height: calc(100vh - 18px);
+    min-height: 540px;
+    overflow: hidden;
+  }
+  html.ml-fit-mode #ri-shell {
+    height: calc(100vh - 16px);
+    min-height: 0;
+  }
+}
+
+.ri-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  background: var(--ri-card);
+  border: 1px solid var(--ri-line);
+  border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  flex-shrink: 0;
+}
+.ri-tabs {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  min-width: 0;
+}
+.ri-tab-btn {
+  border: 1px solid transparent;
+  background: #f1f5f9;
+  color: #334155;
+  padding: 7px 12px;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ri-tab-btn:hover { background: #e2e8f0; }
+.ri-tab-btn.active {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.18);
+}
+.ri-modal-open-btn {
+  border: 1px solid #c7d2fe;
+  background: #eef2ff;
+  color: #3730a3;
+  padding: 7px 12px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.ri-modal-open-btn:hover { background: #e0e7ff; }
+
+.ri-main {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(420px, 1fr) 416px;
+  gap: 10px;
+}
+.ri-card {
+  background: var(--ri-card);
+  border: 1px solid var(--ri-line);
+  border-radius: 14px;
+  padding: 10px 12px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.035);
+}
+
+/* 좌측 1:1 정사각 좌표평면 */
+.ri-stage-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  padding: 8px 12px;
+}
+.ri-stage-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+.ri-bar-group { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.ri-mini-btn {
+  border: 1px solid var(--ri-line-strong);
+  background: #f8fafc;
+  color: #1e293b;
+  padding: 3px 8px;
+  border-radius: 7px;
+  font-size: 0.73rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ri-mini-btn:hover { background: #e2e8f0; }
+.ri-range-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #334155;
+  background: #f1f5f9;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+.ri-chip {
+  border: 1px solid var(--ri-line);
+  background: #f8fafc;
+  color: #475569;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 0.71rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ri-chip.active { background: #eff6ff; color: #1d4ed8; border-color: #93c5fd; }
+
+.ri-canvas-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  background: #f8fafc;
+  border: 1px solid var(--ri-line);
+  border-radius: 12px;
+  padding: 6px;
+}
+#ri-canvas {
+  display: block;
+  background: #ffffff;
+  border-radius: 10px;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+  touch-action: none;
+  cursor: grab;
+}
+#ri-canvas:active { cursor: grabbing; }
+.ri-stage-hint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ri-muted);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+.ri-ratio-pill {
+  font-size: 0.69rem;
+  font-weight: 800;
+  color: #059669;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  padding: 1px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* 우측 패널 */
+.ri-side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 1px;
+}
+.ri-formula-card {
+  padding: 9px 12px;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, #f0fdfa 0%, #ffffff 48%, #eff6ff 100%);
+  border-color: #cbd5e1;
+}
+.ri-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.73rem;
+  font-weight: 800;
+  color: var(--ri-muted);
+  margin-bottom: 5px;
+}
+.ri-badge {
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.ri-badge.rat { background: #ccfbf1; color: #0f766e; }
+.ri-badge.irr { background: #dbeafe; color: #1d4ed8; }
+.ri-badge.inv { background: #ede9fe; color: #6d28d9; }
+.ri-badge.line { background: #ffedd5; color: #c2410c; }
+.ri-formula-list { display: flex; flex-direction: column; gap: 4px; }
+.ri-formula-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--ri-line);
+  border-radius: 9px;
+  padding: 5px 9px;
+  min-height: 36px;
+  overflow-x: auto;
+}
+.ri-fn-tag {
+  font-size: 0.68rem;
+  font-weight: 900;
+  padding: 2px 6px;
+  border-radius: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.ri-fn-tag.rat { background: #ccfbf1; color: #0f766e; }
+.ri-fn-tag.gen { background: #f1f5f9; color: #334155; }
+.ri-fn-tag.irr { background: #dbeafe; color: #1d4ed8; }
+.ri-fn-tag.inv { background: #ede9fe; color: #6d28d9; }
+.ri-fn-tag.lin { background: #ffedd5; color: #c2410c; }
+.ri-formula-row .katex { font-size: 0.95em; }
+
+/* 프리셋 & 조작 */
+.ri-ctrl-card { padding: 9px 12px; flex-shrink: 0; }
+.ri-presets {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.ri-preset-btn {
+  border: 1px solid var(--ri-line);
+  background: #f8fafc;
+  color: #1e293b;
+  border-radius: 8px;
+  padding: 4px 3px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ri-preset-btn:hover { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+.ri-dir-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.ri-dir-btn {
+  border: 1px solid var(--ri-line);
+  background: #f8fafc;
+  color: #334155;
+  border-radius: 8px;
+  padding: 4px 3px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.ri-dir-btn.active { background: #2563eb; color: #ffffff; border-color: #1d4ed8; }
+
+.ri-params-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+.ri-param {
+  background: #f8fafc;
+  border: 1px solid var(--ri-line);
+  border-radius: 9px;
+  padding: 5px 8px;
+  min-width: 0;
+}
+.ri-param-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-bottom: 2px;
+}
+.ri-param-name { font-size: 0.72rem; font-weight: 800; color: #334155; white-space: nowrap; }
+.ri-num-input {
+  width: 58px;
+  border: 1px solid var(--ri-line-strong);
+  border-radius: 6px;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 1px 5px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.ri-num-input:focus { outline: 2px solid #93c5fd; border-color: #2563eb; }
+.ri-range-row { display: flex; align-items: center; gap: 5px; }
+.ri-range-row input[type="range"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+  margin: 0;
+  accent-color: #0d9488;
+  cursor: pointer;
+}
+.ri-range-row .ml-range-play-btn {
+  margin: 0 !important;
+  width: 22px !important;
+  height: 22px !important;
+  font-size: 0.6rem !important;
+}
+
+/* 하단 해부표 */
+.ri-anatomy-card {
+  flex: 1 1 auto;
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 12px 9px;
+  overflow: hidden;
+}
+.ri-subtabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--ri-line);
+  padding-bottom: 5px;
+  margin-bottom: 6px;
+  flex-shrink: 0;
+}
+.ri-subtab-btn {
+  border: 1px solid var(--ri-line);
+  background: #f8fafc;
+  color: #475569;
+  font-size: 0.73rem;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ri-subtab-btn.active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
+.ri-anatomy-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+.ri-prop-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.73rem;
+  font-variant-numeric: tabular-nums;
+}
+.ri-prop-table td {
+  padding: 4px 7px;
+  border-bottom: 1px solid #f1f5f9;
+  color: #0f172a;
+}
+.ri-prop-table td.lbl { font-weight: 800; color: #475569; white-space: nowrap; width: 108px; }
+.ri-pill {
+  display: inline-block;
+  font-weight: 900;
+  font-size: 0.72rem;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+}
+.ri-explain-box {
+  background: #f8fafc;
+  border: 1px solid var(--ri-line);
+  border-radius: 9px;
+  padding: 8px 10px;
+  font-size: 0.76rem;
+  line-height: 1.55;
+  color: #334155;
+}
+.ri-explain-box ul { margin: 5px 0 0; padding-left: 16px; }
+.ri-explain-box li { margin-bottom: 3px; }
+
+/* KaTeX 개념 원리 모달 */
+.ri-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 9999;
+}
+.ri-modal-backdrop.open { display: flex; }
+.ri-modal {
+  background: #ffffff;
+  color: #0f172a;
+  width: 100%;
+  max-width: 760px;
+  max-height: 86vh;
+  border-radius: 18px;
+  border: 1px solid var(--ri-line);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.24);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.ri-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--ri-line);
+  background: #f8fafc;
+}
+.ri-modal-head h2 { margin: 0; font-size: 1.02rem; font-weight: 900; }
+.ri-modal-close {
+  border: 1px solid var(--ri-line-strong);
+  background: #ffffff;
+  color: #334155;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  font-size: 1rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+.ri-modal-body {
+  padding: 14px 18px 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ri-proof-card {
+  border: 1px solid var(--ri-line);
+  border-radius: 12px;
+  padding: 10px 14px;
+  background: #f8fafc;
+}
+.ri-proof-card h3 { margin: 0 0 5px; font-size: 0.89rem; font-weight: 900; color: #0f766e; }
+.ri-proof-card p { margin: 4px 0; font-size: 0.79rem; line-height: 1.5; color: #334155; }
+.ri-proof-tex {
+  background: #ffffff;
+  border: 1px solid var(--ri-line);
+  border-radius: 9px;
+  padding: 7px 10px;
+  margin: 5px 0;
+  overflow-x: auto;
+  text-align: center;
+}
+
+/* 모바일 반응형 (가로 오버플로우 0) */
+@media (max-width: 900px) {
+  #mathlab-view:has(#ri-shell) { padding: 8px 8px 20px !important; }
+  #ri-shell { height: auto; overflow: visible; max-width: 100%; }
+  .ri-topbar { flex-wrap: wrap; }
+  .ri-tabs { flex-wrap: wrap; overflow-x: visible; width: 100%; }
+  .ri-tab-btn { padding: 6px 9px; font-size: 0.78rem; }
+  .ri-modal-open-btn { width: 100%; }
+  .ri-main { grid-template-columns: minmax(0, 1fr); }
+  .ri-stage-card { padding: 8px; overflow: hidden; }
+  .ri-canvas-wrap { padding: 4px; width: 100%; }
+  .ri-stage-hint { width: 100%; min-width: 0; }
+  .ri-stage-hint span { min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
+  .ri-side { overflow-y: visible; padding-right: 0; min-width: 0; }
+  .ri-anatomy-card { overflow: visible; flex: none; }
+  .ri-anatomy-body { max-height: 320px; }
+}
+</style>
 
 <script>
-(function() {
+(function () {
   'use strict';
+
+  function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+  function fmt(v, d) {
+    const dig = typeof d === 'number' ? d : 2;
+    const x = Math.abs(v) < 1e-9 ? 0 : v;
+    return x.toFixed(dig).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1');
+  }
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+  function renderTex(el, tex, fallback, displayMode) {
+    if (!el) return;
+    if (typeof window.katex !== 'undefined' && typeof window.katex.render === 'function') {
+      try {
+        window.katex.render(tex, el, { throwOnError: false, displayMode: !!displayMode });
+        return;
+      } catch (e) {}
+    }
+    el.textContent = fallback || tex;
+  }
+
+  /* =========================================================
+     수학 엔진: 무리함수 y = a√(b(x-p)) + q 와 직선 y = mx + k 교점
+     ========================================================= */
+  function solveIrrationalLine(a, b, p, q, m, k) {
+    // a*sqrt(b*(x-p)) = m*x + (k - q)
+    const d = k - q;
+    const roots = [];
+    const checkAndPush = x => {
+      if (!Number.isFinite(x)) return;
+      const inside = b * (x - p);
+      if (inside < -1e-7) return;
+      const yLine = m * x + k;
+      const yIrr = a * Math.sqrt(Math.max(0, inside)) + q;
+      if (Math.abs(yLine - yIrr) > 1e-4) return;
+      if (!roots.some(pt => Math.abs(pt.x - x) < 1e-3)) {
+        roots.push({ x, y: yLine });
+      }
+    };
+
+    if (Math.abs(m) < 1e-9) {
+      // 수평선 y = k
+      if (a * d >= -1e-9 && Math.abs(a) > 1e-9) {
+        const u = d / a;
+        const x = p + (u * u) / b;
+        checkAndPush(x);
+      }
+    } else {
+      const A = m * m;
+      const B = 2 * m * d - a * a * b;
+      const C = d * d + a * a * b * p;
+      const disc = B * B - 4 * A * C;
+      if (disc >= -1e-7) {
+        const sq = Math.sqrt(Math.max(0, disc));
+        checkAndPush((-B - sq) / (2 * A));
+        checkAndPush((-B + sq) / (2 * A));
+      }
+    }
+    roots.sort((u, v) => u.x - v.x);
+
+    const kStart = q - m * p;
+    let kTan = null;
+    let tanPt = null;
+    if (Math.abs(m) > 1e-6) {
+      const cand = q - m * p + (a * a * b) / (4 * m);
+      const xTan = p + (a * a * b) / (4 * m * m);
+      const yTan = m * xTan + cand;
+      const inside = b * (xTan - p);
+      if (inside >= -1e-7 && a * (yTan - q) >= -1e-7) {
+        kTan = cand;
+        tanPt = { x: xTan, y: yTan };
+      }
+    }
+    return { points: roots, kStart, kTan, tanPt };
+  }
+
+  function makeDefaultState() {
+    return {
+      mode: 'rational', // rational | irrational | inverse | line
+      subTab: 'props',  // props | explain
+      halfRange: 6,
+      showAsym: true,
+      showSym: true,
+      showArea: true,
+      showDomain: true,
+      showFour: false,
+      rat: { k: 2.0, p: 0.0, q: 0.0, t: 2.0 },
+      irr: { a: 1.0, b: 1.0, p: 0.0, q: 0.0, t: 2.0 },
+      lin: { a: 1.0, b: 1.0, p: 1.0, q: 0.0, m: 1.0, k: -0.9 }
+    };
+  }
 
   const RatIrrConceptApp = {
     host: null,
-    chart: null,
-    mode: 'rational', // 'rational' or 'irrational'
-    
+    wrap: null,
+    canvas: null,
+    ctx: null,
+    resizeObserver: null,
+    rafId: null,
+    dragging: false,
+    planeGeom: { size: 420, pad: 26, halfRange: 6, ppu: 30 },
+    state: makeDefaultState(),
+
     mount(container) {
-      // 1. Get container securely
-      this.host = (typeof container === 'string') ? document.querySelector(container) : container;
-      if (!this.host) {
-        this.host = document.getElementById('mathlab-view') || document.getElementById('new-root') || document.body;
+      let host = null;
+      if (typeof container === 'string') host = document.querySelector(container);
+      else if (container instanceof HTMLElement) host = container;
+      if (!host && window.MathLabUtils && window.MathLabUtils.getMountContainer) {
+        host = window.MathLabUtils.getMountContainer(container);
       }
-      
-      // 2. Gen-3 Safe Mount (Unhide parents)
-      this.host.style.display = '';
-      this.host.style.visibility = 'visible';
-      this.host.style.opacity = '1';
-      let parent = this.host.parentElement;
-      while (parent && parent !== document.body && parent !== document.documentElement) {
-        if (parent.style && parent.style.display === 'none') parent.style.display = 'block';
-        if (parent.style && parent.style.visibility === 'hidden') parent.style.visibility = 'visible';
-        parent = parent.parentElement;
+      if (!host || !(host instanceof HTMLElement)) {
+        host = document.getElementById('mathlab-view') || document.body;
       }
-      
-      this.render();
+      this.host = host;
+      this.renderShell();
+      this.bindStaticEvents();
+      this.buildProofModal();
+      this.renderStageBar();
+      this.renderSideControls();
+      this.syncActiveTabs();
+      this.updateInfo();
+      this.measureAndDraw();
+
+      if (this.resizeObserver) this.resizeObserver.disconnect();
+      if (window.ResizeObserver && this.wrap) {
+        this.resizeObserver = new ResizeObserver(() => this.scheduleDraw());
+        this.resizeObserver.observe(this.wrap);
+      }
+      window.addEventListener('resize', this._onResize);
+    },
+
+    _onResize() { RatIrrConceptApp.scheduleDraw(); },
+
+    destroy() {
+      if (this.resizeObserver) { this.resizeObserver.disconnect(); this.resizeObserver = null; }
+      if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = null; }
+      window.removeEventListener('resize', this._onResize);
+    },
+
+    reset() {
+      this.state = makeDefaultState();
+      if (this.host) {
+        this.renderStageBar();
+        this.renderSideControls();
+        this.syncActiveTabs();
+        this.updateInfo();
+        this.measureAndDraw();
+      }
+    },
+
+    setMode(m) {
+      this.state.mode = m === 'rational' ? 'rational' : (m === 'irrational' ? 'irrational' : (m === 'inverse' ? 'inverse' : 'line'));
+      this.renderStageBar();
+      this.renderSideControls();
+      this.syncActiveTabs();
+      this.updateInfo();
+      this.measureAndDraw();
     },
 
     goHome() {
       this.destroy();
-      if (typeof window.LegacyBridge !== 'undefined' && typeof window.LegacyBridge.backHome === 'function') {
+      if (window.LegacyBridge && typeof window.LegacyBridge.backHome === 'function') {
         try { window.LegacyBridge.backHome(); return; } catch (e) {}
       }
-      if (typeof window.MathLabUtils !== 'undefined' && typeof window.MathLabUtils.goHome === 'function') {
+      if (window.MathLabUtils && typeof window.MathLabUtils.goHome === 'function') {
         window.MathLabUtils.goHome();
-      } else {
-        location.reload();
       }
     },
 
-    destroy() {
-      if (this.chart) {
-        this.chart.destroy();
-        this.chart = null;
-      }
-      if (this.host) {
-        this.host.innerHTML = '';
-        this.host.style.display = 'none';
-      }
-    },
-
-    setMode(mode) {
-      this.mode = mode;
-      const root = this.host;
-      if (!root) return;
-      
-      // Update tabs
-      root.querySelectorAll('.rat-irr-tab-btn').forEach(btn => btn.classList.remove('active'));
-      const activeBtn = root.querySelector(`.rat-irr-tab-btn[data-mode="${mode}"]`);
-      if (activeBtn) activeBtn.classList.add('active');
-      
-      // Update sliders
-      if (mode === 'rational') {
-        root.querySelector('#rat-sliders-rational').classList.remove('hidden');
-        root.querySelector('#rat-sliders-irrational').classList.add('hidden');
-      } else {
-        root.querySelector('#rat-sliders-rational').classList.add('hidden');
-        root.querySelector('#rat-sliders-irrational').classList.remove('hidden');
-      }
-      
-      this.updateChart();
-    },
-
-    initChart() {
-      const canvas = this.host.querySelector('#canvas-rat-irr');
-      if (!canvas) return;
-      
-      const ctx = canvas.getContext('2d');
-      if (this.chart) this.chart.destroy();
-      
-      // Chart.js requires global window.Chart
-      if (typeof Chart === 'undefined') return;
-
-      this.chart = new Chart(ctx, { 
-        type: 'scatter', 
-        data: { 
-          datasets: [
-            { label: '함수 그래프', data: [], borderColor: '#1abc9c', borderWidth: 3, showLine: true, pointRadius: 0, tension: 0.1 }, 
-            { label: '점근선 가이드', data: [], borderColor: '#e74c3c', borderWidth: 1.5, borderDash: [5,5], showLine: true, pointRadius: 0 }
-          ] 
-        }, 
-        options: { 
-          responsive: true, 
-          maintainAspectRatio: false, 
-          animation: { duration: 0 }, 
-          scales: { x: { min: -10, max: 10 }, y: { min: -10, max: 10 } } 
-        } 
-      });
-      
-      this.updateChart();
-    },
-
-    updateChart() {
-      if (!this.chart || !this.host) return;
-      const root = this.host;
-      
-      let mainData = []; 
-      let asymData = []; 
-      let fText = ""; 
-      let descText = "";
-      
-      if (this.mode === 'rational') {
-        let k = parseFloat(root.querySelector('#slider-rat-k').value); 
-        if(Math.abs(k) < 0.1) k = k >= 0 ? 0.2 : -0.2; 
-        let p = parseFloat(root.querySelector('#slider-rat-p').value); 
-        let q = parseFloat(root.querySelector('#slider-rat-q').value);
-        
-        root.querySelector('#val-rat-k').innerText = k.toFixed(1); 
-        root.querySelector('#val-rat-p').innerText = p.toFixed(1); 
-        root.querySelector('#val-rat-q').innerText = q.toFixed(1);
-        
-        for(let x = -10.1; x <= 10.1; x += 0.1) { 
-          if(Math.abs(x - p) < 0.11) { 
-            mainData.push({x: x, y: null}); 
-            continue; 
-          } 
-          mainData.push({x: x, y: k/(x-p) + q}); 
-        }
-        
-        asymData.push({x: p, y: -20}, {x: p, y: 20}, {x: null, y: null}, {x: -20, y: q}, {x: 20, y: q});
-        
-        let pTerm = p === 0 ? "x" : (p > 0 ? `(x - ${p.toFixed(1)})` : `(x + ${Math.abs(p).toFixed(1)})`); 
-        let qTerm = q === 0 ? "" : (q > 0 ? `+ ${q.toFixed(1)}` : `- ${Math.abs(q).toFixed(1)}`);
-        fText = `y = \\frac{${k.toFixed(1)}}{${pTerm}} ${qTerm}`; 
-        descText = `점근선의 방정식은 $x = ${p.toFixed(1)}$, $y = ${q.toFixed(1)}$ 입니다.`;
-      } else {
-        let a = parseFloat(root.querySelector('#slider-irr-a').value); 
-        if(Math.abs(a) < 0.1) a = 0.5; 
-        let b = parseFloat(root.querySelector('#slider-irr-b').value); 
-        if(Math.abs(b) < 0.1) b = 0.5; 
-        let p = parseFloat(root.querySelector('#slider-irr-p').value); 
-        let q = parseFloat(root.querySelector('#slider-irr-q').value);
-        
-        root.querySelector('#val-irr-a').innerText = a.toFixed(1); 
-        root.querySelector('#val-irr-b').innerText = b.toFixed(1); 
-        root.querySelector('#val-irr-p').innerText = p.toFixed(1); 
-        root.querySelector('#val-irr-q').innerText = q.toFixed(1);
-        
-        for(let x = -10; x <= 10; x += 0.05) { 
-          if (b * (x - p) >= 0) mainData.push({x: x, y: a * Math.sqrt(b * (x - p)) + q}); 
-        } 
-        
-        mainData.push({x: p, y: q}); 
-        mainData.sort((pt1, pt2) => pt1.x - pt2.x); 
-        
-        let pTerm = p === 0 ? "x" : (p > 0 ? `(x - ${p.toFixed(1)})` : `(x + ${Math.abs(p).toFixed(1)})`); 
-        let bTerm = b === 1 ? "" : (b === -1 ? "-" : `${b.toFixed(1)}`); 
-        let qTerm = q === 0 ? "" : (q > 0 ? `+ ${q.toFixed(1)}` : `- ${Math.abs(q).toFixed(1)}`);
-        
-        fText = `y = ${a.toFixed(1)}\\sqrt{${bTerm}${pTerm}} ${qTerm}`; 
-        descText = `시작점의 좌표는 $(${p.toFixed(1)}, ${q.toFixed(1)})$ 입니다.`;
-      }
-      
-      this.chart.data.datasets[0].data = mainData; 
-      this.chart.data.datasets[1].data = asymData; 
-      this.chart.update();
-      
-      if (typeof katex !== 'undefined') {
-        katex.render(fText, root.querySelector('#rat-irr-formula'), { throwOnError: false }); 
-      }
-      
-      const descEl = root.querySelector('#rat-irr-desc');
-      if (descEl) {
-        descEl.innerHTML = descText;
-        if (typeof renderMathInElement !== 'undefined') {
-          renderMathInElement(descEl, false);
-        }
-      }
-    },
-
-    render() {
-      if (!this.host) return;
-
+    renderShell() {
       this.host.innerHTML = `
-        <style>
-          .rat-irr-container {
-            padding: 24px; background: #ffffff; border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.05); font-family: 'Pretendard', sans-serif;
-            max-width: 800px; margin: 0 auto;
-          }
-          .rat-irr-header {
-            display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;
-          }
-          .rat-irr-header h1 { margin: 0; font-size: 2rem; color: #2c3e50; font-weight: 900; }
-          .rat-irr-home-btn {
-            padding: 10px 16px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 10px; 
-            cursor: pointer; color: #475569; font-weight: 800; transition: 0.2s;
-          }
-          .rat-irr-home-btn:hover { background: #e2e8f0; }
-          .rat-irr-msg {
-            background: #e8f8f5; color: #16a085; border: 1px solid #a3e4d7; padding: 12px; 
-            border-radius: 12px; text-align: center; margin-bottom: 20px; font-weight: 800;
-          }
-          .rat-irr-tabs {
-            display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px;
-          }
-          .rat-irr-tab-btn {
-            padding: 14px; border: 2px solid #dfe6e9; border-radius: 14px; background: #fff; 
-            color: #7f8c8d; font-weight: 900; font-size: 1.1rem; cursor: pointer; transition: 0.2s;
-          }
-          .rat-irr-tab-btn.active {
-            border-color: #1abc9c; color: #1abc9c; background: #f0fdfa;
-          }
-          .rat-irr-chart {
-            height: 400px; width: 100%; margin-bottom: 24px;
-          }
-          .rat-irr-sliders {
-            display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
-          }
-          .rat-irr-sliders.hidden { display: none; }
-          .rat-irr-slider-group {
-            background: #f8fafc; padding: 16px; border-radius: 14px; border: 1px solid #e2e8f0;
-          }
-          .rat-irr-slider-group.full { grid-column: 1 / -1; }
-          .rat-irr-slider-group label { display: block; font-weight: 800; color: #334155; margin-bottom: 12px; }
-          .rat-irr-slider-group input[type="range"] { 
-            width: 100%; cursor: pointer; accent-color: #1abc9c;
-          }
-        </style>
-        
-        <div class="rat-irr-container">
-          <div class="rat-irr-header">
-            <h1>유리·무리함수 공작소 🪞</h1>
-            <button class="rat-irr-home-btn" onclick="window.RatIrrConceptApp.goHome()">🏠 대시보드</button>
-          </div>
-          
-          <div class="rat-irr-msg">점근선을 움직이고, 부호를 바꿔가며 개형의 변화를 관찰하세요!</div>
-          
-          <div class="rat-irr-tabs">
-            <button class="rat-irr-tab-btn active" data-mode="rational" onclick="window.RatIrrConceptApp.setMode('rational')">유리함수 (점근선)</button>
-            <button class="rat-irr-tab-btn" data-mode="irrational" onclick="window.RatIrrConceptApp.setMode('irrational')">무리함수 (시작점)</button>
-          </div>
-          
-          <div class="rat-irr-chart"><canvas id="canvas-rat-irr"></canvas></div>
-          
-          <div class="rat-irr-sliders" id="rat-sliders-rational">
-            <div class="rat-irr-slider-group">
-              <label>비례 상수 (k) : <span id="val-rat-k">1.0</span></label>
-              <input type="range" id="slider-rat-k" min="-5.0" max="5.0" step="0.5" value="1.0" oninput="window.RatIrrConceptApp.updateChart()">
+        <div id="ri-shell">
+          <div class="ri-topbar">
+            <div class="ri-tabs" role="tablist" aria-label="유리·무리함수 탐구 모드">
+              <button type="button" class="ri-tab-btn" data-mode="rational">➗ 유리함수</button>
+              <button type="button" class="ri-tab-btn" data-mode="irrational">√ 무리함수</button>
+              <button type="button" class="ri-tab-btn" data-mode="inverse">🔁 역함수 대칭</button>
+              <button type="button" class="ri-tab-btn" data-mode="line">⚡ 직선 위치관계</button>
             </div>
-            <div class="rat-irr-slider-group">
-              <label>x축 이동 (p) : <span id="val-rat-p">0.0</span></label>
-              <input type="range" id="slider-rat-p" min="-5.0" max="5.0" step="0.5" value="0.0" oninput="window.RatIrrConceptApp.updateChart()">
+            <button type="button" class="ri-modal-open-btn" id="ri-open-proof">📐 유리·무리함수 원리</button>
+          </div>
+
+          <div class="ri-main">
+            <div class="ri-card ri-stage-card">
+              <div class="ri-stage-bar" id="ri-stage-bar"></div>
+              <div class="ri-canvas-wrap" id="ri-canvas-wrap">
+                <canvas id="ri-canvas"></canvas>
+              </div>
+              <div class="ri-stage-hint">
+                <span id="ri-hint-text">그래프 위 점 P를 드래그해 대칭점과 |k| 넓이 불변 상자를 확인하세요.</span>
+                <span class="ri-ratio-pill" id="ri-ratio-pill">1:1 정사각 좌표평면 ✓</span>
+              </div>
             </div>
-            <div class="rat-irr-slider-group full">
-              <label>y축 이동 (q) : <span id="val-rat-q">0.0</span></label>
-              <input type="range" id="slider-rat-q" min="-5.0" max="5.0" step="0.5" value="0.0" oninput="window.RatIrrConceptApp.updateChart()">
+
+            <div class="ri-side">
+              <div class="ri-card ri-formula-card">
+                <div class="ri-sec-head">
+                  <span id="ri-formula-title">표준형 &amp; 일반형</span>
+                  <span class="ri-badge rat" id="ri-badge">유리함수</span>
+                </div>
+                <div class="ri-formula-list" id="ri-formula-list"></div>
+              </div>
+
+              <div class="ri-card ri-ctrl-card" id="ri-ctrl-card"></div>
+
+              <div class="ri-card ri-anatomy-card">
+                <div class="ri-subtabs" role="tablist">
+                  <button type="button" class="ri-subtab-btn" data-subtab="props">🧬 핵심 성질 해부표</button>
+                  <button type="button" class="ri-subtab-btn" data-subtab="explain">💡 친절한 개념 해설</button>
+                </div>
+                <div class="ri-anatomy-body" id="ri-anatomy-body"></div>
+              </div>
             </div>
           </div>
-          
-          <div class="rat-irr-sliders hidden" id="rat-sliders-irrational">
-            <div class="rat-irr-slider-group">
-              <label>바깥 계수 (a) : <span id="val-irr-a">1.0</span></label>
-              <input type="range" id="slider-irr-a" min="-3.0" max="3.0" step="0.5" value="1.0" oninput="window.RatIrrConceptApp.updateChart()">
-            </div>
-            <div class="rat-irr-slider-group">
-              <label>안쪽 계수 (b) : <span id="val-irr-b">1.0</span></label>
-              <input type="range" id="slider-irr-b" min="-3.0" max="3.0" step="0.5" value="1.0" oninput="window.RatIrrConceptApp.updateChart()">
-            </div>
-            <div class="rat-irr-slider-group">
-              <label>x축 이동 (p) : <span id="val-irr-p">0.0</span></label>
-              <input type="range" id="slider-irr-p" min="-5.0" max="5.0" step="0.5" value="0.0" oninput="window.RatIrrConceptApp.updateChart()">
-            </div>
-            <div class="rat-irr-slider-group">
-              <label>y축 이동 (q) : <span id="val-irr-q">0.0</span></label>
-              <input type="range" id="slider-irr-q" min="-5.0" max="5.0" step="0.5" value="0.0" oninput="window.RatIrrConceptApp.updateChart()">
+
+          <div class="ri-modal-backdrop" id="ri-proof-modal" role="dialog" aria-modal="true" aria-labelledby="ri-proof-title">
+            <div class="ri-modal">
+              <div class="ri-modal-head">
+                <h2 id="ri-proof-title">📐 유리함수·무리함수 핵심 개념과 공식 정리</h2>
+                <button type="button" class="ri-modal-close" id="ri-close-proof" aria-label="닫기">✕</button>
+              </div>
+              <div class="ri-modal-body" id="ri-proof-body"></div>
             </div>
           </div>
-          
-          <div id="rat-irr-formula" style="margin-top:24px; font-size:2rem; text-align:center;"></div>
-          <p id="rat-irr-desc" style="text-align:center; font-size:1.2rem; color:#34495e; font-weight:800; margin-top:16px;"></p>
         </div>
       `;
+      this.wrap = document.getElementById('ri-canvas-wrap');
+      this.canvas = document.getElementById('ri-canvas');
+      this.ctx = this.canvas.getContext('2d');
+    },
 
-      // HTML 렌더링이 완료된 후 차트 초기화! 이게 매우 중요합니다. 없는 함수 에러 원천 차단.
-      setTimeout(() => this.initChart(), 50);
+    bindStaticEvents() {
+      this.host.querySelectorAll('.ri-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => this.setMode(btn.dataset.mode));
+      });
+      this.host.querySelectorAll('.ri-subtab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          this.state.subTab = btn.dataset.subtab;
+          this.syncActiveTabs();
+          this.updateInfo();
+        });
+      });
+
+      const modal = document.getElementById('ri-proof-modal');
+      document.getElementById('ri-open-proof').addEventListener('click', () => modal.classList.add('open'));
+      document.getElementById('ri-close-proof').addEventListener('click', () => modal.classList.remove('open'));
+      modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+
+      const dragPt = e => {
+        const rect = this.canvas.getBoundingClientRect();
+        const { pad, halfRange, ppu } = this.planeGeom;
+        const wx = (e.clientX - rect.left - pad) / ppu - halfRange;
+        if (this.state.mode === 'rational') {
+          let nt = clamp(wx, -halfRange + 0.25, halfRange - 0.25);
+          if (Math.abs(nt - this.state.rat.p) < 0.25) nt = this.state.rat.p + (nt >= this.state.rat.p ? 0.35 : -0.35);
+          this.state.rat.t = Math.round(nt * 20) / 20;
+        } else if (this.state.mode === 'irrational' || this.state.mode === 'inverse') {
+          const d = this.state.irr;
+          const nt = d.b > 0 ? Math.max(d.p + 0.05, wx) : Math.min(d.p - 0.05, wx);
+          d.t = Math.round(clamp(nt, -halfRange + 0.1, halfRange - 0.1) * 20) / 20;
+        }
+        this.syncInputs();
+        this.updateInfo();
+        this.scheduleDraw();
+      };
+
+      this.canvas.addEventListener('pointerdown', e => {
+        this.dragging = true;
+        try { this.canvas.setPointerCapture(e.pointerId); } catch (err) {}
+        if (this.state.mode !== 'line') dragPt(e);
+      });
+      this.canvas.addEventListener('pointermove', e => {
+        if (this.dragging && this.state.mode !== 'line') dragPt(e);
+      });
+      const stop = e => { this.dragging = false; try { this.canvas.releasePointerCapture(e.pointerId); } catch (err) {} };
+      this.canvas.addEventListener('pointerup', stop);
+      this.canvas.addEventListener('pointercancel', stop);
+
+      this.canvas.addEventListener('wheel', e => {
+        e.preventDefault();
+        this.state.halfRange = clamp(this.state.halfRange + (e.deltaY > 0 ? 1 : -1), 4, 12);
+        this.renderStageBar();
+        this.scheduleDraw();
+      }, { passive: false });
+    },
+
+    syncActiveTabs() {
+      this.host.querySelectorAll('.ri-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === this.state.mode));
+      this.host.querySelectorAll('.ri-subtab-btn').forEach(b => b.classList.toggle('active', b.dataset.subtab === this.state.subTab));
+    },
+
+    renderStageBar() {
+      const bar = document.getElementById('ri-stage-bar');
+      const hint = document.getElementById('ri-hint-text');
+      if (!bar) return;
+      const m = this.state.mode;
+
+      let chips = '';
+      if (m === 'rational') {
+        chips = `
+          <button type="button" class="ri-chip ${this.state.showAsym ? 'active' : ''}" data-layer="showAsym">점근선·대칭축</button>
+          <button type="button" class="ri-chip ${this.state.showSym ? 'active' : ''}" data-layer="showSym">점대칭 P↔P'</button>
+          <button type="button" class="ri-chip ${this.state.showArea ? 'active' : ''}" data-layer="showArea">|k| 넓이 상자</button>`;
+        if (hint) hint.textContent = '점 P를 드래그해 대칭중심 C(p,q)에 대한 점대칭과 넓이 |k| 불변을 확인하세요.';
+      } else if (m === 'irrational') {
+        chips = `
+          <button type="button" class="ri-chip ${this.state.showDomain ? 'active' : ''}" data-layer="showDomain">정의역·치역 영역</button>
+          <button type="button" class="ri-chip ${this.state.showFour ? 'active' : ''}" data-layer="showFour">4방향 비교</button>`;
+        if (hint) hint.textContent = '시작점 S(p,q)에서 뻗어 나가는 방향과 정의역·치역 영역을 확인하세요.';
+      } else if (m === 'inverse') {
+        chips = `<button type="button" class="ri-chip ${this.state.showSym ? 'active' : ''}" data-layer="showSym">대칭선 P↔P'</button>`;
+        if (hint) hint.textContent = '무리함수와 반쪽 이차함수가 y=x(45°)에 정확히 직교(90°) 대칭입니다.';
+      } else {
+        chips = `<button type="button" class="ri-chip ${this.state.showDomain ? 'active' : ''}" data-layer="showDomain">시작점 기준선</button>`;
+        if (hint) hint.textContent = '직선 y절편(k) 슬라이더 옆 [▶]로 교점 0개 → 1개(접점) → 2개 → 1개를 관찰하세요.';
+      }
+
+      bar.innerHTML = `
+        <div class="ri-bar-group">
+          <button type="button" class="ri-mini-btn" id="ri-zoom-in">＋</button>
+          <button type="button" class="ri-mini-btn" id="ri-zoom-out">－</button>
+          <button type="button" class="ri-mini-btn" id="ri-zoom-reset">1:1 초기화</button>
+          <span class="ri-range-badge">[-${this.state.halfRange}, ${this.state.halfRange}]</span>
+        </div>
+        <div class="ri-bar-group">${chips}</div>`;
+
+      document.getElementById('ri-zoom-in').addEventListener('click', () => { this.state.halfRange = Math.max(4, this.state.halfRange - 1); this.renderStageBar(); this.scheduleDraw(); });
+      document.getElementById('ri-zoom-out').addEventListener('click', () => { this.state.halfRange = Math.min(12, this.state.halfRange + 1); this.renderStageBar(); this.scheduleDraw(); });
+      document.getElementById('ri-zoom-reset').addEventListener('click', () => { this.state.halfRange = 6; this.renderStageBar(); this.scheduleDraw(); });
+      bar.querySelectorAll('.ri-chip').forEach(ch => {
+        ch.addEventListener('click', () => {
+          const key = ch.dataset.layer;
+          this.state[key] = !this.state[key];
+          ch.classList.toggle('active', this.state[key]);
+          this.scheduleDraw();
+        });
+      });
+    },
+
+    renderSideControls() {
+      const card = document.getElementById('ri-ctrl-card');
+      if (!card) return;
+      const m = this.state.mode;
+      let target = m === 'rational' ? this.state.rat : (m === 'line' ? this.state.lin : this.state.irr);
+      let title = '', presets = [], params = [], dirHtml = '';
+
+      if (m === 'rational') {
+        title = '프리셋 & 유리함수 조건';
+        presets = [
+          { label: '기본 k=2', fn: () => Object.assign(this.state.rat, { k: 2, p: 0, q: 0, t: 2 }) },
+          { label: '음수 k=-2', fn: () => Object.assign(this.state.rat, { k: -2, p: 0, q: 0, t: 2 }) },
+          { label: '이동(1,2)', fn: () => Object.assign(this.state.rat, { k: 2, p: 1, q: 2, t: 3 }) },
+          { label: '원점통과', fn: () => Object.assign(this.state.rat, { k: -2, p: 1, q: 2, t: 0 }) }
+        ];
+        params = [
+          { key: 'k', label: '비례상수 k', sMin: -5, sMax: 5, sStep: 0.25, iMin: -10, iMax: 10, noZero: true },
+          { key: 't', label: '탐구점 t', sMin: -5, sMax: 5, sStep: 0.1, iMin: -10, iMax: 10 },
+          { key: 'p', label: 'x 이동 p', sMin: -4, sMax: 4, sStep: 0.5, iMin: -8, iMax: 8 },
+          { key: 'q', label: 'y 이동 q', sMin: -4, sMax: 4, sStep: 0.5, iMin: -8, iMax: 8 }
+        ];
+      } else if (m === 'irrational' || m === 'inverse') {
+        title = m === 'irrational' ? '4방향 & 무리함수 조건' : '무리함수 ↔ 역함수 조건';
+        const sa = target.a >= 0 ? 1 : -1;
+        const sb = target.b >= 0 ? 1 : -1;
+        const dirs = [
+          { label: '↗ (+,+)', a: 1, b: 1 },
+          { label: '↖ (+,−)', a: 1, b: -1 },
+          { label: '↙ (−,−)', a: -1, b: -1 },
+          { label: '↘ (−,+)', a: -1, b: 1 }
+        ];
+        dirHtml = `<div class="ri-dir-row">${dirs.map(d => `<button type="button" class="ri-dir-btn ${sa === d.a && sb === d.b ? 'active' : ''}" data-da="${d.a}" data-db="${d.b}">${d.label}</button>`).join('')}</div>`;
+        presets = [
+          { label: '기본 √x', fn: () => Object.assign(this.state.irr, { a: 1, b: 1, p: 0, q: 0, t: 2 }) },
+          { label: '이동(1,-1)', fn: () => Object.assign(this.state.irr, { a: 1, b: 1, p: 1, q: -1, t: 3 }) },
+          { label: 'y축 반전', fn: () => Object.assign(this.state.irr, { a: 1, b: -1, p: 1, q: 0, t: -1 }) },
+          { label: '가파르게', fn: () => Object.assign(this.state.irr, { a: 2, b: 1, p: -1, q: -1, t: 1 }) }
+        ];
+        params = [
+          { key: 'a', label: '바깥계수 a', sMin: -3, sMax: 3, sStep: 0.25, iMin: -6, iMax: 6, noZero: true },
+          { key: 'b', label: '안쪽계수 b', sMin: -3, sMax: 3, sStep: 0.25, iMin: -6, iMax: 6, noZero: true },
+          { key: 'p', label: '시작점 p', sMin: -4, sMax: 4, sStep: 0.5, iMin: -8, iMax: 8 },
+          { key: 'q', label: '시작점 q', sMin: -4, sMax: 4, sStep: 0.5, iMin: -8, iMax: 8 }
+        ];
+      } else {
+        title = '위치관계 프리셋 & 직선 y = mx + k';
+        presets = [
+          { label: '접함 (1개)', fn: () => Object.assign(this.state.lin, { a: 1, b: 1, p: 1, q: 0, m: 1, k: -0.75 }) },
+          { label: '두 점 (2개)', fn: () => Object.assign(this.state.lin, { a: 1, b: 1, p: 1, q: 0, m: 1, k: -0.9 }) },
+          { label: '시작점 통과', fn: () => Object.assign(this.state.lin, { a: 1, b: 1, p: 1, q: 0, m: 1, k: -1.0 }) },
+          { label: '안 만남(0개)', fn: () => Object.assign(this.state.lin, { a: 1, b: 1, p: 1, q: 0, m: 1, k: -0.3 }) }
+        ];
+        params = [
+          { key: 'm', label: '직선 기울기 m', sMin: -2, sMax: 3, sStep: 0.1, iMin: -5, iMax: 5 },
+          { key: 'k', label: '직선 절편 k', sMin: -4, sMax: 4, sStep: 0.05, iMin: -8, iMax: 8 },
+          { key: 'p', label: '시작점 p', sMin: -3, sMax: 3, sStep: 0.5, iMin: -6, iMax: 6 },
+          { key: 'q', label: '시작점 q', sMin: -3, sMax: 3, sStep: 0.5, iMin: -6, iMax: 6 }
+        ];
+      }
+
+      card.innerHTML = `
+        <div class="ri-sec-head"><span>${title}</span><span style="color:#0d9488;">실시간 반영</span></div>
+        <div class="ri-presets">${presets.map((pr, i) => `<button type="button" class="ri-preset-btn" data-pidx="${i}">${esc(pr.label)}</button>`).join('')}</div>
+        ${dirHtml}
+        <div class="ri-params-grid">
+          ${params.map(d => `
+            <div class="ri-param">
+              <div class="ri-param-top">
+                <span class="ri-param-name">${d.label}</span>
+                <input type="number" class="ri-num-input" id="ri-num-${d.key}" min="${d.iMin}" max="${d.iMax}" step="${d.sStep}" value="${target[d.key]}" aria-label="${d.label} 입력">
+              </div>
+              <div class="ri-range-row">
+                <input type="range" id="ri-rng-${d.key}" min="${d.sMin}" max="${d.sMax}" step="${d.sStep}" value="${clamp(target[d.key], d.sMin, d.sMax)}" aria-label="${d.label} 슬라이더">
+              </div>
+            </div>`).join('')}
+        </div>`;
+
+      card.querySelectorAll('.ri-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          presets[Number(btn.dataset.pidx)].fn();
+          this.syncInputs();
+          this.updateInfo();
+          this.scheduleDraw();
+        });
+      });
+
+      card.querySelectorAll('.ri-dir-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const da = Number(btn.dataset.da), db = Number(btn.dataset.db);
+          target.a = da * Math.max(0.5, Math.abs(target.a));
+          target.b = db * Math.max(0.5, Math.abs(target.b));
+          target.t = target.b > 0 ? target.p + 2 : target.p - 2;
+          card.querySelectorAll('.ri-dir-btn').forEach(b => b.classList.toggle('active', b === btn));
+          this.syncInputs();
+          this.updateInfo();
+          this.scheduleDraw();
+        });
+      });
+
+      params.forEach(d => {
+        const rng = document.getElementById(`ri-rng-${d.key}`);
+        const num = document.getElementById(`ri-num-${d.key}`);
+        const apply = raw => {
+          let v = clamp(raw, d.iMin, d.iMax);
+          if (d.noZero && Math.abs(v) < 0.2) v = v >= 0 ? 0.25 : -0.25;
+          target[d.key] = v;
+          rng.value = String(clamp(v, d.sMin, d.sMax));
+          num.value = fmt(v, 2);
+          if ((m === 'irrational' || m === 'inverse') && (d.key === 'a' || d.key === 'b')) {
+            const sa = target.a >= 0 ? 1 : -1, sb = target.b >= 0 ? 1 : -1;
+            card.querySelectorAll('.ri-dir-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.da) === sa && Number(b.dataset.db) === sb));
+          }
+          this.updateInfo();
+          this.scheduleDraw();
+        };
+        rng.addEventListener('input', () => { const v = parseFloat(rng.value); if (Number.isFinite(v)) apply(v); });
+        num.addEventListener('input', () => { const v = parseFloat(num.value); if (Number.isFinite(v)) { target[d.key] = clamp(v, d.iMin, d.iMax); if (d.noZero && Math.abs(target[d.key]) < 0.2) target[d.key] = target[d.key] >= 0 ? 0.25 : -0.25; rng.value = String(clamp(target[d.key], d.sMin, d.sMax)); this.updateInfo(); this.scheduleDraw(); } });
+        num.addEventListener('change', () => { const v = parseFloat(num.value); apply(Number.isFinite(v) ? v : d.sMin); });
+      });
+    },
+
+    syncInputs() {
+      const m = this.state.mode;
+      const target = m === 'rational' ? this.state.rat : (m === 'line' ? this.state.lin : this.state.irr);
+      Object.keys(target).forEach(k => {
+        const rng = document.getElementById(`ri-rng-${k}`);
+        const num = document.getElementById(`ri-num-${k}`);
+        if (rng) rng.value = String(clamp(target[k], parseFloat(rng.min), parseFloat(rng.max)));
+        if (num) num.value = fmt(target[k], 2);
+      });
+    },
+
+    scheduleDraw() {
+      if (this.rafId) return;
+      this.rafId = requestAnimationFrame(() => { this.rafId = null; this.measureAndDraw(); });
+    },
+
+    measureAndDraw() {
+      if (!this.wrap || !this.canvas || !this.ctx) return;
+      const cs = getComputedStyle(this.wrap);
+      const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+      const padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+      const availW = Math.max(200, this.wrap.clientWidth - padX - 4);
+      const availH = window.innerWidth <= 900 ? Math.min(availW, 330) : Math.max(220, this.wrap.clientHeight - padY - 2);
+      const size = Math.floor(Math.min(availW, availH));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      this.canvas.style.width = size + 'px';
+      this.canvas.style.height = size + 'px';
+      this.canvas.width = Math.floor(size * dpr);
+      this.canvas.height = Math.floor(size * dpr);
+      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const pad = 26;
+      this.planeGeom = { size, pad, halfRange: this.state.halfRange, ppu: (size - pad * 2) / (2 * this.state.halfRange) };
+      const pill = document.getElementById('ri-ratio-pill');
+      if (pill) pill.textContent = `1:1 정사각 (${size}×${size}px) ✓`;
+      this.drawPlane();
+    },
+
+    drawPlane() {
+      const ctx = this.ctx;
+      const { size, pad, halfRange: hr, ppu } = this.planeGeom;
+      const m = this.state.mode;
+      const toX = wx => pad + (wx + hr) * ppu;
+      const toY = wy => pad + (hr - wy) * ppu;
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, size, size);
+
+      // 정사각 격자
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      for (let k = -hr; k <= hr; k++) {
+        const x = Math.round(toX(k)) + 0.5;
+        const y = Math.round(toY(k)) + 0.5;
+        ctx.beginPath(); ctx.moveTo(x, pad); ctx.lineTo(x, size - pad); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(size - pad, y); ctx.stroke();
+      }
+
+      // 좌표축
+      const ox = toX(0), oy = toY(0);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(pad, oy); ctx.lineTo(size - pad, oy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(ox, pad); ctx.lineTo(ox, size - pad); ctx.stroke();
+      ctx.fillStyle = '#334155';
+      ctx.font = '800 11px Pretendard, sans-serif';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('x', size - pad + 8, oy);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText('y', ox, pad - 6);
+
+      const step = hr > 8 ? 2 : 1;
+      ctx.font = '600 9.5px Pretendard, sans-serif';
+      ctx.fillStyle = '#64748b';
+      for (let k = -hr; k <= hr; k += step) {
+        if (k === 0) continue;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText(String(k), toX(k), oy + 4);
+        ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillText(String(k), ox - 5, toY(k));
+      }
+
+      const drawDot = (wx, wy, color, label, dx, dy) => {
+        const px = toX(wx), py = toY(wy);
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = color; ctx.beginPath(); ctx.arc(px, py, 3.8, 0, Math.PI * 2); ctx.fill();
+        if (label) {
+          ctx.font = '800 10px Pretendard, sans-serif';
+          const tw = ctx.measureText(label).width;
+          const left = px + dx + tw > size - pad - 4 || dx < 0;
+          const tx = left ? px - Math.abs(dx) : px + Math.abs(dx);
+          const ty = clamp(py + dy, pad + 10, size - pad - 10);
+          ctx.textAlign = left ? 'right' : 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = 'rgba(255,255,255,0.92)';
+          ctx.fillRect(left ? tx - tw - 2 : tx - 2, ty - 7, tw + 4, 14);
+          ctx.fillStyle = color;
+          ctx.fillText(label, tx, ty);
+        }
+      };
+
+      const drawIrrCurve = (a, b, p, q, color, width, dash) => {
+        ctx.save();
+        if (dash) ctx.setLineDash(dash);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.beginPath();
+        const uMax = Math.sqrt(Math.max(1, (2 * hr + 4) * Math.abs(b)));
+        const sgnB = b >= 0 ? 1 : -1;
+        for (let i = 0; i <= 200; i++) {
+          const u = (i / 200) * uMax;
+          const x = p + sgnB * (u * u) / Math.abs(b);
+          const y = q + a * u;
+          const px = toX(x), py = toY(y);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+      };
+
+      ctx.save();
+      ctx.beginPath(); ctx.rect(pad, pad, size - pad * 2, size - pad * 2); ctx.clip();
+
+      if (m === 'rational') {
+        const { k, p, q, t } = this.state.rat;
+        if (this.state.showAsym) {
+          ctx.save();
+          ctx.setLineDash([6, 4]);
+          ctx.strokeStyle = 'rgba(225,29,72,0.6)'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(toX(p), pad); ctx.lineTo(toX(p), size - pad); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(pad, toY(q)); ctx.lineTo(size - pad, toY(q)); ctx.stroke();
+          // 대칭축 y = ±(x-p) + q
+          ctx.strokeStyle = 'rgba(100,116,139,0.5)'; ctx.lineWidth = 1.3;
+          ctx.beginPath(); ctx.moveTo(toX(-hr - 1), toY((-hr - 1 - p) + q)); ctx.lineTo(toX(hr + 1), toY((hr + 1 - p) + q)); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(toX(-hr - 1), toY(-(-hr - 1 - p) + q)); ctx.lineTo(toX(hr + 1), toY(-(hr + 1 - p) + q)); ctx.stroke();
+          ctx.restore();
+        }
+
+        // 유리함수 두 가지 (점근선 기준 분리)
+        ctx.strokeStyle = '#0d9488'; ctx.lineWidth = 3;
+        [[-hr - 0.5, p - 0.03], [p + 0.03, hr + 0.5]].forEach(([x0, x1]) => {
+          if (x1 <= x0) return;
+          ctx.beginPath();
+          let started = false;
+          for (let i = 0; i <= 180; i++) {
+            const x = x0 + (x1 - x0) * (i / 180);
+            const y = k / (x - p) + q;
+            if (!Number.isFinite(y) || Math.abs(y) > hr + 5) { started = false; continue; }
+            const px = toX(x), py = toY(y);
+            if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        });
+
+        const tx = Math.abs(t - p) < 0.2 ? p + 0.5 : t;
+        const ty = k / (tx - p) + q;
+        if (this.state.showArea && Number.isFinite(ty)) {
+          const rx = Math.min(toX(p), toX(tx));
+          const ry = Math.min(toY(q), toY(ty));
+          const rw = Math.abs(toX(tx) - toX(p));
+          const rh = Math.abs(toY(ty) - toY(q));
+          ctx.fillStyle = 'rgba(13, 148, 136, 0.14)';
+          ctx.strokeStyle = 'rgba(13, 148, 136, 0.65)';
+          ctx.lineWidth = 1.3;
+          ctx.fillRect(rx, ry, rw, rh);
+          ctx.strokeRect(rx, ry, rw, rh);
+          ctx.fillStyle = '#0f766e';
+          ctx.font = '800 10px Pretendard, sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          if (rw > 34 && rh > 20) ctx.fillText(`넓이=${fmt(Math.abs(k), 2)}`, rx + rw / 2, ry + rh / 2);
+        }
+        if (this.state.showSym && Number.isFinite(ty)) {
+          const sx = 2 * p - tx, sy = 2 * q - ty;
+          ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = '#7c3aed'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(toX(tx), toY(ty)); ctx.lineTo(toX(sx), toY(sy)); ctx.stroke(); ctx.restore();
+          drawDot(sx, sy, '#7c3aed', `P'(${fmt(sx, 1)},${fmt(sy, 1)})`, -8, 12);
+        }
+        if (this.state.showAsym) drawDot(p, q, '#e11d48', `C(${fmt(p, 1)},${fmt(q, 1)})`, 8, -11);
+        drawDot(tx, ty, '#0d9488', `P(${fmt(tx, 1)},${fmt(ty, 1)})`, 8, -11);
+      } else if (m === 'irrational') {
+        const { a, b, p, q, t } = this.state.irr;
+        if (this.state.showDomain) {
+          const rx = b > 0 ? toX(p) : pad;
+          const rw = b > 0 ? (size - pad - toX(p)) : (toX(p) - pad);
+          const ry = a > 0 ? pad : toY(q);
+          const rh = a > 0 ? (toY(q) - pad) : (size - pad - toY(q));
+          ctx.fillStyle = 'rgba(37, 99, 235, 0.08)';
+          ctx.fillRect(rx, ry, Math.max(0, rw), Math.max(0, rh));
+        }
+        if (this.state.showFour) {
+          const aa = Math.abs(a), bb = Math.abs(b);
+          [[aa, bb], [aa, -bb], [-aa, -bb], [-aa, bb]].forEach(([ca, cb]) => {
+            drawIrrCurve(ca, cb, p, q, 'rgba(100,116,139,0.38)', 1.7, [5, 4]);
+          });
+        }
+        drawIrrCurve(a, b, p, q, '#2563eb', 3, null);
+        const tx = b > 0 ? Math.max(p, t) : Math.min(p, t);
+        const ty = a * Math.sqrt(Math.max(0, b * (tx - p))) + q;
+        drawDot(p, q, '#dc2626', `S(${fmt(p, 1)},${fmt(q, 1)})`, -8, 13);
+        drawDot(tx, ty, '#2563eb', `P(${fmt(tx, 1)},${fmt(ty, 2)})`, 8, -12);
+      } else if (m === 'inverse') {
+        const { a, b, p, q, t } = this.state.irr;
+        // y = x 45도 대칭선
+        ctx.save(); ctx.setLineDash([7, 5]); ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(toX(-hr), toY(-hr)); ctx.lineTo(toX(hr), toY(hr)); ctx.stroke();
+        ctx.fillStyle = '#475569'; ctx.font = '800 10px Pretendard, sans-serif';
+        ctx.textAlign = 'right'; ctx.fillText('y = x (45°)', toX(hr - 0.3), toY(hr - 0.5));
+        ctx.restore();
+
+        // 제외된 포물선 반쪽 (회색 점선)
+        const invFn = yv => ((yv - q) * (yv - q)) / (a * a * b) + p;
+        ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(148,163,184,0.65)'; ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        for (let i = 0; i <= 140; i++) {
+          const x = a > 0 ? q - (i / 140) * (2 * hr) : q + (i / 140) * (2 * hr);
+          const y = invFn(x);
+          const px = toX(x), py = toY(y);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke(); ctx.restore();
+
+        // 역함수 유효 반쪽 (보라 실선)
+        ctx.strokeStyle = '#7c3aed'; ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let i = 0; i <= 160; i++) {
+          const x = a > 0 ? q + (i / 160) * (2 * hr) : q - (i / 160) * (2 * hr);
+          const y = invFn(x);
+          const px = toX(x), py = toY(y);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // 무리함수 (파랑 실선)
+        drawIrrCurve(a, b, p, q, '#2563eb', 3, null);
+
+        const tx = b > 0 ? Math.max(p, t) : Math.min(p, t);
+        const ty = a * Math.sqrt(Math.max(0, b * (tx - p))) + q;
+        if (this.state.showSym && Math.abs(tx - ty) > 0.08) {
+          ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = '#059669'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(toX(tx), toY(ty)); ctx.lineTo(toX(ty), toY(tx)); ctx.stroke(); ctx.restore();
+          const mx = toX((tx + ty) / 2), my = toY((tx + ty) / 2);
+          const sgn = ty > tx ? 1 : -1;
+          const sq = 6.5;
+          ctx.strokeStyle = '#059669'; ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(mx + sq * 0.707, my - sq * 0.707);
+          ctx.lineTo(mx + sq * 0.707 - sgn * sq * 0.707, my - sq * 0.707 - sgn * sq * 0.707);
+          ctx.lineTo(mx - sgn * sq * 0.707, my - sgn * sq * 0.707);
+          ctx.stroke();
+          drawDot(ty, tx, '#7c3aed', `P'(${fmt(ty, 1)},${fmt(tx, 1)})`, 8, 12);
+        }
+        drawDot(tx, ty, '#2563eb', `P(${fmt(tx, 1)},${fmt(ty, 1)})`, 8, -11);
+      } else {
+        const { a, b, p, q, m: sl, k } = this.state.lin;
+        const res = solveIrrationalLine(a, b, p, q, sl, k);
+        if (this.state.showDomain) {
+          ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = 'rgba(100,116,139,0.5)'; ctx.lineWidth = 1.3;
+          ctx.beginPath(); ctx.moveTo(toX(-hr - 1), toY(sl * (-hr - 1) + res.kStart)); ctx.lineTo(toX(hr + 1), toY(sl * (hr + 1) + res.kStart)); ctx.stroke();
+          ctx.restore();
+        }
+        drawIrrCurve(a, b, p, q, '#2563eb', 3, null);
+        // 직선 y = mx + k
+        ctx.strokeStyle = '#ea580c'; ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(toX(-hr - 1), toY(sl * (-hr - 1) + k));
+        ctx.lineTo(toX(hr + 1), toY(sl * (hr + 1) + k));
+        ctx.stroke();
+
+        drawDot(p, q, '#64748b', `S(${fmt(p, 1)},${fmt(q, 1)})`, -8, 13);
+        res.points.forEach((pt, i) => {
+          const dx = i === 0 && res.points.length > 1 ? -8 : 8;
+          const dy = i === 0 && res.points.length > 1 ? 13 : (i === 0 ? -12 : -12);
+          drawDot(pt.x, pt.y, '#7c3aed', `(${fmt(pt.x, 2)},${fmt(pt.y, 2)})`, dx, dy);
+        });
+      }
+
+      ctx.restore();
+      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1;
+      ctx.strokeRect(pad + 0.5, pad + 0.5, size - pad * 2 - 1, size - pad * 2 - 1);
+    },
+
+    updateInfo() {
+      const m = this.state.mode;
+      const fTitle = document.getElementById('ri-formula-title');
+      const badge = document.getElementById('ri-badge');
+      const fList = document.getElementById('ri-formula-list');
+      const body = document.getElementById('ri-anatomy-body');
+      if (!fList || !body) return;
+
+      if (m === 'rational') {
+        const { k, p, q, t } = this.state.rat;
+        const tx = Math.abs(t - p) < 0.2 ? p + 0.5 : t;
+        const ty = k / (tx - p) + q;
+        const numConst = k - p * q;
+        const pTerm = p === 0 ? 'x' : (p > 0 ? `x-${fmt(p, 1)}` : `x+${fmt(Math.abs(p), 1)}`);
+        const qTerm = q === 0 ? '' : (q > 0 ? `+${fmt(q, 1)}` : `-${fmt(Math.abs(q), 1)}`);
+        const qx = q === 0 ? '' : (q === 1 ? 'x' : (q === -1 ? '-x' : `${fmt(q, 1)}x`));
+        const nc = numConst === 0 ? (qx ? '' : '0') : (numConst > 0 ? `${qx ? '+' : ''}${fmt(numConst, 1)}` : `-${fmt(Math.abs(numConst), 1)}`);
+        fTitle.textContent = '표준형 ↔ 일반형 실시간 변환';
+        badge.textContent = k > 0 ? '1·3사분면 (k &gt; 0)' : '2·4사분면 (k &lt; 0)';
+        badge.innerHTML = k > 0 ? '1·3사분면 (k &gt; 0)' : '2·4사분면 (k &lt; 0)';
+        badge.className = 'ri-badge rat';
+        fList.innerHTML = `
+          <div class="ri-formula-row"><span class="ri-fn-tag rat">표준형</span><span id="ri-t1"></span></div>
+          <div class="ri-formula-row"><span class="ri-fn-tag gen">일반형</span><span id="ri-t2"></span></div>`;
+        renderTex(document.getElementById('ri-t1'), `y = \\frac{${fmt(k, 2)}}{${pTerm}}${qTerm}`, `y = ${k}/(${pTerm})${qTerm}`, false);
+        renderTex(document.getElementById('ri-t2'), `y = \\frac{${qx}${nc}}{${pTerm}}`, `y = (${qx}${nc})/(${pTerm})`, false);
+
+        body.innerHTML = this.state.subTab === 'props'
+          ? `<table class="ri-prop-table"><tbody>
+              <tr><td class="lbl">정의역 / 치역</td><td>x ≠ ${fmt(p, 1)} / y ≠ ${fmt(q, 1)}</td></tr>
+              <tr><td class="lbl">점근선</td><td>x = ${fmt(p, 1)}, y = ${fmt(q, 1)}</td></tr>
+              <tr><td class="lbl">대칭 중심</td><td>C(${fmt(p, 1)}, ${fmt(q, 1)}) (점대칭)</td></tr>
+              <tr><td class="lbl">대칭 직선</td><td>y = ±(x − ${fmt(p, 1)}) + ${fmt(q, 1)}</td></tr>
+              <tr><td class="lbl">넓이 불변</td><td><span class="ri-pill">|x−p|·|y−q| = ${fmt(Math.abs((tx - p) * (ty - q)), 2)} = |k| (${fmt(Math.abs(k), 2)}) ✓</span></td></tr>
+            </tbody></table>`
+          : `<div class="ri-explain-box"><strong>유리함수의 핵심 원리</strong><ul>
+              <li>일반형을 표준형으로 고치면 점근선 x=p, y=q와 곡선의 방향(k 부호)을 즉시 읽을 수 있습니다.</li>
+              <li>그래프 위의 어떤 점 P에서 두 점근선에 수선을 내린 직사각형의 넓이는 항상 <strong>|k|로 일정</strong>합니다.</li>
+            </ul></div>`;
+      } else if (m === 'irrational' || m === 'inverse') {
+        const { a, b, p, q, t } = this.state.irr;
+        const pTerm = p === 0 ? 'x' : (p > 0 ? `(x-${fmt(p, 1)})` : `(x+${fmt(Math.abs(p), 1)})`);
+        const qTerm = q === 0 ? '' : (q > 0 ? `+${fmt(q, 1)}` : `-${fmt(Math.abs(q), 1)}`);
+        const bStr = b === 1 ? '' : (b === -1 ? '-' : fmt(b, 2));
+        fTitle.textContent = m === 'irrational' ? '무리함수 표준형' : '무리함수 ↔ 역함수(반쪽 이차함수)';
+        badge.textContent = m === 'irrational' ? `${a > 0 ? (b > 0 ? '↗ 1사분면형' : '↖ 2사분면형') : (b > 0 ? '↘ 4사분면형' : '↙ 3사분면형')}` : 'y = x 대칭';
+        badge.className = m === 'irrational' ? 'ri-badge irr' : 'ri-badge inv';
+        fList.innerHTML = m === 'irrational'
+          ? `<div class="ri-formula-row"><span class="ri-fn-tag irr">무리 f(x)</span><span id="ri-t1"></span></div>`
+          : `<div class="ri-formula-row"><span class="ri-fn-tag irr">f(x)</span><span id="ri-t1"></span></div><div class="ri-formula-row"><span class="ri-fn-tag inv">f⁻¹(x)</span><span id="ri-t2"></span></div>`;
+        renderTex(document.getElementById('ri-t1'), `y = ${fmt(a, 2)}\\sqrt{${bStr}${pTerm}}${qTerm}`, `y = ${a}√(${bStr}${pTerm})${qTerm}`, false);
+        if (m === 'inverse') {
+          const domStr = a > 0 ? `x\\ge ${fmt(q, 1)}` : `x\\le ${fmt(q, 1)}`;
+          const qt = q === 0 ? 'x^2' : `(x${q > 0 ? '-' : '+'}${fmt(Math.abs(q), 1)})^2`;
+          const pt = p === 0 ? '' : (p > 0 ? `+${fmt(p, 1)}` : `-${fmt(Math.abs(p), 1)}`);
+          renderTex(document.getElementById('ri-t2'), `y = \\frac{${qt}}{${fmt(a * a * b, 2)}}${pt}\\;(${domStr})`, `y = (${qt})/${fmt(a * a * b, 2)}${pt}`, false);
+        }
+        const domTxt = b > 0 ? `x ≥ ${fmt(p, 1)}` : `x ≤ ${fmt(p, 1)}`;
+        const rngTxt = a > 0 ? `y ≥ ${fmt(q, 1)}` : `y ≤ ${fmt(q, 1)}`;
+        const tx = b > 0 ? Math.max(p, t) : Math.min(p, t);
+        const ty = a * Math.sqrt(Math.max(0, b * (tx - p))) + q;
+        body.innerHTML = this.state.subTab === 'props'
+          ? `<table class="ri-prop-table"><tbody>
+              <tr><td class="lbl">시작점 S</td><td>(${fmt(p, 1)}, ${fmt(q, 1)})</td></tr>
+              <tr><td class="lbl">정의역</td><td>${domTxt} (근호 안 ≥ 0)</td></tr>
+              <tr><td class="lbl">치역</td><td>${rngTxt}</td></tr>
+              <tr><td class="lbl">${m === 'inverse' ? '역함수 제한' : '현재 점 P'}</td><td>${m === 'inverse' ? (a > 0 ? `x ≥ ${fmt(q, 1)} (치역→정의역)` : `x ≤ ${fmt(q, 1)} (치역→정의역)`) : `P(${fmt(tx, 2)}, ${fmt(ty, 2)})`}</td></tr>
+            </tbody></table>`
+          : `<div class="ri-explain-box"><strong>${m === 'irrational' ? '왜 4가지 방향이 생길까?' : '왜 이차함수의 반쪽만 역함수일까?'}</strong><ul>
+              <li>${m === 'irrational' ? '근호 안의 b 부호가 좌/우(정의역), 바깥 a 부호가 위/아래(치역) 방향을 결정합니다.' : '포물선 전체는 가로선과 두 점에서 만나 일대일대응이 아니므로, 무리함수의 치역으로 정의역을 제한한 반쪽만 역함수가 됩니다.'}</li>
+              <li>${m === 'irrational' ? '시작점 S(p,q)는 항상 근호 안이 0이 되는 x=p에서 출발합니다.' : '점 P(x,y)와 대칭점 P\'(y,x)를 이으면 y=x 직선과 90°로 만납니다.'}</li>
+            </ul></div>`;
+      } else {
+        const { a, b, p, q, m: sl, k } = this.state.lin;
+        const res = solveIrrationalLine(a, b, p, q, sl, k);
+        fTitle.textContent = '무리함수와 직선의 연립';
+        badge.textContent = `교점 ${res.points.length}개`;
+        badge.className = 'ri-badge line';
+        fList.innerHTML = `<div class="ri-formula-row"><span class="ri-fn-tag lin">연립</span><span id="ri-t1"></span></div>`;
+        renderTex(document.getElementById('ri-t1'), `\\sqrt{x${p === 0 ? '' : (p > 0 ? `-${fmt(p, 1)}` : `+${fmt(Math.abs(p), 1)}`)}} = ${fmt(sl, 1)}x${k === 0 ? '' : (k > 0 ? `+${fmt(k, 2)}` : `-${fmt(Math.abs(k), 2)}`)}`, '√(x-p) = mx+k', false);
+
+        const ptTxt = res.points.length === 0 ? '없음 (0개)' : res.points.map(pt => `(${fmt(pt.x, 2)}, ${fmt(pt.y, 2)})`).join(' · ');
+        body.innerHTML = this.state.subTab === 'props'
+          ? `<table class="ri-prop-table"><tbody>
+              <tr><td class="lbl">현재 교점</td><td><span class="ri-pill">${res.points.length}개</span> ${esc(ptTxt)}</td></tr>
+              <tr><td class="lbl">시작점 통과 k</td><td>k = <strong>${fmt(res.kStart, 2)}</strong> (점 S 통과 경계)</td></tr>
+              <tr><td class="lbl">접선 (D=0) k</td><td>${res.kTan !== null ? `k = <strong>${fmt(res.kTan, 2)}</strong>` : '유효 접점 없음'}</td></tr>
+              <tr><td class="lbl">범위 판별</td><td>${res.kTan !== null && sl > 0 ? `${fmt(res.kStart, 2)} ≤ k &lt; ${fmt(res.kTan, 2)} 구간에서 2개` : '직선의 기울기와 시작점 통과 여부를 함께 확인'}</td></tr>
+            </tbody></table>`
+          : `<div class="ri-explain-box"><strong>무연근 주의! (양변 제곱의 함정)</strong><ul>
+              <li>양변을 제곱해 판별식 D=0만 쓰면 반쪽이 아닌 포물선 전체에 접하는 거짓 근(무연근)이 섞일 수 있습니다.</li>
+              <li>반드시 <strong>① 시작점을 지날 때(k=${fmt(res.kStart, 2)})</strong>와 <strong>② 접할 때</strong>를 함께 비교하세요.</li>
+            </ul></div>`;
+      }
+    },
+
+    buildProofModal() {
+      const body = document.getElementById('ri-proof-body');
+      if (!body) return;
+      const cards = [
+        {
+          title: '1. 유리함수의 일반형 → 표준형 변형',
+          desc: '분자를 분모로 나누면 점근선 x = p, y = q와 그래프 방향을 결정하는 상수 k를 바로 얻을 수 있습니다.',
+          tex: `y = \\frac{ax+b}{cx+d} = \\frac{k}{x-p} + q \\qquad (p=-\\frac{d}{c},\\; q=\\frac{a}{c})`
+        },
+        {
+          title: '2. 유리함수의 대칭성과 넓이 불변',
+          desc: '모든 유리함수는 점근선의 교점 C(p,q)에 대해 점대칭이고, C를 지나며 기울기가 ±1인 두 직선에 대해 선대칭입니다.',
+          tex: `y = \\pm(x-p) + q, \\qquad |x-p|\\cdot|y-q| = |k|`
+        },
+        {
+          title: '3. 무리함수와 반쪽 이차함수의 역함수',
+          desc: '무리함수 f(x)의 치역이 역함수 f⁻¹(x)의 정의역이 되므로, 이차함수 중 절반만 역함수로 인정됩니다.',
+          tex: `y = \\sqrt{x-p} + q \\;\\Longleftrightarrow\\; y = (x-q)^2 + p \\quad (x \\ge q)`
+        },
+        {
+          title: '4. 무리함수와 직선의 위치관계 (교점 개수)',
+          desc: '판별식 D=0인 접선과 시작점 (p, q)를 지나는 직선이 교점 개수를 나누는 핵심 경계선입니다.',
+          tex: `\\sqrt{x-p} = mx + k \\implies m^2x^2 + (2mk-1)x + (k^2+p) = 0,\\; D = 0`
+        }
+      ];
+      body.innerHTML = cards.map((c, i) => `
+        <div class="ri-proof-card">
+          <h3>${esc(c.title)}</h3>
+          <p>${esc(c.desc)}</p>
+          <div class="ri-proof-tex" id="ri-proof-tex-${i}"></div>
+        </div>`).join('');
+      cards.forEach((c, i) => renderTex(document.getElementById(`ri-proof-tex-${i}`), c.tex, c.tex, true));
     }
   };
 
-  // Expose to window for inline onclicks
   window.RatIrrConceptApp = RatIrrConceptApp;
+  window.RatIrrConceptApp._math = { solveIrrationalLine };
 
-  // Register standard app to MathLabGames
   function registerMyApp() {
     if (typeof window.MathLabGames !== 'undefined' && typeof window.MathLabGames.register === 'function') {
-      window.MathLabGames.register({
-        id: 'rat-irr-concept',
-        title: '유리·무리함수 공작소',
-        icon: '🪞',
-        appType: 'concept',
-        topApp: '수학 개념',
-        sourceType: 'new',
-        mount(container) { RatIrrConceptApp.mount(container); },
-        reset() { RatIrrConceptApp.setMode('rational'); },
-        destroy() { RatIrrConceptApp.destroy(); },
-        goHome() { RatIrrConceptApp.goHome(); }
-      });
+      if (!window.MathLabGames.get('rat-irr-concept')) {
+        window.MathLabGames.register({
+          id: 'rat-irr-concept',
+          title: '유리·무리함수 실험실',
+          icon: '🪞',
+          appType: 'concept',
+          topApp: '수학 개념',
+          sourceType: 'new',
+          mount(container) { RatIrrConceptApp.mount(container); },
+          reset() { RatIrrConceptApp.reset(); },
+          destroy() { RatIrrConceptApp.destroy(); },
+          goHome() { RatIrrConceptApp.goHome(); }
+        });
+      }
     }
   }
 
   registerMyApp();
   window.addEventListener('DOMContentLoaded', registerMyApp);
-  
-  // Legacy bridge entry point for backwards compatibility if needed
-  window.initRatIrrApp = function() {
-    if (window.LegacyBridge && typeof window.LegacyBridge.hideAllLegacySections === 'function') {
-      window.LegacyBridge.hideAllLegacySections();
-      window.LegacyBridge.showNewRoot();
-    }
+  setTimeout(registerMyApp, 100);
+  setTimeout(registerMyApp, 500);
+
+  window.initRatIrrApp = function () {
+    registerMyApp();
     if (typeof window.MathLabGames !== 'undefined' && typeof window.MathLabGames.mount === 'function') {
-      try { window.MathLabGames.mount('rat-irr-concept'); return; } catch(e){}
+      try { window.MathLabGames.mount('rat-irr-concept'); return; } catch (e) {}
     }
-    RatIrrConceptApp.mount();
+    RatIrrConceptApp.mount(document.getElementById('mathlab-view') || document.body);
   };
 })();
 </script>

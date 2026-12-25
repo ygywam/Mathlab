@@ -458,5 +458,31 @@
       "body": "PF=PH, PF+PF'=2a, |PF-PF'|=2a 거리 등식과 이심률 e, 원뿔 절단 조건의 연결을 실시간으로 확인하세요.",
       "noteColor": "peach"
     }
+  ],
+  "rational-irrational-functions": [
+    {
+      "selector": ".ri-tabs",
+      "title": "🪞 1. 4가지 핵심 탐구 모드 선택",
+      "body": "유리함수 · 무리함수 · 역함수 대칭 · 직선 위치관계 탭을 전환하며 함수의 성질을 단계별로 탐구하세요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": ".ri-stage-card",
+      "title": "📐 2. 가로·세로 1:1 정사각 좌표평면 & 점 P 드래그",
+      "body": "y=x 대칭축(45°), 직교 대칭선(90°), |k| 넓이 불변 상자를 확인하며 그래프 위 점 P를 직접 드래그해 보세요.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": ".ri-ctrl-card",
+      "title": "🎚️ 3. 프리셋 · 4방향 부호 · 직접 숫자 입력 & ▶ 재생",
+      "body": "부호 버튼으로 무리함수의 4방향을 바꾸거나, 슬라이더 옆 [▶] 버튼으로 그래프와 교점 변화를 자동 관찰하세요.",
+      "noteColor": "mint"
+    },
+    {
+      "selector": ".ri-anatomy-card",
+      "title": "🧬 4. 표준형↔일반형 변환 · 정의역/치역 · 교점 판별표",
+      "body": "공식 변형 과정, 대칭성, 정의역과 치역, 직선과의 교점 개수 및 k 범위 기준을 한눈에 확인하세요.",
+      "noteColor": "peach"
+    }
   ]
 }
