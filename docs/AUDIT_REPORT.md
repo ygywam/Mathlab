@@ -49,3 +49,27 @@
 | `bridges` | 다리 놓기 | **Gen-3.5 완료** | 0건 | 라이트 테마 전환, **`도전` 탭 활성 알약 고정 해소**, **라운드 전환 시 퀴즈 입력/배너 완전 초기화**, SVG 정중앙 대칭 배치, KaTeX 악수 보조정리 모달(`Escape`), Fit OFF/ON 무스크롤·모바일 PASS | `keypad` |
 | `tractor-shengji` | 승급 트랙터 카드 | **Gen-3.5 완료** | 0건 | 중국 전통 4인 2:2(`升级`) 유지 + 한국어 제목 정비, **트릭 1 첫 패 전 힌트 강조 및 손패 정렬 변형 버그 수정**, 2×13 컴팩트 손패, 중복 홈/랭킹 제거, Fit OFF/ON 무스크롤·모바일 PASS | `choice` |
 | `math-card-duel` | 정수 수식 카드 대전 | **신규 추가 완료** | 0건 | 한국어 수학 전략 카드게임(1인 vs AI / 2인 대결, 5라운드, 목표 수 거리 `\|V-T\|`, 특수 카드 `\|결과\|`·`×(-1)`), KaTeX 모달(`Escape`), QR 모달 실측 PASS, Fit OFF/ON 무스크롤·모바일 PASS | `choice` |
+
+---
+
+## Wave 2 실측 감사 (10개 앱) — **완료 (2026-12-26)**
+| 앱 ID | 제목 | 유형 | 콘솔 에러 | 버튼 실측 결과 및 주요 결함 | 등급 | 권장 QR / 3D 고도화 포인트 |
+|---|---|---|---|---|---|---|
+| `lotto-simulator` | 인생 역전 로또 시뮬레이터 | application | 0건 | 전 버튼·3슬라이더·`▶` 정상. 누적 차트 y축 라벨 중복 반올림(`100만원, 100만원, 99만원, 99만원`), Fit OFF/ON 세로 스크롤 | **B** | `slider` · 3D 회전 로또 추첨기 |
+| `lotto-network` | 로또 숫자 관계망 분석기 | application | 0건 | 전 버튼·2슬라이더·물리 토글 정상. 기본값(`30회`/`최소 5회`)에서 **초기 엣지 0개**, Fit OFF/ON 세로 스크롤 | **B** | `grid-pad`/`slider` · 3D 구형 네트워크 |
+| `random-walk-stock` | 랜덤 워크 주식 시장 | application | 0건 | 전 버튼·3탭·KaTeX 정상. 다크 `#0f172a` 캔버스 차트, Fit ON 시 **차트 비율 찌그러짐·세로 스크롤** | **B** | `choice`/`duel-buzzer` · 3D 몬테카를로 리본 |
+| `stats-concept-lab` | 통계 개념 탐구실 | concept | 0건 | 5탭·슬라이더·신뢰구간 100개 정상. `사용 방법` 모달 `Escape`/배경 닫기 미지원, Fit OFF/ON 세로 스크롤 | **A** | `slider`/`crowd-poll` · 3D 이변량 정규분포 |
+| `bayes-bag-detective` | 베이즈 정리와 조건부 확률 | concept | 0건 | 전 탭·주머니 확인 정상. 온보딩 슬라이드 1~3 **닫기/X 버튼 및 `Escape` 부재**, Tab 1 KaTeX 분수 세로 겹침, Fit ON 하단 잘림 | **B** | `choice`+`keypad` · 3D 반투명 구슬 주머니 |
+| `data-center-spy` | 이상치 검출과 대푯값 탐구 | concept | 0건 | 전 버튼 정상. Tab 2 퀴즈 문자열 완전 일치(`'30'`) 비교, 레거시 `@import` KaTeX 0.16.8·Google Fonts 제거 필요, Fit OFF 스크롤 | **A** | `choice`+`keypad` · 3D 평균-중앙값 시소 |
+| `birthday-paradox` | 생일 패러독스 방 탈출 | game | 0건 | 전 버튼 정상. `Escape` 닫기 미지원, **`명예의 전당 미사용` 배너와 최종 방 CTA 불일치**, 힌트 페널티(70점 상한), Fit OFF 스크롤 | **A** | `slider` · 3D 생일 일치 아크 |
+| `large-numbers-betting` | 대수의 법칙 베팅 챌린지 | game | 0건 | 다크 테마, **중복 하단 명예의 전당 노출**, **`1000회 45~55%` 배당 `1.0배`(순이익 0)**, **`parseFloat(maxVal) \|\| 100` 버그**, Fit ON 하단 잘림 | **B** | `slider`/`keypad` · 3D 몬테카를로 타워 |
+| `markov-weather-chain` | 마르코프 날씨 체인 도박 | game | 0건 | **중복 하단 명예의 전당 노출**, **`1P~9P` 소프트락**(최소 10P 필요·0P만 종료), 힌트 SVG `1일 후` 라벨 겹침 | **B** | `choice` · 3D 날씨 상태 섬 |
+| `z-score-survival` | 정규분포 z점수 서바이벌 | game | 0건 | 전 버튼 정상. `z표 보기` 펼침 시 Fit ON에서 `대피!` 버튼 하단 밀림, `다시하기` 시 `도전` 모드 유지 | **A** | `keypad`+`choice` · 3D 정규분포 지형 |
+
+### Wave 2 요약 통계 및 개편 순서
+- **실측 완료**: 10개 앱 — **콘솔 에러 0건 (10/10)**, 모바일 `390×844` 가로 넘침 `0건`
+- **등급 분포**: `A` 4건 / `B` 6건 / `C` 0건 / `D` 0건
+- **개편 배치**:
+  1. **Wave 2 Batch 1 (핵심 버그·다크 테마 우선 3종)**: `large-numbers-betting`, `markov-weather-chain`, `bayes-bag-detective`
+  2. **Wave 2 Batch 2 (실생활 응용 3종)**: `lotto-simulator`, `lotto-network`, `random-walk-stock`
+  3. **Wave 2 Batch 3 (통계 개념·게임 4종 마무리)**: `stats-concept-lab`, `data-center-spy`, `birthday-paradox`, `z-score-survival`

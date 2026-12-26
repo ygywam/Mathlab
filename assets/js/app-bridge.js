@@ -854,6 +854,13 @@
       }
 
       currentApp = app;
+      // 최근 접속 앱 브라우저 저장 (익명 앱 ID만 최대 12개 유지)
+      try {
+        const key = 'mathlab_v3_recent_apps';
+        const prev = JSON.parse(localStorage.getItem(key) || '[]');
+        const list = Array.isArray(prev) ? prev.filter(id => typeof id === 'string' && id && id !== app.id) : [];
+        localStorage.setItem(key, JSON.stringify([app.id, ...list].slice(0, 12)));
+      } catch (e) {}
       document.title = `${app.title} · 수학 실험실 v3.0`;
       iconEl.textContent = app.icon || '📐';
       titleEl.textContent = app.title;

@@ -536,6 +536,7 @@ html, body {
 .ml-badge-role-application { background: var(--ml-emerald-soft); color: #047857; border-color: #a7f3d0; }
 .ml-badge-role-game { background: #fef3c7; color: #b45309; border-color: #fde68a; }
 .ml-badge-multi { background: #fdf2f8; color: #be185d; border-color: #fbcfe8; }
+.ml-badge-recent { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
 
 .ml-stage-title {
   margin: 0;
@@ -732,6 +733,20 @@ html, body {
   background: #ef4444;
   color: #ffffff;
   font-size: 0.68rem;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 2px solid #ffffff;
+}
+
+.ml-cf-recent {
+  position: absolute;
+  top: -8px;
+  left: -6px;
+  z-index: 2;
+  background: #f59e0b;
+  color: #ffffff;
+  font-size: 0.66rem;
   font-weight: 900;
   padding: 2px 7px;
   border-radius: 999px;

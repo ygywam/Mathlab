@@ -27,11 +27,43 @@
   };
 
   const OVERRIDES_KEY = 'mathlab_v3_admin_overrides';
+  const RECENT_APPS_KEY = 'mathlab_v3_recent_apps';
+  const MAX_RECENT_APPS = 12;
+
+  function loadRecentIds() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(RECENT_APPS_KEY) || '[]');
+      return Array.isArray(raw) ? raw.filter(id => typeof id === 'string' && id) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function recordRecentApp(appId) {
+    if (!appId) return;
+    const prev = loadRecentIds().filter(id => id !== appId);
+    const next = [appId, ...prev].slice(0, MAX_RECENT_APPS);
+    state.recentIds = next;
+    try { localStorage.setItem(RECENT_APPS_KEY, JSON.stringify(next)); } catch (e) {}
+  }
+
+  function sortWithRecentFirst(list) {
+    const rec = state.recentIds || [];
+    if (!rec.length) return list;
+    const rank = new Map();
+    rec.forEach((id, i) => rank.set(id, i));
+    return list.slice().sort((a, b) => {
+      const ra = rank.has(a.id) ? rank.get(a.id) : Infinity;
+      const rb = rank.has(b.id) ? rank.get(b.id) : Infinity;
+      return ra - rb;
+    });
+  }
 
   const state = {
     rawApps: [],
     apps: [],
-    navMode: 'curriculum', // 'curriculum' | 'legacy'
+    recentIds: loadRecentIds(),
+    navMode: 'legacy', // 기본값: 전체 앱 보기 ('legacy' | 'curriculum')
     layoutMode: 'coverflow', // 'coverflow' | 'grid'
     search: '',
     currTop: 'curriculum', // 'curriculum' (학년군/과목 전체) | 'game' (전체 수학 게임)
@@ -186,12 +218,12 @@
     let list = state.apps.slice();
 
     if (state.search) {
-      return list.filter(app => matchesSearch(app, state.search));
+      return sortWithRecentFirst(list.filter(app => matchesSearch(app, state.search)));
     }
 
     if (state.navMode === 'curriculum') {
       if (state.currTop === 'game') {
-        return list.filter(app => app.appType === 'game');
+        return sortWithRecentFirst(list.filter(app => app.appType === 'game'));
       }
       list = list.filter(app => app.curriculumBand === state.currBand);
       if (state.currSubject !== '전체') {
@@ -200,13 +232,13 @@
       if (state.currRole !== 'all') {
         list = list.filter(app => app.appType === state.currRole);
       }
-      return list;
+      return sortWithRecentFirst(list);
     }
 
     if (state.legacyCat !== 'all') {
       list = list.filter(app => app.appType === state.legacyCat);
     }
-    return list;
+    return sortWithRecentFirst(list);
   }
 
   function countBand(bandId, subj) {
@@ -400,8 +432,24 @@
 
     if (state.navMode === 'legacy') {
       const catNames = { all: '전체 앱', concept: '교과 수학 개념', game: '수학 게임', application: '실생활 응용' };
-      dom.statusLine.innerHTML = `🧩 카테고리 › <strong>${catNames[state.legacyCat] || '전체'}</strong> · <strong>${filteredCount}개</strong> 앱`;
-      dom.quickRoles.innerHTML = '';
+      const recentCount = (state.recentIds || []).filter(id => state.apps.some(a => a.id === id)).length;
+      const recentNote = recentCount > 0 ? ` · 🕒 최근 사용 ${recentCount}개 우선` : '';
+      dom.statusLine.innerHTML = `🧩 카테고리 › <strong>${catNames[state.legacyCat] || '전체'}</strong> · <strong>${filteredCount}개</strong> 앱${recentNote}`;
+      const cats = [
+        { id: 'all', label: '전체' },
+        { id: 'concept', label: '📊 개념' },
+        { id: 'application', label: '💰 응용' },
+        { id: 'game', label: '🎮 게임' }
+      ];
+      dom.quickRoles.innerHTML = cats.map(c =>
+        `<button type="button" class="ml-role-chip ${state.legacyCat === c.id ? 'active' : ''}" data-quick-cat="${c.id}">${c.label}</button>`
+      ).join('');
+      dom.quickRoles.querySelectorAll('[data-quick-cat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.legacyCat = btn.getAttribute('data-quick-cat');
+          render();
+        });
+      });
       return;
     }
 
@@ -463,6 +511,7 @@
     if (activeIdx < 0) activeIdx = 0;
     let activeApp = apps[activeIdx];
     state.selectedAppId = activeApp.id;
+    const isRecentActive = (state.recentIds || []).includes(activeApp.id);
 
     const runnerUrl = `frame/app-runner.html?app=${encodeURIComponent(activeApp.id)}`;
     const guideRunnerUrl = `frame/app-runner.html?app=${encodeURIComponent(activeApp.id)}&guide=1`;
@@ -478,6 +527,7 @@
                 <div class="ml-stage-icon" id="ml-stage-icon">${escapeHTML(activeApp.icon || '📐')}</div>
                 <div>
                   <div class="ml-stage-badges" id="ml-stage-badges">
+                    ${isRecentActive ? '<span class="ml-badge ml-badge-recent">🕒 최근</span>' : ''}
                     <span class="ml-badge ${roleClass}">${roleLabel(activeApp.appType)}</span>
                     <span class="ml-badge">${escapeHTML(activeApp.curriculumSchool)} · ${escapeHTML(activeApp.curriculumSubject)}</span>
                     ${activeApp.multiplayer && activeApp.multiplayer !== '1인' ? `<span class="ml-badge ml-badge-multi">👥 ${escapeHTML(activeApp.multiplayer)}</span>` : ''}
@@ -530,13 +580,18 @@
       document.getElementById('ml-stage-title').textContent = activeApp.title;
       document.getElementById('ml-stage-desc').textContent = activeApp.description || activeApp.summary || '수학 원리를 직접 조작하며 탐구해 보세요.';
       document.getElementById('ml-stage-badges').innerHTML = `
+        ${(state.recentIds || []).includes(activeApp.id) ? '<span class="ml-badge ml-badge-recent">🕒 최근</span>' : ''}
         <span class="ml-badge ml-badge-role-${activeApp.appType}">${roleLabel(activeApp.appType)}</span>
         <span class="ml-badge">${escapeHTML(activeApp.curriculumSchool)} · ${escapeHTML(activeApp.curriculumSubject)}</span>
         ${activeApp.multiplayer && activeApp.multiplayer !== '1인' ? `<span class="ml-badge ml-badge-multi">👥 ${escapeHTML(activeApp.multiplayer)}</span>` : ''}
       `;
       document.getElementById('ml-stage-tags').innerHTML = (activeApp.concepts || []).slice(0, 6).map(c => `<span class="ml-chip">#${escapeHTML(c)}</span>`).join('');
-      document.getElementById('ml-stage-launch').href = `frame/app-runner.html?app=${encodeURIComponent(activeApp.id)}`;
-      document.getElementById('ml-stage-guide').href = `frame/app-runner.html?app=${encodeURIComponent(activeApp.id)}&guide=1`;
+      const launchEl = document.getElementById('ml-stage-launch');
+      const guideEl = document.getElementById('ml-stage-guide');
+      launchEl.href = `frame/app-runner.html?app=${encodeURIComponent(activeApp.id)}`;
+      guideEl.href = `frame/app-runner.html?app=${encodeURIComponent(activeApp.id)}&guide=1`;
+      launchEl.onclick = () => recordRecentApp(activeApp.id);
+      guideEl.onclick = () => recordRecentApp(activeApp.id);
 
       captionEl.innerHTML = `${escapeHTML(activeApp.title)} <span>${activeIdx + 1} / ${apps.length}</span>`;
       loadStageTop3(activeApp);
@@ -559,7 +614,9 @@
           card.type = 'button';
           card.className = 'ml-cf-card';
           const isMulti = app.multiplayer && app.multiplayer !== '1인';
+          const isRecent = (state.recentIds || []).includes(app.id);
           card.innerHTML = `
+            ${isRecent ? `<span class="ml-cf-recent">최근</span>` : ''}
             ${isMulti ? `<span class="ml-cf-multi">${escapeHTML(app.multiplayer)}</span>` : ''}
             <div class="ml-cf-wash"></div>
             <div class="ml-cf-icon">${escapeHTML(app.icon || '📐')}</div>
@@ -568,6 +625,7 @@
           `;
           card.addEventListener('click', () => {
             if (activeIdx === i) {
+              recordRecentApp(app.id);
               window.location.href = `frame/app-runner.html?app=${encodeURIComponent(app.id)}`;
             } else {
               activeIdx = i;
@@ -649,8 +707,9 @@
   function renderCardHtml(app) {
     const href = `frame/app-runner.html?app=${encodeURIComponent(app.id)}`;
     const isMulti = app.multiplayer && app.multiplayer !== '1인';
+    const isRecent = (state.recentIds || []).includes(app.id);
     return `
-      <a class="ml-app-card" href="${href}">
+      <a class="ml-app-card" href="${href}" data-recent-app="${escapeHTML(app.id)}">
         <div class="ml-card-top">
           <span class="ml-card-icon">${escapeHTML(app.icon || '📐')}</span>
           ${isMulti ? `<span class="ml-card-multi">👥 ${escapeHTML(app.multiplayer)}</span>` : ''}
@@ -658,6 +717,7 @@
         <h3 class="ml-card-title">${escapeHTML(app.title)}</h3>
         <p class="ml-card-desc">${escapeHTML(app.description || app.summary || '')}</p>
         <div class="ml-card-meta">
+          ${isRecent ? `<span class="ml-badge ml-badge-recent">🕒 최근</span>` : ''}
           <span class="ml-badge ml-badge-role-${app.appType}">${roleLabel(app.appType)}</span>
           <span class="ml-badge">${escapeHTML(app.curriculumSubject)}</span>
         </div>
@@ -718,6 +778,9 @@
       renderCoverFlowView(filtered);
     } else {
       renderGridView(filtered);
+      dom.contentRoot.querySelectorAll('[data-recent-app]').forEach(el => {
+        el.addEventListener('click', () => recordRecentApp(el.getAttribute('data-recent-app')));
+      });
     }
   }
 
@@ -834,7 +897,7 @@
     initSplitFlapTitle();
     bindGlobalEvents();
     try {
-      const res = await fetch('data/apps-manifest.json');
+      const res = await fetch('data/apps-manifest.json', { cache: 'no-store' });
       if (!res.ok) throw new Error('매니페스트 로드 실패');
       const data = await res.json();
       state.rawApps = Array.isArray(data.apps) ? data.apps : [];
