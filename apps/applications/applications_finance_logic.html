@@ -1238,6 +1238,38 @@ const ConceptFinanceApp = (function () {
       resizeObserver.observe(wrap);
     }
     window.addEventListener('resize', scheduleChartDraw);
+
+    if (window.MathLabRemote && typeof window.MathLabRemote.registerAdapter === 'function') {
+      window.MathLabRemote.registerAdapter({
+        appId: 'finance-math',
+        title: '금융 수학 타임머신',
+        icon: '💰',
+        slots: ['crowd'],
+        controller: { type: 'choice', oncePerRound: false },
+        onAction(act) {
+          if (!act || act.type !== 'choice') return;
+          if (['equal_pmt', 'equal_prin', 'bullet'].includes(act.value)) {
+            state.mode = 'loan';
+            state.loanType = act.value;
+            renderControlsArea();
+            syncActiveButtons();
+            updateAll(true);
+          }
+        }
+      });
+      if (typeof window.MathLabRemote.pushState === 'function') {
+        window.MathLabRemote.pushState({
+          appId: 'finance-math',
+          prompt: '선호하는 대출 상환 방식은?',
+          options: [
+            { value: 'equal_pmt', label: '원리금균등' },
+            { value: 'equal_prin', label: '원금균등' },
+            { value: 'bullet', label: '만기일시' }
+          ],
+          controller: { type: 'choice', oncePerRound: false }
+        }, true);
+      }
+    }
   }
 
   function bindStaticEvents() {

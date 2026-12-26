@@ -31,3 +31,4 @@
 - [x] 28단계: `큰 수의 법칙`(`law-large-numbers`) 3D 동전·주사위 듀얼 실험실 — 순수 Canvas 2D 3D 회전/바운스/와르르 낙하(`+1`/`+10`/`+100`/`+1,000`/`▶ 연속`), 주사위 목표 눈 `1~6` 선택 및 눈별 분포 히스토그램, 선형/로그·`p` 확대 수렴 그래프(95% 신뢰 깔때기), 종합 통계 KPI·체비쇼프 하한·`p` 슬라이더 `▶` 자동재생·KaTeX 원리 모달·`hideRanking: true`·포스트잇 가이드 검증·GitHub 푸시·`H:` 동기화
 - [x] 29단계: Phase 0 범용 QR 리모컨 허브 v2(6종 공용 아키타입)·마스터 계획서(`docs/UPGRADE_MASTER_PLAN.md`) 구축 및 Wave 1 14개 앱 3-에이전트 병렬 버튼 전수 실측 감사(`docs/AUDIT_REPORT.md`)·GitHub 푸시·`H:` 동기화
 - [x] 30단계: Wave 1 개편 1차 — C등급 2종(`confidence-interval-fishing`·`liar-village`) Gen-3.5 전면 개편(무스크롤·유일해 72/72 수학 검증·KaTeX 모달·4단계 가이드·범용 QR 허브 v2 `ML-5705` 연동)·GitHub 푸시·`H:` 동기화
+- [x] 31단계: Wave 1 개편 2차 — 중복 통합 3쌍(`monty-hall` 3D+쇼 · `polynomial-anatomy` 1+2 · `loan-simulator`→`finance-math`+QR), 구 URL 별칭(`MERGED_ALIASES`)·캐시 방지(`?v=3.5`·`no-store`), 매니페스트 130→127 정리·실측 검증·GitHub 푸시·`H:` 동기화

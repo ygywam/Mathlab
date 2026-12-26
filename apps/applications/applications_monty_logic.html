@@ -1,437 +1,750 @@
 <style>
-/* Gen-3 수학 실험실 표준 테마 (Premium Light) 및 몬티홀 딜레마 스타일 */
-#monty-container {
-  background: #ffffff;
-  color: #1e293b;
-  padding: 24px;
-  border-radius: 16px;
-  max-width: 900px;
+/* 몬티홀 딜레마 3D 통합판 (자유 실험 + 1인 쇼 + 2인 대결 + QR 허브 v2) */
+#mh-shell, #mh-shell * { box-sizing: border-box; }
+#mh-shell {
+  --mh-bg: #f4f7fb;
+  --mh-surface: #ffffff;
+  --mh-border: #dbe3ef;
+  --mh-text: #0f172a;
+  --mh-muted: #475569;
+  --mh-subtle: #64748b;
+  --mh-indigo: #4f46e5;
+  --mh-indigo-soft: #eef2ff;
+  --mh-emerald: #059669;
+  --mh-emerald-soft: #ecfdf5;
+  --mh-rose: #dc2626;
+  --mh-amber: #d97706;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  color: var(--mh-text);
+  background: var(--mh-bg);
+  width: 100%;
+  max-width: 1400px;
   margin: 0 auto;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
-  border: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
-#monty-container .app-header {
+.mh-hidden { display: none !important; }
+
+@media (min-width: 901px) {
+  #mathlab-view:has(#mh-shell) { padding: 6px 10px 8px !important; overflow: hidden !important; }
+  #mh-shell { height: calc(100vh - 18px); min-height: 540px; overflow: hidden; }
+}
+@media (max-width: 900px) {
+  #mathlab-view:has(#mh-shell) { padding: 6px 8px 18px !important; }
+  #mh-shell { height: auto; overflow: visible; }
+}
+
+#mh-topbar {
+  background: var(--mh-surface);
+  border: 1px solid var(--mh-border);
+  border-radius: 13px;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex: 0 0 auto;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+.mh-grp { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; min-width: 0; }
+.mh-seg {
+  display: inline-flex;
+  background: #eff3f9;
+  border: 1px solid var(--mh-border);
+  border-radius: 9px;
+  padding: 2px;
+  gap: 2px;
+}
+.mh-seg-btn {
+  border: 0;
+  background: transparent;
+  color: var(--mh-muted);
+  font-size: 0.77rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.mh-seg-btn.active { background: #fff; color: var(--mh-indigo); box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1); }
+.mh-btn {
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: var(--mh-text);
+  font-size: 0.77rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 9px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.mh-btn:hover:not(:disabled) { background: #f1f5f9; }
+.mh-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.mh-btn.primary { background: var(--mh-indigo); border-color: #3730a3; color: #fff; }
+.mh-btn.primary:hover:not(:disabled) { background: #4338ca; }
+.mh-btn.green { background: var(--mh-emerald); border-color: #047857; color: #fff; }
+.mh-btn.green:hover:not(:disabled) { background: #047857; }
+.mh-btn.stay { background: #1e293b; border-color: #0f172a; color: #ffffff; }
+.mh-btn.stay:hover:not(:disabled) { background: #334155; }
+.mh-btn.danger { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
+.mh-btn.sm { padding: 4px 8px; font-size: 0.72rem; border-radius: 7px; }
+.mh-chip {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--mh-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.mh-chip b { color: var(--mh-indigo); }
+
+#mh-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.38fr) minmax(310px, 0.9fr);
+  gap: 8px;
+}
+@media (max-width: 900px) {
+  #mh-grid { grid-template-columns: minmax(0, 1fr); flex: none; }
+}
+.mh-col-left, #mh-side-panel { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
+.mh-card {
+  background: var(--mh-surface);
+  border: 1px solid var(--mh-border);
+  border-radius: 13px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  min-height: 0;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.035);
+}
+.mh-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; flex: 0 0 auto; }
+.mh-card-title { font-size: 0.86rem; font-weight: 800; color: var(--mh-text); }
+
+/* 3D 여닫이 문 스테이지 */
+#mh-stage-card { flex: 1; min-height: 300px; }
+.mh-stage-arena {
+  flex: 1;
+  min-height: 205px;
+  background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 60%, #e2e8f0 100%);
+  border: 1.5px solid #cbd5e1;
+  border-radius: 13px;
+  padding: 16px 18px 16px 34px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  align-items: center;
+  justify-items: center;
+  perspective: 1100px;
+  overflow: hidden;
+}
+@media (max-width: 600px) {
+  .mh-stage-arena { gap: 10px; padding: 12px 10px 12px 20px; min-height: 175px; }
+}
+.mh-door-slot {
+  width: 100%;
+  max-width: 158px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.mh-door-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 0.68;
+  max-height: 230px;
+  border: 4px solid #334155;
+  border-radius: 12px 12px 4px 4px;
+  background: #f1f5f9;
+  box-shadow: inset 0 8px 20px rgba(15, 23, 42, 0.25), 0 8px 16px rgba(15, 23, 42, 0.12);
+  perspective: 900px;
+}
+.mh-door-slot.selected .mh-door-frame {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.24), inset 0 8px 20px rgba(15, 23, 42, 0.22);
+}
+.mh-door-slot.win .mh-door-frame {
+  border-color: #059669;
+  box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.28), inset 0 0 18px rgba(16, 185, 129, 0.28);
+}
+.mh-door-inside {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: clamp(2rem, 4.5vw, 3.3rem);
+  background: radial-gradient(circle at 50% 45%, #fffbeb 0%, #e2e8f0 100%);
+  border-radius: 7px 7px 0 0;
+}
+.mh-door-inside small { font-size: 0.72rem; font-weight: 800; color: #475569; }
+.mh-door-panel {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+  border: 0;
+  padding: 0;
+  border-radius: 7px 7px 0 0;
+  background: linear-gradient(155deg, #60a5fa 0%, #2563eb 55%, #1d4ed8 100%);
+  color: #ffffff;
+  font-size: clamp(1.7rem, 3.6vw, 2.5rem);
+  font-weight: 900;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.22);
+}
+.mh-door-panel::after {
+  content: '';
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fef08a, #d97706);
+  transform: translateY(-50%);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+.mh-door-slot.open .mh-door-panel { transform: rotateY(-112deg); }
+.mh-door-slot.disabled .mh-door-panel { cursor: default; }
+.mh-door-lbl { font-size: 0.76rem; font-weight: 800; color: #334155; }
+.mh-door-slot.selected .mh-door-lbl { color: #2563eb; }
+
+.mh-msg {
+  min-height: 40px;
+  border-radius: 9px;
+  padding: 7px 11px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  color: #1e293b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.mh-msg.ok { background: var(--mh-emerald-soft); border-color: #a7f3d0; color: #065f46; }
+.mh-msg.warn { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+.mh-msg.err { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+
+.mh-action-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; min-height: 36px; align-items: center; }
+
+/* 우측 점수판 & 승률 */
+.mh-teams { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.mh-team-box {
+  border: 1.5px solid #e2e8f0;
+  background: #f8fafc;
+  border-radius: 10px;
+  padding: 7px 10px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
-  border-bottom: 1px solid #e2e8f0;
-  padding-bottom: 15px;
+  font-weight: 800;
+  font-size: 0.82rem;
 }
-#monty-container .app-header h1 { margin: 0; font-size: 2rem; color: #0f172a; }
-#monty-container .header-btns { display: flex; gap: 10px; }
+.mh-team-box.active-t1 { border-color: #2563eb; background: #eff6ff; color: #1d4ed8; }
+.mh-team-box.active-t2 { border-color: #e11d48; background: #fff1f2; color: #be123c; }
 
-.monty-btn {
-  background: #f1f5f9;
-  color: #334155;
-  border: 1px solid #cbd5e1;
-  padding: 8px 16px;
-  border-radius: 8px;
-  cursor: pointer;
-  font-weight: bold;
-  transition: all 0.2s;
-}
-.monty-btn:hover { background: #e2e8f0; }
-.monty-btn.primary { background: #3b82f6; color: #ffffff; border-color: #2563eb; }
-.monty-btn.primary:hover { background: #2563eb; }
-.monty-btn.save-btn { background: #10b981; color: #ffffff; border-color: #059669; }
-.monty-btn.save-btn:hover { background: #059669; }
+.mh-bar-block { display: flex; flex-direction: column; gap: 4px; }
+.mh-bar-head { display: flex; justify-content: space-between; font-size: 0.76rem; font-weight: 800; color: #334155; font-variant-numeric: tabular-nums; }
+.mh-track { position: relative; height: 15px; border-radius: 999px; background: #e2e8f0; overflow: visible; }
+.mh-fill { height: 100%; border-radius: 999px; width: 0%; transition: width 0.22s; }
+.mh-fill.stay { background: linear-gradient(90deg, #475569, #64748b); }
+.mh-fill.sw { background: linear-gradient(90deg, #059669, #10b981); }
+.mh-ref { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #dc2626; }
 
-.highlight-msg {
-  background: #f0fdfa;
-  color: #0f766e;
-  border: 1px solid #99f6e4;
-  padding: 15px;
-  border-radius: 8px;
-  font-size: 1.2rem;
-  font-weight: bold;
-  text-align: center;
-  margin-bottom: 30px;
-}
+.mh-table { width: 100%; border-collapse: collapse; font-size: 0.76rem; font-variant-numeric: tabular-nums; }
+.mh-table th, .mh-table td { padding: 5px 6px; border-bottom: 1px solid #f1f5f9; text-align: right; }
+.mh-table th:first-child, .mh-table td:first-child { text-align: left; }
+.mh-table thead th { background: #f8fafc; color: #64748b; font-weight: 800; }
 
-.doors-wrapper {
+.mh-qr-box {
+  background: var(--mh-indigo-soft);
+  border: 1px solid #c7d2fe;
+  border-radius: 9px;
+  padding: 6px 9px;
+  font-size: 0.73rem;
+  color: #3730a3;
   display: flex;
-  justify-content: center;
-  gap: 30px;
-  margin-bottom: 40px;
-  perspective: 1000px;
-}
-
-/* 🚪 문 크기 변형 버그 원천 차단 (box-sizing 및 고정 테두리 두께) */
-.door-box {
-  width: 140px;
-  height: 200px;
-  background: #f8fafc;
-  border: 4px solid #cbd5e1;
-  border-radius: 12px;
-  display: flex;
+  justify-content: space-between;
   align-items: center;
-  justify-content: center;
-  font-size: 4rem;
-  cursor: pointer;
-  box-sizing: border-box; /* 핵심 버그 픽스 */
-  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), border-color 0.3s, background 0.3s;
-  user-select: none;
-}
-.door-box:hover {
-  transform: translateY(-5px);
-  border-color: #94a3b8;
-}
-.door-box.selected {
-  border-color: #f59e0b;
-  background: #fffbeb;
-  transform: translateY(-10px);
-  box-shadow: 0 10px 20px rgba(245, 158, 11, 0.15);
-}
-.door-box.opened {
-  background: #f1f5f9;
-  border-color: #ef4444;
-  cursor: default;
-  transform: rotateY(15deg);
-}
-.door-box.opened.win {
-  border-color: #10b981;
 }
 
-#monty-actions, #monty-next {
-  text-align: center;
-  margin-bottom: 40px;
-}
-#monty-actions .monty-btn { font-size: 1.1rem; padding: 12px 24px; margin: 0 10px; }
-#monty-next .monty-btn { font-size: 1.2rem; padding: 15px 30px; }
-.hidden { display: none !important; }
-
-.monty-stats {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  padding: 20px;
-  border-radius: 12px;
-}
-.stat-row {
-  display: flex;
-  align-items: center;
-  margin-bottom: 8px;
-}
-.stat-label { width: 100px; font-weight: bold; color: #475569; }
-.stat-bar-bg {
-  flex: 1;
-  background: #e2e8f0;
-  height: 24px;
-  border-radius: 12px;
-  overflow: hidden;
-  margin: 0 15px;
-}
-.stat-bar-fill { height: 100%; transition: width 0.5s ease-out; }
-.stat-percent { width: 50px; text-align: right; font-weight: bold; color: #0f172a; }
-.stat-detail { color: #64748b; font-size: 0.9rem; text-align: right; margin: 0; }
-
-/* Guide Modal */
-#monty-modal-overlay {
+#mh-theory-modal {
   position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background: rgba(15, 23, 42, 0.6);
+  inset: 0;
+  background: rgba(15, 23, 42, 0.48);
+  backdrop-filter: blur(3px);
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 99999;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.3s ease;
+  padding: 16px;
+  z-index: 9999;
 }
-#monty-modal-overlay.show {
-  opacity: 1;
-  pointer-events: auto;
-}
-.monty-modal-content {
-  background: #ffffff;
-  color: #1e293b;
-  padding: 30px;
+.mh-modal-panel {
+  background: #fff;
+  border: 1px solid #cbd5e1;
   border-radius: 16px;
-  max-width: 500px;
-  width: 90%;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
-  line-height: 1.6;
+  width: min(640px, 100%);
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.24);
 }
-.monty-modal-content h2 { color: #3b82f6; margin-top: 0; }
+.mh-modal-head { padding: 12px 16px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
+.mh-modal-head h2 { margin: 0; font-size: 0.98rem; }
+.mh-modal-body { padding: 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; font-size: 0.83rem; line-height: 1.5; color: #334155; }
+.mh-sec { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 9px 12px; }
+.mh-sec h3 { margin: 0 0 4px; font-size: 0.86rem; color: #0f172a; }
+.mh-math-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 7px 9px; margin: 5px 0; text-align: center; overflow-x: auto; }
 </style>
 
 <script>
-const ConceptMontyApp = (function() {
-  let montyState = 0; // 0: select door, 1: choice to switch, 2: result
-  let carDoorIndex = 0;
-  let selectedDoorIndex = -1;
-  let openedGoatIndex = -1;
-  let stats = { stayWins: 0, stayTotal: 0, switchWins: 0, switchTotal: 0 };
+const ConceptMontyApp = (function () {
+  'use strict';
+  const APP_ID = 'monty-hall';
+  const APP_TITLE = '몬티홀 딜레마';
+  const BOARD_ID = 'board-monty-bottom';
 
-  function mount(container, context = {}) {
-    let host = null;
-    if (typeof container === 'string') host = document.querySelector(container);
-    else if (container instanceof HTMLElement) host = container;
-    if (!host) host = window.MathLabUtils?.getMountContainer ? window.MathLabUtils.getMountContainer(container) : document.getElementById('mathlab-view');
-    if (!host || !(host instanceof HTMLElement)) host = document.getElementById('new-root') || document.getElementById('game-container') || document.getElementById('mathlab-view');
+  let hostEl = null;
+  let keyHandler = null;
+  let audioCtx = null;
+  let sfxOn = true;
 
-    if (!host || !(host instanceof HTMLElement) || host === document.body) {
-      let createdHost = document.getElementById('monty-force-host');
-      if (!createdHost) {
-        createdHost = document.createElement('div');
-        createdHost.id = 'monty-force-host';
-        document.body.appendChild(createdHost);
+  const state = {
+    mode: 'free', // 'free' | 'solo' | 'duel'
+    maxRounds: 10, // 0 = 무제한
+    round: 1,
+    turn: 0, // 0: 1팀, 1: 2팀
+    teamScores: [0, 0],
+    car: 0,
+    picked: -1,
+    revealed: -1,
+    phase: 'pick', // 'pick' | 'decide' | 'done'
+    won: false,
+    lastStrat: '',
+    stats: { stayTry: 0, stayWin: 0, swTry: 0, swWin: 0 },
+    votes: {}
+  };
+
+  function byId(id) { return document.getElementById(id); }
+
+  function playSfx(kind) {
+    if (!sfxOn) return;
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
       }
-      host = createdHost;
+      if (!audioCtx) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      const t = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = kind === 'win' ? 'triangle' : (kind === 'lose' ? 'sawtooth' : 'sine');
+      osc.frequency.setValueAtTime(kind === 'win' ? 523 : (kind === 'lose' ? 220 : 340), t);
+      osc.frequency.exponentialRampToValueAtTime(kind === 'win' ? 784 : (kind === 'lose' ? 140 : 420), t + 0.16);
+      g.gain.setValueAtTime(0.06, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(t); osc.stop(t + 0.19);
+    } catch (e) {}
+  }
+
+  function newRound() {
+    state.car = Math.floor(Math.random() * 3);
+    state.picked = -1;
+    state.revealed = -1;
+    state.phase = 'pick';
+    state.won = false;
+    state.lastStrat = '';
+    state.votes = {};
+    syncUI();
+    syncRemote();
+  }
+
+  function resetAll(nextMode, maxRounds) {
+    if (nextMode) state.mode = nextMode;
+    if (typeof maxRounds === 'number') state.maxRounds = maxRounds;
+    state.round = 1;
+    state.turn = 0;
+    state.teamScores = [0, 0];
+    state.stats = { stayTry: 0, stayWin: 0, swTry: 0, swWin: 0 };
+    newRound();
+  }
+
+  function pickDoor(idx) {
+    if (state.phase !== 'pick') return;
+    state.picked = idx;
+    const candidates = [0, 1, 2].filter((d) => d !== idx && d !== state.car);
+    state.revealed = candidates[Math.floor(Math.random() * candidates.length)];
+    state.phase = 'decide';
+    state.votes = {};
+    playSfx('open');
+    syncUI();
+    syncRemote();
+  }
+
+  function decide(doSwitch) {
+    if (state.phase !== 'decide') return;
+    const finalPick = doSwitch ? [0, 1, 2].find((d) => d !== state.picked && d !== state.revealed) : state.picked;
+    state.picked = finalPick;
+    state.won = finalPick === state.car;
+    state.lastStrat = doSwitch ? 'switch' : 'stay';
+    state.phase = 'done';
+
+    if (doSwitch) {
+      state.stats.swTry += 1;
+      if (state.won) state.stats.swWin += 1;
+    } else {
+      state.stats.stayTry += 1;
+      if (state.won) state.stats.stayWin += 1;
     }
 
-    const footerEl = document.querySelector('footer, #footer, .app-footer') || 
-                     Array.from(document.querySelectorAll('div, p, span')).find(el => el.textContent && el.textContent.includes('2026 기록조율사'));
-    if (footerEl && host && typeof host.compareDocumentPosition === 'function' && (host.compareDocumentPosition(footerEl) & Node.DOCUMENT_POSITION_PRECEDING)) {
-      footerEl.parentNode.insertBefore(host, footerEl);
+    if (state.mode !== 'free' && state.won) {
+      state.teamScores[state.turn] += doSwitch ? 20 : 15;
     }
+    playSfx(state.won ? 'win' : 'lose');
+    syncUI();
+    syncRemote();
+  }
 
-    host.style.display = '';
-    host.style.visibility = 'visible';
-    host.style.opacity = '1';
-
-    let parent = host.parentElement;
-    while (parent && parent !== document.body && parent !== document.documentElement) {
-      if (parent.style && parent.style.display === 'none') parent.style.display = 'block';
-      if (parent.style && parent.style.visibility === 'hidden') parent.style.visibility = 'visible';
-      parent = parent.parentElement;
+  function nextRound() {
+    if (state.mode !== 'free' && state.maxRounds > 0 && state.round >= state.maxRounds) {
+      finishShow();
+      return;
     }
+    state.round += 1;
+    if (state.mode === 'duel') state.turn = 1 - state.turn;
+    newRound();
+  }
 
-    document.querySelectorAll('header, .navbar, #app-header, .top-bar, #floating-home-btn, .floating-home').forEach(el => {
-      if (el && el.style && el.style.display === 'none') el.style.display = '';
+  function finishShow() {
+    const score = state.mode === 'duel' ? Math.max(state.teamScores[0], state.teamScores[1]) : state.teamScores[0];
+    if (typeof window.showInlineRankingModal === 'function') {
+      window.showInlineRankingModal(APP_TITLE, score, true, BOARD_ID);
+    } else if (typeof window.showRankingModal === 'function') {
+      window.showRankingModal(APP_ID, score);
+    }
+  }
+
+  function simulateBatch(count) {
+    for (let i = 0; i < count; i++) {
+      const car = Math.floor(Math.random() * 3);
+      const pick = Math.floor(Math.random() * 3);
+      const doSwitch = i % 2 === 0;
+      if (doSwitch) {
+        state.stats.swTry += 1;
+        if (pick !== car) state.stats.swWin += 1;
+      } else {
+        state.stats.stayTry += 1;
+        if (pick === car) state.stats.stayWin += 1;
+      }
+    }
+    playSfx('win');
+    syncUI();
+  }
+
+  function syncRemote() {
+    if (!window.MathLabRemote || typeof window.MathLabRemote.pushState !== 'function') return;
+    const opts = state.phase === 'pick'
+      ? [{ value: '0', label: '1번 문' }, { value: '1', label: '2번 문' }, { value: '2', label: '3번 문' }]
+      : state.phase === 'decide'
+        ? [{ value: 'stay', label: '🔒 선택 유지' }, { value: 'switch', label: '🔄 선택 변경' }]
+        : [];
+    window.MathLabRemote.pushState({
+      appId: APP_ID,
+      round: state.round * 10 + (state.phase === 'decide' ? 2 : 1),
+      prompt: state.phase === 'pick' ? '어느 문을 고를까요?' : (state.phase === 'decide' ? (state.revealed + 1) + '번 문은 염소! 유지 vs 변경?' : '라운드 종료'),
+      options: opts,
+      oncePerRound: true,
+      controller: { type: 'choice', oncePerRound: true }
+    }, true);
+  }
+
+  function registerRemote() {
+    if (!window.MathLabRemote || typeof window.MathLabRemote.registerAdapter !== 'function') return;
+    window.MathLabRemote.registerAdapter({
+      appId: APP_ID,
+      title: APP_TITLE,
+      icon: '🚪',
+      slots: ['crowd'],
+      controller: { type: 'choice', oncePerRound: true },
+      onAction(act) {
+        if (!act || act.type !== 'choice') return;
+        const pid = act.playerId || act.nick || 'anon';
+        state.votes[pid] = act.value;
+        const el = byId('mh-qr-cnt');
+        if (el) el.textContent = 'QR 투표 ' + Object.keys(state.votes).length + '명';
+      }
     });
+    syncRemote();
+  }
 
-    host.innerHTML = `
-      <div id="monty-container">
-        <div class="app-header">
-          <h1>몬티홀 딜레마 🚪</h1>
-          <div class="header-btns">
-            <button class="monty-btn primary" onclick="ConceptMontyApp.showGuide()">📖 딜레마 가이드</button>
-            <button class="monty-btn" onclick="ConceptMontyApp.goHome()">🏠 홈으로</button>
-          </div>
-        </div>
-        
-        <p id="monty-message" class="highlight-msg">3개의 문 중 하나에 🚘 자동차가 있습니다. 행운의 문을 선택하세요!</p>
-        
-        <div class="doors-wrapper">
-          <div class="door-box" id="door-0" onclick="ConceptMontyApp.clickDoor(0)"><div id="door-content-0">🚪</div></div>
-          <div class="door-box" id="door-1" onclick="ConceptMontyApp.clickDoor(1)"><div id="door-content-1">🚪</div></div>
-          <div class="door-box" id="door-2" onclick="ConceptMontyApp.clickDoor(2)"><div id="door-content-2">🚪</div></div>
-        </div>
-        
-        <div id="monty-actions" class="hidden">
-          <button class="monty-btn" style="background: #475569;" onclick="ConceptMontyApp.finalChoice(false)">🔒 선택 유지하기</button>
-          <button class="monty-btn save-btn" onclick="ConceptMontyApp.finalChoice(true)">🔄 다른 문으로 바꾸기</button>
-        </div>
-        
-        <div id="monty-next" class="hidden">
-          <button class="monty-btn primary" onclick="ConceptMontyApp.initMonty()">▶ 다음 라운드 진행하기</button>
-        </div>
-        
-        <div class="monty-stats">
-          <h3 style="margin-bottom: 20px; font-size: 1.2rem; color:#38bdf8;">📊 누적 실험 결과 (확률의 법칙)</h3>
-          
-          <div class="stat-row">
-            <span class="stat-label">선택 유지 승률</span>
-            <div class="stat-bar-bg"><div class="stat-bar-fill" id="stat-stay-bar" style="background:#94a3b8; width:0%;"></div></div>
-            <span class="stat-percent" id="stat-stay-text">0%</span>
-          </div>
-          <p class="stat-detail" id="stat-stay-detail">0승 / 0회 시도</p>
-          
-          <div class="stat-row" style="margin-top: 20px;">
-            <span class="stat-label" style="color:#d97706;">바꿨을 때 승률</span>
-            <div class="stat-bar-bg"><div class="stat-bar-fill" id="stat-switch-bar" style="background:#10b981; width:0%;"></div></div>
-            <span class="stat-percent" id="stat-switch-text" style="color:#d97706;">0%</span>
-          </div>
-          <p class="stat-detail" id="stat-switch-detail">0승 / 0회 시도</p>
-        </div>
-      </div>
+  function openTheory() {
+    const m = byId('mh-theory-modal');
+    if (!m) return;
+    m.classList.remove('mh-hidden');
+    if (window.katex && typeof window.katex.render === 'function') {
+      m.querySelectorAll('[data-tex]').forEach((el) => {
+        try { window.katex.render(el.getAttribute('data-tex'), el, { displayMode: el.dataset.display === '1', throwOnError: false }); } catch (e) {}
+      });
+    }
+  }
+  function closeTheory() { byId('mh-theory-modal')?.classList.add('mh-hidden'); }
 
-      <!-- Guide Modal -->
-      <div id="monty-modal-overlay">
-        <div class="monty-modal-content">
-          <h2>💡 몬티홀 딜레마란?</h2>
-          <p>미국의 TV 쇼 "Let's Make a Deal"에서 유래된 유명한 <strong>조건부 확률</strong> 문제입니다.</p>
-          <ul style="padding-left: 20px; color: #475569;">
-            <li style="margin-bottom: 10px;">참가자가 3개의 문 중 하나를 고릅니다. (자동차 당첨 확률 1/3)</li>
-            <li style="margin-bottom: 10px;">정답을 알고 있는 진행자(몬티 홀)가 남은 2개의 문 중 <strong>반드시 염소가 있는 문</strong>을 열어줍니다.</li>
-            <li style="margin-bottom: 10px;">이때 선택을 바꾸는 것이 유리할까요? 유지하는 것이 유리할까요?</li>
-          </ul>
-          <p style="color:#d97706; font-size:0.95rem; margin-top:15px; font-weight:bold;">직접 여러 번 게임을 반복하며 하단의 누적 통계 그래프(승률)가 어떻게 변하는지 확인해 보세요!</p>
-          <div style="text-align:right; margin-top:20px;">
-            <button class="monty-btn primary" onclick="ConceptMontyApp.hideGuide()">이해했습니다</button>
+  function syncUI() {
+    document.querySelectorAll('.mh-seg-btn[data-mode]').forEach((b) => b.classList.toggle('active', b.dataset.mode === state.mode));
+    const roundWrap = byId('mh-round-presets');
+    if (roundWrap) roundWrap.classList.toggle('mh-hidden', state.mode === 'free');
+    const scoreWrap = byId('mh-teams-wrap');
+    if (scoreWrap) scoreWrap.classList.toggle('mh-hidden', state.mode === 'free');
+    const endBtn = byId('mh-btn-end');
+    if (endBtn) endBtn.classList.toggle('mh-hidden', state.mode === 'free');
+
+    const rLbl = byId('mh-round-chip');
+    if (rLbl) rLbl.innerHTML = 'R <b>' + (state.maxRounds > 0 && state.mode !== 'free' ? state.round + '/' + state.maxRounds : state.round) + '</b>';
+
+    const t1 = byId('mh-t1-box'), t2 = byId('mh-t2-box');
+    if (t1 && t2) {
+      t1.innerHTML = '<span>' + (state.mode === 'solo' ? '내 점수' : '1팀') + '</span><strong>' + state.teamScores[0] + '점</strong>';
+      t2.innerHTML = '<span>2팀</span><strong>' + state.teamScores[1] + '점</strong>';
+      t1.className = 'mh-team-box' + (state.turn === 0 ? ' active-t1' : '');
+      t2.className = 'mh-team-box' + (state.mode === 'duel' && state.turn === 1 ? ' active-t2' : '');
+      t2.classList.toggle('mh-hidden', state.mode !== 'duel');
+    }
+
+    // 3D 문 상태
+    for (let i = 0; i < 3; i++) {
+      const slot = byId('mh-door-' + i);
+      const inside = byId('mh-inside-' + i);
+      if (!slot || !inside) continue;
+      const isOpen = (i === state.revealed) || (state.phase === 'done');
+      const isCar = i === state.car;
+      slot.classList.toggle('open', isOpen);
+      slot.classList.toggle('selected', i === state.picked);
+      slot.classList.toggle('win', state.phase === 'done' && isCar && state.won);
+      slot.classList.toggle('disabled', state.phase !== 'pick');
+      inside.innerHTML = (isCar ? '🏎️<small>스포츠카</small>' : '🐐<small>염소</small>');
+    }
+
+    const msg = byId('mh-msg');
+    if (msg) {
+      if (state.phase === 'pick') {
+        msg.className = 'mh-msg';
+        msg.textContent = (state.mode === 'duel' ? (state.turn === 0 ? '[1팀] ' : '[2팀] ') : '') + '세 개의 문 중 하나를 선택하세요.';
+      } else if (state.phase === 'decide') {
+        msg.className = 'mh-msg warn';
+        msg.textContent = (state.revealed + 1) + '번 문은 염소입니다! 선택을 유지할까요, 바꿀까요?';
+      } else {
+        msg.className = 'mh-msg ' + (state.won ? 'ok' : 'err');
+        msg.textContent = state.won
+          ? ('정답! 스포츠카 획득 (' + (state.lastStrat === 'switch' ? '변경 성공' : '유지 성공') + ')')
+          : ('아쉽네요. 정답은 ' + (state.car + 1) + '번 문이었습니다.');
+      }
+    }
+
+    byId('mh-btn-stay')?.classList.toggle('mh-hidden', state.phase !== 'decide');
+    byId('mh-btn-switch')?.classList.toggle('mh-hidden', state.phase !== 'decide');
+    const nxt = byId('mh-btn-next');
+    if (nxt) {
+      nxt.classList.toggle('mh-hidden', state.phase !== 'done');
+      nxt.textContent = (state.mode !== 'free' && state.maxRounds > 0 && state.round >= state.maxRounds) ? '결과 · 명예의 전당' : '다음 라운드 →';
+    }
+
+    const st = state.stats;
+    const stayRate = st.stayTry ? (st.stayWin / st.stayTry * 100) : 0;
+    const swRate = st.swTry ? (st.swWin / st.swTry * 100) : 0;
+    const stayFill = byId('mh-stay-fill'), swFill = byId('mh-sw-fill');
+    if (stayFill) stayFill.style.width = stayRate.toFixed(1) + '%';
+    if (swFill) swFill.style.width = swRate.toFixed(1) + '%';
+    const stayTxt = byId('mh-stay-txt'), swTxt = byId('mh-sw-txt');
+    if (stayTxt) stayTxt.textContent = stayRate.toFixed(1) + '% (' + st.stayWin + '/' + st.stayTry + ')';
+    if (swTxt) swTxt.textContent = swRate.toFixed(1) + '% (' + st.swWin + '/' + st.swTry + ')';
+    const tbody = byId('mh-stat-rows');
+    if (tbody) {
+      tbody.innerHTML =
+        '<tr><td>🔒 유지</td><td>' + st.stayTry + '</td><td>' + st.stayWin + '</td><td>' + stayRate.toFixed(1) + '%</td></tr>' +
+        '<tr><td>🔄 변경</td><td>' + st.swTry + '</td><td>' + st.swWin + '</td><td><strong>' + swRate.toFixed(1) + '%</strong></td></tr>';
+    }
+    const qrCnt = byId('mh-qr-cnt');
+    if (qrCnt) qrCnt.textContent = 'QR 투표 ' + Object.keys(state.votes).length + '명';
+  }
+
+  function mount(container) {
+    hostEl = container || document.getElementById('mathlab-view') || document.body;
+    hostEl.style.display = 'block';
+    hostEl.innerHTML = `
+      <div id="mh-shell">
+        <div id="mh-topbar">
+          <div class="mh-grp">
+            <div class="mh-seg">
+              <button type="button" class="mh-seg-btn active" data-mode="free">자유 실험</button>
+              <button type="button" class="mh-seg-btn" data-mode="solo">1인 쇼</button>
+              <button type="button" class="mh-seg-btn" data-mode="duel">2인 대결</button>
+            </div>
+            <div class="mh-grp mh-hidden" id="mh-round-presets">
+              <button type="button" class="mh-btn sm" data-r="5">5R</button>
+              <button type="button" class="mh-btn sm" data-r="10">10R</button>
+              <button type="button" class="mh-btn sm" data-r="20">20R</button>
+            </div>
+            <span class="mh-chip" id="mh-round-chip">R <b>1</b></span>
+          </div>
+          <div class="mh-grp">
+            <button type="button" class="mh-btn sm" id="mh-sim-100">+100회</button>
+            <button type="button" class="mh-btn sm primary" id="mh-sim-1000">+1,000회</button>
+            <button type="button" class="mh-btn sm" id="mh-sfx">🔊 소리</button>
+            <button type="button" class="mh-btn sm danger mh-hidden" id="mh-btn-end">종료</button>
+            <button type="button" class="mh-btn sm" id="mh-reset">🔄 초기화</button>
+            <button type="button" class="mh-btn sm" id="mh-theory">📐 원리</button>
+          </div>
+        </div>
+
+        <div id="mh-grid">
+          <section class="mh-card" id="mh-stage-card">
+            <div class="mh-card-head">
+              <span class="mh-card-title">🚪 3D 몬티홀 스테이지</span>
+              <span style="font-size:0.74rem;font-weight:700;color:#64748b;">스포츠카 1대 · 염소 2마리</span>
+            </div>
+            <div class="mh-stage-arena">
+              ${[0, 1, 2].map((i) => `
+                <div class="mh-door-slot" id="mh-door-${i}">
+                  <div class="mh-door-frame">
+                    <div class="mh-door-inside" id="mh-inside-${i}">🐐</div>
+                    <button type="button" class="mh-door-panel" data-door="${i}">${i + 1}</button>
+                  </div>
+                  <span class="mh-door-lbl">${i + 1}번 문</span>
+                </div>
+              `).join('')}
+            </div>
+            <div class="mh-msg" id="mh-msg">세 개의 문 중 하나를 선택하세요.</div>
+            <div class="mh-action-row">
+              <button type="button" class="mh-btn stay mh-hidden" id="mh-btn-stay">🔒 선택 유지</button>
+              <button type="button" class="mh-btn green mh-hidden" id="mh-btn-switch">🔄 선택 변경</button>
+              <button type="button" class="mh-btn primary mh-hidden" id="mh-btn-next">다음 라운드 →</button>
+            </div>
+          </section>
+
+          <aside id="mh-side-panel">
+            <section class="mh-card mh-hidden" id="mh-teams-wrap">
+              <div class="mh-card-title">점수판</div>
+              <div class="mh-teams">
+                <div class="mh-team-box" id="mh-t1-box"><span>1팀</span><strong>0점</strong></div>
+                <div class="mh-team-box" id="mh-t2-box"><span>2팀</span><strong>0점</strong></div>
+              </div>
+            </section>
+
+            <section class="mh-card" id="mh-stats-card">
+              <div class="mh-card-title">누적 승률 비교</div>
+              <div class="mh-bar-block">
+                <div class="mh-bar-head"><span>🔒 유지 (이론 33.3%)</span><span id="mh-stay-txt">0.0% (0/0)</span></div>
+                <div class="mh-track"><div class="mh-fill stay" id="mh-stay-fill"></div><div class="mh-ref" style="left:33.3%;"></div></div>
+              </div>
+              <div class="mh-bar-block" style="margin-top:4px;">
+                <div class="mh-bar-head"><span>🔄 변경 (이론 66.7%)</span><span id="mh-sw-txt">0.0% (0/0)</span></div>
+                <div class="mh-track"><div class="mh-fill sw" id="mh-sw-fill"></div><div class="mh-ref" style="left:66.7%;"></div></div>
+              </div>
+              <table class="mh-table" style="margin-top:6px;">
+                <thead><tr><th>전략</th><th>시도</th><th>성공</th><th>승률</th></tr></thead>
+                <tbody id="mh-stat-rows"></tbody>
+              </table>
+              <div class="mh-qr-box">
+                <span>📱 QR 학급 선택 투표</span>
+                <strong id="mh-qr-cnt">QR 투표 0명</strong>
+              </div>
+            </section>
+          </aside>
+        </div>
+
+        <div id="mh-theory-modal" class="mh-hidden" role="dialog" aria-modal="true">
+          <div class="mh-modal-panel">
+            <div class="mh-modal-head">
+              <h2>📐 몬티홀 조건부 확률 원리</h2>
+              <button type="button" class="mh-btn sm" id="mh-theory-close">닫기 ✕</button>
+            </div>
+            <div class="mh-modal-body">
+              <div class="mh-sec">
+                <h3>왜 바꾸는 것이 2배 유리할까요?</h3>
+                <p>처음 고른 문에 스포츠카가 있을 확률은 1/3, 나머지 두 문 중 하나에 있을 확률은 2/3입니다. 사회자가 염소가 있는 문을 하나 열어주어도 처음 선택의 확률은 그대로 1/3이므로, 남은 다른 문에 2/3의 확률이 집중됩니다.</p>
+                <div class="mh-math-box" data-display="1" data-tex="P(\\text{유지 성공}) = \\frac{1}{3}, \\quad P(\\text{변경 성공}) = \\frac{2}{3}"></div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     `;
 
-    initMonty();
+    hostEl.querySelectorAll('[data-door]').forEach((b) => b.addEventListener('click', () => pickDoor(Number(b.dataset.door))));
+    hostEl.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => resetAll(b.dataset.mode, b.dataset.mode === 'free' ? 0 : 10)));
+    hostEl.querySelectorAll('[data-r]').forEach((b) => b.addEventListener('click', () => resetAll(state.mode, Number(b.dataset.r))));
+    byId('mh-btn-stay')?.addEventListener('click', () => decide(false));
+    byId('mh-btn-switch')?.addEventListener('click', () => decide(true));
+    byId('mh-btn-next')?.addEventListener('click', nextRound);
+    byId('mh-btn-end')?.addEventListener('click', finishShow);
+    byId('mh-sim-100')?.addEventListener('click', () => simulateBatch(100));
+    byId('mh-sim-1000')?.addEventListener('click', () => simulateBatch(1000));
+    byId('mh-reset')?.addEventListener('click', () => resetAll());
+    byId('mh-sfx')?.addEventListener('click', (e) => { sfxOn = !sfxOn; e.currentTarget.textContent = sfxOn ? '🔊 소리' : '🔇 음소거'; });
+    byId('mh-theory')?.addEventListener('click', openTheory);
+    byId('mh-theory-close')?.addEventListener('click', closeTheory);
+    byId('mh-theory-modal')?.addEventListener('click', (e) => { if (e.target.id === 'mh-theory-modal') closeTheory(); });
+    if (keyHandler) window.removeEventListener('keydown', keyHandler);
+    keyHandler = (e) => { if (e.key === 'Escape') closeTheory(); };
+    window.addEventListener('keydown', keyHandler);
+
+    resetAll('free', 0);
+    registerRemote();
   }
 
-  function initMonty() {
-    montyState = 0;
-    selectedDoorIndex = -1;
-    openedGoatIndex = -1;
-    carDoorIndex = Math.floor(Math.random() * 3);
-
-    document.getElementById('monty-message').innerHTML = '3개의 문 중 하나에 🚘 자동차가 있습니다. 행운의 문을 선택하세요!';
-    document.getElementById('monty-message').style.borderColor = '#0284c7';
-    document.getElementById('monty-message').style.color = '#38bdf8';
-
-    document.getElementById('monty-actions').classList.add('hidden');
-    document.getElementById('monty-next').classList.add('hidden');
-
-    for (let i = 0; i < 3; i++) {
-      let door = document.getElementById(`door-${i}`);
-      door.className = 'door-box';
-      document.getElementById(`door-content-${i}`).innerText = '🚪';
-    }
+  function destroy() {
+    if (keyHandler) { window.removeEventListener('keydown', keyHandler); keyHandler = null; }
+    if (hostEl) hostEl.innerHTML = '';
   }
-
-  function clickDoor(index) {
-    if (montyState !== 0) return;
-
-    selectedDoorIndex = index;
-    document.getElementById(`door-${index}`).classList.add('selected');
-
-    let goats = [0, 1, 2].filter(i => i !== selectedDoorIndex && i !== carDoorIndex);
-    openedGoatIndex = goats[Math.floor(Math.random() * goats.length)];
-
-    document.getElementById(`door-${openedGoatIndex}`).classList.add('opened');
-    document.getElementById(`door-content-${openedGoatIndex}`).innerText = '🐐';
-
-    document.getElementById('monty-message').innerHTML = `진행자가 <strong>${openedGoatIndex + 1}번 문(염소)</strong>을 열었습니다. 선택을 바꾸시겠습니까?`;
-    document.getElementById('monty-message').style.borderColor = '#facc15';
-    document.getElementById('monty-message').style.color = '#facc15';
-
-    document.getElementById('monty-actions').classList.remove('hidden');
-    montyState = 1;
-  }
-
-  function finalChoice(isSwitching) {
-    if (montyState !== 1) return;
-
-    let finalDoorIndex = isSwitching
-      ? [0, 1, 2].find(i => i !== selectedDoorIndex && i !== openedGoatIndex)
-      : selectedDoorIndex;
-
-    if (isSwitching) stats.switchTotal++;
-    else stats.stayTotal++;
-
-    let isWin = (finalDoorIndex === carDoorIndex);
-
-    if (isSwitching && isWin) stats.switchWins++;
-    if (!isSwitching && isWin) stats.stayWins++;
-
-    for (let i = 0; i < 3; i++) {
-      let door = document.getElementById(`door-${i}`);
-      door.classList.add('opened');
-      door.classList.remove('selected');
-
-      if (i === finalDoorIndex) {
-        door.classList.add('selected');
-        if (isWin) door.classList.add('win');
-      }
-
-      document.getElementById(`door-content-${i}`).innerText = (i === carDoorIndex) ? '🚘' : '🐐';
-    }
-
-    if (isWin) {
-      document.getElementById('monty-message').innerHTML = '축하합니다! 🚘 자동차 획득 성공!';
-      document.getElementById('monty-message').style.borderColor = '#34d399';
-      document.getElementById('monty-message').style.color = '#34d399';
-    } else {
-      document.getElementById('monty-message').innerHTML = '아쉽습니다. 염소가 나왔네요. 🐐';
-      document.getElementById('monty-message').style.borderColor = '#ef4444';
-      document.getElementById('monty-message').style.color = '#ef4444';
-    }
-
-    document.getElementById('monty-actions').classList.add('hidden');
-    document.getElementById('monty-next').classList.remove('hidden');
-
-    const stayRate = stats.stayTotal === 0 ? 0 : Math.round((stats.stayWins / stats.stayTotal) * 100);
-    const switchRate = stats.switchTotal === 0 ? 0 : Math.round((stats.switchWins / stats.switchTotal) * 100);
-
-    document.getElementById('stat-stay-bar').style.width = `${stayRate}%`;
-    document.getElementById('stat-stay-text').innerText = `${stayRate}%`;
-    document.getElementById('stat-stay-detail').innerText = `${stats.stayWins}승 / ${stats.stayTotal}회`;
-
-    document.getElementById('stat-switch-bar').style.width = `${switchRate}%`;
-    document.getElementById('stat-switch-text').innerText = `${switchRate}%`;
-    document.getElementById('stat-switch-detail').innerText = `${stats.switchWins}승 / ${stats.switchTotal}회`;
-
-    montyState = 2;
-  }
-
-  function showGuide() {
-    const modal = document.getElementById('monty-modal-overlay');
-    if (modal) modal.classList.add('show');
-  }
-
-  function hideGuide() {
-    const modal = document.getElementById('monty-modal-overlay');
-    if (modal) modal.classList.remove('show');
-  }
-
   function goHome() {
-    if (window.LegacyBridge && typeof window.LegacyBridge.backHome === 'function') {
-      window.LegacyBridge.backHome();
-    }
+    destroy();
+    if (window.LegacyBridge && typeof window.LegacyBridge.backHome === 'function') window.LegacyBridge.backHome();
   }
 
-  return {
-    mount,
-    initMonty,
-    clickDoor,
-    finalChoice,
-    showGuide,
-    hideGuide,
-    goHome
-  };
+  return { mount, initMontyApp: () => resetAll(), destroy, goHome };
 })();
 
-/* 하단 안전 등록 및 레거시/Gen-3 상호 실행 브리지 */
-function registerConceptMontyApp() {
+function regMonty() {
   if (typeof window.MathLabGames !== 'undefined' && typeof window.MathLabGames.register === 'function') {
     if (!window.MathLabGames.get('monty-app')) {
       try {
         window.MathLabGames.register({
-          id: 'monty-app',
-          title: '몬티홀 딜레마',
-          icon: '🚪',
-          sourceType: 'new',
-          players: '1인',
-          isMultiplayer: false,
-          mount(container, context) { ConceptMontyApp.mount(container, context); },
-          reset() { ConceptMontyApp.initMonty(); },
-          destroy() { },
+          id: 'monty-app', title: '몬티홀 딜레마', icon: '🚪', sourceType: 'new',
+          players: '1~2인', isMultiplayer: true,
+          mount(c) { ConceptMontyApp.mount(c); },
+          reset() { ConceptMontyApp.initMontyApp(); },
+          destroy() { ConceptMontyApp.destroy(); },
           goHome() { ConceptMontyApp.goHome(); }
         });
-      } catch (e) { console.warn('monty-app 등록 방어:', e); }
+      } catch (e) {}
     }
   }
 }
-
-registerConceptMontyApp();
-window.addEventListener('DOMContentLoaded', registerConceptMontyApp);
-setTimeout(registerConceptMontyApp, 100);
-setTimeout(registerConceptMontyApp, 500);
-
+regMonty();
+window.addEventListener('DOMContentLoaded', regMonty);
+setTimeout(regMonty, 100);
+setTimeout(regMonty, 500);
 window.ConceptMontyApp = ConceptMontyApp;
-
-// 레거시 onclick="openApp('monty-app')" 처리 브리지용 글로벌 함수 노출은 불필요할 수 있으나, 
-// 1,2세대 앱 전환 호환성을 위해 window에 initMonty를 남겨둠. 
-window.initMonty = function() {
-  registerConceptMontyApp();
-  if (window.LegacyBridge && typeof window.LegacyBridge.hideAllLegacySections === 'function') {
-    window.LegacyBridge.hideAllLegacySections();
-    window.LegacyBridge.showNewRoot();
-  }
-  if (typeof window.MathLabGames !== 'undefined' && typeof window.MathLabGames.mount === 'function') {
-    try { window.MathLabGames.mount('monty-app'); return; } catch(e) {}
-  }
-  const targetEl = document.getElementById('mathlab-view') || document.getElementById('new-root');
-  ConceptMontyApp.mount(targetEl);
-};
+window.initMontyApp = function () { regMonty(); ConceptMontyApp.mount(document.getElementById('mathlab-view')); };
 </script>

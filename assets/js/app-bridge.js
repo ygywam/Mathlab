@@ -828,16 +828,23 @@
     if (statusEl) statusEl.classList.add('hidden');
   };
 
+  const MERGED_ALIASES = {
+    'monty-hall-show': 'monty-hall',
+    'loan-simulator': 'finance-math',
+    'cubic-anatomy-2': 'polynomial-anatomy'
+  };
+
   async function initRunner() {
     const params = new URLSearchParams(window.location.search);
-    const appId = params.get('app');
+    const rawAppId = params.get('app');
+    const appId = MERGED_ALIASES[rawAppId] || rawAppId;
     if (!appId) {
       showError('실행할 앱이 지정되지 않았습니다.');
       return;
     }
 
     try {
-      const res = await fetch('../data/apps-manifest.json');
+      const res = await fetch('../data/apps-manifest.json', { cache: 'no-store' });
       if (!res.ok) throw new Error('매니페스트 로드 실패');
       const data = await res.json();
       const app = (data.apps || []).find(a => a.id === appId || a.launchId === appId);
@@ -857,8 +864,8 @@
       multiBadgeEl.textContent = `👥 ${app.multiplayer || '1인'}`;
 
       const [appRes, guidesRes] = await Promise.all([
-        fetch('../' + app.path),
-        fetch('../data/app-guides.json').catch(() => null)
+        fetch('../' + app.path, { cache: 'no-store' }),
+        fetch('../data/app-guides.json', { cache: 'no-store' }).catch(() => null)
       ]);
       if (!appRes.ok) throw new Error('앱 파일 로드 실패');
       const appHtml = await appRes.text();

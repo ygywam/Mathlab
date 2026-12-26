@@ -79,47 +79,27 @@
   ],
   "monty-hall": [
     {
-      "selector": "#monty-message, .highlight-msg",
-      "title": "🚪 1. 3개의 문 중 하나 고르기",
-      "body": "세 개의 문 중 하나 뒤에는 자동차, 나머지 둘 뒤에는 염소가 있습니다. 먼저 끌리는 문 하나를 클릭해 선택하세요.",
+      "selector": "#mh-topbar",
+      "title": "1. 자유 실험 · 1인 쇼 · 2인 대결",
+      "body": "자유 실험과 1인/2인 쇼 모드를 전환하고 +100회/+1,000회 자동 실험을 실행하세요.",
       "noteColor": "yellow"
     },
     {
-      "selector": ".doors-wrapper",
-      "title": "🤔 2. 사회자의 힌트 후 선택 바꾸기/유지하기",
-      "body": "사회자가 염소가 있는 문 하나를 열어준 뒤 다시 기회를 줍니다. '선택 유지'와 '선택 바꾸기' 중 하나를 눌러 결과를 확인해 보세요.",
+      "selector": "#mh-stage-card",
+      "title": "2. 3D 문 선택 & 유지/변경",
+      "body": "문을 클릭해 염소 문을 확인한 뒤 선택 유지 또는 변경을 눌러 결과를 비교합니다.",
       "noteColor": "sky"
     },
     {
-      "selector": ".monty-stats",
-      "title": "📊 3. 누적 승률 비교 (큰 수의 법칙)",
-      "body": "여러 번 반복할수록 '선택 유지(약 33.3%)'보다 '바꿨을 때(약 66.7%)'의 승률이 2배 높아지는 조건부 확률의 역설을 확인하세요.",
-      "noteColor": "mint"
-    }
-  ],
-  "loan-simulator": [
-    {
-      "selector": ".toggle-wrapper",
-      "title": "🏦 1. 상환 방식 선택하기",
-      "body": "원리금균등 · 원금균등 · 만기일시(전세 등) 중 비교하고 싶은 상환 방식을 눌러 전환해 보세요.",
-      "noteColor": "yellow"
-    },
-    {
-      "selector": ".chart-wrapper",
-      "title": "📊 2. 회차별 원금·이자 막대 그래프",
-      "body": "파란색(상환 원금)과 빨간색(납부 이자)의 비율이 회차가 지날수록 어떻게 달라지는지 한눈에 비교할 수 있습니다.",
-      "noteColor": "sky"
-    },
-    {
-      "selector": ".sliders-wrapper",
-      "title": "🎚️ 3. 조건 슬라이더 & ▶ 자동 재생",
-      "body": "대출 원금·연 이자율·대출 기간 슬라이더를 움직이거나, 각 슬라이더 옆의 [▶] 버튼을 눌러 그래프와 총 이자 변화를 자동으로 관찰하세요.",
+      "selector": "#mh-stats-card",
+      "title": "3. 누적 승률 비교 & QR 투표",
+      "body": "유지(33.3%) vs 변경(66.7%) 승률과 전략 표를 확인하고 상단 QR 버튼으로 학급 투표를 진행하세요.",
       "noteColor": "mint"
     },
     {
-      "selector": ".calc-board",
-      "title": "🧮 4. 수학 공식과 월 부담액 확인",
-      "body": "선택한 상환 방식의 수학적 점화식/등비수열 합 공식과 첫 달·총 납부 이자를 바로 확인할 수 있습니다.",
+      "selector": "#mh-theory",
+      "title": "4. 조건부 확률 원리",
+      "body": "원리 버튼에서 1/3 vs 2/3 수식을 확인할 수 있습니다.",
       "noteColor": "peach"
     }
   ],
@@ -139,27 +119,27 @@
   ],
   "polynomial-anatomy": [
     {
-      "selector": ".poly-tabs",
-      "title": "📈 1. 탐구할 함수 개형·비율관계 고르기",
-      "body": "삼차함수 접선 비율(2:1), 변곡점 대칭(1:√3), 사차함수 비율관계 등 탐구하고 싶은 주제를 탭에서 선택하세요.",
+      "selector": "#pa-topbar",
+      "title": "1. 4개 학습 탭 전환",
+      "body": "삼차·도함수 연동, 비율 관계(3·4차 6모드), 개형 이론 & 퀴즈, 탐구 문제 4선을 자유롭게 전환합니다.",
       "noteColor": "yellow"
     },
     {
-      "selector": ".poly-canvas-wrap",
-      "title": "🔎 2. 실시간 그래프 & 비율선 관찰",
-      "body": "접선, 극대·극소, 변곡점, 교점의 좌표와 비율 관계가 캔버스 위에 실시간으로 그려집니다.",
+      "selector": "#pa-view-deriv",
+      "title": "2. f(x) · f'(x) 실시간 연동",
+      "body": "캔버스 위를 움직여 접점 x₀와 기울기를 추적하고, 클릭으로 x₀를 고정하거나 해제하세요.",
       "noteColor": "sky"
     },
     {
-      "selector": ".poly-sliders",
-      "title": "🎚️ 3. 계수 슬라이더 & ▶ 자동 변환",
-      "body": "계수 슬라이더를 직접 밀거나 [▶] 버튼을 눌러 계수가 변할 때도 비율 관계가 항상 유지되는 모습을 관찰해 보세요.",
+      "selector": ".pa-side",
+      "title": "3. 판별식 & 계수 조절",
+      "body": "프리셋(D'>0, D'=0, D'<0)과 슬라이더 ▶ 자동재생으로 개형 변화를 관찰하세요.",
       "noteColor": "mint"
     },
     {
-      "selector": ".poly-board",
-      "title": "📐 4. 핵심 성질 정리 보드",
-      "body": "현재 선택한 그래프 개형의 수학적 성질과 비율 공식을 요약해 줍니다.",
+      "selector": "#pa-btn-theory",
+      "title": "4. 비율 관계 핵심 공식",
+      "body": "원리 버튼에서 2:1, 3:1, 1:√2 공식을 확인할 수 있습니다.",
       "noteColor": "peach"
     }
   ],

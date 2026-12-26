@@ -205,8 +205,8 @@
       "curriculumSubject": "미적분1",
       "curriculumUnit": "미분",
       "gradeLevel": "고등학교",
-      "summary": "",
-      "description": "삼차·사차함수 비율관계 실험",
+      "summary": "삼차·도함수 연동 그래프와 3·4차 비율 관계(2:1, 3:1, 1:√2)를 탐구합니다.",
+      "description": "상하 연동 f(x)/f'(x) 캔버스, 마우스 x₀ 추적, 판별식 개형 분류, 3·4차 6모드 비율 관계, 개념 퀴즈 및 탐구 문제 4선을 하나로 통합한 다항함수 해부학 실험실입니다.",
       "concepts": [
         "다항함수",
         "극값",
@@ -222,9 +222,9 @@
         "다항함수",
         "삼차함수",
         "사차함수",
-        "그래프",
-        "고등",
-        "함수"
+        "도함수",
+        "비율관계",
+        "미적분"
       ],
       "keywords": [
         "다항함수",
@@ -236,56 +236,8 @@
       ],
       "fileName": "concept_poly_logic.html",
       "path": "apps/concepts/concept_poly_logic.html",
-      "order": 5
-    },
-    {
-      "id": "cubic-anatomy-2",
-      "launchId": "cubic-anatomy-2",
-      "title": "다항함수 해부학 2",
-      "icon": "📈",
-      "appType": "concept",
-      "curriculumRole": "concept",
-      "curriculumBand": "high",
-      "curriculumSchool": "고등학교",
-      "curriculumSubject": "미적분1",
-      "curriculumUnit": "도함수의 활용 - 함수의 그래프",
-      "gradeLevel": "고2/고3",
-      "summary": "삼차함수와 도함수의 동적 연결 및 접선의 방정식, 극대·극소 개형 탐구",
-      "description": "삼차함수 f(x)=ax³+bx²+cx+d 와 도함수 f'(x)의 실시간 그래프를 상하 캔버스로 동적 연동하여, 임의의 점에서의 접선, 극댓값·극솟값 및 판별식 D'=b²-3ac 에 따른 3가지 개형 분류를 체득하는 교과 개념 탐구 웹앱입니다.",
-      "concepts": [
-        "삼차함수",
-        "도함수",
-        "접선의 방정식",
-        "극대와 극소",
-        "변곡점",
-        "개형 분류"
-      ],
-      "useCases": [
-        "미적분/수학Ⅱ 도함수의 활용 수업",
-        "삼차함수 그래프 개형 탐구",
-        "전자칠판 시뮬레이션"
-      ],
-      "difficulty": "보통",
-      "duration": "15분",
-      "multiplayer": "1인",
-      "tags": [
-        "삼차함수",
-        "도함수",
-        "접선",
-        "극대극소",
-        "미적분",
-        "개념탐구"
-      ],
-      "keywords": [
-        "삼차함수",
-        "도함수",
-        "접선의방정식",
-        "극대극소",
-        "cubic-anatomy-2"
-      ],
-      "fileName": "games_cubic_anatomy_2.html",
-      "path": "apps/concepts/games_cubic_anatomy_2.html",
-      "order": 6
+      "order": 5,
+      "hideRanking": true
     },
     {
       "id": "extrema-coaster",
@@ -1290,50 +1242,6 @@
       "order": 27
     },
     {
-      "id": "monty-hall-show",
-      "launchId": "monty-hall-show",
-      "title": "몬티홀 딜레마 쇼",
-      "icon": "🎬",
-      "appType": "game",
-      "curriculumRole": "game",
-      "curriculumBand": "high",
-      "curriculumSchool": "고등학교",
-      "curriculumSubject": "확률과 통계",
-      "curriculumUnit": "조건부확률",
-      "gradeLevel": "고등학교",
-      "summary": "",
-      "description": "문을 고르고 바꿀지 말지 결정하며 조건부 확률을 체험하는 팀전 쇼 게임",
-      "concepts": [
-        "확률",
-        "조건부 확률",
-        "전략 비교",
-        "실험 통계",
-        "몬티홀 문제"
-      ],
-      "useCases": [],
-      "difficulty": "보통",
-      "duration": "10분",
-      "multiplayer": "1~2인",
-      "tags": [
-        "몬티홀 쇼",
-        "확률 게임",
-        "조건부 확률",
-        "팀전",
-        "시뮬레이션"
-      ],
-      "keywords": [
-        "몬티홀",
-        "몬티홀 쇼",
-        "확률",
-        "조건부 확률",
-        "선택 변경",
-        "팀전"
-      ],
-      "fileName": "games_monty_hall_show.html",
-      "path": "apps/games/games_monty_hall_show.html",
-      "order": 28
-    },
-    {
       "id": "binary-defense",
       "launchId": "binary-defense",
       "title": "바이너리 디펜스",
@@ -1976,7 +1884,12 @@
         "연금",
         "대출상환",
         "72법칙",
-        "실생활"
+        "실생활",
+        "대출 상환",
+        "원리금균등",
+        "원금균등",
+        "만기일시",
+        "전세"
       ],
       "keywords": [
         "금융",
@@ -1988,58 +1901,15 @@
         "복리",
         "72법칙",
         "원리합계",
-        "등비수열"
+        "등비수열",
+        "대출 상환",
+        "만기일시",
+        "전세"
       ],
       "fileName": "applications_finance_logic.html",
       "path": "apps/applications/applications_finance_logic.html",
       "order": 45,
       "hideRanking": true
-    },
-    {
-      "id": "loan-simulator",
-      "launchId": "loan-app",
-      "title": "대출 상환 시뮬레이터",
-      "icon": "🏦",
-      "appType": "application",
-      "curriculumRole": "application",
-      "curriculumBand": "high",
-      "curriculumSchool": "고등학교",
-      "curriculumSubject": "경제수학",
-      "curriculumUnit": "수열과 금융",
-      "gradeLevel": "고등학교",
-      "summary": "",
-      "description": "나에게 유리한 상환 방식은?",
-      "concepts": [
-        "원금",
-        "이자",
-        "원리금균등상환",
-        "원금균등상환",
-        "함수 모델링"
-      ],
-      "useCases": [],
-      "difficulty": "보통",
-      "duration": "15분",
-      "multiplayer": "1인",
-      "tags": [
-        "대출",
-        "상환",
-        "금융",
-        "이자",
-        "비율",
-        "함수",
-        "실생활"
-      ],
-      "keywords": [
-        "대출",
-        "상환",
-        "원리금균등상환",
-        "원금균등상환",
-        "이자",
-        "금융"
-      ],
-      "fileName": "applications_loan_logic.html",
-      "path": "apps/applications/applications_loan_logic.html",
-      "order": 46
     },
     {
       "id": "monty-hall",
@@ -2053,8 +1923,8 @@
       "curriculumSubject": "확률과 통계",
       "curriculumUnit": "조건부확률",
       "gradeLevel": "고등학교",
-      "summary": "",
-      "description": "당신의 선택을 바꾸시겠습니까?",
+      "summary": "3D 여닫이 문으로 자유 실험·1인 쇼·2인 대결·QR 투표를 진행합니다.",
+      "description": "3D 문 열기 연출, 즉시 1클릭 자유 실험(+100/+1,000회), 1인 쇼(5/10/20라운드), 2인 팀 대결, 승률 비교표 및 학급 QR 투표를 하나로 통합한 몬티홀 딜레마 실험실입니다.",
       "concepts": [
         "확률",
         "조건부 확률",
@@ -2065,14 +1935,13 @@
       "useCases": [],
       "difficulty": "보통",
       "duration": "15분",
-      "multiplayer": "1인",
+      "multiplayer": "1~2인",
       "tags": [
         "몬티홀",
-        "확률",
-        "조건부 확률",
-        "시뮬레이션",
-        "선택 유지",
-        "선택 변경"
+        "조건부확률",
+        "3D",
+        "2인 대결",
+        "QR"
       ],
       "keywords": [
         "몬티홀",
@@ -2083,7 +1952,8 @@
       ],
       "fileName": "applications_monty_logic.html",
       "path": "apps/applications/applications_monty_logic.html",
-      "order": 47
+      "order": 47,
+      "hideRanking": false
     },
     {
       "id": "tax-electricity-functions",
