@@ -930,6 +930,256 @@
     updateBeadsDOM();
   }
 
+  /* ---------------- 범용 QR 리모컨 허브 v2 (6종 아키타입) ---------------- */
+  let uState = {
+    key: '',
+    input: '',
+    round: null,
+    picked: null,
+    lastSliderSent: 0,
+    sliderVals: {}
+  };
+
+  function getCtrlKey(appId, ctrl) {
+    return appId + '::' + (ctrl && ctrl.type || '') + '::' + (ctrl && ctrl.version || '1');
+  }
+
+  function renderUniversalActions(actions) {
+    if (!Array.isArray(actions) || !actions.length) return '';
+    return '<div class="rm-u-actions">' + actions.map((a) => {
+      const cls = a.variant === 'green' ? 'green' : (a.variant === 'warn' ? 'warn' : (a.variant === 'gray' ? 'gray' : ''));
+      return `<button type="button" class="rm-btn ${cls}" data-uact="${escapeHTML(a.id || a.label || '')}">${escapeHTML(a.label || a.id || '')}</button>`;
+    }).join('') + '</div>';
+  }
+
+  function bindUniversalActions(wrap) {
+    wrap.querySelectorAll('[data-uact]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        sendAction({ type: 'action', action: btn.dataset.uact });
+      });
+    });
+  }
+
+  function renderUniversalUI(ctrl, st) {
+    const appId = (currentMeta && currentMeta.appId) || st.appId || '';
+    const kind = ctrl.type || 'choice';
+    const round = st.round !== undefined ? st.round : (ctrl.round !== undefined ? ctrl.round : 0);
+    const key = getCtrlKey(appId, ctrl);
+    if (uState.key !== key) {
+      uState = { key, input: '', round, picked: null, lastSliderSent: 0, sliderVals: {} };
+    } else if (uState.round !== round) {
+      uState.round = round;
+      uState.picked = null;
+      if (kind === 'keypad' || kind === 'duel-buzzer') uState.input = '';
+    }
+
+    const promptText = st.prompt || ctrl.prompt || '';
+    const statusText = st.statusText || '';
+    const winnerHTML = st.winner
+      ? `<div class="rm-u-winner">🥇 1등: ${escapeHTML(st.winner.nick || st.winner)}${st.winner.time ? ' (' + escapeHTML(st.winner.time) + ')' : ''}</div>`
+      : '';
+    const topHTML = (Array.isArray(st.top) && st.top.length)
+      ? '<div class="rm-top-list">' + st.top.slice(0, 5).map((t, i) => `<span class="rm-chip">${i + 1}. ${escapeHTML(t.nick || t)} ${t.score !== undefined ? escapeHTML(t.score) : ''}</span>`).join('') + '</div>'
+      : '';
+
+    if (kind === 'choice' || (kind === 'duel-buzzer' && Array.isArray(st.options || ctrl.options) && (st.options || ctrl.options).length > 0)) {
+      const opts = Array.isArray(st.options) ? st.options : (Array.isArray(ctrl.options) ? ctrl.options : []);
+      const once = st.oncePerRound !== undefined ? !!st.oncePerRound : !!ctrl.oncePerRound;
+      const locked = once && uState.picked !== null;
+      const cols = ctrl.cols || (opts.length <= 2 ? 2 : (opts.length === 3 ? 3 : 2));
+      const colsCls = cols === 1 ? 'cols-1' : (cols === 3 ? 'cols-3' : '');
+      ctrlBody.innerHTML =
+        (promptText ? `<div class="rm-u-prompt">${escapeHTML(promptText)}</div>` : '') +
+        winnerHTML +
+        `<div class="rm-u-choices ${colsCls}">` +
+        opts.map((o) => {
+          const val = typeof o === 'object' ? (o.value !== undefined ? o.value : o.label) : o;
+          const lbl = typeof o === 'object' ? (o.label || o.value) : o;
+          const isSel = uState.picked !== null && String(uState.picked) === String(val);
+          return `<button type="button" class="rm-u-cbtn${isSel ? ' selected' : ''}" data-uval="${escapeHTML(val)}"${locked ? ' disabled' : ''}>${escapeHTML(lbl)}</button>`;
+        }).join('') +
+        '</div>' +
+        renderUniversalActions(st.actions || ctrl.actions) +
+        (statusText ? `<div class="rm-status">${escapeHTML(statusText)}</div>` : '') +
+        topHTML;
+
+      ctrlBody.querySelectorAll('[data-uval]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (once && uState.picked !== null) return;
+          uState.picked = btn.dataset.uval;
+          sendAction({ type: 'choice', value: btn.dataset.uval, round });
+          renderUniversalUI(ctrl, st);
+        });
+      });
+      bindUniversalActions(ctrlBody);
+      return;
+    }
+
+    if (kind === 'keypad' || kind === 'duel-buzzer') {
+      const allowNeg = ctrl.allowNeg !== false;
+      const allowDot = !!ctrl.allowDot;
+      const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', allowNeg ? '-' : (allowDot ? '.' : ''), '0', 'BS'];
+      ctrlBody.innerHTML =
+        (promptText ? `<div class="rm-u-prompt">${escapeHTML(promptText)}</div>` : '') +
+        winnerHTML +
+        `<div class="rm-ans-box" id="rm-u-ans">${escapeHTML(uState.input || '입력')}</div>` +
+        '<div class="rm-numpad">' +
+        keys.map((k) => {
+          if (!k) return '<span></span>';
+          if (k === 'BS') return '<button type="button" class="rm-key bs" data-ukey="BS">⌫</button>';
+          return `<button type="button" class="rm-key" data-ukey="${k}">${k}</button>`;
+        }).join('') +
+        '</div>' +
+        `<button type="button" class="rm-btn green" id="rm-u-submit">제출</button>` +
+        renderUniversalActions(st.actions || ctrl.actions) +
+        (statusText ? `<div class="rm-status">${escapeHTML(statusText)}</div>` : '') +
+        topHTML;
+
+      const ansEl = document.getElementById('rm-u-ans');
+      ctrlBody.querySelectorAll('[data-ukey]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const k = btn.dataset.ukey;
+          if (k === 'BS') uState.input = uState.input.slice(0, -1);
+          else if (k === '-') uState.input = uState.input.startsWith('-') ? uState.input.slice(1) : ('-' + uState.input);
+          else if (k === '.' && !uState.input.includes('.')) uState.input += (uState.input ? '.' : '0.');
+          else if (uState.input.length < 10) uState.input += k;
+          if (ansEl) ansEl.textContent = uState.input || '입력';
+        });
+      });
+      const sub = document.getElementById('rm-u-submit');
+      if (sub) {
+        sub.addEventListener('click', () => {
+          if (!uState.input) return;
+          sendAction({ type: 'answer', value: uState.input, round });
+          uState.input = '';
+          if (ansEl) ansEl.textContent = '전송됨';
+        });
+      }
+      bindUniversalActions(ctrlBody);
+      return;
+    }
+
+    if (kind === 'slider') {
+      const sliders = Array.isArray(st.sliders) ? st.sliders : (Array.isArray(ctrl.sliders) ? ctrl.sliders : []);
+      if (renderedAppId !== key) {
+        renderedAppId = key;
+        ctrlBody.innerHTML =
+          (promptText ? `<div class="rm-u-prompt" id="rm-u-prompt">${escapeHTML(promptText)}</div>` : '') +
+          '<div class="rm-u-sliders">' +
+          sliders.map((s, idx) => {
+            const sid = s.id || ('s' + idx);
+            const val = uState.sliderVals[sid] !== undefined ? uState.sliderVals[sid] : (s.value !== undefined ? s.value : s.min || 0);
+            uState.sliderVals[sid] = val;
+            return `<div class="rm-u-sbox">
+              <div class="rm-u-shead"><span>${escapeHTML(s.label || sid)}</span><span id="rm-u-sv-${escapeHTML(sid)}">${escapeHTML(val)}</span></div>
+              <input type="range" data-usid="${escapeHTML(sid)}" min="${s.min !== undefined ? s.min : 0}" max="${s.max !== undefined ? s.max : 100}" step="${s.step || 1}" value="${val}">
+            </div>`;
+          }).join('') +
+          '</div>' +
+          renderUniversalActions(st.actions || ctrl.actions) +
+          `<div class="rm-status" id="rm-u-status">${escapeHTML(statusText || '슬라이더를 움직여 조작하세요')}</div>`;
+
+        ctrlBody.querySelectorAll('[data-usid]').forEach((inp) => {
+          inp.addEventListener('input', () => {
+            const sid = inp.dataset.usid;
+            const v = Number(inp.value);
+            uState.sliderVals[sid] = v;
+            const sv = document.getElementById('rm-u-sv-' + sid);
+            if (sv) sv.textContent = String(v);
+            const now = Date.now();
+            if (now - uState.lastSliderSent >= 80) {
+              uState.lastSliderSent = now;
+              sendAction({ type: 'slider', id: sid, value: v, values: Object.assign({}, uState.sliderVals) });
+            }
+          });
+          inp.addEventListener('change', () => {
+            const sid = inp.dataset.usid;
+            const v = Number(inp.value);
+            uState.sliderVals[sid] = v;
+            sendAction({ type: 'slider', id: sid, value: v, values: Object.assign({}, uState.sliderVals) });
+          });
+        });
+        bindUniversalActions(ctrlBody);
+      } else {
+        const pEl = document.getElementById('rm-u-prompt');
+        if (pEl && promptText) pEl.textContent = promptText;
+        const stEl = document.getElementById('rm-u-status');
+        if (stEl && statusText) stEl.textContent = statusText;
+      }
+      return;
+    }
+
+    if (kind === 'grid-pad') {
+      const rows = Number(ctrl.rows || st.rows || 0);
+      const cols = Number(ctrl.cols || st.cols || 0);
+      if (rows > 0 && cols > 0) {
+        const cells = [];
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const lbl = (Array.isArray(st.labels) && st.labels[r * cols + c] !== undefined) ? st.labels[r * cols + c] : (r * cols + c + 1);
+            cells.push(`<button type="button" class="rm-u-gcell" data-ug="${r},${c}">${escapeHTML(lbl)}</button>`);
+          }
+        }
+        ctrlBody.innerHTML =
+          (promptText ? `<div class="rm-u-prompt">${escapeHTML(promptText)}</div>` : '') +
+          `<div class="rm-u-grid" style="grid-template-columns:repeat(${cols},1fr);">${cells.join('')}</div>` +
+          renderUniversalActions(st.actions || ctrl.actions) +
+          (statusText ? `<div class="rm-status">${escapeHTML(statusText)}</div>` : '');
+        ctrlBody.querySelectorAll('[data-ug]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const parts = btn.dataset.ug.split(',');
+            sendAction({ type: 'grid', r: Number(parts[0]), c: Number(parts[1]), round });
+          });
+        });
+        bindUniversalActions(ctrlBody);
+      } else {
+        ctrlBody.innerHTML =
+          (promptText ? `<div class="rm-u-prompt">${escapeHTML(promptText)}</div>` : '') +
+          '<div class="rm-u-dpad">' +
+            '<span></span><button type="button" class="rm-u-dbtn" data-udir="up">▲</button><span></span>' +
+            '<button type="button" class="rm-u-dbtn" data-udir="left">◀</button>' +
+            '<button type="button" class="rm-u-dbtn" data-udir="ok">●</button>' +
+            '<button type="button" class="rm-u-dbtn" data-udir="right">▶</button>' +
+            '<span></span><button type="button" class="rm-u-dbtn" data-udir="down">▼</button><span></span>' +
+          '</div>' +
+          renderUniversalActions(st.actions || ctrl.actions) +
+          (statusText ? `<div class="rm-status">${escapeHTML(statusText)}</div>` : '');
+        ctrlBody.querySelectorAll('[data-udir]').forEach((btn) => {
+          btn.addEventListener('click', () => sendAction({ type: 'dir', dir: btn.dataset.udir, round }));
+        });
+        bindUniversalActions(ctrlBody);
+      }
+      return;
+    }
+
+    // crowd-poll (학급 동시 번호 선택·수치 투표)
+    const min = ctrl.min !== undefined ? Number(ctrl.min) : 1;
+    const max = ctrl.max !== undefined ? Number(ctrl.max) : 6;
+    const opts = Array.isArray(st.options) ? st.options : [];
+    const pollItems = opts.length ? opts : Array.from({ length: Math.min(45, max - min + 1) }, (_, i) => String(min + i));
+    ctrlBody.innerHTML =
+      (promptText ? `<div class="rm-u-prompt">${escapeHTML(promptText)}</div>` : '') +
+      '<div class="rm-u-poll-list">' +
+      pollItems.map((it) => {
+        const val = typeof it === 'object' ? (it.value !== undefined ? it.value : it.label) : it;
+        const lbl = typeof it === 'object' ? (it.label || it.value) : it;
+        const isSel = uState.picked !== null && String(uState.picked) === String(val);
+        return `<button type="button" class="rm-u-cbtn${isSel ? ' selected' : ''}" style="padding:8px 12px;font-size:0.86rem;" data-upoll="${escapeHTML(val)}">${escapeHTML(lbl)}</button>`;
+      }).join('') +
+      '</div>' +
+      renderUniversalActions(st.actions || ctrl.actions) +
+      `<div class="rm-status">${escapeHTML(statusText || (uState.picked !== null ? '선택 완료: ' + uState.picked : '항목을 선택하세요'))}</div>` +
+      topHTML;
+    ctrlBody.querySelectorAll('[data-upoll]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        uState.picked = btn.dataset.upoll;
+        sendAction({ type: 'poll', value: btn.dataset.upoll, round });
+        renderUniversalUI(ctrl, st);
+      });
+    });
+    bindUniversalActions(ctrlBody);
+  }
+
   function renderCurrent() {
     const appId = (currentMeta && currentMeta.appId) || (currentState && currentState.appId) || '';
     appTitleEl.textContent = (currentMeta ? `${currentMeta.icon || '🎮'} ${currentMeta.title}` : '연결 대기 중');
@@ -943,8 +1193,13 @@
     else if (appId === 'quadratic-cannon') renderCannonUI(st);
     else if (appId === 'abacus-master') renderAbacusUI(st);
     else {
-      renderedAppId = appId;
-      ctrlBody.innerHTML = '<div class="rm-status">전자칠판에서 지원 앱(수열 규칙 레이싱 · 벡터 레이싱 · 꼬맨틀 · 나와 닮은 함수는 · 야추 다이스 · 갈톤 보드 구슬 드롭 · 이차함수 포물선 대포 · 주산 마스터)이 열리면 자동으로 표시됩니다.</div>';
+      const ctrl = (st && st.controller) || (currentMeta && currentMeta.controller);
+      if (ctrl && typeof ctrl === 'object') {
+        renderUniversalUI(ctrl, st);
+      } else {
+        renderedAppId = appId;
+        ctrlBody.innerHTML = '<div class="rm-status">전자칠판에서 QR 참여 지원 앱을 열면 리모컨이 자동 표시됩니다.</div>';
+      }
     }
   }
 
@@ -999,8 +1254,8 @@
       _db.ref('rooms/' + roomId + '/meta').on('value', (ms) => {
         const mv = ms.val();
         if (!mv) {
-          alert('전자칠판에서 방이 종료되었습니다.');
           leaveRoom();
+          showErr('전자칠판에서 방이 종료되었습니다.');
           return;
         }
         currentMeta = mv;

@@ -262,6 +262,52 @@
     .rm-ab-bead.up span { background: linear-gradient(180deg, #fca5a5 0%, #dc2626 48%, #7f1d1d 100%); }
     .rm-ab-rod.dec .rm-ab-bead.lo span { background: linear-gradient(180deg, #7dd3fc 0%, #0284c7 48%, #0c4a6e 100%); }
     .rm-ab-rod.dec .rm-ab-bead.up span { background: linear-gradient(180deg, #c4b5fd 0%, #7c3aed 48%, #4c1d95 100%); }
+    .rm-ab-rod.dec .rm-ab-bead.up span { background: linear-gradient(180deg, #c4b5fd 0%, #7c3aed 48%, #4c1d95 100%); }
+    /* 범용 QR 리모컨 v2 공용 아키타입 (6종) */
+    .rm-u-prompt {
+      background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 14px;
+      padding: 12px 14px; text-align: center; font-size: 1rem; font-weight: 900;
+      color: #0f172a; line-height: 1.4; word-break: keep-all;
+    }
+    .rm-u-choices { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .rm-u-choices.cols-1 { grid-template-columns: 1fr; }
+    .rm-u-choices.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .rm-u-cbtn {
+      border: 2px solid #cbd5e1; background: #ffffff; color: #0f172a;
+      border-radius: 12px; padding: 13px 10px; font-size: 0.94rem; font-weight: 900;
+      cursor: pointer; touch-action: manipulation; transition: transform 0.08s ease, border-color 0.12s ease;
+    }
+    .rm-u-cbtn:active { transform: scale(0.97); }
+    .rm-u-cbtn.selected { border-color: #2563eb; background: #eff6ff; color: #1d4ed8; }
+    .rm-u-cbtn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .rm-u-sliders { display: flex; flex-direction: column; gap: 8px; }
+    .rm-u-sbox {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;
+      padding: 9px 11px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .rm-u-shead {
+      display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 900;
+      color: #1e293b; font-variant-numeric: tabular-nums;
+    }
+    .rm-u-sbox input[type="range"] { width: 100%; height: 28px; margin: 0; accent-color: #2563eb; }
+    .rm-u-dpad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; max-width: 240px; width: 100%; margin: 0 auto; }
+    .rm-u-dbtn {
+      height: 52px; border: 2px solid #cbd5e1; border-radius: 12px; background: #f8fafc;
+      font-size: 1.25rem; font-weight: 900; color: #0f172a; cursor: pointer; touch-action: manipulation;
+    }
+    .rm-u-dbtn:active { background: #dbeafe; border-color: #2563eb; transform: scale(0.95); }
+    .rm-u-grid { display: grid; gap: 5px; width: 100%; max-width: 300px; margin: 0 auto; }
+    .rm-u-gcell {
+      aspect-ratio: 1; border: 1.5px solid #cbd5e1; border-radius: 8px; background: #ffffff;
+      font-size: 0.92rem; font-weight: 900; color: #0f172a; cursor: pointer; padding: 0;
+    }
+    .rm-u-gcell.selected { border-color: #2563eb; background: #eff6ff; color: #1d4ed8; }
+    .rm-u-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 7px; }
+    .rm-u-winner {
+      background: #fef9c3; border: 1.5px solid #facc15; color: #854d0e;
+      border-radius: 10px; padding: 7px 10px; font-size: 0.85rem; font-weight: 900; text-align: center;
+    }
+    .rm-u-poll-list { display: flex; flex-wrap: wrap; gap: 5px; }
     .hidden { display: none !important; }
   </style>
 </head>

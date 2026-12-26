@@ -139,6 +139,7 @@
       title: adapter.title || '',
       icon: adapter.icon || '🎮',
       slots: Array.isArray(adapter.slots) ? adapter.slots : [],
+      controller: adapter.controller || null,
       updatedAt: Date.now()
     };
     try {
