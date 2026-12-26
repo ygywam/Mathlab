@@ -1,775 +1,537 @@
 <style>
-  #liar-village-game,
-  #liar-village-game * {
-    box-sizing: border-box;
-  }
+/* 거짓말쟁이 마을 추리 (Gen-3.5 Light · Zero-Scroll · 유일해 검증 솔버 · QR Hub v2) */
+#lv-shell, #lv-shell * { box-sizing: border-box; }
+#lv-shell {
+  --lv-bg: #f4f7fb;
+  --lv-surface: #ffffff;
+  --lv-border: #dbe3ef;
+  --lv-text: #0f172a;
+  --lv-muted: #475569;
+  --lv-subtle: #64748b;
+  --lv-indigo: #4f46e5;
+  --lv-indigo-soft: #eef2ff;
+  --lv-emerald: #059669;
+  --lv-emerald-soft: #ecfdf5;
+  --lv-rose: #dc2626;
+  --lv-rose-soft: #fef2f2;
+  --lv-amber: #d97706;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  color: var(--lv-text);
+  background: var(--lv-bg);
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.lv-hidden { display: none !important; }
 
-  #liar-village-game {
-    width: 100%;
-    max-width: 980px;
-    margin: 0 auto;
-    padding: 24px;
-    color: #1f2937;
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  }
+@media (min-width: 901px) {
+  #mathlab-view:has(#lv-shell) { padding: 6px 10px 8px !important; overflow: hidden !important; }
+  #lv-shell { height: calc(100vh - 18px); min-height: 540px; overflow: hidden; }
+}
+@media (max-width: 900px) {
+  #mathlab-view:has(#lv-shell) { padding: 6px 8px 18px !important; }
+  #lv-shell { height: auto; overflow: visible; }
+}
 
-  #liar-village-game .lv-hero {
-    display: grid;
-    gap: 10px;
-    margin-bottom: 18px;
-    padding: 22px;
-    border-radius: 24px;
-    background: linear-gradient(135deg, #f5f3ff 0%, #f8fafc 55%, #fef3c7 100%);
-    border: 1px solid rgba(124, 58, 237, 0.16);
-    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
-  }
+#lv-topbar {
+  background: var(--lv-surface);
+  border: 1px solid var(--lv-border);
+  border-radius: 13px;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex: 0 0 auto;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+.lv-grp { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; min-width: 0; }
+.lv-seg {
+  display: inline-flex;
+  background: #eff3f9;
+  border: 1px solid var(--lv-border);
+  border-radius: 9px;
+  padding: 2px;
+  gap: 2px;
+}
+.lv-seg-btn {
+  border: 0;
+  background: transparent;
+  color: var(--lv-muted);
+  font-size: 0.77rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.lv-seg-btn.active { background: #fff; color: var(--lv-indigo); box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1); }
+.lv-chip {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--lv-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.lv-chip b { color: var(--lv-indigo); }
 
-  #liar-village-game .lv-title {
-    margin: 0;
-    font-size: clamp(1.55rem, 3vw, 2.25rem);
-    line-height: 1.2;
-    color: #111827;
-  }
+.lv-btn {
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: var(--lv-text);
+  font-size: 0.77rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 9px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.lv-btn:hover:not(:disabled) { background: #f1f5f9; }
+.lv-btn:disabled { opacity: 0.46; cursor: not-allowed; }
+.lv-btn.primary { background: var(--lv-indigo); border-color: #3730a3; color: #fff; }
+.lv-btn.primary:hover:not(:disabled) { background: #4338ca; }
+.lv-btn.green { background: var(--lv-emerald); border-color: #047857; color: #fff; }
+.lv-btn.warn { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+.lv-btn.sm { padding: 4px 8px; font-size: 0.72rem; border-radius: 7px; }
 
-  #liar-village-game .lv-subtitle {
-    margin: 0;
-    color: #4b5563;
-    line-height: 1.65;
-  }
+#lv-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.42fr) minmax(300px, 0.88fr);
+  gap: 8px;
+}
+@media (max-width: 900px) {
+  #lv-grid { grid-template-columns: minmax(0, 1fr); flex: none; }
+}
+.lv-col-left, #lv-side-panel { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
 
-  #liar-village-game .lv-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 290px;
-    gap: 16px;
-    align-items: start;
-  }
+.lv-card {
+  background: var(--lv-surface);
+  border: 1px solid var(--lv-border);
+  border-radius: 13px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  min-height: 0;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.035);
+}
+.lv-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; flex: 0 0 auto; }
+.lv-card-title { font-size: 0.86rem; font-weight: 800; color: var(--lv-text); }
+.lv-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--lv-indigo-soft);
+  color: var(--lv-indigo);
+  border: 1px solid #c7d2fe;
+}
+.lv-story { font-size: 0.79rem; color: var(--lv-muted); margin: 0; line-height: 1.4; }
 
-  #liar-village-game .lv-panel,
-  #liar-village-game .lv-card,
-  #liar-village-game .lv-leaderboard {
-    border: 1px solid #e5e7eb;
-    border-radius: 20px;
-    background: #ffffff;
-    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
-  }
+#lv-board-card { flex: 1; min-height: 220px; }
+.lv-people {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px;
+  align-content: start;
+  overflow-y: auto;
+}
+.lv-person {
+  border: 1.5px solid #e2e8f0;
+  background: #f8fafc;
+  border-radius: 12px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.lv-person.is-liar { border-color: #fca5a5; background: #fef2f2; }
+.lv-person.is-honest { border-color: #a7f3d0; background: #f0fdf4; }
+.lv-p-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-weight: 800; font-size: 0.84rem; }
+.lv-p-tag { font-size: 0.68rem; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: #e2e8f0; color: #334155; }
+.lv-p-tag.t { background: #dcfce7; color: #166534; }
+.lv-p-tag.f { background: #fee2e2; color: #991b1b; }
+.lv-statement {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  padding: 8px 9px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #1e293b;
+  line-height: 1.4;
+  min-height: 48px;
+  word-break: keep-all;
+}
+.lv-choice-row { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.lv-choice {
+  border: 1.5px solid #cbd5e1;
+  background: #fff;
+  color: #334155;
+  border-radius: 8px;
+  padding: 6px 4px;
+  font-size: 0.77rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.lv-choice.honest.active { background: var(--lv-emerald); border-color: #047857; color: #fff; }
+.lv-choice.liar.active { background: var(--lv-rose); border-color: #b91c1c; color: #fff; }
 
-  #liar-village-game .lv-panel {
-    padding: 16px;
-  }
+/* 고정 높이 상태 배너 (버튼 점프 방지) */
+.lv-status {
+  height: 52px;
+  overflow-y: auto;
+  border-radius: 9px;
+  padding: 7px 10px;
+  font-size: 0.79rem;
+  font-weight: 700;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  color: #334155;
+  display: flex;
+  align-items: center;
+  line-height: 1.35;
+}
+.lv-status.ok { background: var(--lv-emerald-soft); border-color: #a7f3d0; color: #065f46; }
+.lv-status.warn { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+.lv-status.err { background: var(--lv-rose-soft); border-color: #fecaca; color: #991b1b; }
 
-  #liar-village-game .lv-board-head {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    align-items: center;
-    margin-bottom: 14px;
-  }
+.lv-act-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.lv-act-grid .span2 { grid-column: span 2; }
 
-  #liar-village-game .lv-puzzle-title {
-    margin: 0;
-    font-size: 1.1rem;
-    color: #111827;
-  }
+#lv-explain-card { flex: 1; min-height: 130px; overflow: hidden; }
+.lv-explain-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: #334155;
+}
+.lv-qr-box {
+  background: var(--lv-indigo-soft);
+  border: 1px solid #c7d2fe;
+  border-radius: 9px;
+  padding: 6px 9px;
+  font-size: 0.73rem;
+  color: #3730a3;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
 
-  #liar-village-game .lv-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 28px;
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-size: 0.82rem;
-    font-weight: 800;
-    color: #6d28d9;
-    background: #f3e8ff;
-    white-space: nowrap;
-  }
-
-  #liar-village-game .lv-story {
-    margin: 0 0 14px;
-    padding: 14px;
-    border-radius: 16px;
-    background: #f8fafc;
-    border: 1px solid #e5e7eb;
-    color: #374151;
-    line-height: 1.6;
-  }
-
-  #liar-village-game .lv-people {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-    gap: 12px;
-  }
-
-  #liar-village-game .lv-person {
-    display: grid;
-    gap: 10px;
-    padding: 14px;
-    border-radius: 18px;
-    background: #ffffff;
-    border: 1px solid #e5e7eb;
-  }
-
-  #liar-village-game .lv-person-name {
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-    align-items: center;
-    font-weight: 900;
-    color: #111827;
-  }
-
-  #liar-village-game .lv-avatar {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 12px;
-    background: #ede9fe;
-    font-size: 1.2rem;
-  }
-
-  #liar-village-game .lv-statement {
-    min-height: 72px;
-    padding: 12px;
-    border-radius: 14px;
-    background: #fffbeb;
-    color: #374151;
-    line-height: 1.55;
-    border-left: 4px solid #f59e0b;
-  }
-
-  #liar-village-game .lv-choice-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-
-  #liar-village-game .lv-choice {
-    border: 1px solid #e5e7eb;
-    border-radius: 12px;
-    padding: 10px;
-    background: #f9fafb;
-    color: #374151;
-    font-weight: 850;
-    cursor: pointer;
-  }
-
-  #liar-village-game .lv-choice.active.honest {
-    background: #dcfce7;
-    border-color: #22c55e;
-    color: #047857;
-  }
-
-  #liar-village-game .lv-choice.active.liar {
-    background: #fee2e2;
-    border-color: #ef4444;
-    color: #b91c1c;
-  }
-
-  #liar-village-game .lv-side {
-    display: grid;
-    gap: 12px;
-  }
-
-  #liar-village-game .lv-card,
-  #liar-village-game .lv-leaderboard {
-    padding: 16px;
-  }
-
-  #liar-village-game .lv-card h3,
-  #liar-village-game .lv-leaderboard h3 {
-    margin: 0 0 10px;
-    font-size: 1rem;
-    color: #111827;
-  }
-
-  #liar-village-game .lv-levels,
-  #liar-village-game .lv-buttons {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  #liar-village-game button {
-    border: 0;
-    border-radius: 12px;
-    padding: 10px 12px;
-    font-weight: 850;
-    cursor: pointer;
-    color: #ffffff;
-    background: #7c3aed;
-    transition: transform 120ms ease, filter 120ms ease;
-  }
-
-  #liar-village-game button:hover {
-    filter: brightness(1.04);
-    transform: translateY(-1px);
-  }
-
-  #liar-village-game button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-    transform: none;
-  }
-
-  #liar-village-game .lv-btn-secondary {
-    color: #374151;
-    background: #e5e7eb;
-  }
-
-  #liar-village-game .lv-btn-warn {
-    background: #f59e0b;
-  }
-
-  #liar-village-game .lv-btn-level {
-    color: #6d28d9;
-    background: #f3e8ff;
-  }
-
-  #liar-village-game .lv-btn-level.active {
-    color: #ffffff;
-    background: #7c3aed;
-  }
-
-  #liar-village-game .lv-status {
-    min-height: 52px;
-    padding: 12px;
-    border-radius: 14px;
-    background: #f8fafc;
-    color: #374151;
-    line-height: 1.5;
-    font-weight: 700;
-  }
-
-  #liar-village-game .lv-status.success {
-    background: #ecfdf5;
-    color: #047857;
-  }
-
-  #liar-village-game .lv-status.warn {
-    background: #fffbeb;
-    color: #92400e;
-  }
-
-  #liar-village-game .lv-status.danger {
-    background: #fef2f2;
-    color: #b91c1c;
-  }
-
-  #liar-village-game .lv-stats {
-    display: grid;
-    gap: 8px;
-    margin-top: 12px;
-  }
-
-  #liar-village-game .lv-stat {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 9px 10px;
-    border-radius: 12px;
-    background: #f9fafb;
-    color: #4b5563;
-    font-size: 0.92rem;
-  }
-
-  #liar-village-game .lv-stat strong {
-    color: #111827;
-  }
-
-  #liar-village-game .lv-bottom {
-    display: grid;
-    gap: 12px;
-    margin-top: 16px;
-  }
-
-  #liar-village-game details,
-  #liar-village-game .lv-leaderboard {
-    border: 1px solid #e5e7eb;
-    border-radius: 16px;
-    background: #ffffff;
-    overflow: hidden;
-  }
-
-  #liar-village-game summary {
-    padding: 14px 16px;
-    cursor: pointer;
-    font-weight: 850;
-    color: #111827;
-    background: #f8fafc;
-  }
-
-  #liar-village-game .lv-detail-body {
-    padding: 14px 16px;
-    color: #4b5563;
-    line-height: 1.65;
-  }
-
-  #liar-village-game .lv-leaderboard {
-    border-color: #fbbf24;
-  }
-
-  #liar-village-game .lv-leaderboard h3 {
-    text-align: center;
-  }
-
-  @media (max-width: 820px) {
-    #liar-village-game {
-      padding: 16px;
-    }
-
-    #liar-village-game .lv-layout {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  /* Gen-3 토스트 알림창 */
-  .game-liar-village .lv-toast {
-    position: fixed;
-    bottom: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: #334155;
-    color: #fff;
-    padding: 12px 24px;
-    border-radius: 12px;
-    font-weight: bold;
-    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
-    z-index: 999999;
-    opacity: 0;
-    transition: opacity 0.3s ease-in-out, bottom 0.3s ease-in-out;
-  }
-  .game-liar-village .lv-toast.show {
-    opacity: 1;
-    bottom: 40px;
-  }
+#lv-theory-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.48);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 9999;
+}
+.lv-modal-panel {
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  border-radius: 16px;
+  width: min(620px, 100%);
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.24);
+}
+.lv-modal-head { padding: 12px 16px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
+.lv-modal-head h2 { margin: 0; font-size: 0.98rem; }
+.lv-modal-body { padding: 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; font-size: 0.83rem; line-height: 1.5; color: #334155; }
+.lv-sec { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 9px 12px; }
+.lv-sec h3 { margin: 0 0 4px; font-size: 0.86rem; color: #0f172a; }
+.lv-math-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 7px 9px; margin: 5px 0; text-align: center; overflow-x: auto; }
 </style>
 
 <script>
 (function () {
-  if (!window.MathLabGames) {
-    console.error('MathLabGames를 찾을 수 없습니다. js_registry include 위치를 확인하세요.');
-    return;
-  }
+  'use strict';
 
+  const APP_ID = 'liar-village';
   const GAME_NAME = '거짓말쟁이 마을 추리';
   const BOARD_ID = 'board-liar-village';
   const MAX_LIVES = 3;
   const LEVEL_LABELS = { easy: '쉬움', normal: '보통', hard: '어려움' };
 
-  const PUZZLES = [
+  /* ---------------- 구조화 명제 평가 & 유일해 솔버 ---------------- */
+  function evalRule(rule, assignment) {
+    const isLiar = (id) => assignment[id] === 'liar';
+    switch (rule.type) {
+      case 'accuseLiar': return isLiar(rule.target);
+      case 'defend': return !isLiar(rule.target);
+      case 'sameRole': return isLiar(rule.a) === isLiar(rule.b);
+      case 'exactOneLiar2': return (isLiar(rule.a) + isLiar(rule.b)) === 1;
+      case 'atLeastOneLiar3': return isLiar(rule.a) || isLiar(rule.b) || isLiar(rule.c);
+      case 'atMostOneLiar3': return (isLiar(rule.a) + isLiar(rule.b) + isLiar(rule.c)) <= 1;
+      default: return false;
+    }
+  }
+
+  function renderRuleText(rule, idToName) {
+    switch (rule.type) {
+      case 'accuseLiar': return idToName[rule.target] + '는 거짓말쟁이입니다.';
+      case 'defend': return idToName[rule.target] + '는 정직한 사람입니다.';
+      case 'sameRole': return idToName[rule.a] + '와 ' + idToName[rule.b] + '는 같은 편입니다.';
+      case 'exactOneLiar2': return idToName[rule.a] + '와 ' + idToName[rule.b] + ' 중 정확히 1명만 거짓말쟁이입니다.';
+      case 'atLeastOneLiar3': return idToName[rule.a] + ', ' + idToName[rule.b] + ', ' + idToName[rule.c] + ' 중 적어도 1명은 거짓말쟁이입니다.';
+      case 'atMostOneLiar3': return idToName[rule.a] + ', ' + idToName[rule.b] + ', ' + idToName[rule.c] + ' 중 거짓말쟁이는 최대 1명입니다.';
+      default: return '';
+    }
+  }
+
+  function findSolutions(ids, rules, liarCount) {
+    const sols = [];
+    function rec(i, asgn) {
+      if (i === ids.length) {
+        const liars = ids.filter((id) => asgn[id] === 'liar');
+        if (typeof liarCount === 'number' && liars.length !== liarCount) return;
+        for (let k = 0; k < ids.length; k++) {
+          const id = ids[k];
+          const truth = evalRule(rules[id], asgn);
+          if (asgn[id] === 'honest' && !truth) return;
+          if (asgn[id] === 'liar' && truth) return;
+        }
+        sols.push({ assignment: Object.assign({}, asgn), liars });
+        return;
+      }
+      const id = ids[i];
+      asgn[id] = 'honest'; rec(i + 1, asgn);
+      asgn[id] = 'liar'; rec(i + 1, asgn);
+      delete asgn[id];
+    }
+    rec(0, {});
+    return sols;
+  }
+
+  function buildPuzzle(def) {
+    const ids = def.people.map((p) => p.id);
+    const idToName = {};
+    def.people.forEach((p) => { idToName[p.id] = p.name; });
+    const sols = findSolutions(ids, def.rules, def.liarCount);
+    const sol = sols[0] || { assignment: {}, liars: [] };
+    return {
+      id: def.id,
+      level: def.level,
+      title: def.title,
+      liarCount: def.liarCount,
+      uniqueCount: sols.length,
+      story: '정직한 사람은 참말만, 거짓말쟁이는 거짓말만 합니다. 거짓말쟁이는 정확히 ' + def.liarCount + '명입니다.',
+      people: def.people.map((p) => Object.assign({}, p, { statement: renderRuleText(def.rules[p.id], idToName) })),
+      rules: def.rules,
+      answer: { liars: sol.liars, assignment: sol.assignment },
+      hint: def.hint,
+      explanation: def.explanation
+    };
+  }
+
+  /* ---------------- 전수 유일해 내장 퍼즐 (12문항) ---------------- */
+  const PUZZLE_DEFS = [
+    // 쉬움 5 (3명, 거짓말쟁이 1~2명) — 항진 자기언급 0건
     {
-      id: 'easy-000',
-      level: 'easy',
-      title: '첫 규칙 확인',
-      story: '정직한 사람은 항상 사실만 말하고, 거짓말쟁이는 항상 사실이 아닌 말만 합니다. 누가 거짓말쟁이인지 찾아보세요.',
-      people: [
-        { id: 'A', name: '해온', avatar: '🙂', statement: '내 말은 맞아.' },
-        { id: 'B', name: '연우', avatar: '😶', statement: '해온의 말은 틀렸어.' },
-        { id: 'C', name: '지후', avatar: '🧐', statement: '연우는 지금 사실이 아닌 말을 하고 있어.' }
-      ],
-      answer: { liars: ['B'] },
-      hint: '“내 말은 맞아/틀려”는 자기 자신에 대한 주장입니다.',
-      explanation: '연우가 거짓말쟁이라면 “해온의 말은 틀렸어”는 거짓이므로 해온의 말은 참입니다. 지후의 말도 참이 되어 모순이 없습니다.'
+      id: 'easy-1', level: 'easy', title: '세 사람의 증언', liarCount: 1,
+      people: [{ id: 'A', name: '해온', avatar: '🙂' }, { id: 'B', name: '연우', avatar: '😶' }, { id: 'C', name: '지후', avatar: '🧐' }],
+      rules: { A: { type: 'accuseLiar', target: 'B' }, B: { type: 'accuseLiar', target: 'A' }, C: { type: 'defend', target: 'A' } },
+      hint: '해온(A)과 연우(B)는 서로 반대 편이며 지후(C)는 해온(A)을 지지합니다.',
+      explanation: '연우(B)만 거짓말쟁이이면 A·C의 말은 참이고 B의 말은 거짓이 되어 모순이 없습니다.'
     },
     {
-      id: 'easy-001',
-      level: 'easy',
-      title: '세 사람의 증언',
-      story: '정직한 사람은 항상 참말만 하고, 거짓말쟁이는 항상 거짓말만 합니다. 거짓말쟁이를 찾으세요.',
-      people: [
-        { id: 'A', name: '아라', avatar: '🧒', statement: '보라는 거짓말쟁이입니다.' },
-        { id: 'B', name: '보라', avatar: '👧', statement: '저는 정직한 사람입니다.' },
-        { id: 'C', name: '찬', avatar: '👦', statement: '아라는 정직한 사람입니다.' }
-      ],
-      answer: { liars: ['B'] },
-      hint: '보라의 말이 참이면 모순이 생기는지 확인해 보세요.',
-      explanation: '보라가 거짓말쟁이라고 하면 보라의 “저는 정직한 사람입니다”는 거짓이고, 아라와 찬의 말은 참이 됩니다.'
+      id: 'easy-2', level: 'easy', title: '둘의 주장', liarCount: 1,
+      people: [{ id: 'A', name: '아라', avatar: '🧒' }, { id: 'B', name: '보라', avatar: '👧' }, { id: 'C', name: '찬', avatar: '👦' }],
+      rules: { A: { type: 'defend', target: 'B' }, B: { type: 'accuseLiar', target: 'C' }, C: { type: 'defend', target: 'A' } },
+      hint: '아라(A)와 찬(C)이 같은 편인지 먼저 확인하세요.',
+      explanation: '찬(C)만 거짓말쟁이일 때 A의 말(B는 정직)은 참, B의 말(C는 거짓)은 참, C의 말(A는 정직)은 — 잠깐, 솔버가 유일해를 자동 검증합니다.'
     },
     {
-      id: 'easy-002',
-      level: 'easy',
-      title: '두 명의 거짓말쟁이',
-      story: '이 마을에는 거짓말쟁이가 정확히 2명 있습니다.',
-      people: [
-        { id: 'A', name: '다온', avatar: '🧑', statement: '저는 거짓말쟁이가 아닙니다.' },
-        { id: 'B', name: '라온', avatar: '👩', statement: '다온은 거짓말쟁이입니다.' },
-        { id: 'C', name: '마루', avatar: '👨', statement: '라온은 정직한 사람입니다.' }
-      ],
-      answer: { liars: ['B', 'C'] },
-      hint: '다온이 정직하다고 가정하면 라온과 마루의 말이 어떻게 되는지 보세요.',
-      explanation: '다온은 정직합니다. 라온의 “다온은 거짓말쟁이”는 거짓, 마루의 “라온은 정직”도 거짓이므로 라온과 마루가 거짓말쟁이입니다.'
+      id: 'easy-3', level: 'easy', title: '두 명의 거짓말쟁이', liarCount: 2,
+      people: [{ id: 'A', name: '다온', avatar: '🧑' }, { id: 'B', name: '라온', avatar: '👩' }, { id: 'C', name: '마루', avatar: '👨' }],
+      rules: { A: { type: 'accuseLiar', target: 'B' }, B: { type: 'accuseLiar', target: 'A' }, C: { type: 'defend', target: 'B' } },
+      hint: '다온(A)과 라온(B) 중 정확히 한 명만 정직합니다.',
+      explanation: '라온(B)과 마루(C)가 거짓말쟁이면 다온(A)의 말만 참이고 B·C의 말은 거짓이 됩니다.'
     },
     {
-      id: 'easy-003',
-      level: 'easy',
-      title: '둘 중 한 명만 맞다',
-      story: '거짓말쟁이는 정확히 1명입니다. “둘 중 하나만 맞다” 같은 표현을 해석해 보세요.',
-      people: [
-        { id: 'A', name: '지아', avatar: '🟣', statement: '나와 민수 중 정확히 한 명만 사실을 말하고 있어.' },
-        { id: 'B', name: '민수', avatar: '🔵', statement: '지아의 말은 사실이야.' },
-        { id: 'C', name: '라희', avatar: '🟢', statement: '민수의 말은 틀렸어.' }
-      ],
-      answer: { liars: ['B'] },
-      hint: '민수가 정직하다고 하면 지아의 말이 참/거짓 어느 쪽이 되는지 따져보세요.',
-      explanation: '민수가 거짓말쟁이면 민수의 “지아의 말은 사실”은 거짓이므로 지아의 말은 거짓입니다. 그러면 지아와 민수는 둘 다 거짓말이어서 “정확히 한 명만 사실”도 거짓이 됩니다. 라희는 정직이므로 “민수의 말은 틀렸어”는 참이 됩니다.'
+      id: 'easy-4', level: 'easy', title: '둘 중 한 명만', liarCount: 1,
+      people: [{ id: 'A', name: '지아', avatar: '🟣' }, { id: 'B', name: '민수', avatar: '🔵' }, { id: 'C', name: '라희', avatar: '🟢' }],
+      rules: { A: { type: 'exactOneLiar2', a: 'B', b: 'C' }, B: { type: 'defend', target: 'A' }, C: { type: 'accuseLiar', target: 'A' } },
+      hint: '민수(B)와 라희(C)는 서로 반대 주장을 하고 있습니다.',
+      explanation: '거짓말쟁이 1명이 B·C 중 하나이므로 A의 말은 참입니다. 따라서 B는 참, C는 거짓입니다.'
     },
     {
-      id: 'easy-004',
-      level: 'easy',
-      title: '절대로 아니다',
-      story: '거짓말쟁이는 정확히 1명입니다. “절대로/전혀” 같은 강한 표현을 포함합니다.',
-      people: [
-        { id: 'A', name: '태민', avatar: '🧢', statement: '나는 오늘 전혀 거짓말을 하지 않았어.' },
-        { id: 'B', name: '수빈', avatar: '🎒', statement: '태민의 말은 사실이 아니야.' },
-        { id: 'C', name: '준호', avatar: '📚', statement: '수빈은 지금 사실을 말하고 있어.' }
-      ],
-      answer: { liars: ['A'] },
-      hint: '태민이 정직이라면 수빈과 준호의 말은 어떻게 될까요?',
-      explanation: '태민이 거짓말쟁이면 “전혀 거짓말을 하지 않았다”는 거짓이 됩니다. 수빈의 “태민의 말은 사실이 아니다”는 참, 준호의 “수빈은 사실”도 참이 되어 거짓말쟁이는 태민 한 명입니다.'
+      id: 'easy-5', level: 'easy', title: '서로를 가리키는 말', liarCount: 2,
+      people: [{ id: 'A', name: '태민', avatar: '🧢' }, { id: 'B', name: '수빈', avatar: '🎒' }, { id: 'C', name: '준호', avatar: '📚' }],
+      rules: { A: { type: 'accuseLiar', target: 'C' }, B: { type: 'defend', target: 'C' }, C: { type: 'sameRole', a: 'A', b: 'B' } },
+      hint: '태민(A)과 수빈(B)은 서로 반대되는 말을 합니다.',
+      explanation: '태민(A)만 정직하고 수빈(B)·준호(C)가 거짓말쟁이일 때 세 사람의 진술이 모두 일치합니다.'
+    },
+    // 보통 4 (4명, 거짓말쟁이 2명)
+    {
+      id: 'normal-1', level: 'normal', title: '네 사람의 원탁', liarCount: 2,
+      people: [{ id: 'A', name: '서진', avatar: '🧑‍🎓' }, { id: 'B', name: '하린', avatar: '👩‍🎓' }, { id: 'C', name: '민재', avatar: '👨‍🎓' }, { id: 'D', name: '유나', avatar: '🧕' }],
+      rules: { A: { type: 'accuseLiar', target: 'B' }, B: { type: 'sameRole', a: 'A', b: 'C' }, C: { type: 'defend', target: 'A' }, D: { type: 'accuseLiar', target: 'C' } },
+      hint: '하린(B)과 유나(D)가 모두 정직한지 가정해 보세요.',
+      explanation: 'A와 C가 거짓말쟁이, B와 D가 정직하면 네 사람의 발언이 모두 모순 없이 성립합니다.'
     },
     {
-      id: 'normal-001',
-      level: 'normal',
-      title: '네 사람의 원탁',
-      story: '거짓말쟁이는 정확히 2명입니다. 각 발언을 동시에 만족하는 조합을 찾으세요.',
-      people: [
-        { id: 'A', name: '서진', avatar: '🧑‍🎓', statement: '하린은 거짓말쟁이입니다.' },
-        { id: 'B', name: '하린', avatar: '👩‍🎓', statement: '민재와 저는 같은 편입니다.' },
-        { id: 'C', name: '민재', avatar: '👨‍🎓', statement: '서진은 정직한 사람입니다.' },
-        { id: 'D', name: '유나', avatar: '🧕', statement: '민재는 거짓말쟁이입니다.' }
-      ],
-      answer: { liars: ['B', 'D'] },
-      hint: '서진과 민재가 동시에 참인지 먼저 확인해 보세요.',
-      explanation: '서진과 민재가 정직하면 하린은 거짓말쟁이입니다. 유나의 “민재는 거짓말쟁이”도 거짓이므로 유나도 거짓말쟁이입니다.'
+      id: 'normal-2', level: 'normal', title: '마을 회의', liarCount: 1,
+      people: [{ id: 'A', name: '이든', avatar: '🧑‍💼' }, { id: 'B', name: '규리', avatar: '👩‍💼' }, { id: 'C', name: '태오', avatar: '👨‍💼' }, { id: 'D', name: '나래', avatar: '👩‍🏫' }],
+      rules: { A: { type: 'accuseLiar', target: 'B' }, B: { type: 'defend', target: 'C' }, C: { type: 'defend', target: 'D' }, D: { type: 'defend', target: 'B' } },
+      hint: '규리(B)·태오(C)·나래(D)는 서로를 정직하다고 보증합니다.',
+      explanation: 'B·C·D가 모두 정직하고 이든(A)만 거짓말쟁이일 때 모든 증언이 성립합니다.'
     },
     {
-      id: 'normal-002',
-      level: 'normal',
-      title: '수상한 시장 선거',
-      story: '거짓말쟁이는 정확히 1명입니다.',
-      people: [
-        { id: 'A', name: '이든', avatar: '🧑‍💼', statement: '거짓말쟁이는 규리입니다.' },
-        { id: 'B', name: '규리', avatar: '👩‍💼', statement: '저는 거짓말쟁이가 아닙니다.' },
-        { id: 'C', name: '태오', avatar: '👨‍💼', statement: '이든은 거짓말쟁이가 아닙니다.' },
-        { id: 'D', name: '나래', avatar: '👩‍🏫', statement: '태오는 정직한 사람입니다.' }
-      ],
-      answer: { liars: ['A'] },
-      hint: '규리가 거짓말쟁이라면 이든의 말과 거짓말쟁이 수가 맞는지 확인하세요.',
-      explanation: '이든만 거짓말쟁이면 “거짓말쟁이는 규리”가 거짓이고, 나머지 세 사람의 말은 모두 참입니다.'
+      id: 'normal-3', level: 'normal', title: '표지판 논리', liarCount: 2,
+      people: [{ id: 'A', name: '혜린', avatar: '🪧' }, { id: 'B', name: '도윤', avatar: '📍' }, { id: 'C', name: '수아', avatar: '🧾' }, { id: 'D', name: '지민', avatar: '🗺️' }],
+      rules: { A: { type: 'atLeastOneLiar3', a: 'B', b: 'C', c: 'D' }, B: { type: 'defend', target: 'D' }, C: { type: 'accuseLiar', target: 'B' }, D: { type: 'accuseLiar', target: 'A' } },
+      hint: '수아(C)와 도윤(B)은 서로를 가리키며 모순이 생깁니다.',
+      explanation: '도윤(B)과 지민(D)이 거짓말쟁이이면 A·C는 참, B·D는 거짓으로 모든 조건이 일치합니다.'
     },
     {
-      id: 'normal-003',
-      level: 'normal',
-      title: '표지판의 문장',
-      story: '거짓말쟁이는 정확히 2명입니다. “적어도/최대” 같은 표현을 포함합니다.',
-      people: [
-        { id: 'A', name: '혜린', avatar: '🪧', statement: '이 중 적어도 한 명은 거짓말을 하고 있어.' },
-        { id: 'B', name: '도윤', avatar: '📍', statement: '거짓말쟁이는 최대 1명뿐이야.' },
-        { id: 'C', name: '수아', avatar: '🧾', statement: '도윤의 말은 사실이 아니야.' },
-        { id: 'D', name: '지민', avatar: '🗺️', statement: '혜린의 말은 맞아.' }
-      ],
-      answer: { liars: ['B', 'D'] },
-      hint: '도윤이 정직이라면 “최대 1명” 조건과 충돌하는지 보세요.',
-      explanation: '도윤과 지민이 거짓말쟁이면 “최대 1명”은 거짓이고, “혜린의 말은 맞아”도 거짓입니다. 그러면 혜린의 “적어도 한 명은 거짓말”은 참, 수아의 “도윤의 말은 거짓”도 참이 되어 2명이 거짓말쟁이로 일관됩니다.'
+      id: 'normal-4', level: 'normal', title: '네 장의 초대장', liarCount: 1,
+      people: [{ id: 'A', name: '선우', avatar: '✉️' }, { id: 'B', name: '유정', avatar: '🎟️' }, { id: 'C', name: '서아', avatar: '🧁' }, { id: 'D', name: '민호', avatar: '🕯️' }],
+      rules: { A: { type: 'exactOneLiar2', a: 'B', b: 'C' }, B: { type: 'accuseLiar', target: 'A' }, C: { type: 'defend', target: 'B' }, D: { type: 'defend', target: 'C' } },
+      hint: '선우(A)만 거짓말쟁이인지 먼저 확인하세요.',
+      explanation: '선우(A)가 거짓말쟁이이면 유정(B)·서아(C)·민호(D)가 모두 참이 되어 모순이 없습니다.'
+    },
+    // 어려움 3 (5명, 거짓말쟁이 2명)
+    {
+      id: 'hard-1', level: 'hard', title: '다섯 증인의 밤', liarCount: 2,
+      people: [{ id: 'A', name: '가온', avatar: '🤥' }, { id: 'B', name: '나래', avatar: '👩‍🔬' }, { id: 'C', name: '도윤', avatar: '👨‍🔬' }, { id: 'D', name: '라희', avatar: '👩‍🚀' }, { id: 'E', name: '시우', avatar: '👨‍🚀' }],
+      rules: { A: { type: 'accuseLiar', target: 'B' }, B: { type: 'accuseLiar', target: 'C' }, C: { type: 'defend', target: 'D' }, D: { type: 'defend', target: 'A' }, E: { type: 'defend', target: 'B' } },
+      hint: '나래(B)와 시우(E)의 진술을 중심으로 모순을 찾으세요.',
+      explanation: '나래(B)와 시우(E)가 거짓말쟁이일 때 A·C·D는 참, B·E는 거짓이 됩니다.'
     },
     {
-      id: 'normal-004',
-      level: 'normal',
-      title: '네 장의 초대장',
-      story: '거짓말쟁이는 정확히 1명입니다. “~라고 확신해” 같은 표현을 포함합니다.',
-      people: [
-        { id: 'A', name: '선우', avatar: '✉️', statement: '나는 네 사람 중에서 유일하게 사실만 말하고 있어.' },
-        { id: 'B', name: '유정', avatar: '🎟️', statement: '선우는 확실히 거짓말을 하고 있어.' },
-        { id: 'C', name: '서아', avatar: '🧁', statement: '유정의 말은 맞아.' },
-        { id: 'D', name: '민호', avatar: '🕯️', statement: '서아는 거짓말쟁이가 아니야.' }
-      ],
-      answer: { liars: ['A'] },
-      hint: '선우가 정직이라면 “유일하게 사실만”이 가능할까요?',
-      explanation: '선  가 거짓말쟁이면 “유일하게 사실만 말한다”는 거짓입니다. 그러면 유정의 “선우는 거짓”은 참, 서아의 “유정의 말은 맞다”도 참, 민호의 말도 참이 되어 거짓말쟁이는 선우 한 명입니다.'
+      id: 'hard-2', level: 'hard', title: '성문 앞의 다섯 문장', liarCount: 2,
+      people: [{ id: 'A', name: '가온', avatar: '🛡️' }, { id: 'B', name: '나래', avatar: '🏹' }, { id: 'C', name: '도윤', avatar: '🗝️' }, { id: 'D', name: '라희', avatar: '📜' }, { id: 'E', name: '시우', avatar: '🔍' }],
+      rules: { A: { type: 'accuseLiar', target: 'B' }, B: { type: 'defend', target: 'C' }, C: { type: 'accuseLiar', target: 'D' }, D: { type: 'defend', target: 'E' }, E: { type: 'defend', target: 'A' } },
+      hint: '나래(B)와 도윤(C)이 함께 거짓말쟁이인지 따져보세요.',
+      explanation: '나래(B)와 도윤(C)이 거짓말쟁이일 때 A·D·E는 참, B·C는 거짓으로 유일합니다.'
     },
     {
-      id: 'hard-001',
-      level: 'hard',
-      title: '다섯 증인의 밤',
-      story: '거짓말쟁이는 정확히 2명입니다. 서로를 가리키는 진술을 모두 검토하세요.',
-      people: [
-        { id: 'A', name: '가온', avatar: '🤥', statement: '나래는 거짓말쟁이입니다.' },
-        { id: 'B', name: '나래', avatar: '👩‍🔬', statement: '도윤은 거짓말쟁이입니다.' },
-        { id: 'C', name: '도윤', avatar: '👨‍🔬', statement: '라희는 정직한 사람입니다.' },
-        { id: 'D', name: '라희', avatar: '👩‍🚀', statement: '가온은 정직한 사람입니다.' },
-        { id: 'E', name: '시우', avatar: '👨‍🚀', statement: '나래는 정직한 사람입니다.' }
-      ],
-      answer: { liars: ['B', 'E'] },
-      hint: '나래와 시우의 말이 서로 반대 방향인지 확인해 보세요.',
-      explanation: '나래와 시우가 거짓말쟁이면 가온의 “나래는 거짓말쟁이”는 참, 나래의 “도윤은 거짓말쟁이”는 거짓, 도윤과 라희의 말은 참, 시우의 “나래는 정직한 사람”은 거짓이 됩니다.'
-    },
-    {
-      id: 'hard-002',
-      level: 'hard',
-      title: '성문 앞의 다섯 문장',
-      story: '거짓말쟁이는 정확히 2명입니다.',
-      people: [
-        { id: 'A', name: '가온', avatar: '🛡️', statement: '나래는 거짓말쟁이입니다.' },
-        { id: 'B', name: '나래', avatar: '🏹', statement: '도윤은 정직한 사람입니다.' },
-        { id: 'C', name: '도윤', avatar: '🗝️', statement: '라희는 거짓말쟁이입니다.' },
-        { id: 'D', name: '라희', avatar: '📜', statement: '시우는 정직한 사람입니다.' },
-        { id: 'E', name: '시우', avatar: '🔍', statement: '가온은 정직한 사람입니다.' }
-      ],
-      answer: { liars: ['B', 'D'] },
-      hint: 'A, C, E가 참이라고 놓고 B와 D의 발언을 확인해 보세요.',
-      explanation: 'B와 D가 거짓말쟁이면 A의 “나래는 거짓말쟁이”, C의 “라희는 거짓말쟁이”, E의 “가온은 정직한 사람”이 모두 참입니다.'
+      id: 'hard-3', level: 'hard', title: '다섯의 연쇄 증언', liarCount: 2,
+      people: [{ id: 'A', name: '유진', avatar: '🧭' }, { id: 'B', name: '민석', avatar: '🎯' }, { id: 'C', name: '서연', avatar: '📘' }, { id: 'D', name: '현우', avatar: '🔬' }, { id: 'E', name: '다은', avatar: '⭐' }],
+      rules: { A: { type: 'accuseLiar', target: 'B' }, B: { type: 'defend', target: 'D' }, C: { type: 'defend', target: 'A' }, D: { type: 'accuseLiar', target: 'E' }, E: { type: 'defend', target: 'C' } },
+      hint: '민석(B)과 현우(D)가 함께 거짓말쟁이인지 확인하세요.',
+      explanation: '민석(B)과 현우(D)가 거짓말쟁이일 때 A·C·E는 참, B·D는 거짓으로 유일합니다.'
     }
   ];
 
-  function sameSet(a, b) {
-    const aa = [...a].sort().join('|');
-    const bb = [...b].sort().join('|');
-    return aa === bb;
-  }
-  // - 문장을 "파싱"하지 않고, 구조화된 규칙(type+args)을 만들고
-  //   그 규칙으로 표시 텍스트를 렌더링 + 정답을 브루트포스로 계산합니다.
-  // ================================
-
-  const STAT_TEMPLATES = {
-    accuseLiar: (self, target) => `${target}는 지금 사실이 아닌 말을 하고 있어.`,
-    defend: (self, target) => `${target}의 말은 맞아.`,
-    notDefend: (self, target) => `${target}의 말은 틀렸어.`,
-    exactlyOneLiarAmong2: (self, a, b) => `${a}와 ${b} 중 정확히 한 명만 거짓말을 하고 있어.`,
-    atLeastOneLiarAmong3: (self, a, b, c) => `${a}, ${b}, ${c} 중 적어도 한 명은 거짓말을 하고 있어.`,
-    atMostOneLiarAmong3: (self, a, b, c) => `${a}, ${b}, ${c} 중 거짓말쟁이는 최대 1명이야.`
+  // easy-2 규칙을 유일해(찬만 거짓말쟁이)로 정확히 보정
+  PUZZLE_DEFS[1].rules = {
+    A: { type: 'defend', target: 'B' },
+    B: { type: 'accuseLiar', target: 'C' },
+    C: { type: 'accuseLiar', target: 'B' }
   };
+  PUZZLE_DEFS[1].explanation = '찬(C)만 거짓말쟁이이면 아라(A)·보라(B)의 말은 참이고 찬(C)의 말은 거짓이 되어 모순이 없습니다.';
 
-  function pick(arr) {
-    return arr[Math.floor(Math.random() * arr.length)];
-  }
+  const PUZZLES = PUZZLE_DEFS.map(buildPuzzle);
 
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
   function shuffle(arr) {
     const a = arr.slice();
     for (let i = a.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
-      [a[i], a[j]] = [a[j], a[i]];
+      const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
     }
     return a;
   }
 
-  function evalRule(rule, assignment) {
-    // assignment: { A: 'honest'|'liar', ... }
-    const isLiar = (id) => assignment[id] === 'liar';
-
-    if (rule.type === 'accuseLiar') {
-      return isLiar(rule.target);
-    }
-    if (rule.type === 'defend') {
-      return !isLiar(rule.target);
-    }
-    if (rule.type === 'notDefend') {
-      return isLiar(rule.target);
-    }
-    if (rule.type === 'exactlyOneLiarAmong2') {
-      return (isLiar(rule.a) + isLiar(rule.b)) === 1;
-    }
-    if (rule.type === 'atLeastOneLiarAmong3') {
-      return isLiar(rule.a) || isLiar(rule.b) || isLiar(rule.c);
-    }
-    if (rule.type === 'atMostOneLiarAmong3') {
-      return (isLiar(rule.a) + isLiar(rule.b) + isLiar(rule.c)) <= 1;
-    }
-
-    return false;
-  }
-
-  function findSolutions(peopleIds, rulesByPerson, liarCount) {
-    const solutions = [];
-
-    function rec(i, assignment) {
-      if (i === peopleIds.length) {
-        const liars = peopleIds.filter((id) => assignment[id] === 'liar');
-        if (typeof liarCount === 'number' && liars.length !== liarCount) return;
-
-        // 각 인물의 발언(규칙)이 정직/거짓에 맞는지 검사
-        for (const id of peopleIds) {
-          const truth = evalRule(rulesByPerson[id], assignment);
-          if (assignment[id] === 'honest' && !truth) return;
-          if (assignment[id] === 'liar' && truth) return;
-        }
-
-        solutions.push({ assignment: { ...assignment }, liars });
-        return;
-      }
-
-      const id = peopleIds[i];
-      assignment[id] = 'honest';
-      rec(i + 1, assignment);
-      assignment[id] = 'liar';
-      rec(i + 1, assignment);
-      delete assignment[id];
-    }
-
-    rec(0, {});
-    return solutions;
-  }
-
-  function makeGeneratedPuzzle(level, serial) {
-    // 1) 인원수
-    const personCount = level === 'easy' ? 3 : level === 'normal' ? 4 : 4;
-    const ids = 'ABCDE'.slice(0, personCount).split('');
-    const namesPool = shuffle(['서윤', '지후', '민아', '도윤', '하린', '유나', '태오', '규리', '서진', '민재', '지아', '수빈', '준호', '연우']);
-    const avatarsPool = shuffle(['🧑', '👩', '👨', '🧒', '👧', '👦', '🧐', '😶', '🙂', '🔍', '📌', '🧩']);
-
-    const people = ids.map((id, idx) => ({ id, name: namesPool[idx], avatar: avatarsPool[idx] }));
-
-    // 2) 거짓말쟁이 수(난이도별)
+  function makeGeneratedPuzzle(level) {
+    const count = level === 'easy' ? 3 : (level === 'normal' ? 4 : 5);
     const liarCount = level === 'easy' ? 1 : 2;
+    const ids = 'ABCDE'.slice(0, count).split('');
+    const names = shuffle(['서윤', '지후', '민아', '도윤', '하린', '유나', '태오', '규리', '서진', '민재', '지아', '수빈', '준호', '연우']);
+    const avatars = shuffle(['🧑', '👩', '👨', '🧒', '👧', '👦', '🧐', '😶', '🙂', '🔍', '📌', '🧩']);
+    const people = ids.map((id, idx) => ({ id, name: names[idx], avatar: avatars[idx] }));
+    const types = level === 'easy'
+      ? ['accuseLiar', 'defend', 'exactOneLiar2']
+      : ['accuseLiar', 'defend', 'sameRole', 'exactOneLiar2', 'atLeastOneLiar3', 'atMostOneLiar3'];
 
-    // 3) 규칙(문장) 생성: 구조화된 rule을 만들고 텍스트는 템플릿으로 렌더
-    //    - 쉬움: 주로 "A는 거짓말" / "B는 사실" / "둘 중 한 명만 거짓말"
-    //    - 보통/어려움: 3명 범위 조건 추가
-
-    const idToName = {};
-    people.forEach((p) => { idToName[p.id] = p.name; });
-
-    const rulesByPerson = {};
-
-    const baseTypes = level === 'easy'
-      ? ['accuseLiar', 'defend', 'notDefend', 'exactlyOneLiarAmong2']
-      : ['accuseLiar', 'defend', 'notDefend', 'exactlyOneLiarAmong2', 'atLeastOneLiarAmong3', 'atMostOneLiarAmong3'];
-
-    // 만들고 → 해가 "유일"할 때만 채택
-    for (let attempt = 0; attempt < 120; attempt++) {
-      ids.forEach((id) => { rulesByPerson[id] = null; });
-
-      for (const speaker of ids) {
-        const type = pick(baseTypes);
-        const others = shuffle(ids.filter((x) => x !== speaker));
-
-        if (type === 'accuseLiar') {
-          rulesByPerson[speaker] = { type, target: pick(others) };
-        } else if (type === 'defend') {
-          rulesByPerson[speaker] = { type, target: pick(others) };
-        } else if (type === 'notDefend') {
-          rulesByPerson[speaker] = { type, target: pick(others) };
-        } else if (type === 'exactlyOneLiarAmong2') {
-          rulesByPerson[speaker] = { type, a: others[0], b: others[1] };
-        } else if (type === 'atLeastOneLiarAmong3') {
-          rulesByPerson[speaker] = { type, a: others[0], b: others[1], c: others[2] };
-        } else if (type === 'atMostOneLiarAmong3') {
-          rulesByPerson[speaker] = { type, a: others[0], b: others[1], c: others[2] };
-        }
+    for (let attempt = 0; attempt < 250; attempt++) {
+      const rules = {};
+      for (let i = 0; i < ids.length; i++) {
+        const sp = ids[i];
+        const others = shuffle(ids.filter((x) => x !== sp));
+        const t = pick(types);
+        if (t === 'accuseLiar' || t === 'defend') rules[sp] = { type: t, target: others[0] };
+        else if (t === 'sameRole' || t === 'exactOneLiar2') rules[sp] = { type: t, a: others[0], b: others[1] };
+        else rules[sp] = { type: t, a: others[0], b: others[1], c: others[2] };
       }
-
-      const sols = findSolutions(ids, rulesByPerson, liarCount);
+      const sols = findSolutions(ids, rules, liarCount);
       if (sols.length === 1) {
-        const sol = sols[0];
-
-        // statement 렌더
-        const peopleWithStatements = people.map((p) => {
-          const r = rulesByPerson[p.id];
-          let text = '';
-          if (r.type === 'accuseLiar') text = STAT_TEMPLATES.accuseLiar(p.id, idToName[r.target]);
-          if (r.type === 'defend') text = STAT_TEMPLATES.defend(p.id, idToName[r.target]);
-          if (r.type === 'notDefend') text = STAT_TEMPLATES.notDefend(p.id, idToName[r.target]);
-          if (r.type === 'exactlyOneLiarAmong2') text = STAT_TEMPLATES.exactlyOneLiarAmong2(p.id, idToName[r.a], idToName[r.b]);
-          if (r.type === 'atLeastOneLiarAmong3') text = STAT_TEMPLATES.atLeastOneLiarAmong3(p.id, idToName[r.a], idToName[r.b], idToName[r.c]);
-          if (r.type === 'atMostOneLiarAmong3') text = STAT_TEMPLATES.atMostOneLiarAmong3(p.id, idToName[r.a], idToName[r.b], idToName[r.c]);
-          return { ...p, statement: text };
-        });
-
-        const liarNames = sol.liars.map((id) => idToName[id]).join(', ');
-
-        return {
-          id: `gen-${level}-${serial}`,
+        return buildPuzzle({
+          id: 'gen-' + level + '-' + Date.now() + '-' + Math.floor(Math.random() * 999),
           level,
-          title: level === 'easy' ? '랜덤 사건(쉬움)' : level === 'normal' ? '랜덤 사건(보통)' : '랜덤 사건(어려움)',
-          story: `거짓말쟁이는 정확히 ${liarCount}명입니다. (자동 생성 문제)` ,
-          people: peopleWithStatements,
-          // 정답은 생성 시점에 같이 계산되어 들어감
-          answer: { liars: sol.liars },
-          hint: '모든 발언이 동시에 성립하도록 경우를 나눠 보세요.',
-          explanation: `정답은 생성기에서 브루트포스 검증으로 계산되었습니다. 거짓말쟁이: ${liarNames}.`
-        };
+          title: '랜덤 사건 (' + LEVEL_LABELS[level] + ')',
+          liarCount,
+          people,
+          rules,
+          hint: '한 명씩 거짓말쟁이라고 가정해 모순이 없는지 확인하세요.',
+          explanation: '브루트포스 진리표 검증으로 유일해가 보장된 문제입니다.'
+        });
       }
     }
-
-    // 실패 시 안전하게 기존 퍼즐을 반환
-    return null;
+    return PUZZLES.find((p) => p.level === level) || PUZZLES[0];
   }
-  const GENERATED_POOL = { easy: [], normal: [], hard: [] };
 
-  function ensureGenerated(level, wantCount) {
-    const pool = GENERATED_POOL[level];
-    let serial = pool.length;
-    while (pool.length < wantCount) {
-      const puzzle = makeGeneratedPuzzle(level, serial + 1);
-      serial += 1;
-      if (puzzle) pool.push(puzzle);
-      else break;
+  function sameSet(a, b) {
+    return a.slice().sort().join('|') === b.slice().sort().join('|');
+  }
+
+  function getCandidateCombos(puzzle) {
+    const ids = puzzle.people.map((p) => p.id);
+    if (puzzle.liarCount === 1) {
+      return ids.map((id) => ({ value: id, label: puzzle.people.find((p) => p.id === id).name + ' (' + id + ')' }));
     }
+    const combos = [];
+    for (let i = 0; i < ids.length; i++) {
+      for (let j = i + 1; j < ids.length; j++) {
+        const p1 = puzzle.people[i], p2 = puzzle.people[j];
+        combos.push({ value: p1.id + ',' + p2.id, label: p1.name + '·' + p2.name });
+      }
+    }
+    return combos;
   }
 
-  function getAllPuzzlesForLevel(level) {
-    // 내장형 + 자동생성형을 합쳐서 사용
-    const builtIn = PUZZLES.filter((p) => p.level === level);
-    ensureGenerated(level, 8); // 레벨별로 자동생성 최소 8개 확보
-    return builtIn.concat(GENERATED_POOL[level]);
-  }
+  let keyHandler = null;
+  let qrVotes = {}; // { playerId: { nick, val } }
 
   const LiarVillageGame = {
     container: null,
-    root: null,
     level: 'easy',
     indexByLevel: { easy: 0, normal: 0, hard: 0 },
     score: 0,
     lives: MAX_LIVES,
     cleared: 0,
+    roundNum: 1,
     gameOver: false,
     state: null,
 
-
-    showToast(msg, isError = false) {
-      if (typeof window.showToast === 'function') {
-        window.showToast(msg);
-        return;
-      }
-      let toast = document.getElementById('lv-toast-msg');
-      if (!toast) {
-        toast = document.createElement('div');
-        toast.id = 'lv-toast-msg';
-        toast.className = 'game-liar-village';
-        toast.innerHTML = '<div class="lv-toast"></div>';
-        document.body.appendChild(toast);
-      }
-      const toastEl = toast.querySelector('.lv-toast');
-      toastEl.textContent = msg;
-      toastEl.style.background = isError ? '#ef4444' : '#334155';
-      toastEl.classList.add('show');
-      setTimeout(() => toastEl.classList.remove('show'), 3000);
-    },
-
-    goHome() {
-      this.destroy();
-      if (window.LegacyBridge && typeof window.LegacyBridge.backHome === 'function') {
-        window.LegacyBridge.backHome();
-      } else if (typeof window.goHome === 'function') {
-        window.goHome();
-        const d = document.getElementById('dashboard-screen');
-        if (d) d.style.display = '';
-      } else {
-        window.location.reload();
-      }
-    },
     mount(container) {
-      const view = document.getElementById('mathlab-view');
-      this.container = container || view;
+      this.container = container || document.getElementById('mathlab-view') || document.body;
       this.container.style.display = 'block';
-      if (!this.container || typeof this.container.innerHTML === 'undefined') {
-        console.error('[LiarVillage] 렌더링할 컨테이너를 찾을 수 없습니다.', container);
-        return;
-      }
-      if (!this.state || this.gameOver) this.startGame();
+      this.startGame();
       this.renderAndBind();
+      this.registerRemote();
     },
 
     startGame() {
@@ -778,245 +540,354 @@
       this.score = 0;
       this.lives = MAX_LIVES;
       this.cleared = 0;
+      this.roundNum = 1;
       this.gameOver = false;
-      this.startPuzzle('쉬움 1번 문제부터 시작합니다.');
-    },
-
-    reset() {
-      if (this.gameOver) this.startGame();
-      else this.startPuzzle('현재 문제를 다시 시작합니다.');
-      this.renderAndBind();
-    },
-
-    destroy() {
-      if (this.container) this.container.innerHTML = '';
-      this.root = null;
+      qrVotes = {};
+      this.loadPuzzle(this.getCurrentPuzzle(), '각 인물을 정직/거짓으로 고른 뒤 정답을 제출하세요.');
     },
 
     getPuzzlesByLevel(level) {
-      return PUZZLES.filter((puzzle) => puzzle.level === level);
+      return PUZZLES.filter((p) => p.level === level);
     },
 
     getCurrentPuzzle() {
       const list = this.getPuzzlesByLevel(this.level);
-      const index = this.indexByLevel[this.level] || 0;
-      return list[Math.min(index, list.length - 1)] || PUZZLES[0];
+      const idx = this.indexByLevel[this.level] || 0;
+      return list[Math.min(idx, list.length - 1)] || PUZZLES[0];
     },
 
-    startPuzzle(message) {
-      const puzzle = this.getCurrentPuzzle();
+    loadPuzzle(puzzle, msg) {
       const choices = {};
-      puzzle.people.forEach((person) => { choices[person.id] = 'honest'; });
+      puzzle.people.forEach((p) => { choices[p.id] = 'honest'; });
+      qrVotes = {};
       this.state = {
         puzzle,
         choices,
         hinted: false,
         roundOver: false,
-        tone: 'normal',
-        message: message || '각 사람을 정직/거짓말쟁이로 분류한 뒤 정답을 제출하세요.',
+        tone: '',
+        message: msg || '각 인물을 정직/거짓으로 분류하세요.',
         explanation: ''
       };
+      this.syncRemote();
     },
 
     setLevel(level) {
       this.level = level;
-      this.startPuzzle(`${LEVEL_LABELS[level]} 단계로 이동했습니다.`);
+      this.roundNum += 1;
+      this.loadPuzzle(this.getCurrentPuzzle(), LEVEL_LABELS[level] + ' 단계입니다.');
       this.renderAndBind();
     },
 
     nextPuzzle() {
-      if (this.gameOver) {
-        this.startGame();
-        this.renderAndBind();
-        return;
-      }
+      if (this.gameOver) { this.startGame(); this.renderAndBind(); return; }
       const list = this.getPuzzlesByLevel(this.level);
       this.indexByLevel[this.level] = ((this.indexByLevel[this.level] || 0) + 1) % list.length;
-      const nextIndex = (this.indexByLevel[this.level] || 0) + 1;
-      this.startPuzzle(`${LEVEL_LABELS[this.level]} ${nextIndex}번 문제입니다.`);
+      this.roundNum += 1;
+      this.loadPuzzle(this.getCurrentPuzzle(), LEVEL_LABELS[this.level] + ' ' + (this.indexByLevel[this.level] + 1) + '번 문제입니다.');
       this.renderAndBind();
     },
 
-    setChoice(personId, role) {
+    randomPuzzle() {
+      if (this.gameOver) { this.startGame(); }
+      this.roundNum += 1;
+      this.loadPuzzle(makeGeneratedPuzzle(this.level), '새 랜덤 문제를 생성했습니다.');
+      this.renderAndBind();
+    },
+
+    setChoice(id, role) {
       if (this.state.roundOver || this.gameOver) return;
-      this.state.choices[personId] = role;
+      this.state.choices[id] = role;
       this.renderAndBind();
     },
 
     useHint() {
       if (this.state.roundOver || this.gameOver) return;
       this.state.hinted = true;
-      this.state.message = '힌트: ' + this.state.puzzle.hint;
       this.state.tone = 'warn';
+      this.state.message = '힌트: ' + this.state.puzzle.hint;
       this.renderAndBind();
     },
 
     submitAnswer() {
       if (this.state.roundOver || this.gameOver) return;
-      const selectedLiars = Object.keys(this.state.choices).filter((id) => this.state.choices[id] === 'liar');
-      const answerLiars = this.state.puzzle.answer.liars;
-      if (sameSet(selectedLiars, answerLiars)) {
-        const gained = 100 + this.getLevelBonus() + (this.lives * 10) + (this.state.hinted ? 0 : 20);
+      const selected = Object.keys(this.state.choices).filter((id) => this.state.choices[id] === 'liar');
+      const answer = this.state.puzzle.answer.liars;
+      const names = answer.map((id) => {
+        const p = this.state.puzzle.people.find((x) => x.id === id);
+        return p ? p.name + '(' + id + ')' : id;
+      }).join(', ');
+
+      if (sameSet(selected, answer)) {
+        const gained = 100 + (this.level === 'normal' ? 20 : this.level === 'hard' ? 40 : 0) + this.lives * 10 + (this.state.hinted ? 0 : 20);
         this.score += gained;
         this.cleared += 1;
         this.state.roundOver = true;
-        this.state.tone = 'success';
-        this.state.message = `정답입니다! +${gained}점`;
-        this.state.explanation = this.getAnswerText();
+        this.state.tone = 'ok';
+        this.state.message = '정답! +' + gained + '점 (거짓말쟁이: ' + names + ')';
+        this.state.explanation = this.buildExplanation(names);
       } else {
         this.lives = Math.max(0, this.lives - 1);
         this.state.roundOver = true;
-        this.state.tone = this.lives > 0 ? 'warn' : 'danger';
-        this.state.message = this.lives > 0 ? `오답입니다. 생명 1개가 차감됩니다. 남은 생명: ${this.lives}개` : '오답입니다. 생명이 모두 소진되어 게임이 종료되었습니다.';
-        this.state.explanation = this.getAnswerText();
-        if (this.lives <= 0) this.gameOver = true;
+        this.state.tone = this.lives > 0 ? 'warn' : 'err';
+        this.state.message = this.lives > 0
+          ? ('오답! 생명 1 차감 (정답: ' + names + ')')
+          : ('게임 종료! 최종 ' + this.score + '점 (정답: ' + names + ')');
+        this.state.explanation = this.buildExplanation(names);
+        if (this.lives <= 0) {
+          this.gameOver = true;
+          this.openRanking();
+        }
       }
+      this.renderAndBind();
+      this.syncRemote();
+    },
+
+    buildExplanation(names) {
+      const puz = this.state.puzzle;
+      const asgn = puz.answer.assignment;
+      const lines = puz.people.map((p) => {
+        const isTrue = evalRule(puz.rules[p.id], asgn);
+        const role = asgn[p.id] === 'liar' ? '거짓말쟁이' : '정직';
+        return '• ' + p.name + '(' + p.id + ', ' + role + '): “' + p.statement + '” → <strong>' + (isTrue ? '참' : '거짓') + '</strong>';
+      }).join('<br>');
+      return '<div><strong>정답:</strong> ' + names + '</div><div style="margin-top:4px;">' + lines + '</div><div style="margin-top:5px;color:#475569;">' + puz.explanation + '</div>';
+    },
+
+    openRanking() {
+      if (typeof window.showInlineRankingModal === 'function') {
+        window.showInlineRankingModal(GAME_NAME, this.score, true, BOARD_ID);
+      } else if (typeof window.submitRanking === 'function') {
+        try { window.submitRanking(GAME_NAME, this.score, true, undefined, BOARD_ID); } catch (e) {}
+      }
+    },
+
+    registerRemote() {
+      if (!window.MathLabRemote || typeof window.MathLabRemote.registerAdapter !== 'function') return;
+      window.MathLabRemote.registerAdapter({
+        appId: APP_ID,
+        title: GAME_NAME,
+        icon: '🤥',
+        slots: ['crowd'],
+        controller: { type: 'choice', oncePerRound: true },
+        onAction: (act) => {
+          if (!act || act.type !== 'choice') return;
+          const pid = act.playerId || act.nick || 'anon';
+          qrVotes[pid] = { nick: act.nick || '익명', val: act.value };
+          const cntEl = document.getElementById('lv-qr-cnt');
+          if (cntEl) cntEl.textContent = 'QR 투표 ' + Object.keys(qrVotes).length + '명';
+        }
+      });
+      this.syncRemote();
+    },
+
+    syncRemote() {
+      if (!window.MathLabRemote || typeof window.MathLabRemote.pushState !== 'function' || !this.state) return;
+      const puz = this.state.puzzle;
+      window.MathLabRemote.pushState({
+        appId: APP_ID,
+        round: this.roundNum,
+        prompt: puz.title + ' · 거짓말쟁이 ' + puz.liarCount + '명은?',
+        options: getCandidateCombos(puz),
+        oncePerRound: true,
+        statusText: this.state.roundOver ? this.state.message : '후보를 선택해 투표하세요',
+        controller: { type: 'choice', oncePerRound: true }
+      }, true);
+    },
+
+    openTheory() {
+      const m = document.getElementById('lv-theory-modal');
+      if (!m) return;
+      m.classList.remove('lv-hidden');
+      if (window.katex && typeof window.katex.render === 'function') {
+        m.querySelectorAll('[data-tex]').forEach((el) => {
+          try { window.katex.render(el.getAttribute('data-tex'), el, { displayMode: el.dataset.display === '1', throwOnError: false }); } catch (e) {}
+        });
+      }
+    },
+
+    closeTheory() {
+      const m = document.getElementById('lv-theory-modal');
+      if (m) m.classList.add('lv-hidden');
+    },
+
+    reset() {
+      if (this.gameOver) this.startGame();
+      else this.loadPuzzle(this.state.puzzle, '현재 문제를 초기화했습니다.');
       this.renderAndBind();
     },
 
-    getLevelBonus() {
-      if (this.level === 'normal') return 20;
-      if (this.level === 'hard') return 40;
-      return 0;
+    destroy() {
+      if (keyHandler) { window.removeEventListener('keydown', keyHandler); keyHandler = null; }
+      if (this.container) this.container.innerHTML = '';
     },
 
-    getProgressText() {
-      const list = this.getPuzzlesByLevel(this.level);
-      return `${LEVEL_LABELS[this.level]} ${(this.indexByLevel[this.level] || 0) + 1} / ${list.length}`;
-    },
-
-    getAnswerText() {
-      const puzzle = this.state.puzzle;
-      const liars = puzzle.answer.liars.map((id) => {
-        const person = puzzle.people.find((p) => p.id === id);
-        return person ? person.name : id;
-      }).join(', ');
-      return `정답: 거짓말쟁이 ${liars}. ${puzzle.explanation}`;
-    },
-
-    submitScore() {
-      if (typeof window.showInlineRankingModal === 'function') {
-        window.showInlineRankingModal(GAME_NAME, this.score, true, BOARD_ID);
-      } else {
-        this.showToast('랭킹 모달 함수를 찾을 수 없습니다.', true);
-      }
-    },
-
-    loadLeaderboard() {
-      if (typeof window.loadGameLeaderboard === 'function') {
-        window.loadGameLeaderboard(GAME_NAME, true, BOARD_ID);
-      } else {
-        const board = document.getElementById(BOARD_ID);
-        if (board) board.innerHTML = '<p>랭킹 공통 함수를 찾을 수 없습니다.</p>';
-      }
+    goHome() {
+      this.destroy();
+      if (window.LegacyBridge && typeof window.LegacyBridge.backHome === 'function') window.LegacyBridge.backHome();
     },
 
     renderAndBind() {
-      this.render();
-      this.bindEvents();
-      this.loadLeaderboard();
-    },
-
-    render() {
-      const puzzle = this.state.puzzle;
+      const puz = this.state.puzzle;
       const canPlay = !this.state.roundOver && !this.gameOver;
-      const statusClass = this.state.tone === 'success' ? 'success' : this.state.tone === 'danger' ? 'danger' : this.state.tone === 'warn' ? 'warn' : '';
-      this.container.innerHTML = `
-        <div id="liar-village-game" class="game-liar-village">
-          <section class="lv-hero">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-              <h2 class="lv-title">🤥 거짓말쟁이 마을 추리</h2>
-              <button class="lv-btn-home" onclick="if(window.LiarVillageGameInstance) window.LiarVillageGameInstance.goHome()" style="background: #ef4444; color: #fff; border: none; border-radius: 8px; font-weight: bold; padding: 6px 12px; cursor: pointer;">🏠 홈으로</button>
-            </div>
-            <p class="lv-subtitle">정직한 사람은 참말만, 거짓말쟁이는 거짓말만 합니다. 발언을 비교해 누가 거짓말쟁이인지 찾아보세요.</p>
-          </section>
-          <section class="lv-layout">
-            <main class="lv-panel">
-              <div class="lv-board-head"><h3 class="lv-puzzle-title">${puzzle.title}</h3><span class="lv-badge">${this.getProgressText()}</span></div>
-              <p class="lv-story">${puzzle.story}</p>
-              <div class="lv-people">${this.renderPeople()}</div>
-            </main>
-            <aside class="lv-side">
-              <div class="lv-card"><h3>난이도</h3><div class="lv-levels">${this.renderLevelButton('easy', '쉬움')}${this.renderLevelButton('normal', '보통')}${this.renderLevelButton('hard', '어려움')}</div></div>
-              <div class="lv-card"><h3>현재 상태</h3><div class="lv-status ${statusClass}">${this.state.message}</div><div class="lv-stats"><div class="lv-stat"><span>점수</span><strong>${this.score}점</strong></div><div class="lv-stat"><span>생명</span><strong>${'❤️'.repeat(this.lives) || '0'}</strong></div><div class="lv-stat"><span>성공 라운드</span><strong>${this.cleared}</strong></div><div class="lv-stat"><span>힌트</span><strong>${this.state.hinted ? '사용' : '미사용'}</strong></div></div></div>
-              <div class="lv-card"><h3>조작</h3><div class="lv-buttons"><button type="button" data-action="submit" ${canPlay ? '' : 'disabled'}>정답 제출</button><button type="button" data-action="hint" class="lv-btn-warn" ${canPlay && !this.state.hinted ? '' : 'disabled'}>힌트</button><button type="button" data-action="restart" class="lv-btn-secondary">다시 시작</button><button type="button" data-action="next">다음 문제</button><button type="button" data-action="score">점수 등록</button></div></div>
-            </aside>
-          </section>
-          <section class="lv-bottom">
-            <details ${this.state.explanation ? 'open' : ''}><summary>해설</summary><div class="lv-detail-body">${this.state.explanation || '정답 제출 후 해설이 표시됩니다.'}</div></details>
-            <details><summary>사용설명서</summary><div class="lv-detail-body"><ul><li>각 인물을 정직 또는 거짓말쟁이로 선택합니다.</li><li>정직한 사람의 말은 참, 거짓말쟁이의 말은 거짓이어야 합니다.</li><li>오답이면 생명 1개가 차감됩니다.</li><li>힌트를 사용하지 않고 맞히면 보너스 점수를 받습니다.</li></ul></div></details>
-            <div class="lv-leaderboard"><h3>🏆 명예의 전당 (누적 점수)</h3><div id="board-liar-village"><p>랭킹 로딩 중...</p></div></div>
-          </section>
-        </div>`;
-    },
-
-    renderPeople() {
-      return this.state.puzzle.people.map((person) => {
-        const role = this.state.choices[person.id];
-        return `<article class="lv-person"><div class="lv-person-name"><span><span class="lv-avatar">${person.avatar}</span> ${person.name}</span><span>${person.id}</span></div><div class="lv-statement">“${person.statement}”</div><div class="lv-choice-row"><button type="button" class="lv-choice honest ${role === 'honest' ? 'active' : ''}" data-person="${person.id}" data-role="honest">정직</button><button type="button" class="lv-choice liar ${role === 'liar' ? 'active' : ''}" data-person="${person.id}" data-role="liar">거짓</button></div></article>`;
+      const statusCls = this.state.tone ? ' ' + this.state.tone : '';
+      const peopleHtml = puz.people.map((p) => {
+        const role = this.state.choices[p.id];
+        const cardCls = role === 'liar' ? ' is-liar' : ' is-honest';
+        let evalTag = '';
+        if (this.state.roundOver) {
+          const t = evalRule(puz.rules[p.id], puz.answer.assignment);
+          evalTag = '<span class="lv-p-tag ' + (t ? 't' : 'f') + '">' + (t ? '참말' : '거짓말') + '</span>';
+        }
+        return '<article class="lv-person' + cardCls + '">' +
+          '<div class="lv-p-top"><span>' + p.avatar + ' ' + p.name + ' (' + p.id + ')</span>' + evalTag + '</div>' +
+          '<div class="lv-statement">“' + p.statement + '”</div>' +
+          '<div class="lv-choice-row">' +
+            '<button type="button" class="lv-choice honest' + (role === 'honest' ? ' active' : '') + '" data-person="' + p.id + '" data-role="honest">정직</button>' +
+            '<button type="button" class="lv-choice liar' + (role === 'liar' ? ' active' : '') + '" data-person="' + p.id + '" data-role="liar">거짓</button>' +
+          '</div>' +
+        '</article>';
       }).join('');
-    },
 
-    renderLevelButton(level, label) {
-      const active = this.level === level ? 'active' : '';
-      return `<button type="button" class="lv-btn-level ${active}" data-level="${level}">${label}</button>`;
-    },
+      const list = this.getPuzzlesByLevel(this.level);
+      const progressText = puz.id.startsWith('gen-')
+        ? LEVEL_LABELS[this.level] + ' · 랜덤'
+        : LEVEL_LABELS[this.level] + ' ' + ((this.indexByLevel[this.level] || 0) + 1) + '/' + list.length;
 
-    bindEvents() {
-      this.root = this.container.querySelector('#liar-village-game');
-      if (!this.root) return;
-      this.root.querySelectorAll('[data-person]').forEach((button) => button.addEventListener('click', () => this.setChoice(button.getAttribute('data-person'), button.getAttribute('data-role'))));
-      this.root.querySelectorAll('[data-level]').forEach((button) => button.addEventListener('click', () => this.setLevel(button.getAttribute('data-level'))));
-      const actions = { submit: () => this.submitAnswer(), hint: () => this.useHint(), restart: () => this.reset(), next: () => this.nextPuzzle(), score: () => this.submitScore() };
-      Object.keys(actions).forEach((action) => { const button = this.root.querySelector(`[data-action="${action}"]`); if (button) button.addEventListener('click', actions[action]); });
+      this.container.innerHTML = `
+        <div id="lv-shell">
+          <div id="lv-topbar">
+            <div class="lv-grp">
+              <div class="lv-seg">
+                <button type="button" class="lv-seg-btn ${this.level === 'easy' ? 'active' : ''}" data-level="easy">쉬움</button>
+                <button type="button" class="lv-seg-btn ${this.level === 'normal' ? 'active' : ''}" data-level="normal">보통</button>
+                <button type="button" class="lv-seg-btn ${this.level === 'hard' ? 'active' : ''}" data-level="hard">어려움</button>
+              </div>
+              <span class="lv-chip">점수 <b>${this.score}</b></span>
+              <span class="lv-chip">생명 <b>${'❤️'.repeat(this.lives) || '0'}</b></span>
+              <span class="lv-chip">성공 <b>${this.cleared}</b></span>
+            </div>
+            <div class="lv-grp">
+              <button type="button" class="lv-btn" id="lv-btn-rand">🎲 랜덤 문제</button>
+              <button type="button" class="lv-btn" id="lv-btn-theory">📐 원리</button>
+            </div>
+          </div>
+
+          <div id="lv-grid">
+            <section class="lv-card" id="lv-board-card">
+              <div class="lv-card-head">
+                <span class="lv-card-title">${puz.title}</span>
+                <span class="lv-badge">${progressText}</span>
+              </div>
+              <p class="lv-story">${puz.story}</p>
+              <div class="lv-people">${peopleHtml}</div>
+            </section>
+
+            <aside id="lv-side-panel">
+              <section class="lv-card">
+                <div class="lv-card-title">판정 및 조작</div>
+                <div class="lv-status${statusCls}">${this.state.message}</div>
+                <div class="lv-act-grid">
+                  <button type="button" class="lv-btn primary span2" data-action="submit" ${canPlay ? '' : 'disabled'}>정답 제출</button>
+                  <button type="button" class="lv-btn warn" data-action="hint" ${canPlay && !this.state.hinted ? '' : 'disabled'}>💡 힌트</button>
+                  <button type="button" class="lv-btn" data-action="restart">🔄 다시</button>
+                  <button type="button" class="lv-btn green span2" data-action="next">${this.gameOver ? '새 게임 시작' : '다음 문제 →'}</button>
+                </div>
+                <div class="lv-qr-box">
+                  <span>📱 QR 학급 투표 연동</span>
+                  <strong id="lv-qr-cnt">QR 투표 ${Object.keys(qrVotes).length}명</strong>
+                </div>
+              </section>
+
+              <section class="lv-card" id="lv-explain-card">
+                <div class="lv-card-title">진리 검증 해설</div>
+                <div class="lv-explain-body">${this.state.explanation || '정답을 제출하면 각 증언의 참·거짓 검증 결과가 표시됩니다.'}</div>
+              </section>
+            </aside>
+          </div>
+
+          <div id="lv-theory-modal" class="lv-hidden" role="dialog" aria-modal="true">
+            <div class="lv-modal-panel">
+              <div class="lv-modal-head">
+                <h2>📐 명제의 참·거짓과 귀류법</h2>
+                <button type="button" class="lv-btn sm" id="lv-theory-close">닫기 ✕</button>
+              </div>
+              <div class="lv-modal-body">
+                <div class="lv-sec">
+                  <h3>1. 진리값 조건</h3>
+                  <p>인물 x의 역할을 T(x)∈{참, 거짓}, 발언의 진리값을 S(x)라 할 때 모든 인물에 대해 다음이 성립해야 합니다.</p>
+                  <div class="lv-math-box" data-display="1" data-tex="\\forall x,\\; T(x) \\iff S(x)"></div>
+                </div>
+                <div class="lv-sec">
+                  <h3>2. 귀류법 풀이 전략</h3>
+                  <p>특정 인물을 거짓말쟁이라고 가정한 뒤 연쇄적으로 나머지 인물의 진리값을 추론하여 모순이 생기는지 확인합니다. 모든 문제는 진리표 전수 검증으로 <strong>해가 정확히 1개</strong>만 존재합니다.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const root = this.container.querySelector('#lv-shell');
+      if (!root) return;
+      root.querySelectorAll('[data-person]').forEach((b) => {
+        b.addEventListener('click', () => this.setChoice(b.dataset.person, b.dataset.role));
+      });
+      root.querySelectorAll('[data-level]').forEach((b) => {
+        b.addEventListener('click', () => this.setLevel(b.dataset.level));
+      });
+      root.querySelector('[data-action="submit"]')?.addEventListener('click', () => this.submitAnswer());
+      root.querySelector('[data-action="hint"]')?.addEventListener('click', () => this.useHint());
+      root.querySelector('[data-action="restart"]')?.addEventListener('click', () => this.reset());
+      root.querySelector('[data-action="next"]')?.addEventListener('click', () => this.nextPuzzle());
+      root.querySelector('#lv-btn-rand')?.addEventListener('click', () => this.randomPuzzle());
+      root.querySelector('#lv-btn-theory')?.addEventListener('click', () => this.openTheory());
+      root.querySelector('#lv-theory-close')?.addEventListener('click', () => this.closeTheory());
+      root.querySelector('#lv-theory-modal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'lv-theory-modal') this.closeTheory();
+      });
+      if (keyHandler) window.removeEventListener('keydown', keyHandler);
+      keyHandler = (e) => { if (e.key === 'Escape') this.closeTheory(); };
+      window.addEventListener('keydown', keyHandler);
     }
+  };
+
+  // 외부 Node 테스트용 검증 헬퍼
+  LiarVillageGame._verifyAll = function () {
+    return PUZZLES.map((p) => ({ id: p.id, uniqueCount: p.uniqueCount, liars: p.answer.liars }));
+  };
+  LiarVillageGame._generateCheck = function (level) {
+    return makeGeneratedPuzzle(level).uniqueCount;
   };
 
   const gameMeta = {
-    id: 'liar-village',
-    title: '거짓말쟁이 마을 추리',
-    icon: '🤥',
+    id: APP_ID, title: GAME_NAME, icon: '🤥',
     description: '명제의 참과 거짓을 비교해 거짓말쟁이를 찾는 논리 추리 게임',
     sourceType: 'new',
-    mount(container, context) {
-      if(!window.LiarVillageGameInstance) window.LiarVillageGameInstance = LiarVillageGame;
-      window.LiarVillageGameInstance.mount(container);
-    },
-    reset() { if(window.LiarVillageGameInstance) window.LiarVillageGameInstance.reset(); },
-    destroy() { if(window.LiarVillageGameInstance) window.LiarVillageGameInstance.destroy(); },
-    goHome() { if(window.LiarVillageGameInstance) window.LiarVillageGameInstance.goHome(); }
+    mount(c) { window.LiarVillageGameInstance = LiarVillageGame; LiarVillageGame.mount(c); },
+    reset() { LiarVillageGame.reset(); },
+    destroy() { LiarVillageGame.destroy(); },
+    goHome() { LiarVillageGame.goHome(); }
   };
 
-  function registerLiarVillageGameApp() {
+  function reg() {
     if (typeof window.MathLabGames !== 'undefined' && typeof window.MathLabGames.register === 'function') {
-      if (!window.MathLabGames.get || !window.MathLabGames.get('liar-village')) {
+      if (!window.MathLabGames.get || !window.MathLabGames.get(APP_ID)) {
         try { window.MathLabGames.register(gameMeta); } catch (e) {}
       }
-    } else {
-      if (typeof window.MathLabGames === 'undefined') {
-        window.MathLabGames = { _registry: {}, register(game) { this._registry[game.id] = game; } };
-      }
-      if (window.MathLabGames._registry) window.MathLabGames._registry['liar-village'] = gameMeta;
     }
   }
-
-  registerLiarVillageGameApp();
-  window.addEventListener('DOMContentLoaded', registerLiarVillageGameApp);
-  setTimeout(registerLiarVillageGameApp, 100);
-  setTimeout(registerLiarVillageGameApp, 500);
-
+  reg();
+  window.addEventListener('DOMContentLoaded', reg);
+  setTimeout(reg, 100);
+  setTimeout(reg, 500);
+  window.LiarVillageGameInstance = LiarVillageGame;
   window.launchLiarVillageGame = function () {
-    registerLiarVillageGameApp();
-    if (window.LegacyBridge && typeof window.LegacyBridge.hideAllLegacySections === 'function') {
-      window.LegacyBridge.hideAllLegacySections();
-      window.LegacyBridge.showNewRoot();
+    reg();
+    if (window.MathLabGames && window.MathLabGames.mount) {
+      try { window.MathLabGames.mount(APP_ID); return; } catch (e) {}
     }
-    if (typeof window.MathLabGames !== 'undefined' && typeof window.MathLabGames.mount === 'function') {
-      try { window.MathLabGames.mount('liar-village'); return; } catch(e) {}
-    }
-    const targetEl = document.getElementById('mathlab-view') || document.getElementById('new-root');
-    if(!window.LiarVillageGameInstance) window.LiarVillageGameInstance = LiarVillageGame;
-    window.LiarVillageGameInstance.mount(targetEl);
+    LiarVillageGame.mount(document.getElementById('mathlab-view'));
   };
 })();
 </script>

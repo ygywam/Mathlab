@@ -1,80 +1,1076 @@
 <style>
-.game-confidence-interval-fishing,.game-confidence-interval-fishing *{box-sizing:border-box}
-.game-confidence-interval-fishing{max-width:1000px;margin:0 auto;padding:16px;font-family:Pretendard,'Noto Sans KR',sans-serif;background:#f8fafc;color:#0f172a;border-radius:16px}
-.cif-h{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
-.cif-t{font-size:1.35rem;font-weight:900;margin:0}
-.cif-btn{border:1px solid #cbd5e1;background:#fff;border-radius:10px;padding:8px 12px;font-weight:700;cursor:pointer}
-.cif-btn.p{background:#0284c7;border-color:#0284c7;color:#fff}
-.cif-btn.g{background:#059669;border-color:#059669;color:#fff}
-.cif-chip{background:#fff;border:1px solid #e2e8f0;border-radius:999px;padding:5px 12px;font-size:.88rem;font-weight:700}
-.cif-chip b{color:#0284c7}
-.cif-bar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-.cif-diff{flex:1;min-width:90px;padding:8px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;font-weight:800;cursor:pointer}
-.cif-diff.on{background:#e0f2fe;border-color:#0284c7;color:#0369a1}
-.cif-box{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin-bottom:10px}
-.cif-box canvas{width:100%;display:block;border-radius:8px}
-.cif-slider{width:100%;accent-color:#0284c7;touch-action:none;user-select:none}
-.cif-msg{line-height:1.55;min-height:3em}
-.cif-note{background:#ecfdf5;border:1px solid #bbf7d0;border-radius:10px;padding:10px;font-size:.9rem}
-.cif-toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-12px);background:#0f172a;color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;z-index:9500;opacity:0;pointer-events:none;transition:.25s}
-.cif-toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
-.cif-toast.ok{background:#059669}.cif-toast.err{background:#dc2626}
-.cif-modal{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;z-index:9000;padding:16px}
-.cif-modal.on{display:flex}.cif-modal .box{background:#fff;border-radius:14px;max-width:480px;width:100%;padding:18px;max-height:80vh;overflow:auto}
+/* 모평균 신뢰구간 낚시 (Gen-3.5 Light · Zero-Scroll · QR Hub v2) */
+#cif-shell, #cif-shell * { box-sizing: border-box; }
+#cif-shell {
+  --cif-bg: #f4f7fb;
+  --cif-surface: #ffffff;
+  --cif-border: #dbe3ef;
+  --cif-text: #0f172a;
+  --cif-muted: #475569;
+  --cif-subtle: #64748b;
+  --cif-sky: #0284c7;
+  --cif-sky-soft: #e0f2fe;
+  --cif-emerald: #059669;
+  --cif-emerald-soft: #ecfdf5;
+  --cif-rose: #dc2626;
+  --cif-amber: #d97706;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  color: var(--cif-text);
+  background: var(--cif-bg);
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cif-hidden { display: none !important; }
+
+@media (min-width: 901px) {
+  #mathlab-view:has(#cif-shell) {
+    padding: 6px 10px 8px !important;
+    overflow: hidden !important;
+  }
+  #cif-shell {
+    height: calc(100vh - 18px);
+    min-height: 540px;
+    overflow: hidden;
+  }
+}
+@media (max-width: 900px) {
+  #mathlab-view:has(#cif-shell) { padding: 6px 8px 18px !important; }
+  #cif-shell { height: auto; overflow: visible; }
+}
+
+#cif-topbar {
+  background: var(--cif-surface);
+  border: 1px solid var(--cif-border);
+  border-radius: 13px;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex: 0 0 auto;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+.cif-bar-grp { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; min-width: 0; }
+.cif-seg {
+  display: inline-flex;
+  background: #eff3f9;
+  border: 1px solid var(--cif-border);
+  border-radius: 9px;
+  padding: 2px;
+  gap: 2px;
+}
+.cif-seg-btn {
+  border: 0;
+  background: transparent;
+  color: var(--cif-muted);
+  font-size: 0.77rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.cif-seg-btn.active {
+  background: #ffffff;
+  color: var(--cif-sky);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+}
+.cif-chip {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--cif-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.cif-chip b { color: var(--cif-sky); }
+
+.cif-btn {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: var(--cif-text);
+  font-size: 0.77rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 9px;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.cif-btn:hover:not(:disabled) { background: #f1f5f9; }
+.cif-btn:disabled { opacity: 0.48; cursor: not-allowed; }
+.cif-btn.primary { background: var(--cif-sky); border-color: #0369a1; color: #ffffff; }
+.cif-btn.primary:hover:not(:disabled) { background: #0369a1; }
+.cif-btn.green { background: var(--cif-emerald); border-color: #047857; color: #ffffff; }
+.cif-btn.green:hover:not(:disabled) { background: #047857; }
+.cif-btn.sm { padding: 4px 8px; font-size: 0.73rem; border-radius: 7px; }
+.cif-btn.conf.active { background: var(--cif-sky); border-color: #0369a1; color: #ffffff; }
+
+#cif-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.38fr) minmax(300px, 0.88fr);
+  gap: 8px;
+}
+@media (max-width: 900px) {
+  #cif-grid { grid-template-columns: minmax(0, 1fr); flex: none; }
+}
+.cif-col-left, #cif-side-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+}
+.cif-card {
+  background: var(--cif-surface);
+  border: 1px solid var(--cif-border);
+  border-radius: 13px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  min-height: 0;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.035);
+}
+.cif-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex: 0 0 auto;
+}
+.cif-card-title { font-size: 0.84rem; font-weight: 800; color: var(--cif-text); white-space: nowrap; }
+.cif-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: var(--cif-muted);
+  border: 1px solid var(--cif-border);
+  white-space: nowrap;
+}
+.cif-badge.ok { background: var(--cif-emerald-soft); color: var(--cif-emerald); border-color: #a7f3d0; }
+.cif-badge.err { background: #fef2f2; color: var(--cif-rose); border-color: #fecaca; }
+
+#cif-sea-card { flex: 1.15; min-height: 220px; }
+#cif-cov-card { flex: 0.95; min-height: 175px; }
+@media (max-width: 900px) {
+  #cif-sea-card { flex: none; min-height: 260px; }
+  #cif-cov-card { flex: none; min-height: 225px; }
+}
+.cif-canvas-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 120px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #bae6fd;
+  background: #e0f2fe;
+}
+#cif-cov-card .cif-canvas-wrap { border-color: #e2e8f0; background: #ffffff; }
+@media (max-width: 900px) {
+  .cif-canvas-wrap { height: 190px; flex: none; }
+}
+.cif-canvas-wrap canvas { display: block; width: 100%; height: 100%; }
+
+.cif-msg {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #1e293b;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 6px 9px;
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+}
+.cif-msg.ok { background: var(--cif-emerald-soft); border-color: #a7f3d0; color: #065f46; }
+.cif-msg.err { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+
+.cif-kpi-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.cif-kpi {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  padding: 6px 8px;
+  text-align: center;
+}
+.cif-kpi-l { font-size: 0.68rem; font-weight: 700; color: var(--cif-subtle); }
+.cif-kpi-v { font-size: 0.98rem; font-weight: 900; color: var(--cif-text); font-variant-numeric: tabular-nums; }
+.cif-kpi.sky .cif-kpi-v { color: var(--cif-sky); }
+
+.cif-ctrl-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.cif-ctrl-lbl { font-size: 0.75rem; font-weight: 700; color: var(--cif-muted); white-space: nowrap; }
+.cif-slider-box { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 140px; }
+#cif-nslider { flex: 1; accent-color: var(--cif-sky); cursor: pointer; }
+.cif-n-val { font-size: 0.8rem; font-weight: 900; color: var(--cif-sky); min-width: 28px; text-align: right; font-variant-numeric: tabular-nums; }
+
+.cif-act-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.cif-act-grid .span2 { grid-column: span 2; }
+
+.cif-guess-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+#cif-guess {
+  width: 72px;
+  padding: 5px 8px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-align: center;
+}
+.cif-note {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 9px;
+  padding: 7px 9px;
+  font-size: 0.74rem;
+  line-height: 1.42;
+  color: #166534;
+}
+.cif-qr-box {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 9px;
+  padding: 6px 9px;
+  font-size: 0.73rem;
+  color: #1e40af;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.cif-toast {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-14px);
+  background: #0f172a;
+  color: #fff;
+  padding: 8px 16px;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  z-index: 9800;
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.2s;
+}
+.cif-toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+.cif-toast.ok { background: var(--cif-emerald); }
+.cif-toast.err { background: var(--cif-rose); }
+
+#cif-theory-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.48);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 9999;
+}
+.cif-modal-panel {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 16px;
+  width: min(640px, 100%);
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.24);
+}
+.cif-modal-head {
+  padding: 12px 16px;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.cif-modal-head h2 { margin: 0; font-size: 0.98rem; }
+.cif-modal-body {
+  padding: 14px 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 0.83rem;
+  line-height: 1.5;
+  color: #334155;
+}
+.cif-sec { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 9px 12px; }
+.cif-sec h3 { margin: 0 0 4px; font-size: 0.86rem; color: #0f172a; }
+.cif-math-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 7px 9px; margin: 5px 0; text-align: center; overflow-x: auto; }
 </style>
+
 <script>
-(function(){
-'use strict';
-var APP_ID='confidence-interval-fishing',APP_TITLE='모평균 신뢰구간 낚시',BOARD='board-confidence-interval-fishing',TOTAL=5,CW=700,CH=280,CW2=700,CH2=180;
-var ZMAP={90:1.645,95:1.96,99:2.576};
-var state={mounted:false,host:null,diff:'normal',round:1,score:0,finished:false,mu:50,sigma:10,n:25,conf:95,sample:[],xbar:0,half:0,lo:0,hi:0,caught:false,hintUsed:false,covHits:0,covTotal:0,pending:[],animating:false,netY:-50};
-function byId(id){return document.getElementById(id)}
-function setText(id,v){var el=byId(id);if(el)el.textContent=String(v)}
-function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
-var toastT=null;function toast(m,t){var el=byId('cif-toast');if(!el)return;el.textContent=m;el.className='cif-toast on'+(t?' '+t:'');if(toastT)clearTimeout(toastT);toastT=setTimeout(function(){el.className='cif-toast'},2200)}
-function randn(){var u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
-function sampleN(mu,sig,n){var a=[],i;for(i=0;i<n;i++)a.push(mu+sig*randn());return a}
-function mean(a){return a.reduce(function(s,x){return s+x},0)/a.length}
-function startRound(){state.mu=40+Math.random()*20;state.sigma=state.diff==='easy'?8:(state.diff==='hard'?14:10);state.n=state.diff==='easy'?36:(state.diff==='hard'?16:25);state.conf=95;state.sample=[];state.caught=false;state.hintUsed=false;state.covHits=0;state.covTotal=0;state.xbar=0;state.half=0;state.lo=0;state.hi=0;renderUI();drawSea();drawCov()}
-function castNet(){if(state.animating)return;var z=ZMAP[state.conf];state.sample=sampleN(state.mu,state.sigma,state.n);state.xbar=mean(state.sample);state.half=z*state.sigma/Math.sqrt(state.n);state.lo=state.xbar-state.half;state.hi=state.xbar+state.half;state.caught=state.lo<=state.mu&&state.mu<=state.hi;state.animating=true;state.netY=-50;var targetY=CH/2;var start=Date.now();function loop(){var now=Date.now();var p=(now-start)/400;if(p>=1){state.animating=false;drawSea();setText('cif-msg','x̄='+state.xbar.toFixed(2)+', CI=['+state.lo.toFixed(2)+', '+state.hi.toFixed(2)+'] 폭='+(2*state.half).toFixed(2)+(state.caught?' → 🐟 포획!':' → 빗나감'));toast(state.caught?'포획 성공':'실패',state.caught?'ok':'err');return}state.netY=-50+(targetY-(-50))*p;drawSea();requestAnimationFrame(loop)}loop()}
-function scoreCast(){if(!state.sample.length){toast('먼저 그물을 던지세요','err');return}var sc=0;if(state.caught){sc+=50;var widthScore=Math.max(0,40-Math.floor(state.half*3));sc+=widthScore;if(state.n<=20)sc+=10}if(state.hintUsed)sc=Math.max(0,sc-15);state.score+=sc;setText('cif-score',state.score);toast('+' +sc+'점',sc?'ok':'err');var t=setTimeout(function(){if(state.round>=TOTAL)finish();else{state.round++;startRound()}},1100);state.pending.push(t)}
-function runCoverage(){var z=ZMAP[state.conf],hits=0,N=100,i,xb,half,lo,hi;for(i=0;i<N;i++){xb=mean(sampleN(state.mu,state.sigma,state.n));half=z*state.sigma/Math.sqrt(state.n);lo=xb-half;hi=xb+half;if(lo<=state.mu&&state.mu<=hi)hits++}state.covHits=hits;state.covTotal=N;drawCov();setText('cif-cov','100회 중 '+hits+'회 포함 ('+hits+'%) — 이론 신뢰수준 약 '+state.conf+'%');toast('커버리지 실험 완료','ok');var guess=parseFloat((byId('cif-guess')||{}).value);if(!isNaN(guess)){var er=Math.abs(guess-hits);var b=er<=3?30:(er<=8?15:0);state.score+=b;setText('cif-score',state.score);if(b)toast('예측 보너스 +'+b,'ok')}}
-function drawSea(){var cv=byId('cif-cv');if(!cv)return;var ctx=cv.getContext('2d');ctx.clearRect(0,0,CW,CH);ctx.fillStyle='#e0f2fe';ctx.fillRect(0,0,CW,CH);var pad=40,mn=state.mu-4*state.sigma,mx=state.mu+4*state.sigma;function X(v){return pad+(v-mn)/(mx-mn)*(CW-pad*2)}var y=CH/2;ctx.strokeStyle='#0284c7';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(CW-pad,y);ctx.stroke();ctx.fillStyle='#64748b';ctx.font='12px sans-serif';for(var k=-3;k<=3;k++){var v=state.mu+k*state.sigma;ctx.fillText(v.toFixed(0),X(v)-8,y+24);ctx.beginPath();ctx.moveTo(X(v),y-5);ctx.lineTo(X(v),y+5);ctx.stroke()}if(state.sample.length){var currentY=state.animating?state.netY:y;ctx.strokeStyle=state.animating?'#475569':(state.caught?'#059669':'#dc2626');ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(X(state.lo),currentY);ctx.lineTo(X(state.hi),currentY);ctx.stroke();ctx.fillStyle='#0f172a';ctx.beginPath();ctx.arc(X(state.xbar),currentY,6,0,Math.PI*2);ctx.fill();if(!state.animating)ctx.fillText('x̄',X(state.xbar)-4,y-12)}if(state.hintUsed||state.sample.length){ctx.fillStyle='#d97706';var fx=X(state.mu),fy=y-20;ctx.beginPath();ctx.ellipse(fx,fy,12,6,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(fx-10,fy);ctx.lineTo(fx-18,fy-6);ctx.lineTo(fx-18,fy+6);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(fx+6,fy-2,2,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d97706';ctx.fillText('μ'+(state.hintUsed||state.caught||(!state.sample.length&&!state.animating)?'':'?'),fx-4,fy-14)}else{ctx.fillStyle='#94a3b8';ctx.fillText('μ 숨김 (물고기)',CW/2-40,40)}ctx.fillStyle='#0369a1';ctx.font='bold 13px sans-serif';ctx.fillText('바다 수직선 · 그물=신뢰구간',pad,22)}
-function drawCov(){var cv=byId('cif-cv2');if(!cv)return;var ctx=cv.getContext('2d');ctx.clearRect(0,0,CW2,CH2);ctx.fillStyle='#fff';ctx.fillRect(0,0,CW2,CH2);if(!state.covTotal){ctx.fillStyle='#94a3b8';ctx.font='14px sans-serif';ctx.fillText('「100번 던져보기」로 커버리지를 확인하세요',40,CH2/2);return}var hits=state.covHits,miss=state.covTotal-hits,pad=30,bw=(CW2-pad*2)/2;ctx.fillStyle='#059669';ctx.fillRect(pad,CH2-pad-hits*1.2,bw-10,hits*1.2);ctx.fillStyle='#dc2626';ctx.fillRect(pad+bw,CH2-pad-miss*1.2,bw-10,miss*1.2);ctx.fillStyle='#0f172a';ctx.font='12px sans-serif';ctx.fillText('포함 '+hits,pad+20,CH2-10);ctx.fillText('빗나감 '+miss,pad+bw+20,CH2-10);ctx.fillText('95% 신뢰 ≠ "이번 구간이 95% 확률로 μ 포함"',pad,24)}
-function renderUI(){setText('cif-round',state.round+'/'+TOTAL);setText('cif-score',state.score);setText('cif-n',state.n);setText('cif-conf',state.conf+'%');var ns=byId('cif-nslider');if(ns)ns.value=String(state.n);document.querySelectorAll('.cif-diff').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-d')===state.diff)});setText('cif-msg','표본 크기 n과 신뢰수준을 정한 뒤 그물을 던지세요. (교육용 가상 모평균)');setText('cif-cov','—')}
-function finish(){state.finished=true;toast('종료 '+state.score+'점','ok');openRank(true)}
-function openRank(reg){var m=byId('cif-modal');var list=[];try{list=JSON.parse(localStorage.getItem('mathlab_lb_cif')||'[]')}catch(e){}
-var rows=list.slice(0,5).map(function(it,i){return '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #e2e8f0"><span>'+(i+1)+' '+esc(it.nickname)+'</span><b style="color:#0284c7">'+it.score+'</b></div>'}).join('')||'<p style="color:#64748b">기록 없음</p>';
-var regH=reg?'<p><b>최종 '+state.score+'점</b></p><input id="cif-nick" maxlength="12" placeholder="닉네임" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px"><button class="cif-btn p" id="cif-save" style="width:100%;margin-top:8px">등록</button>':'';
-m.innerHTML='<div class="box"><h3>🏆 명예의 전당</h3>'+regH+rows+'<button class="cif-btn" id="cif-close" style="width:100%;margin-top:10px">닫기</button></div>';m.className='cif-modal on';byId('cif-close').onclick=function(){m.className='cif-modal'};
-var sb=byId('cif-save');if(sb)sb.onclick=function(){var nm=(byId('cif-nick').value||'익명').trim().slice(0,12);try{if(typeof submitRanking==='function')submitRanking(APP_TITLE,state.score,true,nm,BOARD)}catch(e){}try{list.push({nickname:nm,score:state.score});list.sort(function(a,b){return b.score-a.score});localStorage.setItem('mathlab_lb_cif',JSON.stringify(list.slice(0,20)))}catch(e){}toast('저장','ok');m.className='cif-modal';loadRank()}}
-function loadRank(){var el=byId(BOARD);if(!el)return;if(typeof loadGameLeaderboard==='function'){try{loadGameLeaderboard(APP_TITLE,true,BOARD);return}catch(e){}}var list=[];try{list=JSON.parse(localStorage.getItem('mathlab_lb_cif')||'[]')}catch(e){}el.innerHTML=list.length?list.slice(0,5).map(function(it,i){return '<div style="display:flex;justify-content:space-between;padding:8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:6px"><span>'+(i+1)+' '+esc(it.nickname)+'</span><b style="color:#0284c7">'+it.score+'</b></div>'}).join(''):'<p style="text-align:center;color:#94a3b8">기록 없음</p>'}
-function html(){return '<div class="game-confidence-interval-fishing" id="cif-root"><div class="cif-h"><h2 class="cif-t">🎣 모평균 신뢰구간 낚시</h2><div style="display:flex;gap:6px"><button type="button" class="cif-btn" id="cif-guide">📖 게임방법</button><button type="button" class="cif-btn" id="cif-home">🏠 홈</button></div></div>'+
-'<div class="cif-bar"><button type="button" class="cif-diff" data-d="easy">쉬움</button><button type="button" class="cif-diff on" data-d="normal">보통</button><button type="button" class="cif-diff" data-d="hard">도전</button></div>'+
-'<div class="cif-bar"><span class="cif-chip">라운드 <b id="cif-round">1/5</b></span><span class="cif-chip">점수 <b id="cif-score">0</b></span><span class="cif-chip">n=<b id="cif-n">25</b></span><span class="cif-chip">신뢰 <b id="cif-conf">95%</b></span></div>'+
-'<div class="cif-box"><canvas id="cif-cv" width="'+CW+'" height="'+CH+'"></canvas><div class="cif-msg" id="cif-msg"></div>'+
-'<div style="margin-top:8px">표본 크기 n <input type="range" class="cif-slider" id="cif-nslider" min="9" max="100" step="1" value="25"></div>'+
-'<div class="cif-bar"><button type="button" class="cif-btn" data-c="90">90%</button><button type="button" class="cif-btn p" data-c="95">95%</button><button type="button" class="cif-btn" data-c="99">99%</button></div>'+
-'<div class="cif-bar"><button type="button" class="cif-btn p" id="cif-cast">🎣 그물 던지기</button><button type="button" class="cif-btn g" id="cif-scorebtn">✅ 점수 반영</button><button type="button" class="cif-btn" id="cif-hint">💡 μ 힌트(-15)</button></div></div>'+
-'<div class="cif-box"><div style="font-weight:800;margin-bottom:6px">100번 던져보기 (커버리지 확인) <span style="font-size:0.85rem;font-weight:normal;color:#64748b;margin-left:8px;">이 설정 그대로 그물을 100번 던지면 몇 번이나 물고기를 잡을지 실험합니다.</span></div><canvas id="cif-cv2" width="'+CW2+'" height="'+CH2+'"></canvas><div id="cif-cov" style="margin:8px 0">—</div>'+
-'포함 횟수 예측: <input id="cif-guess" type="number" min="0" max="100" style="width:80px;padding:8px;border:1px solid #cbd5e1;border-radius:8px"> <button type="button" class="cif-btn p" id="cif-covrun">실험 실행</button></div>'+
-'<div class="cif-note">95% 신뢰구간의 올바른 해석: 같은 방법으로 반복하면 약 95%의 구간이 μ를 포함합니다. "이번 한 구간이 95% 확률로 μ를 포함한다"가 아닙니다. 가상 교육용 데이터입니다.</div>'+
-'<div class="cif-bar"><button type="button" class="cif-btn" id="cif-restart">🔄</button><button type="button" class="cif-btn p" id="cif-rank">🏆</button></div>'+
-'<div class="cif-box"><div style="font-weight:900;margin-bottom:8px">🏆 명예의 전당</div><div id="'+BOARD+'"></div></div>'+
-'<div class="cif-toast" id="cif-toast"></div><div class="cif-modal" id="cif-modal"></div></div>'}
-function bind(){byId('cif-home').onclick=goHome;byId('cif-cast').onclick=castNet;byId('cif-scorebtn').onclick=scoreCast;byId('cif-covrun').onclick=runCoverage;byId('cif-rank').onclick=function(){openRank(state.finished)};byId('cif-restart').onclick=function(){state.finished=false;state.round=1;state.score=0;startRound()};
-byId('cif-hint').onclick=function(){if(state.hintUsed)return;state.hintUsed=true;drawSea();toast('μ 위치 표시(-15 적용 예정)','err')};
-byId('cif-nslider').oninput=function(){state.n=parseInt(this.value,10);setText('cif-n',state.n)};
-document.querySelectorAll('[data-c]').forEach(function(b){b.onclick=function(){state.conf=parseInt(b.getAttribute('data-c'),10);setText('cif-conf',state.conf+'%');document.querySelectorAll('[data-c]').forEach(function(x){x.classList.toggle('p',x===b)})}});
-document.querySelectorAll('.cif-diff').forEach(function(b){b.onclick=function(){state.diff=b.getAttribute('data-d');state.finished=false;state.round=1;state.score=0;startRound()}});
-byId('cif-guide').onclick=function(){var m=byId('cif-modal');m.innerHTML='<div class="box"><h3 style="color:#0284c7; border-bottom:2px solid #e0f2fe; padding-bottom:8px;">📖 고등학교 확률과 통계: 신뢰구간 낚시</h3><div style="font-size:0.95rem; line-height:1.6; color:#334155; max-height: 50vh; overflow-y: auto;"><p><strong>1. 모평균(μ)이란?</strong><br>전체 집단(모집단)의 실제 평균입니다. 현실에서는 모두 조사하기 어려워 알 수 없기 때문에, 바다 속에 숨어있는 <b>황금 물고기(μ)</b>로 비유했습니다.</p><p><strong>2. 표본 추출과 신뢰구간 (그물)</strong><br>일부(표본)만 조사해서 표본평균(x̄)을 구하고, 이를 중심으로 일정한 폭을 가지는 <b>그물(신뢰구간)</b>을 던져 모평균(물고기)이 속해 있을지 추정합니다.</p><p><strong>3. 표본크기(n)의 역할</strong><br><b>- n이 커지면:</b> 그물의 폭(신뢰구간)이 좁아집니다! 더 정밀하게 위치를 예측하는 셈이지만, 자칫하면 물고기를 놓칠 위험이 커집니다.<br><b>- n이 작으면:</b> 그물이 넓어지지만, 그만큼 부정확한 추정이 됩니다.</p><p><strong>4. 신뢰도(95%, 99%)의 진짜 의미</strong><br>95% 신뢰도란 "내가 방금 던진 그물 안에 물고기가 있을 확률이 95%다"가 <b>아닙니다.</b><br>같은 방식으로 <b>100번 그물을 던질 때, 약 95번 정도는 물고기를 포획할 수 있다</b>는 통계적인 약속을 뜻합니다. (하단의 <b>100번 던져보기</b> 실험으로 직접 확인해보세요!)</p><p><strong>5. 점수 획득 전략</strong><br>그물을 좁게(큰 n, 95% 신뢰도) 설정해서 낚시에 성공하면 더 높은 점수를 획득합니다!</p></div><button class="cif-btn p" id="cif-close" style="width:100%; margin-top:16px;">확인</button></div>';m.className='cif-modal on';byId('cif-close').onclick=function(){m.className='cif-modal'}}}
-function mount(c){var host=null;if(typeof c==='string'){try{host=document.querySelector(c)}catch(e){}}else if(c instanceof HTMLElement)host=c;if(!host)host=document.getElementById('mathlab-view')||document.getElementById('new-root');
-if(!host||host===document.body){host=document.getElementById('confidence-interval-fishing-force-host');if(!host){host=document.createElement('div');host.id='confidence-interval-fishing-force-host';document.body.appendChild(host)}}host.style.display='';host.style.minHeight='60vh';state.host=host;state.mounted=true;host.innerHTML=html();bind();startRound();loadRank()}
-function destroy(){state.pending.forEach(clearTimeout);state.pending=[];state.mounted=false;if(state.host)try{state.host.innerHTML=''}catch(e){}state.host=null}
-function goHome(){destroy();var fh=document.getElementById('confidence-interval-fishing-force-host');if(fh){fh.style.display='none';fh.innerHTML=''}var mv=document.getElementById('mathlab-view');if(mv){mv.style.display='none';mv.innerHTML=''}var ag=document.querySelector('.app-grid'),ds=document.getElementById('dashboard-screen');if(ag)ag.style.display='';if(ds)ds.style.display='';if(typeof window.goHome==='function')try{window.goHome()}catch(e){}}
-var API={mount:mount,resetGame:function(){state.finished=false;state.round=1;state.score=0;startRound()},destroy:destroy,goHome:goHome};
-function reg(){if(typeof window.MathLabGames==='undefined'||!window.MathLabGames.register)return;try{if(window.MathLabGames.get&&window.MathLabGames.get(APP_ID))return;window.MathLabGames.register({id:APP_ID,title:APP_TITLE,icon:'🎣',sourceType:'new',mount:function(c,x){API.mount(c,x)},reset:function(){API.resetGame()},destroy:function(){API.destroy()},goHome:function(){API.goHome()}})}catch(e){console.warn(e)}}
-reg();window.addEventListener('DOMContentLoaded',reg);setTimeout(reg,100);setTimeout(reg,500);
-window.CIFishing=API;window.initCIFishingGame=function(){reg();if(window.MathLabGames&&window.MathLabGames.mount){try{window.MathLabGames.mount(APP_ID);return}catch(e){}}API.mount(document.getElementById('mathlab-view'))};window.launchCIFishingGame=window.initCIFishingGame;
+(function () {
+  'use strict';
+  const APP_ID = 'confidence-interval-fishing';
+  const APP_TITLE = '모평균 신뢰구간 낚시';
+  const BOARD = 'board-confidence-interval-fishing';
+  const TOTAL = 5;
+  const ZMAP = { 90: 1.645, 95: 1.96, 99: 2.576 };
+
+  let hostEl = null;
+  let toastTimer = null;
+  let roundTimer = null;
+  let animRaf = 0;
+  let sfxOn = true;
+  let audioCtx = null;
+  let keyHandler = null;
+  let crowdVotes = []; // QR 학생 예측 [{ nick, guess }]
+
+  const state = {
+    diff: 'normal',
+    round: 1,
+    score: 0,
+    finished: false,
+    mu: 50,
+    sigma: 10,
+    n: 25,
+    conf: 95,
+    sample: [],
+    xbar: 0,
+    half: 0,
+    lo: 0,
+    hi: 0,
+    caught: false,
+    hintUsed: false,
+    scoredRound: false,
+    animating: false,
+    netDrop: 0,
+    covRuns: [], // { lo, hi, hit } 100개
+    covHits: 0
+  };
+
+  function byId(id) { return document.getElementById(id); }
+  function setText(id, v) { const el = byId(id); if (el) el.textContent = String(v); }
+  function toast(msg, tone) {
+    const el = byId('cif-toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = 'cif-toast on' + (tone ? ' ' + tone : '');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.className = 'cif-toast'; }, 2200);
+  }
+
+  function playSfx(kind) {
+    if (!sfxOn) return;
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (!audioCtx) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      const t = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = kind === 'ok' ? 'triangle' : (kind === 'err' ? 'sawtooth' : 'sine');
+      osc.frequency.setValueAtTime(kind === 'ok' ? 580 : (kind === 'err' ? 210 : 390), t);
+      osc.frequency.exponentialRampToValueAtTime(kind === 'ok' ? 880 : (kind === 'err' ? 140 : 280), t + 0.14);
+      gain.gain.setValueAtTime(0.06, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + 0.17);
+    } catch (e) {}
+  }
+
+  function randn() {
+    let u = 0, v = 0;
+    while (!u) u = Math.random();
+    while (!v) v = Math.random();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+  function sampleN(mu, sig, n) {
+    const out = [];
+    for (let i = 0; i < n; i++) out.push(mu + sig * randn());
+    return out;
+  }
+  function mean(a) {
+    let s = 0;
+    for (let i = 0; i < a.length; i++) s += a[i];
+    return a.length ? s / a.length : 0;
+  }
+
+  function resizeCanvas(cv) {
+    if (!cv) return null;
+    const rect = cv.getBoundingClientRect();
+    const w = Math.max(160, Math.round(rect.width));
+    const h = Math.max(100, Math.round(rect.height));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+      cv.width = Math.round(w * dpr);
+      cv.height = Math.round(h * dpr);
+    }
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  function syncRemoteState() {
+    if (!window.MathLabRemote || typeof window.MathLabRemote.pushState !== 'function') return;
+    window.MathLabRemote.pushState({
+      appId: APP_ID,
+      round: state.round,
+      prompt: 'R' + state.round + ' · 신뢰수준 ' + state.conf + '% · n=' + state.n,
+      statusText: state.sample.length ? (state.caught ? '포획 성공!' : '빗나감') : '표본 크기 n을 조절하고 그물을 던지세요',
+      sliders: [
+        { id: 'n', label: '표본 크기 n', min: 9, max: 100, step: 1, value: state.n }
+      ],
+      actions: [
+        { id: 'c90', label: '90%', variant: state.conf === 90 ? '' : 'gray' },
+        { id: 'c95', label: '95%', variant: state.conf === 95 ? '' : 'gray' },
+        { id: 'c99', label: '99%', variant: state.conf === 99 ? '' : 'gray' },
+        { id: 'cast', label: '🎣 그물 던지기', variant: 'green' }
+      ],
+      controller: { type: 'slider' }
+    }, true);
+  }
+
+  function startRound(resetConf) {
+    if (roundTimer) { clearTimeout(roundTimer); roundTimer = null; }
+    if (animRaf) { cancelAnimationFrame(animRaf); animRaf = 0; }
+    state.mu = 40 + Math.random() * 20;
+    state.sigma = state.diff === 'easy' ? 8 : (state.diff === 'hard' ? 14 : 10);
+    state.n = state.diff === 'easy' ? 36 : (state.diff === 'hard' ? 16 : 25);
+    if (resetConf !== false) state.conf = 95;
+    state.sample = [];
+    state.xbar = 0;
+    state.half = 0;
+    state.lo = 0;
+    state.hi = 0;
+    state.caught = false;
+    state.hintUsed = false;
+    state.scoredRound = false;
+    state.animating = false;
+    state.netDrop = 0;
+    state.covRuns = [];
+    state.covHits = 0;
+    crowdVotes = [];
+    syncUI();
+    drawSea();
+    drawCov();
+    syncRemoteState();
+  }
+
+  function syncUI() {
+    setText('cif-round', state.round + '/' + TOTAL);
+    setText('cif-score', state.score);
+    setText('cif-n', state.n);
+    setText('cif-n-val', state.n);
+    setText('cif-conf', state.conf + '%');
+    setText('cif-sigma', state.sigma);
+    const ns = byId('cif-nslider');
+    if (ns && Number(ns.value) !== state.n) ns.value = String(state.n);
+
+    // 난이도 및 신뢰수준 버튼 활성 상태 완전 동기화
+    document.querySelectorAll('.cif-seg-btn[data-d]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.d === state.diff);
+    });
+    document.querySelectorAll('.cif-btn.conf[data-c]').forEach((b) => {
+      b.classList.toggle('active', Number(b.dataset.c) === state.conf);
+    });
+
+    const msgEl = byId('cif-msg');
+    if (msgEl) {
+      if (!state.sample.length) {
+        msgEl.className = 'cif-msg';
+        msgEl.textContent = '표본 크기 n과 신뢰수준을 정한 뒤 그물을 던지세요.';
+      } else {
+        msgEl.className = 'cif-msg ' + (state.caught ? 'ok' : 'err');
+        msgEl.textContent = 'x̄=' + state.xbar.toFixed(2) + ' · [' + state.lo.toFixed(2) + ', ' + state.hi.toFixed(2) + '] · 폭 ' + (2 * state.half).toFixed(2) + (state.caught ? ' → 포획 성공' : ' → 빗나감');
+      }
+    }
+
+    const z = ZMAP[state.conf];
+    const halfEst = z * state.sigma / Math.sqrt(state.n);
+    setText('cif-est-half', '±' + halfEst.toFixed(2));
+    setText('cif-cov-rate', state.covRuns.length ? (state.covHits + '/100 (' + state.covHits + '%)') : '-');
+    const scoreBtn = byId('cif-scorebtn');
+    if (scoreBtn) scoreBtn.disabled = !state.sample.length || state.scoredRound || state.finished;
+    const hintBtn = byId('cif-hint');
+    if (hintBtn) hintBtn.disabled = state.hintUsed || state.finished;
+    const qrCnt = byId('cif-qr-cnt');
+    if (qrCnt) qrCnt.textContent = crowdVotes.length ? ('QR 참여 ' + crowdVotes.length + '명') : 'QR 참여 대기';
+  }
+
+  function castNet() {
+    if (state.animating || state.finished) return;
+    const z = ZMAP[state.conf];
+    state.sample = sampleN(state.mu, state.sigma, state.n);
+    state.xbar = mean(state.sample);
+    state.half = z * state.sigma / Math.sqrt(state.n);
+    state.lo = state.xbar - state.half;
+    state.hi = state.xbar + state.half;
+    state.caught = state.lo <= state.mu && state.mu <= state.hi;
+    state.scoredRound = false;
+    state.animating = true;
+    state.netDrop = 0;
+    playSfx('cast');
+
+    const t0 = performance.now();
+    const step = (ts) => {
+      const p = Math.min(1, (ts - t0) / 380);
+      state.netDrop = 1 - Math.pow(1 - p, 3);
+      drawSea();
+      if (p < 1) {
+        animRaf = requestAnimationFrame(step);
+      } else {
+        animRaf = 0;
+        state.animating = false;
+        drawSea();
+        syncUI();
+        playSfx(state.caught ? 'ok' : 'err');
+        toast(state.caught ? '포획 성공!' : '빗나감', state.caught ? 'ok' : 'err');
+        syncRemoteState();
+      }
+    };
+    animRaf = requestAnimationFrame(step);
+  }
+
+  function scoreCast() {
+    if (!state.sample.length || state.scoredRound || state.finished) return;
+    let gained = 0;
+    if (state.caught) {
+      gained += 50 + Math.max(0, 40 - Math.floor(state.half * 3));
+      if (state.n <= 20) gained += 10;
+    }
+    if (state.hintUsed) gained = Math.max(0, gained - 15);
+    state.score += gained;
+    state.scoredRound = true;
+    syncUI();
+    toast('+' + gained + '점', gained > 0 ? 'ok' : 'err');
+    roundTimer = setTimeout(() => {
+      roundTimer = null;
+      if (state.round >= TOTAL) finishGame();
+      else { state.round += 1; startRound(false); }
+    }, 950);
+  }
+
+  function runCoverage() {
+    const z = ZMAP[state.conf];
+    const runs = [];
+    let hits = 0;
+    for (let i = 0; i < 100; i++) {
+      const xb = mean(sampleN(state.mu, state.sigma, state.n));
+      const h = z * state.sigma / Math.sqrt(state.n);
+      const lo = xb - h, hi = xb + h;
+      const hit = lo <= state.mu && state.mu <= hi;
+      if (hit) hits += 1;
+      runs.push({ lo, hi, hit });
+    }
+    state.covRuns = runs;
+    state.covHits = hits;
+    drawCov();
+    syncUI();
+
+    const gVal = parseFloat((byId('cif-guess') || {}).value);
+    if (!isNaN(gVal)) {
+      const err = Math.abs(gVal - hits);
+      const bonus = err <= 3 ? 30 : (err <= 8 ? 15 : 0);
+      if (bonus > 0) {
+        state.score += bonus;
+        setText('cif-score', state.score);
+        toast('예측 보너스 +' + bonus + '점 (실제 ' + hits + '회)', 'ok');
+        return;
+      }
+    }
+    toast('100회 중 ' + hits + '회 포함 (' + hits + '%)', 'ok');
+  }
+
+  function drawSea() {
+    const info = resizeCanvas(byId('cif-sea-canvas'));
+    if (!info) return;
+    const { ctx, w, h } = info;
+    ctx.clearRect(0, 0, w, h);
+
+    // 하늘 + 바다 그라디언트
+    const horizon = h * 0.28;
+    const sky = ctx.createLinearGradient(0, 0, 0, horizon);
+    sky.addColorStop(0, '#f0f9ff');
+    sky.addColorStop(1, '#e0f2fe');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, horizon);
+
+    const sea = ctx.createLinearGradient(0, horizon, 0, h);
+    sea.addColorStop(0, '#bae6fd');
+    sea.addColorStop(1, '#7dd3fc');
+    ctx.fillStyle = sea;
+    ctx.fillRect(0, horizon, w, h - horizon);
+
+    // 물결
+    ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let x = 0; x <= w; x += 12) {
+      const y = horizon + Math.sin(x * 0.04) * 3;
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    const pad = 34;
+    const mn = state.mu - 4 * state.sigma;
+    const mx = state.mu + 4 * state.sigma;
+    const X = (v) => pad + ((v - mn) / (mx - mn)) * (w - pad * 2);
+    const axisY = h * 0.68;
+
+    // 수직선
+    ctx.strokeStyle = '#0369a1';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(pad, axisY);
+    ctx.lineTo(w - pad, axisY);
+    ctx.stroke();
+
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '700 11px -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif';
+    ctx.textAlign = 'center';
+    for (let k = -3; k <= 3; k++) {
+      const v = state.mu + k * state.sigma;
+      const px = X(v);
+      ctx.beginPath();
+      ctx.moveTo(px, axisY - 5);
+      ctx.lineTo(px, axisY + 5);
+      ctx.stroke();
+      ctx.fillText(v.toFixed(0), px, axisY + 18);
+    }
+
+    // 표본 점 분포
+    if (state.sample.length) {
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+      for (let i = 0; i < state.sample.length; i++) {
+        const px = Math.max(pad, Math.min(w - pad, X(state.sample[i])));
+        const py = axisY + 28 + (i % 3) * 5;
+        ctx.beginPath();
+        ctx.arc(px, py, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // 신뢰구간 그물
+    if (state.sample.length) {
+      const dropY = horizon + (axisY - horizon) * (state.animating ? state.netDrop : 1);
+      const x1 = Math.max(pad, X(state.lo));
+      const x2 = Math.min(w - pad, X(state.hi));
+      const col = state.animating ? '#334155' : (state.caught ? '#059669' : '#dc2626');
+      ctx.fillStyle = state.animating ? 'rgba(51,65,85,0.16)' : (state.caught ? 'rgba(5,150,105,0.18)' : 'rgba(220,38,38,0.16)');
+      ctx.fillRect(x1, dropY - 22, Math.max(2, x2 - x1), 22);
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(x1, dropY);
+      ctx.lineTo(x2, dropY);
+      ctx.stroke();
+      // 양 끝 깃발
+      ctx.beginPath();
+      ctx.moveTo(x1, dropY - 22); ctx.lineTo(x1, dropY + 4);
+      ctx.moveTo(x2, dropY - 22); ctx.lineTo(x2, dropY + 4);
+      ctx.stroke();
+      // 표본평균 x̄
+      const mxPx = X(state.xbar);
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(mxPx, dropY, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillText('x̄', mxPx, dropY - 28);
+    }
+
+    // 황금 물고기 μ
+    if (state.hintUsed || (state.sample.length && !state.animating)) {
+      const fx = X(state.mu);
+      const fy = axisY - 11;
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.ellipse(fx, fy, 12, 6.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(fx - 10, fy);
+      ctx.lineTo(fx - 18, fy - 6);
+      ctx.lineTo(fx - 18, fy + 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc(fx + 6, fy - 1.5, 2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#92400e';
+      ctx.font = '800 12px -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif';
+      ctx.fillText('μ', fx, fy - 12);
+    } else {
+      ctx.fillStyle = '#0369a1';
+      ctx.font = '700 12px -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif';
+      ctx.fillText('μ 위치 숨김', w * 0.5, horizon + 20);
+    }
+  }
+
+  function drawCov() {
+    const info = resizeCanvas(byId('cif-cov-canvas'));
+    if (!info) return;
+    const { ctx, w, h } = info;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, w, h);
+
+    if (!state.covRuns.length) {
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '700 12px -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('「100회 실행」을 눌러 100개 신뢰구간의 포함률을 확인하세요', w * 0.5, h * 0.5);
+      return;
+    }
+
+    const padX = 24, padT = 18, padB = 18;
+    const mn = state.mu - 4 * state.sigma;
+    const mx = state.mu + 4 * state.sigma;
+    const X = (v) => padX + ((v - mn) / (mx - mn)) * (w - padX * 2);
+    const rowH = (h - padT - padB) / state.covRuns.length;
+
+    // 수직 μ 기준선
+    const muX = X(state.mu);
+    ctx.strokeStyle = '#d97706';
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.moveTo(muX, padT - 4);
+    ctx.lineTo(muX, h - padB + 4);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    for (let i = 0; i < state.covRuns.length; i++) {
+      const r = state.covRuns[i];
+      const y = padT + i * rowH + rowH * 0.5;
+      ctx.strokeStyle = r.hit ? 'rgba(5, 150, 105, 0.72)' : '#dc2626';
+      ctx.lineWidth = r.hit ? Math.max(1, rowH * 0.65) : Math.max(1.5, rowH * 0.9);
+      ctx.beginPath();
+      ctx.moveTo(Math.max(padX, X(r.lo)), y);
+      ctx.lineTo(Math.min(w - padX, X(r.hi)), y);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = '#92400e';
+    ctx.font = '800 10px -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('μ', muX, 11);
+    ctx.fillStyle = '#0f172a';
+    ctx.textAlign = 'left';
+    ctx.fillText('포함 ' + state.covHits + ' · 빗나감 ' + (100 - state.covHits) + ' (이론 약 ' + state.conf + '%)', padX, h - 6);
+  }
+
+  function finishGame() {
+    state.finished = true;
+    syncUI();
+    playSfx('ok');
+    toast('최종 점수 ' + state.score + '점!', 'ok');
+    if (typeof window.showInlineRankingModal === 'function') {
+      window.showInlineRankingModal(APP_TITLE, state.score, true, BOARD);
+    } else if (typeof window.submitRanking === 'function') {
+      try { window.submitRanking(APP_TITLE, state.score, true, undefined, BOARD); } catch (e) {}
+    }
+  }
+
+  function openTheory() {
+    const m = byId('cif-theory-modal');
+    if (!m) return;
+    m.classList.remove('cif-hidden');
+    if (window.katex && typeof window.katex.render === 'function') {
+      m.querySelectorAll('[data-tex]').forEach((el) => {
+        try { window.katex.render(el.getAttribute('data-tex'), el, { displayMode: el.dataset.display === '1', throwOnError: false }); } catch (e) {}
+      });
+    }
+  }
+  function closeTheory() {
+    const m = byId('cif-theory-modal');
+    if (m) m.classList.add('cif-hidden');
+  }
+
+  function registerRemote() {
+    if (!window.MathLabRemote || typeof window.MathLabRemote.registerAdapter !== 'function') return;
+    window.MathLabRemote.registerAdapter({
+      appId: APP_ID,
+      title: APP_TITLE,
+      icon: '🎣',
+      slots: ['crowd'],
+      controller: { type: 'slider' },
+      onAction(act) {
+        if (!act) return;
+        if (act.type === 'slider' && act.id === 'n') {
+          const val = Math.max(9, Math.min(100, Math.round(Number(act.value) || 25)));
+          state.n = val;
+          syncUI();
+        } else if (act.type === 'action') {
+          if (act.action === 'c90') { state.conf = 90; syncUI(); }
+          else if (act.action === 'c95') { state.conf = 95; syncUI(); }
+          else if (act.action === 'c99') { state.conf = 99; syncUI(); }
+          else if (act.action === 'cast') castNet();
+        }
+        const nick = String(act.nick || '').trim().slice(0, 12);
+        if (nick && !crowdVotes.some((v) => v.nick === nick)) {
+          crowdVotes.push({ nick });
+          syncUI();
+        }
+      }
+    });
+    syncRemoteState();
+  }
+
+  function renderShell() {
+    hostEl.innerHTML = `
+      <div id="cif-shell">
+        <div id="cif-topbar">
+          <div class="cif-bar-grp">
+            <div class="cif-seg">
+              <button type="button" class="cif-seg-btn" data-d="easy">쉬움</button>
+              <button type="button" class="cif-seg-btn active" data-d="normal">보통</button>
+              <button type="button" class="cif-seg-btn" data-d="hard">도전</button>
+            </div>
+            <span class="cif-chip">라운드 <b id="cif-round">1/5</b></span>
+            <span class="cif-chip">점수 <b id="cif-score">0</b></span>
+            <span class="cif-chip">n=<b id="cif-n">25</b></span>
+            <span class="cif-chip">신뢰 <b id="cif-conf">95%</b></span>
+            <span class="cif-chip">σ=<b id="cif-sigma">10</b></span>
+          </div>
+          <div class="cif-bar-grp">
+            <button type="button" class="cif-btn" id="cif-sfx">🔊 소리</button>
+            <button type="button" class="cif-btn" id="cif-restart">🔄 초기화</button>
+            <button type="button" class="cif-btn" id="cif-theory">📐 원리</button>
+          </div>
+        </div>
+
+        <div id="cif-grid">
+          <div class="cif-col-left">
+            <section class="cif-card" id="cif-sea-card">
+              <div class="cif-card-head">
+                <span class="cif-card-title">🎣 바다 수직선 &amp; 신뢰구간 그물</span>
+                <span class="cif-badge" id="cif-est-half">예상 반폭 ±3.92</span>
+              </div>
+              <div class="cif-canvas-wrap"><canvas id="cif-sea-canvas"></canvas></div>
+              <div class="cif-msg" id="cif-msg">표본 크기 n과 신뢰수준을 정한 뒤 그물을 던지세요.</div>
+            </section>
+
+            <section class="cif-card" id="cif-cov-card">
+              <div class="cif-card-head">
+                <span class="cif-card-title">📊 100회 반복 포함률 실험</span>
+                <div class="cif-guess-row">
+                  <span style="font-size:0.74rem;font-weight:700;color:#475569;">예측</span>
+                  <input id="cif-guess" type="number" min="0" max="100" placeholder="95" aria-label="100회 포함 횟수 예측">
+                  <button type="button" class="cif-btn primary sm" id="cif-covrun">100회 실행</button>
+                </div>
+              </div>
+              <div class="cif-canvas-wrap"><canvas id="cif-cov-canvas"></canvas></div>
+            </section>
+          </div>
+
+          <aside id="cif-side-panel">
+            <section class="cif-card">
+              <div class="cif-card-head">
+                <span class="cif-card-title">조작</span>
+                <span class="cif-badge" id="cif-cov-rate">-</span>
+              </div>
+              <div class="cif-ctrl-row">
+                <span class="cif-ctrl-lbl">표본 크기 n</span>
+                <div class="cif-slider-box">
+                  <input type="range" id="cif-nslider" min="9" max="100" step="1" value="25" aria-label="표본 크기 n">
+                  <span class="cif-n-val" id="cif-n-val">25</span>
+                </div>
+              </div>
+              <div class="cif-ctrl-row">
+                <span class="cif-ctrl-lbl">신뢰수준</span>
+                <div class="cif-bar-grp">
+                  <button type="button" class="cif-btn sm conf" data-c="90">90%</button>
+                  <button type="button" class="cif-btn sm conf active" data-c="95">95%</button>
+                  <button type="button" class="cif-btn sm conf" data-c="99">99%</button>
+                </div>
+              </div>
+              <div class="cif-act-grid" style="margin-top:4px;">
+                <button type="button" class="cif-btn primary span2" id="cif-cast">🎣 그물 던지기</button>
+                <button type="button" class="cif-btn green" id="cif-scorebtn" disabled>✅ 점수 반영</button>
+                <button type="button" class="cif-btn" id="cif-hint">💡 μ 힌트 (-15)</button>
+              </div>
+            </section>
+
+            <section class="cif-card">
+              <div class="cif-card-title">해석 포인트</div>
+              <div class="cif-note">
+                <strong>95% 신뢰수준</strong>은 같은 방법으로 반복 추출할 때 약 95%의 신뢰구간이 모평균 μ를 포함한다는 뜻입니다.
+              </div>
+              <div class="cif-qr-box">
+                <span>📱 상단 QR 버튼으로 모바일 조작 가능</span>
+                <strong id="cif-qr-cnt">QR 참여 대기</strong>
+              </div>
+            </section>
+          </aside>
+        </div>
+
+        <div class="cif-toast" id="cif-toast"></div>
+        <div id="cif-theory-modal" class="cif-hidden" role="dialog" aria-modal="true">
+          <div class="cif-modal-panel">
+            <div class="cif-modal-head">
+              <h2>📐 모평균 신뢰구간 원리</h2>
+              <button type="button" class="cif-btn sm" id="cif-theory-close">닫기 ✕</button>
+            </div>
+            <div class="cif-modal-body">
+              <div class="cif-sec">
+                <h3>1. 모평균 신뢰구간 공식</h3>
+                <div class="cif-math-box" data-display="1" data-tex="\\bar{X} - z_{\\alpha/2}\\frac{\\sigma}{\\sqrt{n}} \\le \\mu \\le \\bar{X} + z_{\\alpha/2}\\frac{\\sigma}{\\sqrt{n}}"></div>
+                <p>신뢰수준 90% → z=1.645, 95% → z=1.96, 99% → z=2.576</p>
+              </div>
+              <div class="cif-sec">
+                <h3>2. 신뢰구간의 길이</h3>
+                <p>표본 크기 n이 커지면 구간이 좁아져 더 정밀해지며, 신뢰수준이 높아지면 구간이 넓어집니다.</p>
+                <div class="cif-math-box" data-display="1" data-tex="L = 2 z_{\\alpha/2} \\frac{\\sigma}{\\sqrt{n}}"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function bindEvents() {
+    byId('cif-cast')?.addEventListener('click', castNet);
+    byId('cif-scorebtn')?.addEventListener('click', scoreCast);
+    byId('cif-covrun')?.addEventListener('click', runCoverage);
+    byId('cif-hint')?.addEventListener('click', () => {
+      if (state.hintUsed || state.finished) return;
+      state.hintUsed = true;
+      drawSea();
+      syncUI();
+      toast('μ 위치 표시 (-15 적용 예정)', 'err');
+    });
+    byId('cif-restart')?.addEventListener('click', () => {
+      state.finished = false;
+      state.round = 1;
+      state.score = 0;
+      startRound(true);
+    });
+    byId('cif-sfx')?.addEventListener('click', (e) => {
+      sfxOn = !sfxOn;
+      e.currentTarget.textContent = sfxOn ? '🔊 소리' : '🔇 음소거';
+    });
+    byId('cif-theory')?.addEventListener('click', openTheory);
+    byId('cif-theory-close')?.addEventListener('click', closeTheory);
+    byId('cif-theory-modal')?.addEventListener('click', (e) => {
+      if (e.target.id === 'cif-theory-modal') closeTheory();
+    });
+    byId('cif-nslider')?.addEventListener('input', (e) => {
+      state.n = parseInt(e.target.value, 10) || 25;
+      syncUI();
+      syncRemoteState();
+    });
+    document.querySelectorAll('.cif-btn.conf[data-c]').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.conf = Number(b.dataset.c);
+        syncUI();
+        syncRemoteState();
+      });
+    });
+    document.querySelectorAll('.cif-seg-btn[data-d]').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.diff = b.dataset.d;
+        state.finished = false;
+        state.round = 1;
+        state.score = 0;
+        startRound(true);
+      });
+    });
+
+    if (keyHandler) window.removeEventListener('keydown', keyHandler);
+    keyHandler = (e) => { if (e.key === 'Escape') closeTheory(); };
+    window.addEventListener('keydown', keyHandler);
+    window.addEventListener('resize', () => { drawSea(); drawCov(); });
+  }
+
+  function mount(c) {
+    let host = null;
+    if (typeof c === 'string') host = document.querySelector(c);
+    else if (c instanceof HTMLElement) host = c;
+    if (!host) host = document.getElementById('mathlab-view') || document.getElementById('new-root') || document.body;
+    hostEl = host;
+    hostEl.style.display = '';
+    state.finished = false;
+    state.round = 1;
+    state.score = 0;
+    renderShell();
+    bindEvents();
+    startRound(true);
+    registerRemote();
+  }
+
+  function destroy() {
+    if (roundTimer) { clearTimeout(roundTimer); roundTimer = null; }
+    if (animRaf) { cancelAnimationFrame(animRaf); animRaf = 0; }
+    if (keyHandler) { window.removeEventListener('keydown', keyHandler); keyHandler = null; }
+    if (hostEl) hostEl.innerHTML = '';
+    hostEl = null;
+  }
+
+  function goHome() {
+    destroy();
+    if (window.LegacyBridge && typeof window.LegacyBridge.backHome === 'function') {
+      window.LegacyBridge.backHome();
+    }
+  }
+
+  const API = {
+    mount,
+    resetGame() { state.finished = false; state.round = 1; state.score = 0; startRound(true); },
+    destroy,
+    goHome
+  };
+
+  function reg() {
+    if (typeof window.MathLabGames === 'undefined' || !window.MathLabGames.register) return;
+    if (window.MathLabGames.get && window.MathLabGames.get(APP_ID)) return;
+    try {
+      window.MathLabGames.register({
+        id: APP_ID, title: APP_TITLE, icon: '🎣', sourceType: 'new',
+        mount(c, x) { API.mount(c, x); },
+        reset() { API.resetGame(); },
+        destroy() { API.destroy(); },
+        goHome() { API.goHome(); }
+      });
+    } catch (e) {}
+  }
+
+  reg();
+  window.addEventListener('DOMContentLoaded', reg);
+  setTimeout(reg, 100);
+  setTimeout(reg, 500);
+  window.CIFishing = API;
+  window.initCIFishingGame = function () {
+    reg();
+    if (window.MathLabGames && window.MathLabGames.mount) {
+      try { window.MathLabGames.mount(APP_ID); return; } catch (e) {}
+    }
+    API.mount(document.getElementById('mathlab-view'));
+  };
+  window.launchCIFishingGame = window.initCIFishingGame;
 })();
 </script>
