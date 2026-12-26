@@ -208,19 +208,100 @@
 .lln-stage-wrap {
   position: relative;
   flex: 1;
-  min-height: 150px;
-  border-radius: 11px;
+  min-height: 165px;
+  border-radius: 14px;
   overflow: hidden;
-  border: 1px solid #cbd5e1;
-  background: radial-gradient(circle at 50% 24%, #ffffff 0%, #eef4ff 52%, #e2eaf6 100%);
+  border: 2px solid #99f6e4;
+  background: linear-gradient(180deg, #ecfdf5 0%, #f0fdfa 52%, #e0f2fe 100%);
+  box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.72), inset 0 2px 12px rgba(15, 118, 110, 0.10);
 }
 @media (max-width: 900px) {
-  .lln-stage-wrap { height: 210px; flex: none; }
+  .lln-stage-wrap { height: 220px; flex: none; }
 }
 #lln-3d-canvas {
   display: block;
   width: 100%;
   height: 100%;
+}
+#lln-dice-arena {
+  position: absolute;
+  inset: 0;
+  perspective: 950px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.lln-die-wrap {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--d-size, 56px);
+  height: var(--d-size, 56px);
+  transform-style: preserve-3d;
+  will-change: transform;
+  margin-left: calc(var(--d-size, 56px) * -0.5);
+  margin-top: calc(var(--d-size, 56px) * -0.5);
+}
+.lln-die-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  width: calc(var(--d-size, 56px) * 0.90);
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.30) 0%, rgba(15, 23, 42, 0) 74%);
+  transform: translateX(-50%) scale(1);
+  pointer-events: none;
+}
+.lln-die-cube {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.lln-die-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 22%;
+  background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%);
+  border: 2px solid #cbd5e1;
+  box-shadow: inset 0 0 9px rgba(15, 23, 42, 0.09);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  padding: 15%;
+  gap: 2%;
+  backface-visibility: hidden;
+}
+.lln-die-wrap.is-target-hit .lln-die-face {
+  background: linear-gradient(145deg, #eef2ff 0%, #e0e7ff 65%, #fffbeb 100%);
+  border-color: #4f46e5;
+  box-shadow: inset 0 0 8px rgba(79, 70, 229, 0.16), 0 0 0 2px rgba(250, 204, 21, 0.45);
+}
+.lln-die-face-1 { transform: rotateY(0deg) translateZ(var(--d-half, 28px)); }
+.lln-die-face-6 { transform: rotateY(180deg) translateZ(var(--d-half, 28px)); }
+.lln-die-face-3 { transform: rotateY(90deg) translateZ(var(--d-half, 28px)); }
+.lln-die-face-4 { transform: rotateY(-90deg) translateZ(var(--d-half, 28px)); }
+.lln-die-face-2 { transform: rotateX(90deg) translateZ(var(--d-half, 28px)); }
+.lln-die-face-5 { transform: rotateX(-90deg) translateZ(var(--d-half, 28px)); }
+.lln-die-pip {
+  width: 78%;
+  height: 78%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #475569 0%, #0f172a 72%);
+  align-self: center;
+  justify-self: center;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+.lln-die-pip.red {
+  width: 92%;
+  height: 92%;
+  background: radial-gradient(circle at 35% 35%, #f87171 0%, #dc2626 68%, #991b1b 100%);
+}
+.lln-die-wrap.is-target-hit .lln-die-pip:not(.red) {
+  background: radial-gradient(circle at 35% 35%, #4338ca 0%, #1e1b4b 75%);
 }
 .lln-stage-overlay {
   position: absolute;
@@ -232,6 +313,7 @@
   align-items: center;
   pointer-events: none;
   gap: 6px;
+  z-index: 6;
 }
 .lln-stage-pill {
   background: rgba(255, 255, 255, 0.88);
@@ -1022,50 +1104,379 @@ const ConceptCoinApp = (function() {
     }
   }
 
-  /* ---------------- 3D 물리 & 렌더링 ---------------- */
-  function spawnBurst(kind, count, isVisualOnly) {
-    const canvas = document.getElementById('lln-3d-canvas');
-    const w = canvas ? canvas.clientWidth || 600 : 600;
-    const h = canvas ? canvas.clientHeight || 220 : 220;
-    const floorY = h * 0.78;
-    const isHero = count === 1 && !isVisualOnly;
+  /* ---------------- 3D 물리 & 렌더링 (야추급 CSS 3D 주사위 + 경계 고정) ---------------- */
+  const YZ_TARGET_ROT = {
+    1: { rx: 0, ry: 0 },
+    2: { rx: -90, ry: 0 },
+    3: { rx: 0, ry: -90 },
+    4: { rx: 0, ry: 90 },
+    5: { rx: 90, ry: 0 },
+    6: { rx: 0, ry: 180 }
+  };
+  const YZ_PIP_GRID = {
+    1: [5],
+    2: [1, 9],
+    3: [1, 5, 9],
+    4: [1, 3, 7, 9],
+    5: [1, 3, 5, 7, 9],
+    6: [1, 3, 4, 6, 7, 9]
+  };
+  const DICE_POOL_MAX = 36;
+  let dicePool = [];
+  let diceBodies = [];
+  let diceRaf = 0;
+  let diceLastTs = 0;
+
+  function getStageBounds() {
+    const wrap = document.querySelector('.lln-stage-wrap');
+    const w = wrap ? Math.max(180, wrap.clientWidth || 600) : 600;
+    const h = wrap ? Math.max(150, wrap.clientHeight || 220) : 220;
+    return { w, h };
+  }
+
+  function buildDieFaceHTML(val) {
+    const active = YZ_PIP_GRID[val] || [5];
+    let out = '';
+    for (let cell = 1; cell <= 9; cell++) {
+      if (active.includes(cell)) out += '<span class="lln-die-pip' + (val === 1 ? ' red' : '') + '"></span>';
+      else out += '<span></span>';
+    }
+    return '<div class="lln-die-face lln-die-face-' + val + '">' + out + '</div>';
+  }
+
+  function initDicePool() {
+    const arena = document.getElementById('lln-dice-arena');
+    if (!arena) return;
+    dicePool = [];
+    let html = '';
+    for (let i = 0; i < DICE_POOL_MAX; i++) {
+      html += '<div class="lln-die-wrap lln-hidden" id="lln-dw-' + i + '">' +
+        '<div class="lln-die-shadow" id="lln-ds-' + i + '"></div>' +
+        '<div class="lln-die-cube" id="lln-dc-' + i + '">' +
+          [1, 2, 3, 4, 5, 6].map(buildDieFaceHTML).join('') +
+        '</div>' +
+      '</div>';
+    }
+    arena.innerHTML = html;
+    for (let i = 0; i < DICE_POOL_MAX; i++) {
+      dicePool.push({
+        wrap: document.getElementById('lln-dw-' + i),
+        shadow: document.getElementById('lln-ds-' + i),
+        cube: document.getElementById('lln-dc-' + i)
+      });
+    }
+    showIdleDie();
+  }
+
+  function syncDieTargetsVisual() {
+    const tf = state.die.targetFace;
+    for (let i = 0; i < diceBodies.length; i++) {
+      const d = diceBodies[i];
+      if (d.el && d.el.wrap) d.el.wrap.classList.toggle('is-target-hit', d.face === tf);
+    }
+    if (diceBodies.length === 0 && dicePool[0] && dicePool[0].wrap) {
+      dicePool[0].wrap.classList.toggle('is-target-hit', true);
+    }
+  }
+
+  function applyDieVisual(d, hop) {
+    const { w, h } = getStageBounds();
+    const half = d.size * 0.5;
+    const minX = half + 14;
+    const maxX = Math.max(minX, w - half - 14);
+    const minY = half + 36;
+    const maxY = Math.max(minY, h - half - 14);
+    const cx = Math.max(minX, Math.min(maxX, d.x));
+    const cy = Math.max(minY, Math.min(maxY, d.y - (hop || 0)));
+    const zIdx = Math.round(cy);
+    d.el.wrap.style.transform = 'translate3d(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px,0px)';
+    d.el.wrap.style.zIndex = String(zIdx);
+    d.el.cube.style.transform = 'rotateX(' + d.rx.toFixed(1) + 'deg) rotateY(' + d.ry.toFixed(1) + 'deg)';
+    const shScale = Math.max(0.55, 1 - (hop || 0) / 85);
+    d.el.shadow.style.transform = 'translateX(-50%) translateY(' + Math.min(24, (hop || 0) * 0.65).toFixed(1) + 'px) scale(' + shScale.toFixed(2) + ')';
+  }
+
+  function showIdleDie() {
+    if (!dicePool.length) return;
+    if (diceRaf) { cancelAnimationFrame(diceRaf); diceRaf = 0; }
+    diceBodies = [];
+    for (let i = 0; i < dicePool.length; i++) {
+      dicePool[i].wrap.classList.add('lln-hidden');
+      dicePool[i].wrap.classList.remove('is-target-hit');
+    }
+    const { w, h } = getStageBounds();
+    const size = Math.max(46, Math.min(62, Math.round(Math.min(w, h) * 0.34)));
+    const half = size * 0.5;
+    const f = state.die.targetFace;
+    const rot = YZ_TARGET_ROT[f];
+    const el = dicePool[0];
+    el.wrap.style.setProperty('--d-size', size + 'px');
+    el.wrap.style.setProperty('--d-half', half + 'px');
+    el.wrap.classList.remove('lln-hidden');
+    el.wrap.classList.add('is-target-hit');
+    const idleObj = {
+      el, face: f, size,
+      x: w * 0.5,
+      y: Math.max(half + 40, Math.min(h - half - 18, h * 0.58)),
+      rx: rot.rx - 14,
+      ry: rot.ry + 18
+    };
+    applyDieVisual(idleObj, 0);
+  }
+
+  function clampDiceInsideStage() {
+    const { w, h } = getStageBounds();
+    if (diceBodies.length === 0) { showIdleDie(); return; }
+    for (let i = 0; i < diceBodies.length; i++) {
+      const d = diceBodies[i];
+      const half = d.size * 0.5;
+      const minX = half + 14;
+      const maxX = Math.max(minX, w - half - 14);
+      const minY = half + 36;
+      const maxY = Math.max(minY, h - half - 14);
+      d.x = Math.max(minX, Math.min(maxX, d.x));
+      d.y = Math.max(minY, Math.min(maxY, d.y));
+      applyDieVisual(d, 0);
+    }
+  }
+
+  function spawnDiceRoll(visualCount, isBatchVisual) {
+    if (!dicePool.length) initDicePool();
+    const { w, h } = getStageBounds();
+    const count = Math.min(DICE_POOL_MAX, visualCount);
+    const size = count === 1
+      ? Math.max(46, Math.min(62, Math.round(Math.min(w, h) * 0.34)))
+      : count <= 10
+        ? Math.max(30, Math.min(40, Math.round(Math.min(w * 0.085, h * 0.22))))
+        : Math.max(22, Math.min(28, Math.round(Math.min(w * 0.06, h * 0.155))));
+    const half = size * 0.5;
+    const minX = half + 14;
+    const maxX = Math.max(minX, w - half - 14);
+    const minY = half + 36;
+    const maxY = Math.max(minY, h - half - 14);
+    const spanX = Math.max(10, maxX - minX);
+    const spanY = Math.max(10, maxY - minY);
+
+    // 이전 미정산 주사위 결과 즉시 반영
+    flushPending();
+    diceBodies = [];
+    for (let i = 0; i < DICE_POOL_MAX; i++) {
+      dicePool[i].wrap.classList.add('lln-hidden');
+      dicePool[i].wrap.classList.remove('is-target-hit');
+    }
+
+    const cols = count === 1 ? 1 : (count <= 10 ? Math.min(5, Math.max(2, Math.floor(w / (size * 1.45)))) : Math.min(9, Math.max(4, Math.floor(w / (size * 1.3)))));
+    const rows = Math.ceil(count / cols);
 
     for (let i = 0; i < count; i++) {
-      const isCoin = kind === 'coin';
-      const u = Math.random();
       const face = 1 + Math.floor(Math.random() * 6);
+      const target = YZ_TARGET_ROT[face];
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      const gx = cols === 1 ? w * 0.5 : minX + ((col + 0.5) / cols) * spanX;
+      const gy = rows === 1 ? (minY + maxY) * 0.54 : minY + ((row + 0.5) / rows) * spanY;
+      const jitterX = count === 1 ? 0 : (Math.random() - 0.5) * Math.min(22, spanX / cols * 0.45);
+      const jitterY = count === 1 ? 0 : (Math.random() - 0.5) * Math.min(18, spanY / rows * 0.45);
+      const startX = Math.max(minX, Math.min(maxX, gx + jitterX * 0.6));
+      const startY = Math.max(minY, Math.min(maxY, gy + jitterY * 0.6));
+      const spinsX = 2 + Math.floor(Math.random() * 2);
+      const spinsY = 2 + Math.floor(Math.random() * 2);
+      const el = dicePool[i];
+      el.wrap.style.setProperty('--d-size', size + 'px');
+      el.wrap.style.setProperty('--d-half', half + 'px');
+      el.wrap.classList.remove('lln-hidden');
+      el.wrap.classList.toggle('is-target-hit', face === state.die.targetFace);
+
+      const dObj = {
+        kind: 'die',
+        el,
+        face,
+        size,
+        visualOnly: !!isBatchVisual,
+        applied: !!isBatchVisual,
+        delay: count === 1 ? 0 : (count <= 10 ? i * 0.032 : Math.min(i * 0.012, 0.36)),
+        elapsed: 0,
+        dur: count === 1 ? 0.78 : (0.66 + Math.random() * 0.2),
+        x: startX,
+        y: startY,
+        vx: (count === 1 ? (Math.random() < 0.5 ? -85 : 85) : (Math.random() - 0.5) * 210),
+        vy: (count === 1 ? -45 : (Math.random() - 0.5) * 160),
+        startRx: Math.random() * 180,
+        startRy: Math.random() * 180,
+        endRx: spinsX * 360 + target.rx,
+        endRy: spinsY * 360 + target.ry,
+        rx: 0,
+        ry: 0,
+        hopH: count === 1 ? Math.min(44, Math.max(20, startY - minY)) : Math.min(28, Math.max(12, spanY * 0.28)),
+        settled: false
+      };
+      diceBodies.push(dObj);
+      if (!isBatchVisual) pendingBodies.push(dObj);
+      applyDieVisual(dObj, 0);
+    }
+    playSfx('die', count === 1 ? 0.9 : 0.7);
+    startDiceLoop();
+  }
+
+  function startDiceLoop() {
+    if (diceRaf) return;
+    diceLastTs = performance.now();
+    const step = (ts) => {
+      const dt = Math.min(0.04, Math.max(0.008, (ts - diceLastTs) / 1000));
+      diceLastTs = ts;
+      const { w, h } = getStageBounds();
+      let anyMoving = false;
+      let settledChanged = false;
+
+      for (let i = 0; i < diceBodies.length; i++) {
+        const d = diceBodies[i];
+        if (d.settled) continue;
+        anyMoving = true;
+        if (d.delay > 0) { d.delay -= dt; continue; }
+        d.elapsed += dt;
+        const p = Math.min(1, d.elapsed / d.dur);
+        const ease = 1 - Math.pow(1 - p, 3);
+        d.rx = d.startRx + (d.endRx - d.startRx) * ease;
+        d.ry = d.startRy + (d.endRy - d.startRy) * ease;
+
+        const half = d.size * 0.5;
+        const minX = half + 14;
+        const maxX = Math.max(minX, w - half - 14);
+        const minY = half + 36;
+        const maxY = Math.max(minY, h - half - 14);
+
+        d.x += d.vx * dt;
+        d.y += d.vy * dt;
+        const damp = Math.pow(0.92, dt * 60);
+        d.vx *= damp;
+        d.vy *= damp;
+
+        // 4벽 탄성 반사 및 하드 클램프 (트레이 밖 이탈 0%)
+        if (d.x < minX) { d.x = minX; d.vx = Math.abs(d.vx) * 0.68; }
+        else if (d.x > maxX) { d.x = maxX; d.vx = -Math.abs(d.vx) * 0.68; }
+        if (d.y < minY) { d.y = minY; d.vy = Math.abs(d.vy) * 0.68; }
+        else if (d.y > maxY) { d.y = maxY; d.vy = -Math.abs(d.vy) * 0.68; }
+
+        let hop = 0;
+        if (p < 0.72) hop = Math.sin((p / 0.72) * Math.PI) * d.hopH;
+        else hop = Math.sin(((p - 0.72) / 0.28) * Math.PI) * (d.hopH * 0.25);
+
+        applyDieVisual(d, hop);
+
+        if (p >= 1) {
+          d.settled = true;
+          d.rx = d.endRx;
+          d.ry = d.endRy;
+          d.vx = 0;
+          d.vy = 0;
+          applyDieVisual(d, 0);
+          if (!d.applied) {
+            d.applied = true;
+            settledChanged = true;
+            applyDieOutcome(d.face, false);
+            lastResultText = '눈 ' + d.face + (d.face === state.die.targetFace ? ' (목표 적중!)' : '');
+            lastResultCls = d.face === state.die.targetFace ? 'last-hit' : '';
+          }
+        }
+      }
+
+      // 가벼운 주사위 간 겹침 완화 (다수 굴림 시 시인성 향상)
+      if (diceBodies.length > 1 && anyMoving) {
+        for (let i = 0; i < diceBodies.length; i++) {
+          const a = diceBodies[i];
+          const ha = a.size * 0.5;
+          for (let j = i + 1; j < diceBodies.length; j++) {
+            const b = diceBodies[j];
+            const minDist = (a.size + b.size) * 0.44;
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const distSq = dx * dx + dy * dy;
+            if (distSq > 0.01 && distSq < minDist * minDist) {
+              const dist = Math.sqrt(distSq);
+              const push = (minDist - dist) * 0.14;
+              const nx = dx / dist;
+              const ny = dy / dist;
+              const minX = ha + 14, maxX = Math.max(minX, w - ha - 14);
+              const minY = ha + 36, maxY = Math.max(minY, h - ha - 14);
+              a.x = Math.max(minX, Math.min(maxX, a.x - nx * push));
+              a.y = Math.max(minY, Math.min(maxY, a.y - ny * push));
+              b.x = Math.max(minX, Math.min(maxX, b.x + nx * push));
+              b.y = Math.max(minY, Math.min(maxY, b.y + ny * push));
+            }
+          }
+        }
+      }
+
+      if (settledChanged) {
+        pendingBodies = pendingBodies.filter(b => !b.applied);
+        updateAllUI();
+      }
+      if (anyMoving) {
+        diceRaf = requestAnimationFrame(step);
+      } else {
+        diceRaf = 0;
+        if (settledChanged) playSfx('die', 0.4);
+      }
+    };
+    diceRaf = requestAnimationFrame(step);
+  }
+
+  function spawnBurst(kind, count, isVisualOnly) {
+    if (kind === 'die') {
+      spawnDiceRoll(Math.min(count, DICE_POOL_MAX), isVisualOnly);
+      return;
+    }
+    const { w, h } = getStageBounds();
+    const isHero = count === 1 && !isVisualOnly;
+    const gravity = 860;
+
+    for (let i = 0; i < count; i++) {
+      const u = Math.random();
       const resultHead = u < state.coin.p;
-      const spreadX = isHero ? 0 : (Math.random() - 0.5) * Math.min(w * 0.78, 520);
-      const startX = isHero ? w * 0.5 : w * 0.5 + (Math.random() - 0.5) * Math.min(w * 0.45, 260);
-      const delay = isHero ? 0 : count <= 10 ? i * 0.035 : Math.min(i * 0.008, 0.72);
-      const targetX = isHero ? w * 0.5 : Math.max(28, Math.min(w - 28, w * 0.5 + spreadX));
       const size = isHero
-        ? (isCoin ? Math.min(44, h * 0.21) : Math.min(40, h * 0.20))
+        ? Math.min(40, Math.max(24, h * 0.19))
         : count <= 10
-          ? (isCoin ? 21 : 22)
-          : (isCoin ? 12 : 14);
+          ? 20
+          : 12;
+      const minX = size + 14;
+      const maxX = Math.max(minX, w - size - 14);
+      const minY = size + 36;
+      const floorTop = Math.max(minY + 26, h * 0.46);
+      const floorBot = Math.max(floorTop, h - size - 14);
+      const floorY = isHero
+        ? Math.max(floorTop, Math.min(floorBot, h * 0.72))
+        : floorTop + Math.random() * (floorBot - floorTop);
+      const startX = isHero
+        ? w * 0.5
+        : Math.max(minX, Math.min(maxX, w * 0.5 + (Math.random() - 0.5) * Math.min(w * 0.48, 280)));
+      const targetX = isHero
+        ? w * 0.5
+        : Math.max(minX, Math.min(maxX, minX + Math.random() * (maxX - minX)));
+      const maxJump = Math.max(24, floorY - minY - 6);
+      const delay = isHero ? 0 : count <= 10 ? i * 0.032 : Math.min(i * 0.008, 0.65);
+
       const body = {
-        kind,
+        kind: 'coin',
         isHero,
         visualOnly: !!isVisualOnly,
         applied: !!isVisualOnly,
         u,
         isHead: resultHead,
-        face,
+        face: 1,
         delay,
         age: 0,
         x: startX,
-        y: isHero ? floorY - 12 : -22 - Math.random() * 28,
-        vx: (targetX - startX) * (isHero ? 0 : 1.15),
-        vy: isHero ? -(Math.max(240, h * 1.45)) : -(70 + Math.random() * 140),
-        floorY: isHero ? floorY : floorY - 12 + Math.random() * 26,
+        y: isHero ? floorY - 8 : Math.min(floorY - 24, minY + 4 + Math.random() * 20),
+        vx: isHero ? 0 : (targetX - startX) * 1.15,
+        vy: isHero ? -Math.sqrt(2 * gravity * maxJump) : (25 + Math.random() * 65),
+        floorY,
         size,
         rx: Math.random() * Math.PI * 2,
         ry: Math.random() * Math.PI * 2,
         rz: Math.random() * Math.PI * 2,
-        vrx: (isHero ? 16 : 11 + Math.random() * 9) * (Math.random() < 0.5 ? 1 : -1),
-        vry: (isHero ? 9 : 6 + Math.random() * 8) * (Math.random() < 0.5 ? 1 : -1),
-        vrz: (isHero ? 5 : 4 + Math.random() * 6) * (Math.random() < 0.5 ? 1 : -1),
+        vrx: (isHero ? 15 : 10 + Math.random() * 9) * (Math.random() < 0.5 ? 1 : -1),
+        vry: (isHero ? 8 : 5 + Math.random() * 7) * (Math.random() < 0.5 ? 1 : -1),
+        vrz: (isHero ? 4 : 3 + Math.random() * 5) * (Math.random() < 0.5 ? 1 : -1),
         bounces: 0,
         maxBounces: isHero ? 3 : 2,
         settled: false,
@@ -1075,14 +1486,13 @@ const ConceptCoinApp = (function() {
       if (!isVisualOnly) pendingBodies.push(body);
     }
 
-    if (activeBodies.length > 180) {
-      const drop = activeBodies.length - 180;
+    if (activeBodies.length > 160) {
+      const drop = activeBodies.length - 160;
       for (let i = 0; i < drop; i++) {
         const old = activeBodies.shift();
         if (old && !old.applied) {
           old.applied = true;
-          if (old.kind === 'coin') applyCoinOutcome(old.u, false);
-          else applyDieOutcome(old.face, false);
+          applyCoinOutcome(old.u, false);
         }
       }
     }
@@ -1107,29 +1517,46 @@ const ConceptCoinApp = (function() {
 
   function throwTrials(times) {
     ensureAudio();
-    if (times === 1000) {
-      // 이전 미정산 건 처리 후 1,000개 고속 배치 + 120개 시각 폭포
+    if (mode === 'die' && (times === 100 || times === 1000)) {
       flushPending();
       if (batchTimer) { clearInterval(batchTimer); batchTimer = 0; }
-      spawnBurst(mode, mode === 'coin' ? 120 : 90, true);
+      spawnDiceRoll(times === 1000 ? 36 : 32, true);
+      let left = times;
+      const chunk = times === 1000 ? 40 : 4;
+      batchTimer = setInterval(() => {
+        const nNow = Math.min(chunk, left);
+        for (let i = 0; i < nNow; i++) {
+          const f = 1 + Math.floor(Math.random() * 6);
+          applyDieOutcome(f, i === nNow - 1 && left <= chunk);
+          lastResultText = '눈 ' + f + (f === state.die.targetFace ? ' (목표 적중!)' : '');
+          lastResultCls = f === state.die.targetFace ? 'last-hit' : '';
+        }
+        left -= nNow;
+        if (Math.random() < 0.45) playSfx('die', 0.5);
+        updateAllUI();
+        if (left <= 0) {
+          clearInterval(batchTimer);
+          batchTimer = 0;
+        }
+      }, 28);
+      return;
+    }
+    if (times === 1000) {
+      // 이전 미정산 건 처리 후 1,000개 고속 배치 + 110개 시각 폭포 (트레이 내부 고정)
+      flushPending();
+      if (batchTimer) { clearInterval(batchTimer); batchTimer = 0; }
+      spawnBurst('coin', 110, true);
       let left = 1000;
       const chunk = 40;
       batchTimer = setInterval(() => {
         const nNow = Math.min(chunk, left);
         for (let i = 0; i < nNow; i++) {
-          if (mode === 'coin') {
-            const isH = applyCoinOutcome(Math.random(), i === nNow - 1 && left <= chunk);
-            lastResultText = isH ? '앞면 (H)' : '뒷면 (T)';
-            lastResultCls = isH ? 'last-head' : 'last-tail';
-          } else {
-            const f = 1 + Math.floor(Math.random() * 6);
-            applyDieOutcome(f, i === nNow - 1 && left <= chunk);
-            lastResultText = '눈 ' + f + (f === state.die.targetFace ? ' (목표 적중!)' : '');
-            lastResultCls = f === state.die.targetFace ? 'last-hit' : '';
-          }
+          const isH = applyCoinOutcome(Math.random(), i === nNow - 1 && left <= chunk);
+          lastResultText = isH ? '앞면 (H)' : '뒷면 (T)';
+          lastResultCls = isH ? 'last-head' : 'last-tail';
         }
         left -= nNow;
-        if (Math.random() < 0.45) playSfx(mode, 0.55);
+        if (Math.random() < 0.45) playSfx('coin', 0.55);
         updateAllUI();
         if (left <= 0) {
           clearInterval(batchTimer);
@@ -1155,12 +1582,13 @@ const ConceptCoinApp = (function() {
     autoTimer = setInterval(() => {
       if (pendingBodies.length > 80) flushPending();
       spawnBurst(mode, 10, false);
-    }, 620);
+    }, 900);
   }
 
   function stopTimers() {
     if (autoTimer) { clearInterval(autoTimer); autoTimer = 0; }
     if (batchTimer) { clearInterval(batchTimer); batchTimer = 0; }
+    if (diceRaf) { cancelAnimationFrame(diceRaf); diceRaf = 0; }
     const btn = document.getElementById('lln-btn-auto');
     if (btn) { btn.textContent = '▶ 연속'; btn.classList.remove('running'); }
   }
@@ -1184,6 +1612,7 @@ const ConceptCoinApp = (function() {
 
   function stepPhysics(dt) {
     const gravity = 860;
+    const { w, h } = getStageBounds();
     let settledChanged = false;
     const stillActive = [];
 
@@ -1196,6 +1625,12 @@ const ConceptCoinApp = (function() {
       }
       b.age += dt;
       if (!b.settled) {
+        const minX = b.size + 14;
+        const maxX = Math.max(minX, w - b.size - 14);
+        const minY = b.size + 36;
+        const maxFloor = Math.max(minY + 12, h - b.size - 14);
+        b.floorY = Math.max(minY + 12, Math.min(maxFloor, b.floorY));
+
         b.vy += gravity * dt;
         b.x += b.vx * dt;
         b.y += b.vy * dt;
@@ -1203,60 +1638,50 @@ const ConceptCoinApp = (function() {
         b.ry += b.vry * dt;
         b.rz += b.vrz * dt;
 
+        // 좌·우·상단 벽 탄성 반사 및 하드 클램프 (화면 밖 이탈 0%)
+        if (b.x < minX) { b.x = minX; b.vx = Math.abs(b.vx) * 0.62; }
+        else if (b.x > maxX) { b.x = maxX; b.vx = -Math.abs(b.vx) * 0.62; }
+        if (b.y < minY) { b.y = minY; b.vy = Math.abs(b.vy) * 0.45; }
+
         if (b.y >= b.floorY) {
           b.y = b.floorY;
           if (b.bounces < b.maxBounces && Math.abs(b.vy) > 95) {
-            b.vy = -Math.abs(b.vy) * (b.isHero ? 0.44 : 0.36);
+            b.vy = -Math.abs(b.vy) * (b.isHero ? 0.42 : 0.34);
             b.vx *= 0.62;
             b.vrx *= 0.55;
             b.vry *= 0.55;
             b.vrz *= 0.55;
             b.bounces += 1;
-            if (b.isHero || i % 7 === 0) playSfx(b.kind, b.isHero ? 0.9 : 0.35);
+            if (b.isHero || i % 7 === 0) playSfx('coin', b.isHero ? 0.9 : 0.35);
           } else {
             b.settled = true;
             b.vy = 0;
             b.vx = 0;
-            if (b.kind === 'coin') {
-              b.rx = b.isHead ? 0 : Math.PI;
-              b.ry = 0;
-              b.rz = 0;
-            } else {
-              const target = FACE_TARGET_ROT[b.face];
-              b.rx = target.rx + 0.34; // 약간 카메라로 기울여 윗면 눈을 또렷하게 표시
-              b.ry = target.ry;
-              b.rz = 0;
-            }
+            b.rx = b.isHead ? 0 : Math.PI;
+            b.ry = 0;
+            b.rz = 0;
             if (b.isHero) {
-              spawnSparkles(b.x, b.y - b.size * 0.3, b.kind === 'coin' ? (b.isHead ? '#f59e0b' : '#64748b') : '#6366f1', 12);
-              playSfx(b.kind, 1.0);
+              spawnSparkles(b.x, b.y - b.size * 0.3, b.isHead ? '#f59e0b' : '#64748b', 12);
+              playSfx('coin', 1.0);
             }
             if (!b.applied) {
               b.applied = true;
               settledChanged = true;
-              if (b.kind === 'coin') {
-                applyCoinOutcome(b.u, false);
-                lastResultText = b.isHead ? '앞면 (H)' : '뒷면 (T)';
-                lastResultCls = b.isHead ? 'last-head' : 'last-tail';
-              } else {
-                applyDieOutcome(b.face, false);
-                lastResultText = '눈 ' + b.face + (b.face === state.die.targetFace ? ' (목표 적중!)' : '');
-                lastResultCls = b.face === state.die.targetFace ? 'last-hit' : '';
-              }
+              applyCoinOutcome(b.u, false);
+              lastResultText = b.isHead ? '앞면 (H)' : '뒷면 (T)';
+              lastResultCls = b.isHead ? 'last-head' : 'last-tail';
             }
-            // 정착 장식 보관 (히어로 및 최근 와르르 조각)
+            // 정착 장식 보관 (트레이 안쪽 좌표로 보장)
             settledDecor.push({
-              kind: b.kind,
-              x: b.x,
-              y: b.floorY,
+              kind: 'coin',
+              x: Math.max(minX, Math.min(maxX, b.x)),
+              y: Math.max(minY + 12, Math.min(maxFloor, b.floorY)),
               size: b.size,
               isHead: b.isHead,
-              face: b.face,
+              face: 1,
               isHero: b.isHero
             });
-            if (settledDecor.length > (b.isHero ? 1 : 48)) {
-              settledDecor.shift();
-            }
+            if (settledDecor.length > 48) settledDecor.shift();
           }
         }
         stillActive.push(b);
@@ -1492,57 +1917,47 @@ const ConceptCoinApp = (function() {
     const floorY = h * 0.78;
     const hasActive = activeBodies.length > 0;
 
-    // 정착된 조각들(와르르 잔상)
-    if (!hasActive && settledDecor.length > 0) {
-      const sameKind = settledDecor.filter(d => d.kind === mode);
-      const show = sameKind.slice(-36);
-      for (let i = 0; i < show.length; i++) {
-        const d = show[i];
-        const rxClamp = Math.max(24, Math.min(w - 24, d.x));
-        const ryClamp = Math.max(floorY - 12, Math.min(floorY + 18, d.y));
-        if (d.kind === 'coin') {
-          draw3DCoin(ctx, rxClamp, ryClamp, Math.min(d.size, 26), 0.45, 0, d.isHead, 0.92, ryClamp);
-        } else {
-          const t = FACE_TARGET_ROT[d.face];
-          draw3DDie(ctx, rxClamp, ryClamp - 4, Math.min(d.size, 24), t.rx + 0.36, t.ry, 0, state.die.targetFace, 0.95, ryClamp, false);
+    // 정착된 동전들(와르르 잔상, 엄격한 트레이 경계 클램프)
+    if (mode === 'coin') {
+      const floorTop = Math.max(58, h * 0.44);
+      const floorBot = Math.max(floorTop, h - 22);
+      if (!hasActive && settledDecor.length > 0) {
+        const show = settledDecor.filter(d => d.kind === 'coin').slice(-40);
+        for (let i = 0; i < show.length; i++) {
+          const d = show[i];
+          const rr = Math.min(d.size, 24);
+          const rxClamp = Math.max(rr + 14, Math.min(w - rr - 14, d.x));
+          const ryClamp = Math.max(floorTop, Math.min(floorBot, d.y));
+          draw3DCoin(ctx, rxClamp, ryClamp, rr, 0.48, 0, d.isHead, 0.94, ryClamp);
         }
+      } else if (!hasActive) {
+        const r = Math.min(40, Math.max(24, h * 0.21));
+        draw3DCoin(ctx, w * 0.5, floorY - r * 0.55, r, 0.58, 0, true, 1, floorY);
       }
-    } else if (!hasActive) {
-      // 대기 상태 중앙 히어로 오브젝트
-      if (mode === 'coin') {
-        const r = Math.min(44, h * 0.23);
-        draw3DCoin(ctx, w * 0.5, floorY - r * 0.72, r, 0.58, 0, true, 1, floorY);
-      } else {
-        const half = Math.min(36, h * 0.21);
-        const target = FACE_TARGET_ROT[state.die.targetFace];
-        draw3DDie(ctx, w * 0.5, floorY - half * 1.15, half, target.rx + 0.38, target.ry + 0.35, 0.08, state.die.targetFace, 1, floorY, true);
-      }
-    }
 
-    // 움직이는 3D 객체들
-    const sorted = activeBodies.slice().sort((a, b) => a.y - b.y);
-    for (let i = 0; i < sorted.length; i++) {
-      const b = sorted[i];
-      if (b.delay > 0) continue;
-      if (b.kind === 'coin') {
+      // 움직이는 3D 동전들
+      const sorted = activeBodies.slice().sort((a, b) => a.y - b.y);
+      for (let i = 0; i < sorted.length; i++) {
+        const b = sorted[i];
+        if (b.delay > 0) continue;
         const tilt = b.settled ? 0.52 : Math.cos(b.rx);
         const showingHead = b.settled ? b.isHead : Math.cos(b.rx) >= 0;
-        draw3DCoin(ctx, b.x, b.y, b.size, tilt, b.rz, showingHead, 1, b.floorY);
-      } else {
-        draw3DDie(ctx, b.x, b.y, b.size, b.rx, b.ry, b.rz, state.die.targetFace, 1, b.floorY, false);
+        const cx = Math.max(b.size + 14, Math.min(w - b.size - 14, b.x));
+        const cy = Math.max(b.size + 36, Math.min(h - b.size - 14, b.y));
+        draw3DCoin(ctx, cx, cy, b.size, tilt, b.rz, showingHead, 1, Math.min(h - b.size - 14, b.floorY));
       }
-    }
 
-    // 반짝임 파티클
-    for (let i = 0; i < particles.length; i++) {
-      const p = particles[i];
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
-      ctx.fillStyle = p.color;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+      // 반짝임 파티클
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
     }
   }
 
@@ -1803,6 +2218,12 @@ const ConceptCoinApp = (function() {
       btn.classList.toggle('active', Number(btn.dataset.face) === state.die.targetFace);
     });
 
+    const coinCanvas = document.getElementById('lln-3d-canvas');
+    const diceArena = document.getElementById('lln-dice-arena');
+    if (coinCanvas) coinCanvas.classList.toggle('lln-hidden', !isCoin);
+    if (diceArena) diceArena.classList.toggle('lln-hidden', isCoin);
+    if (!isCoin) syncDieTargetsVisual();
+
     // 실험대 오버레이
     const stTitle = document.getElementById('lln-stage-title');
     if (stTitle) stTitle.textContent = isCoin ? '🪙 3D 동전 물리 실험대 (앞/뒤)' : '🎲 3D 주사위 물리 실험대 (목표 눈 ' + state.die.targetFace + ')';
@@ -2021,6 +2442,7 @@ const ConceptCoinApp = (function() {
     chartHoverIdx = -1;
     const tip = document.getElementById('lln-chart-tooltip');
     if (tip) tip.classList.add('lln-hidden');
+    if (nextMode === 'die' && diceBodies.length === 0) showIdleDie();
     lastResultText = nextMode === 'coin'
       ? (state.coin.n > 0 ? (state.coin.recent[0] ? '앞면 (H)' : '뒷면 (T)') : '아직 시행 전')
       : (state.die.n > 0 ? ('눈 ' + state.die.recent[0]) : '아직 시행 전');
@@ -2031,6 +2453,8 @@ const ConceptCoinApp = (function() {
   function setDieTarget(face) {
     const f = Math.max(1, Math.min(6, Number(face) || 6));
     state.die.targetFace = f;
+    if (diceBodies.length === 0) showIdleDie();
+    else syncDieTargetsVisual();
     updateAllUI();
   }
 
@@ -2049,6 +2473,8 @@ const ConceptCoinApp = (function() {
       const keepTarget = state.die.targetFace;
       state.die = makeDieState();
       state.die.targetFace = keepTarget;
+      diceBodies = [];
+      showIdleDie();
     }
     lastResultText = '아직 시행 전';
     lastResultCls = '';
@@ -2155,6 +2581,7 @@ const ConceptCoinApp = (function() {
 
     window.addEventListener('resize', () => {
       draw3DStage();
+      clampDiceInsideStage();
       drawChart();
     });
   }
@@ -2206,9 +2633,10 @@ const ConceptCoinApp = (function() {
               </div>
               <div class="lln-stage-wrap">
                 <canvas id="lln-3d-canvas"></canvas>
+                <div id="lln-dice-arena" class="lln-hidden" aria-label="3D 주사위 트레이"></div>
                 <div class="lln-stage-overlay">
                   <span class="lln-stage-pill" id="lln-stage-last">최근: 아직 시행 전</span>
-                  <span class="lln-stage-pill">3D 회전 · 바운스 · 와르르</span>
+                  <span class="lln-stage-pill">트레이 안 3D 회전 · 바운스 · 와르르</span>
                 </div>
               </div>
               <div class="lln-recent-row">
@@ -2358,6 +2786,7 @@ const ConceptCoinApp = (function() {
       </div>
     `;
 
+    initDicePool();
     bindEvents();
     updateAllUI();
   }
