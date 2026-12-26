@@ -1,246 +1,2368 @@
 <style>
-/* Gen-3 수학 실험실 표준 테마 (Premium Light) 및 큰 수의 법칙 로직 스타일 */
-#coin-container {
-  background: #ffffff;
-  color: #1e293b;
-  padding: 24px;
-  border-radius: 16px;
-  max-width: 900px;
+/* 큰 수의 법칙 3D 동전·주사위 듀얼 실험실 (Premium Light · Zero-Scroll 전자칠판 표준) */
+#lln-shell, #lln-shell * { box-sizing: border-box; }
+#lln-shell {
+  --lln-bg: #f4f7fb;
+  --lln-surface: #ffffff;
+  --lln-border: #dbe3ef;
+  --lln-text: #0f172a;
+  --lln-muted: #475569;
+  --lln-subtle: #64748b;
+  --lln-indigo: #4f46e5;
+  --lln-indigo-soft: #eef2ff;
+  --lln-emerald: #059669;
+  --lln-emerald-soft: #ecfdf5;
+  --lln-amber: #d97706;
+  --lln-amber-soft: #fffbeb;
+  --lln-rose: #dc2626;
+  --lln-rose-soft: #fef2f2;
+  --lln-sky: #0284c7;
+  --lln-radius: 14px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  color: var(--lln-text);
+  background: var(--lln-bg);
+  width: 100%;
+  max-width: 1440px;
   margin: 0 auto;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
-  border: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
-#coin-container .app-header {
+
+.lln-hidden { display: none !important; }
+
+@media (min-width: 901px) {
+  #mathlab-view:has(#lln-shell) {
+    padding: 6px 10px 8px !important;
+    overflow: hidden !important;
+  }
+  #lln-shell {
+    height: calc(100vh - 18px);
+    min-height: 540px;
+    overflow: hidden;
+  }
+}
+
+@media (max-width: 900px) {
+  #mathlab-view:has(#lln-shell) {
+    padding: 6px 8px 18px !important;
+  }
+  #lln-shell {
+    height: auto;
+    overflow: visible;
+  }
+}
+
+/* 상단 조작바 */
+#lln-topbar {
+  background: var(--lln-surface);
+  border: 1px solid var(--lln-border);
+  border-radius: var(--lln-radius);
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex: 0 0 auto;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+.lln-bar-group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.lln-seg {
+  display: inline-flex;
+  background: #eff3f9;
+  border: 1px solid var(--lln-border);
+  border-radius: 10px;
+  padding: 2px;
+  gap: 2px;
+}
+.lln-seg-btn {
+  border: none;
+  background: transparent;
+  color: var(--lln-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+  white-space: nowrap;
+}
+.lln-seg-btn:hover { color: var(--lln-text); }
+.lln-seg-btn.active {
+  background: #ffffff;
+  color: var(--lln-indigo);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+}
+
+.lln-btn {
+  border: 1px solid var(--lln-border);
+  background: #ffffff;
+  color: var(--lln-text);
+  font-size: 0.77rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: transform 0.12s, background 0.15s, border-color 0.15s;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.lln-btn:hover { background: #f1f5f9; border-color: #cbd5e1; }
+.lln-btn:active { transform: translateY(1px); }
+.lln-btn.primary { background: #2563eb; border-color: #1d4ed8; color: #ffffff; }
+.lln-btn.primary:hover { background: #1d4ed8; }
+.lln-btn.burst { background: #d97706; border-color: #b45309; color: #ffffff; }
+.lln-btn.burst:hover { background: #b45309; }
+.lln-btn.mega { background: #059669; border-color: #047857; color: #ffffff; }
+.lln-btn.mega:hover { background: #047857; }
+.lln-btn.auto { background: var(--lln-indigo-soft); border-color: #c7d2fe; color: var(--lln-indigo); }
+.lln-btn.auto.running { background: #dc2626; border-color: #b91c1c; color: #ffffff; }
+.lln-btn.theory { background: #f8fafc; border-color: #94a3b8; color: #1e293b; }
+.lln-btn.sm { padding: 3px 8px; font-size: 0.72rem; border-radius: 7px; }
+.lln-btn.sm.active { background: var(--lln-indigo); border-color: var(--lln-indigo); color: #ffffff; }
+
+/* 메인 2열 그리드 */
+#lln-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.38fr) minmax(320px, 0.92fr);
+  gap: 8px;
+}
+@media (max-width: 900px) {
+  #lln-grid {
+    grid-template-columns: minmax(0, 1fr);
+    flex: none;
+  }
+}
+
+.lln-col-left, #lln-dash-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.lln-card {
+  background: var(--lln-surface);
+  border: 1px solid var(--lln-border);
+  border-radius: var(--lln-radius);
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  min-height: 0;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.035);
+}
+
+.lln-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex: 0 0 auto;
+}
+.lln-card-title {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--lln-text);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.lln-badge {
+  font-size: 0.71rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: var(--lln-muted);
+  border: 1px solid var(--lln-border);
+  white-space: nowrap;
+}
+.lln-badge.ok { background: var(--lln-emerald-soft); color: var(--lln-emerald); border-color: #a7f3d0; }
+.lln-badge.warn { background: var(--lln-amber-soft); color: var(--lln-amber); border-color: #fde68a; }
+.lln-badge.info { background: var(--lln-indigo-soft); color: var(--lln-indigo); border-color: #c7d2fe; }
+
+/* 좌측 상단: 3D 실험대 */
+#lln-stage-card {
+  flex: 1.12;
+  min-height: 220px;
+}
+@media (max-width: 900px) {
+  #lln-stage-card { flex: none; min-height: 280px; }
+}
+.lln-stage-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 150px;
+  border-radius: 11px;
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+  background: radial-gradient(circle at 50% 24%, #ffffff 0%, #eef4ff 52%, #e2eaf6 100%);
+}
+@media (max-width: 900px) {
+  .lln-stage-wrap { height: 210px; flex: none; }
+}
+#lln-3d-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.lln-stage-overlay {
+  position: absolute;
+  top: 7px;
+  left: 9px;
+  right: 9px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
-  border-bottom: 1px solid #e2e8f0;
-  padding-bottom: 15px;
+  pointer-events: none;
+  gap: 6px;
 }
-#coin-container .app-header h1 { margin: 0; font-size: 2rem; color: #0f172a; }
-#coin-container .header-btns { display: flex; gap: 10px; }
+.lln-stage-pill {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #1e293b;
+  backdrop-filter: blur(4px);
+}
+.lln-stage-pill.last-head { color: #b45309; border-color: #fcd34d; background: rgba(255, 251, 235, 0.94); }
+.lln-stage-pill.last-tail { color: #334155; border-color: #cbd5e1; background: rgba(248, 250, 252, 0.94); }
+.lln-stage-pill.last-hit { color: #4338ca; border-color: #a5b4fc; background: rgba(238, 242, 255, 0.95); }
 
-.coin-btn {
+/* 주사위 목표 눈 선택 바 */
+#lln-die-target-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   background: #f1f5f9;
-  color: #334155;
+  padding: 2px 5px;
+  border-radius: 9px;
+  border: 1px solid var(--lln-border);
+}
+.lln-die-lbl {
+  font-size: 0.71rem;
+  font-weight: 700;
+  color: var(--lln-muted);
+  margin-right: 2px;
+  white-space: nowrap;
+}
+.lln-face-btn {
+  width: 24px;
+  height: 24px;
   border: 1px solid #cbd5e1;
-  padding: 8px 16px;
-  border-radius: 8px;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 0.76rem;
+  font-weight: 800;
+  border-radius: 6px;
   cursor: pointer;
-  font-weight: bold;
-  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.12s;
+  padding: 0;
 }
-.coin-btn:hover { background: #e2e8f0; }
-.coin-btn.primary { background: #3b82f6; color: #ffffff; border-color: #2563eb; }
-.coin-btn.primary:hover { background: #2563eb; }
-
-.highlight-msg {
-  background: #f0fdfa;
-  color: #0f766e;
-  border: 1px solid #99f6e4;
-  padding: 15px;
-  border-radius: 8px;
-  font-size: 1.2rem;
-  font-weight: bold;
-  text-align: center;
-  margin-bottom: 30px;
+.lln-face-btn:hover { background: #e2e8f0; }
+.lln-face-btn.active {
+  background: var(--lln-indigo);
+  border-color: #3730a3;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(79, 70, 229, 0.35);
 }
 
-.chart-wrapper {
+/* 최근 20회 타임라인 */
+.lln-recent-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+.lln-recent-lbl {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--lln-subtle);
+  white-space: nowrap;
+}
+#lln-recent-strip {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  overflow-x: auto;
+  flex: 1;
+  min-width: 0;
+  padding: 1px 0;
+}
+.lln-chip {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  font-size: 0.67rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  border: 1px solid transparent;
+}
+.lln-chip.h { background: linear-gradient(135deg, #fde68a, #f59e0b); color: #78350f; border-color: #d97706; }
+.lln-chip.t { background: linear-gradient(135deg, #f1f5f9, #cbd5e1); color: #334155; border-color: #94a3b8; }
+.lln-chip.d { border-radius: 5px; background: #ffffff; color: #334155; border-color: #cbd5e1; }
+.lln-chip.d.hit { background: var(--lln-indigo); color: #ffffff; border-color: #3730a3; }
+.lln-chip-empty { font-size: 0.71rem; color: #94a3b8; }
+
+/* 좌측 하단: 수렴 그래프 */
+#lln-chart-card {
+  flex: 0.98;
+  min-height: 185px;
+}
+@media (max-width: 900px) {
+  #lln-chart-card { flex: none; min-height: 245px; }
+}
+.lln-chart-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 135px;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  overflow: hidden;
+}
+@media (max-width: 900px) {
+  .lln-chart-wrap { height: 195px; flex: none; }
+}
+#lln-chart-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+#lln-chart-tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: rgba(15, 23, 42, 0.92);
+  color: #f8fafc;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 5px 8px;
+  border-radius: 7px;
+  white-space: nowrap;
+  z-index: 4;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+}
+
+/* 우측 KPI 카드 */
+#lln-kpi-card { flex: 0 0 auto; }
+.lln-kpi-hero {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.lln-kpi-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 6px 8px;
+  min-width: 0;
+}
+.lln-kpi-box.accent {
+  background: var(--lln-indigo-soft);
+  border-color: #c7d2fe;
+}
+.lln-kpi-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--lln-subtle);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lln-kpi-val {
+  font-size: 1.08rem;
+  font-weight: 900;
+  color: var(--lln-text);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+.lln-kpi-box.accent .lln-kpi-val { color: var(--lln-indigo); }
+.lln-kpi-sub {
+  font-size: 0.67rem;
+  color: var(--lln-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lln-ratio-wrap {
+  position: relative;
+  height: 12px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: visible;
+  margin: 2px 0;
+}
+.lln-ratio-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f59e0b, #fbbf24);
+  transition: width 0.2s;
+  width: 0%;
+}
+.lln-ratio-fill.die { background: linear-gradient(90deg, #4f46e5, #6366f1); }
+.lln-ratio-marker {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2.5px;
+  background: #dc2626;
+  border-radius: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.lln-ratio-caption {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--lln-muted);
+  gap: 6px;
+}
+
+.lln-kpi-subgrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+.lln-mini-tile {
   background: #ffffff;
   border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 15px;
-  height: 350px;
-  margin-bottom: 20px;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.02);
-}
-
-.coin-actions {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 15px;
-  margin-bottom: 20px;
-}
-
-.action-btn {
-  background: #3b82f6;
-  color: #ffffff;
-  border: 1px solid #2563eb;
-  padding: 12px 24px;
   border-radius: 8px;
+  padding: 5px 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+.lln-mini-k { font-size: 0.69rem; color: var(--lln-subtle); font-weight: 700; white-space: nowrap; }
+.lln-mini-v { font-size: 0.8rem; color: var(--lln-text); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* 우측 실험 조건 조절 카드 (DOM 고정) */
+#lln-ctrl-card { flex: 0 0 auto; }
+.lln-ctrl-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.lln-ctrl-lbl {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--lln-muted);
+  white-space: nowrap;
+}
+.lln-slider-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 140px;
+}
+#lln-p-slider {
+  flex: 1;
+  accent-color: var(--lln-indigo);
   cursor: pointer;
-  font-weight: bold;
-  font-size: 1.1rem;
-  transition: transform 0.2s, background 0.2s;
+  min-width: 80px;
 }
-.action-btn:hover {
-  background: #2563eb;
-  transform: translateY(-2px);
+.lln-p-readout {
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: var(--lln-indigo);
+  min-width: 36px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
-.action-btn.mega {
-  background: #10b981;
-  border-color: #059669;
+.lln-cheb-box {
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 8px;
+  padding: 5px 8px;
+  font-size: 0.71rem;
+  color: var(--lln-muted);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
 }
-.action-btn.mega:hover {
-  background: #059669;
+.lln-cheb-box strong { color: var(--lln-emerald); font-variant-numeric: tabular-nums; }
+
+/* 우측 하단 분석 탭 */
+#lln-tabs-card {
+  flex: 1;
+  min-height: 150px;
+  overflow: hidden;
+}
+@media (max-width: 900px) {
+  #lln-tabs-card { flex: none; min-height: 220px; }
+}
+.lln-tab-head {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 5px;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+}
+.lln-tab-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--lln-muted);
+  font-size: 0.73rem;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.lln-tab-btn:hover { background: #f1f5f9; color: var(--lln-text); }
+.lln-tab-btn.active {
+  background: var(--lln-indigo-soft);
+  border-color: #c7d2fe;
+  color: var(--lln-indigo);
+}
+#lln-tab-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  font-size: 0.74rem;
 }
 
-.retry-btn-wrapper {
+.lln-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+.lln-table th, .lln-table td {
+  padding: 4px 6px;
+  text-align: right;
+  border-bottom: 1px solid #f1f5f9;
+  white-space: nowrap;
+}
+.lln-table th:first-child, .lln-table td:first-child { text-align: left; }
+.lln-table thead th {
+  background: #f8fafc;
+  color: var(--lln-subtle);
+  font-weight: 800;
+  position: sticky;
+  top: 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+.lln-table tr.is-now td { background: #eef2ff; font-weight: 800; color: var(--lln-indigo); }
+.lln-table td.empty-row { text-align: center; color: #94a3b8; padding: 16px 8px; }
+
+/* 눈별 분포 / 앞뒤 분포 히스토그램 */
+.lln-dist-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 2px 0;
+}
+.lln-dist-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 92px;
+  align-items: center;
+  gap: 6px;
+}
+.lln-dist-lbl {
+  font-size: 0.73rem;
+  font-weight: 800;
+  color: var(--lln-text);
+  white-space: nowrap;
+}
+.lln-dist-lbl.target { color: var(--lln-indigo); }
+.lln-dist-track {
+  position: relative;
+  height: 16px;
+  background: #f1f5f9;
+  border-radius: 6px;
+  overflow: visible;
+  border: 1px solid #e2e8f0;
+}
+.lln-dist-bar {
+  height: 100%;
+  border-radius: 5px;
+  background: #94a3b8;
+  transition: width 0.2s;
+  width: 0%;
+}
+.lln-dist-bar.target { background: linear-gradient(90deg, #4f46e5, #6366f1); }
+.lln-dist-bar.head { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+.lln-dist-ref {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  background: #dc2626;
+  pointer-events: none;
+}
+.lln-dist-val {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--lln-muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 해석 & 오개념 카드 */
+.lln-note-list { display: flex; flex-direction: column; gap: 6px; }
+.lln-note {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-left: 3px solid var(--lln-indigo);
+  border-radius: 8px;
+  padding: 6px 9px;
+  line-height: 1.45;
+  color: #334155;
+  font-size: 0.73rem;
+}
+.lln-note.amber { border-left-color: #d97706; background: #fffbeb; }
+.lln-note.emerald { border-left-color: #059669; background: #ecfdf5; }
+.lln-note strong { color: #0f172a; }
+
+/* KaTeX 원리 모달 */
+#lln-theory-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 9999;
+}
+.lln-modal-panel {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 16px;
+  width: min(740px, 100%);
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+}
+.lln-modal-head {
+  padding: 12px 16px;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.lln-modal-head h2 { margin: 0; font-size: 1rem; color: #0f172a; }
+.lln-modal-body {
+  padding: 14px 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: #334155;
+}
+.lln-sec {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 10px 13px;
+}
+.lln-sec h3 { margin: 0 0 6px; font-size: 0.88rem; color: #1e293b; }
+.lln-sec p { margin: 4px 0; }
+.lln-math-box {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin: 6px 0;
   text-align: center;
+  overflow-x: auto;
 }
 </style>
 
 <script>
 const ConceptCoinApp = (function() {
-  let coinChart;
-  let totalFlips = 0;
-  let totalHeads = 0;
-  let chartLabels = [];
-  let chartRealData = [];
-  let chartBaseData = [];
+  const MAX_SAMPLES = 5000;
+  const MAX_CHECKPOINTS = 650;
+  const MILESTONES = [10, 50, 100, 500, 1000, 5000];
+  const DIE_PROB = 1 / 6;
 
-  function mount(container, context = {}) {
-    let host = null;
-    if (typeof container === 'string') host = document.querySelector(container);
-    else if (container instanceof HTMLElement) host = container;
-    if (!host) host = window.MathLabUtils?.getMountContainer ? window.MathLabUtils.getMountContainer(container) : document.getElementById('mathlab-view');
-    if (!host || !(host instanceof HTMLElement)) host = document.getElementById('new-root') || document.getElementById('game-container') || document.getElementById('mathlab-view');
+  // 주사위 표준 마주보는 눈 합=7 배치: top=1(bottom=6), front=2(back=5), right=3(left=4)
+  const DIE_PIPS = {
+    1: [[0, 0]],
+    2: [[-0.5, -0.5], [0.5, 0.5]],
+    3: [[-0.5, -0.5], [0, 0], [0.5, 0.5]],
+    4: [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]],
+    5: [[-0.5, -0.5], [0.5, -0.5], [0, 0], [-0.5, 0.5], [0.5, 0.5]],
+    6: [[-0.5, -0.55], [0.5, -0.55], [-0.5, 0], [0.5, 0], [-0.5, 0.55], [0.5, 0.55]]
+  };
 
-    if (!host || !(host instanceof HTMLElement) || host === document.body) {
-      let createdHost = document.getElementById('coin-force-host');
-      if (!createdHost) {
-        createdHost = document.createElement('div');
-        createdHost.id = 'coin-force-host';
-        document.body.appendChild(createdHost);
+  // 각 눈을 화면 앞-위(약간 기울어진 3D 정면)로 보이기 위한 최종 오일러 각도 (rx, ry)
+  // 기준 로컬 좌표: +Z=2(front), -Z=5(back), +Y=6(bottom), -Y=1(top), +X=3(right), -X=4(left)
+  // 카메라 방향이 +Z를 바라본다고 할 때, 목표 면 법선이 (0, -0.55, 0.83) 부근으로 향하도록 회전
+  const DIE_FACE_NORMALS = [
+    { face: 1, n: [0, -1, 0], u: [1, 0, 0], v: [0, 0, 1] },
+    { face: 6, n: [0, 1, 0],  u: [1, 0, 0], v: [0, 0, -1] },
+    { face: 2, n: [0, 0, 1],  u: [1, 0, 0], v: [0, 1, 0] },
+    { face: 5, n: [0, 0, -1], u: [-1, 0, 0], v: [0, 1, 0] },
+    { face: 3, n: [1, 0, 0],  u: [0, 0, -1], v: [0, 1, 0] },
+    { face: 4, n: [-1, 0, 0], u: [0, 0, 1], v: [0, 1, 0] }
+  ];
+
+  const FACE_TARGET_ROT = {
+    1: { rx: Math.PI * 0.5, ry: 0 },
+    6: { rx: -Math.PI * 0.5, ry: 0 },
+    2: { rx: 0, ry: 0 },
+    5: { rx: 0, ry: Math.PI },
+    3: { rx: 0, ry: -Math.PI * 0.5 },
+    4: { rx: 0, ry: Math.PI * 0.5 }
+  };
+
+  let hostEl = null;
+  let mode = 'coin'; // 'coin' | 'die'
+  let scaleMode = 'linear'; // 'linear' | 'log'
+  let yZoom = false;
+  let activeTab = 'table'; // 'table' | 'dist' | 'guide'
+  let sfxOn = true;
+  let eps = 0.05;
+  let audioCtx = null;
+  let lastSfxTime = 0;
+
+  let animRaf = 0;
+  let lastTs = 0;
+  let autoTimer = 0;
+  let batchTimer = 0;
+  let pendingBodies = [];
+  let activeBodies = [];
+  let settledDecor = [];
+  let particles = [];
+  let lastResultText = '아직 시행 전';
+  let lastResultCls = '';
+  let chartPointsCache = [];
+  let chartHoverIdx = -1;
+  let dieCanvasStageSize = { w: 600, h: 240 };
+
+  function makeCoinState() {
+    return {
+      p: 0.5,
+      n: 0,
+      heads: 0,
+      tails: 0,
+      curStreak: 0,
+      curStreakType: null,
+      maxStreak: 0,
+      recent: [],       // 최근 20회: true(앞)/false(뒤)
+      uSamples: [],     // 최근 5,000회 균등난수 (p 슬라이더 실시간 재계산용)
+      checkpoints: []   // { n, h }
+    };
+  }
+
+  function makeDieState() {
+    return {
+      targetFace: 6,
+      n: 0,
+      counts: [0, 0, 0, 0, 0, 0, 0], // index 1..6
+      curStreak: 0,
+      curStreakFace: 0,
+      maxStreak: 0,
+      recent: [],       // 최근 20회: 1..6
+      checkpoints: []   // { n, c: [0, c1..c6] }
+    };
+  }
+
+  let state = {
+    coin: makeCoinState(),
+    die: makeDieState()
+  };
+
+  /* ---------------- 유틸 & 오디오 ---------------- */
+  function escapeHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function ensureAudio() {
+    if (!sfxOn) return null;
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
       }
-      host = createdHost;
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    } catch (e) {}
+    return audioCtx;
+  }
+
+  function playSfx(kind, intensity) {
+    const nowMs = performance.now();
+    if (!sfxOn || nowMs - lastSfxTime < 45) return;
+    lastSfxTime = nowMs;
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      const t = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const vol = Math.min(0.11, 0.03 + (intensity || 0.5) * 0.06);
+      if (kind === 'coin') {
+        osc.type = 'triangle';
+        const f = 1450 + Math.random() * 650;
+        osc.frequency.setValueAtTime(f, t);
+        osc.frequency.exponentialRampToValueAtTime(f * 1.42, t + 0.045);
+        gain.gain.setValueAtTime(vol, t);
+        gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.14);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.15);
+      } else {
+        osc.type = 'square';
+        const f = 220 + Math.random() * 140;
+        osc.frequency.setValueAtTime(f, t);
+        osc.frequency.exponentialRampToValueAtTime(95, t + 0.055);
+        gain.gain.setValueAtTime(vol * 0.7, t);
+        gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.065);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.07);
+      }
+    } catch (e) {}
+  }
+
+  /* ---------------- 통계 계산 ---------------- */
+  function recordCoinCheckpoint(cs, force) {
+    if (cs.n === 0) return;
+    const shouldAdd = force ||
+      cs.n <= 40 ||
+      (cs.n <= 200 && cs.n % 5 === 0) ||
+      (cs.n <= 1000 && cs.n % 20 === 0) ||
+      (cs.n <= 5000 && cs.n % 50 === 0) ||
+      cs.n % 100 === 0 ||
+      MILESTONES.includes(cs.n);
+    if (!shouldAdd) return;
+    const last = cs.checkpoints[cs.checkpoints.length - 1];
+    if (last && last.n === cs.n) { last.h = cs.heads; return; }
+    cs.checkpoints.push({ n: cs.n, h: cs.heads });
+    if (cs.checkpoints.length > MAX_CHECKPOINTS) {
+      const keep = [];
+      for (let i = 0; i < cs.checkpoints.length; i++) {
+        const pt = cs.checkpoints[i];
+        if (i === 0 || i === cs.checkpoints.length - 1 || MILESTONES.includes(pt.n) || i % 2 === 0) keep.push(pt);
+      }
+      cs.checkpoints = keep;
+    }
+  }
+
+  function recordDieCheckpoint(ds, force) {
+    if (ds.n === 0) return;
+    const shouldAdd = force ||
+      ds.n <= 40 ||
+      (ds.n <= 200 && ds.n % 5 === 0) ||
+      (ds.n <= 1000 && ds.n % 20 === 0) ||
+      (ds.n <= 5000 && ds.n % 50 === 0) ||
+      ds.n % 100 === 0 ||
+      MILESTONES.includes(ds.n);
+    if (!shouldAdd) return;
+    const last = ds.checkpoints[ds.checkpoints.length - 1];
+    const snap = ds.counts.slice();
+    if (last && last.n === ds.n) { last.c = snap; return; }
+    ds.checkpoints.push({ n: ds.n, c: snap });
+    if (ds.checkpoints.length > MAX_CHECKPOINTS) {
+      const keep = [];
+      for (let i = 0; i < ds.checkpoints.length; i++) {
+        const pt = ds.checkpoints[i];
+        if (i === 0 || i === ds.checkpoints.length - 1 || MILESTONES.includes(pt.n) || i % 2 === 0) keep.push(pt);
+      }
+      ds.checkpoints = keep;
+    }
+  }
+
+  function applyCoinOutcome(u, forceCp) {
+    const cs = state.coin;
+    const isHead = u < cs.p;
+    cs.n += 1;
+    if (isHead) cs.heads += 1;
+    else cs.tails += 1;
+    if (cs.uSamples.length < MAX_SAMPLES) cs.uSamples.push(u);
+    else cs.uSamples[cs.n % MAX_SAMPLES] = u;
+    if (cs.curStreakType === isHead) cs.curStreak += 1;
+    else { cs.curStreakType = isHead; cs.curStreak = 1; }
+    if (cs.curStreak > cs.maxStreak) cs.maxStreak = cs.curStreak;
+    cs.recent.unshift(isHead);
+    if (cs.recent.length > 20) cs.recent.pop();
+    recordCoinCheckpoint(cs, forceCp);
+    return isHead;
+  }
+
+  function recomputeCoinFromP() {
+    const cs = state.coin;
+    if (cs.uSamples.length === 0) {
+      updateAllUI();
+      return;
+    }
+    const p = cs.p;
+    const totalSamples = cs.uSamples.length;
+    let h = 0;
+    let streak = 0;
+    let streakType = null;
+    let maxS = 0;
+    const cps = [];
+    for (let i = 0; i < totalSamples; i++) {
+      const isHead = cs.uSamples[i] < p;
+      const idx = i + 1;
+      if (isHead) h += 1;
+      if (streakType === isHead) streak += 1;
+      else { streakType = isHead; streak = 1; }
+      if (streak > maxS) maxS = streak;
+      if (idx <= 40 || (idx <= 200 && idx % 5 === 0) || (idx <= 1000 && idx % 20 === 0) || idx % 50 === 0 || idx === totalSamples || MILESTONES.includes(idx)) {
+        cps.push({ n: idx, h });
+      }
+    }
+    cs.n = totalSamples;
+    cs.heads = h;
+    cs.tails = totalSamples - h;
+    cs.curStreak = streak;
+    cs.curStreakType = streakType;
+    cs.maxStreak = maxS;
+    cs.checkpoints = cps;
+    const recent = [];
+    for (let i = totalSamples - 1; i >= Math.max(0, totalSamples - 20); i--) {
+      recent.push(cs.uSamples[i] < p);
+    }
+    cs.recent = recent;
+    lastResultText = '확률 p=' + p.toFixed(2) + ' 재계산 완료';
+    lastResultCls = '';
+    updateAllUI();
+  }
+
+  function applyDieOutcome(face, forceCp) {
+    const ds = state.die;
+    ds.n += 1;
+    ds.counts[face] += 1;
+    if (ds.curStreakFace === face) ds.curStreak += 1;
+    else { ds.curStreakFace = face; ds.curStreak = 1; }
+    if (ds.curStreak > ds.maxStreak) ds.maxStreak = ds.curStreak;
+    ds.recent.unshift(face);
+    if (ds.recent.length > 20) ds.recent.pop();
+    recordDieCheckpoint(ds, forceCp);
+    return face;
+  }
+
+  function flushPending() {
+    if (pendingBodies.length === 0) return;
+    let changedCoin = false;
+    let changedDie = false;
+    for (let i = 0; i < pendingBodies.length; i++) {
+      const b = pendingBodies[i];
+      if (!b.applied) {
+        b.applied = true;
+        if (b.kind === 'coin') { applyCoinOutcome(b.u, i === pendingBodies.length - 1); changedCoin = true; }
+        else { applyDieOutcome(b.face, i === pendingBodies.length - 1); changedDie = true; }
+      }
+    }
+    pendingBodies = [];
+    if (changedCoin || changedDie) updateAllUI();
+  }
+
+  function getActiveMetrics() {
+    if (mode === 'coin') {
+      const cs = state.coin;
+      const p = cs.p;
+      const n = cs.n;
+      const x = cs.heads;
+      const rn = n > 0 ? x / n : 0;
+      const err = n > 0 ? Math.abs(rn - p) : 0;
+      const diffCount = n > 0 ? Math.abs(x - n * p) : 0;
+      const se = n > 0 ? Math.sqrt((p * (1 - p)) / n) : 0;
+      const cheb = n > 0 ? Math.max(0, 1 - (p * (1 - p)) / (n * eps * eps)) : 0;
+      return { p, n, x, rest: cs.tails, rn, err, diffCount, se, cheb, maxStreak: cs.maxStreak };
+    } else {
+      const ds = state.die;
+      const p = DIE_PROB;
+      const n = ds.n;
+      const x = ds.counts[ds.targetFace] || 0;
+      const rn = n > 0 ? x / n : 0;
+      const err = n > 0 ? Math.abs(rn - p) : 0;
+      const diffCount = n > 0 ? Math.abs(x - n * p) : 0;
+      const se = n > 0 ? Math.sqrt((p * (1 - p)) / n) : 0;
+      const cheb = n > 0 ? Math.max(0, 1 - (p * (1 - p)) / (n * eps * eps)) : 0;
+      return { p, n, x, rest: n - x, rn, err, diffCount, se, cheb, maxStreak: ds.maxStreak };
+    }
+  }
+
+  /* ---------------- 3D 물리 & 렌더링 ---------------- */
+  function spawnBurst(kind, count, isVisualOnly) {
+    const canvas = document.getElementById('lln-3d-canvas');
+    const w = canvas ? canvas.clientWidth || 600 : 600;
+    const h = canvas ? canvas.clientHeight || 220 : 220;
+    const floorY = h * 0.78;
+    const isHero = count === 1 && !isVisualOnly;
+
+    for (let i = 0; i < count; i++) {
+      const isCoin = kind === 'coin';
+      const u = Math.random();
+      const face = 1 + Math.floor(Math.random() * 6);
+      const resultHead = u < state.coin.p;
+      const spreadX = isHero ? 0 : (Math.random() - 0.5) * Math.min(w * 0.78, 520);
+      const startX = isHero ? w * 0.5 : w * 0.5 + (Math.random() - 0.5) * Math.min(w * 0.45, 260);
+      const delay = isHero ? 0 : count <= 10 ? i * 0.035 : Math.min(i * 0.008, 0.72);
+      const targetX = isHero ? w * 0.5 : Math.max(28, Math.min(w - 28, w * 0.5 + spreadX));
+      const size = isHero
+        ? (isCoin ? Math.min(44, h * 0.21) : Math.min(40, h * 0.20))
+        : count <= 10
+          ? (isCoin ? 21 : 22)
+          : (isCoin ? 12 : 14);
+      const body = {
+        kind,
+        isHero,
+        visualOnly: !!isVisualOnly,
+        applied: !!isVisualOnly,
+        u,
+        isHead: resultHead,
+        face,
+        delay,
+        age: 0,
+        x: startX,
+        y: isHero ? floorY - 12 : -22 - Math.random() * 28,
+        vx: (targetX - startX) * (isHero ? 0 : 1.15),
+        vy: isHero ? -(Math.max(240, h * 1.45)) : -(70 + Math.random() * 140),
+        floorY: isHero ? floorY : floorY - 12 + Math.random() * 26,
+        size,
+        rx: Math.random() * Math.PI * 2,
+        ry: Math.random() * Math.PI * 2,
+        rz: Math.random() * Math.PI * 2,
+        vrx: (isHero ? 16 : 11 + Math.random() * 9) * (Math.random() < 0.5 ? 1 : -1),
+        vry: (isHero ? 9 : 6 + Math.random() * 8) * (Math.random() < 0.5 ? 1 : -1),
+        vrz: (isHero ? 5 : 4 + Math.random() * 6) * (Math.random() < 0.5 ? 1 : -1),
+        bounces: 0,
+        maxBounces: isHero ? 3 : 2,
+        settled: false,
+        settleTime: 0
+      };
+      activeBodies.push(body);
+      if (!isVisualOnly) pendingBodies.push(body);
     }
 
-    const footerEl = document.querySelector('footer, #footer, .app-footer') || 
-                     Array.from(document.querySelectorAll('div, p, span')).find(el => el.textContent && el.textContent.includes('2026 기록조율사'));
-    if (footerEl && host && typeof host.compareDocumentPosition === 'function' && (host.compareDocumentPosition(footerEl) & Node.DOCUMENT_POSITION_PRECEDING)) {
-      footerEl.parentNode.insertBefore(host, footerEl);
+    if (activeBodies.length > 180) {
+      const drop = activeBodies.length - 180;
+      for (let i = 0; i < drop; i++) {
+        const old = activeBodies.shift();
+        if (old && !old.applied) {
+          old.applied = true;
+          if (old.kind === 'coin') applyCoinOutcome(old.u, false);
+          else applyDieOutcome(old.face, false);
+        }
+      }
+    }
+    startAnimLoop();
+  }
+
+  function spawnSparkles(x, y, color, count) {
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+      const spd = 40 + Math.random() * 90;
+      particles.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 35,
+        life: 0.45 + Math.random() * 0.25,
+        maxLife: 0.7,
+        size: 2.2 + Math.random() * 2.5,
+        color
+      });
+    }
+  }
+
+  function throwTrials(times) {
+    ensureAudio();
+    if (times === 1000) {
+      // 이전 미정산 건 처리 후 1,000개 고속 배치 + 120개 시각 폭포
+      flushPending();
+      if (batchTimer) { clearInterval(batchTimer); batchTimer = 0; }
+      spawnBurst(mode, mode === 'coin' ? 120 : 90, true);
+      let left = 1000;
+      const chunk = 40;
+      batchTimer = setInterval(() => {
+        const nNow = Math.min(chunk, left);
+        for (let i = 0; i < nNow; i++) {
+          if (mode === 'coin') {
+            const isH = applyCoinOutcome(Math.random(), i === nNow - 1 && left <= chunk);
+            lastResultText = isH ? '앞면 (H)' : '뒷면 (T)';
+            lastResultCls = isH ? 'last-head' : 'last-tail';
+          } else {
+            const f = 1 + Math.floor(Math.random() * 6);
+            applyDieOutcome(f, i === nNow - 1 && left <= chunk);
+            lastResultText = '눈 ' + f + (f === state.die.targetFace ? ' (목표 적중!)' : '');
+            lastResultCls = f === state.die.targetFace ? 'last-hit' : '';
+          }
+        }
+        left -= nNow;
+        if (Math.random() < 0.45) playSfx(mode, 0.55);
+        updateAllUI();
+        if (left <= 0) {
+          clearInterval(batchTimer);
+          batchTimer = 0;
+        }
+      }, 28);
+      return;
+    }
+    spawnBurst(mode, times, false);
+  }
+
+  function toggleAuto() {
+    const btn = document.getElementById('lln-btn-auto');
+    if (autoTimer) {
+      clearInterval(autoTimer);
+      autoTimer = 0;
+      if (btn) { btn.textContent = '▶ 연속'; btn.classList.remove('running'); }
+      return;
+    }
+    ensureAudio();
+    if (btn) { btn.textContent = '⏸ 일시정지'; btn.classList.add('running'); }
+    throwTrials(10);
+    autoTimer = setInterval(() => {
+      if (pendingBodies.length > 80) flushPending();
+      spawnBurst(mode, 10, false);
+    }, 620);
+  }
+
+  function stopTimers() {
+    if (autoTimer) { clearInterval(autoTimer); autoTimer = 0; }
+    if (batchTimer) { clearInterval(batchTimer); batchTimer = 0; }
+    const btn = document.getElementById('lln-btn-auto');
+    if (btn) { btn.textContent = '▶ 연속'; btn.classList.remove('running'); }
+  }
+
+  function startAnimLoop() {
+    if (animRaf) return;
+    lastTs = performance.now();
+    const tick = (ts) => {
+      const dt = Math.min(0.045, Math.max(0.008, (ts - lastTs) / 1000));
+      lastTs = ts;
+      stepPhysics(dt);
+      draw3DStage();
+      if (activeBodies.length > 0 || particles.length > 0) {
+        animRaf = requestAnimationFrame(tick);
+      } else {
+        animRaf = 0;
+      }
+    };
+    animRaf = requestAnimationFrame(tick);
+  }
+
+  function stepPhysics(dt) {
+    const gravity = 860;
+    let settledChanged = false;
+    const stillActive = [];
+
+    for (let i = 0; i < activeBodies.length; i++) {
+      const b = activeBodies[i];
+      if (b.delay > 0) {
+        b.delay -= dt;
+        stillActive.push(b);
+        continue;
+      }
+      b.age += dt;
+      if (!b.settled) {
+        b.vy += gravity * dt;
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        b.rx += b.vrx * dt;
+        b.ry += b.vry * dt;
+        b.rz += b.vrz * dt;
+
+        if (b.y >= b.floorY) {
+          b.y = b.floorY;
+          if (b.bounces < b.maxBounces && Math.abs(b.vy) > 95) {
+            b.vy = -Math.abs(b.vy) * (b.isHero ? 0.44 : 0.36);
+            b.vx *= 0.62;
+            b.vrx *= 0.55;
+            b.vry *= 0.55;
+            b.vrz *= 0.55;
+            b.bounces += 1;
+            if (b.isHero || i % 7 === 0) playSfx(b.kind, b.isHero ? 0.9 : 0.35);
+          } else {
+            b.settled = true;
+            b.vy = 0;
+            b.vx = 0;
+            if (b.kind === 'coin') {
+              b.rx = b.isHead ? 0 : Math.PI;
+              b.ry = 0;
+              b.rz = 0;
+            } else {
+              const target = FACE_TARGET_ROT[b.face];
+              b.rx = target.rx + 0.34; // 약간 카메라로 기울여 윗면 눈을 또렷하게 표시
+              b.ry = target.ry;
+              b.rz = 0;
+            }
+            if (b.isHero) {
+              spawnSparkles(b.x, b.y - b.size * 0.3, b.kind === 'coin' ? (b.isHead ? '#f59e0b' : '#64748b') : '#6366f1', 12);
+              playSfx(b.kind, 1.0);
+            }
+            if (!b.applied) {
+              b.applied = true;
+              settledChanged = true;
+              if (b.kind === 'coin') {
+                applyCoinOutcome(b.u, false);
+                lastResultText = b.isHead ? '앞면 (H)' : '뒷면 (T)';
+                lastResultCls = b.isHead ? 'last-head' : 'last-tail';
+              } else {
+                applyDieOutcome(b.face, false);
+                lastResultText = '눈 ' + b.face + (b.face === state.die.targetFace ? ' (목표 적중!)' : '');
+                lastResultCls = b.face === state.die.targetFace ? 'last-hit' : '';
+              }
+            }
+            // 정착 장식 보관 (히어로 및 최근 와르르 조각)
+            settledDecor.push({
+              kind: b.kind,
+              x: b.x,
+              y: b.floorY,
+              size: b.size,
+              isHead: b.isHead,
+              face: b.face,
+              isHero: b.isHero
+            });
+            if (settledDecor.length > (b.isHero ? 1 : 48)) {
+              settledDecor.shift();
+            }
+          }
+        }
+        stillActive.push(b);
+      } else {
+        b.settleTime += dt;
+        const maxHold = b.isHero ? 1.15 : 0.45;
+        if (b.settleTime < maxHold) stillActive.push(b);
+      }
+    }
+    activeBodies = stillActive;
+
+    // 스파클 파티클
+    const nextParts = [];
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      p.life -= dt;
+      if (p.life <= 0) continue;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 190 * dt;
+      nextParts.push(p);
+    }
+    particles = nextParts;
+
+    if (settledChanged) {
+      pendingBodies = pendingBodies.filter(b => !b.applied);
+      updateAllUI();
+    }
+  }
+
+  function resizeCanvas(canvas) {
+    if (!canvas) return null;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(120, Math.round(rect.width));
+    const h = Math.max(100, Math.round(rect.height));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  function draw3DCoin(ctx, cx, cy, r, tiltCos, spinAngle, isHeadView, alpha, floorShadowY) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    // 바닥 그림자
+    const alt = Math.max(0, floorShadowY - cy);
+    const sScale = Math.max(0.32, 1 - alt / 260);
+    ctx.fillStyle = 'rgba(15, 23, 42, ' + (0.20 * sScale).toFixed(3) + ')';
+    ctx.beginPath();
+    ctx.ellipse(cx, floorShadowY + 6, r * 0.92 * sScale, r * 0.24 * sScale, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 타원 두께 압출 (3D 동전 림)
+    const squash = Math.max(0.14, Math.abs(tiltCos));
+    const thickness = Math.max(2.5, r * 0.16) * (1 - squash * 0.45);
+    const ry = r * squash;
+    const showingFront = isHeadView;
+    const baseMain = showingFront ? ['#fde68a', '#f59e0b', '#b45309'] : ['#f8fafc', '#cbd5e1', '#475569'];
+    const rimColor = showingFront ? '#92400e' : '#334155';
+
+    // 뒷면/림 레이어
+    const layers = r > 25 ? 6 : 3;
+    for (let k = layers; k >= 1; k--) {
+      const oy = (k / layers) * thickness;
+      ctx.fillStyle = k === layers ? rimColor : (showingFront ? '#d97706' : '#94a3b8');
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + oy, r, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
     }
 
-    host.style.display = '';
-    host.style.visibility = 'visible';
-    host.style.opacity = '1';
+    // 앞면 금속 그라디언트
+    const grad = ctx.createRadialGradient(cx - r * 0.3, cy - ry * 0.35, r * 0.08, cx, cy, r);
+    grad.addColorStop(0, baseMain[0]);
+    grad.addColorStop(0.7, baseMain[1]);
+    grad.addColorStop(1, baseMain[2]);
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, r, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
 
-    let parent = host.parentElement;
-    while (parent && parent !== document.body && parent !== document.documentElement) {
-      if (parent.style && parent.style.display === 'none') parent.style.display = 'block';
-      if (parent.style && parent.style.visibility === 'hidden') parent.style.visibility = 'visible';
-      parent = parent.parentElement;
+    ctx.lineWidth = r > 22 ? 2 : 1.1;
+    ctx.strokeStyle = showingFront ? '#fffbeb' : '#ffffff';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, r * 0.84, ry * 0.84, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // 글자 표시
+    if (squash > 0.3 && r >= 10) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(1, squash);
+      ctx.fillStyle = showingFront ? '#78350f' : '#1e293b';
+      ctx.font = '900 ' + Math.max(9, Math.round(r * 0.68)) + 'px -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(showingFront ? '앞' : '뒤', 0, 1);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function rotVec(v, rx, ry, rz) {
+    let x = v[0], y = v[1], z = v[2];
+    // X
+    let c = Math.cos(rx), s = Math.sin(rx);
+    let y1 = y * c - z * s;
+    let z1 = y * s + z * c;
+    y = y1; z = z1;
+    // Y
+    c = Math.cos(ry); s = Math.sin(ry);
+    let x2 = x * c + z * s;
+    let z2 = -x * s + z * c;
+    x = x2; z = z2;
+    // Z
+    c = Math.cos(rz); s = Math.sin(rz);
+    let x3 = x * c - y * s;
+    let y3 = x * s + y * c;
+    return [x3, y3, z];
+  }
+
+  function draw3DDie(ctx, cx, cy, half, rx, ry, rz, targetFace, alpha, floorShadowY, isIdleHero) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    // 바닥 그림자
+    const alt = Math.max(0, floorShadowY - cy);
+    const sScale = Math.max(0.32, 1 - alt / 260);
+    ctx.fillStyle = 'rgba(15, 23, 42, ' + (0.20 * sScale).toFixed(3) + ')';
+    ctx.beginPath();
+    ctx.ellipse(cx, floorShadowY + half * 0.62, half * 1.15 * sScale, half * 0.34 * sScale, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    const persp = 4.2;
+    const proj = (p) => {
+      const k = persp / (persp - p[2]);
+      return [cx + p[0] * half * k, cy + p[1] * half * k, p[2]];
+    };
+
+    const faces = [];
+    for (let i = 0; i < DIE_FACE_NORMALS.length; i++) {
+      const f = DIE_FACE_NORMALS[i];
+      const rn = rotVec(f.n, rx, ry, rz);
+      if (rn[2] <= -0.02) continue; // backface culling
+      const ru = rotVec(f.u, rx, ry, rz);
+      const rv = rotVec(f.v, rx, ry, rz);
+      const corners = [
+        [f.n[0] - f.u[0] - f.v[0], f.n[1] - f.u[1] - f.v[1], f.n[2] - f.u[2] - f.v[2]],
+        [f.n[0] + f.u[0] - f.v[0], f.n[1] + f.u[1] - f.v[1], f.n[2] + f.u[2] - f.v[2]],
+        [f.n[0] + f.u[0] + f.v[0], f.n[1] + f.u[1] + f.v[1], f.n[2] + f.u[2] + f.v[2]],
+        [f.n[0] - f.u[0] + f.v[0], f.n[1] - f.u[1] + f.v[1], f.n[2] - f.u[2] + f.v[2]]
+      ].map(c => proj(rotVec(c, rx, ry, rz)));
+      const avgZ = (corners[0][2] + corners[1][2] + corners[2][2] + corners[3][2]) / 4;
+      faces.push({ face: f.face, n: f.n, u: f.u, v: f.v, rn, ru, rv, corners, avgZ });
+    }
+    faces.sort((a, b) => a.avgZ - b.avgZ);
+
+    for (let i = 0; i < faces.length; i++) {
+      const f = faces[i];
+      const light = Math.max(0.2, Math.min(1, 0.52 + f.rn[0] * -0.25 + f.rn[1] * -0.35 + f.rn[2] * 0.45));
+      const isTarget = f.face === targetFace;
+      const base = isTarget
+        ? [Math.round(218 + light * 30), Math.round(224 + light * 28), 255]
+        : [Math.round(205 + light * 48), Math.round(206 + light * 46), Math.round(202 + light * 44)];
+
+      ctx.beginPath();
+      ctx.moveTo(f.corners[0][0], f.corners[0][1]);
+      ctx.lineTo(f.corners[1][0], f.corners[1][1]);
+      ctx.lineTo(f.corners[2][0], f.corners[2][1]);
+      ctx.lineTo(f.corners[3][0], f.corners[3][1]);
+      ctx.closePath();
+      ctx.fillStyle = 'rgb(' + base[0] + ',' + base[1] + ',' + base[2] + ')';
+      ctx.fill();
+      ctx.lineWidth = isTarget ? (half > 20 ? 2.2 : 1.4) : (half > 20 ? 1.4 : 0.9);
+      ctx.strokeStyle = isTarget ? '#4f46e5' : '#94a3b8';
+      ctx.stroke();
+
+      // 눈(pip) 그리기
+      const pips = DIE_PIPS[f.face];
+      const pipR = Math.max(1.5, half * (f.face === 1 ? 0.21 : 0.16) * (0.72 + f.rn[2] * 0.28));
+      for (let j = 0; j < pips.length; j++) {
+        const pu = pips[j][0];
+        const pv = pips[j][1];
+        const pt3 = rotVec([
+          f.n[0] + f.u[0] * pu + f.v[0] * pv,
+          f.n[1] + f.u[1] * pu + f.v[1] * pv,
+          f.n[2] + f.u[2] * pu + f.v[2] * pv
+        ], rx, ry, rz);
+        const pp = proj(pt3);
+        ctx.fillStyle = f.face === 1 ? '#dc2626' : (isTarget ? '#312e81' : '#0f172a');
+        ctx.beginPath();
+        ctx.arc(pp[0], pp[1], pipR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  function draw3DStage() {
+    const canvas = document.getElementById('lln-3d-canvas');
+    const info = resizeCanvas(canvas);
+    if (!info) return;
+    const { ctx, w, h } = info;
+    dieCanvasStageSize = { w, h };
+
+    ctx.clearRect(0, 0, w, h);
+
+    // 스튜디오 바닥면 원근 그리드
+    const horizonY = h * 0.62;
+    const floorGrad = ctx.createLinearGradient(0, horizonY, 0, h);
+    floorGrad.addColorStop(0, '#e8eef8');
+    floorGrad.addColorStop(1, '#d9e3f2');
+    ctx.fillStyle = floorGrad;
+    ctx.fillRect(0, horizonY, w, h - horizonY);
+
+    ctx.strokeStyle = 'rgba(100, 116, 139, 0.16)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, horizonY);
+    ctx.lineTo(w, horizonY);
+    ctx.stroke();
+
+    // 원근선
+    for (let i = -4; i <= 4; i++) {
+      ctx.beginPath();
+      ctx.moveTo(w * 0.5 + i * w * 0.08, horizonY);
+      ctx.lineTo(w * 0.5 + i * w * 0.22, h);
+      ctx.stroke();
     }
 
-    document.querySelectorAll('header, .navbar, #app-header, .top-bar, #floating-home-btn, .floating-home').forEach(el => {
-      if (el && el.style && el.style.display === 'none') el.style.display = '';
+    const floorY = h * 0.78;
+    const hasActive = activeBodies.length > 0;
+
+    // 정착된 조각들(와르르 잔상)
+    if (!hasActive && settledDecor.length > 0) {
+      const sameKind = settledDecor.filter(d => d.kind === mode);
+      const show = sameKind.slice(-36);
+      for (let i = 0; i < show.length; i++) {
+        const d = show[i];
+        const rxClamp = Math.max(24, Math.min(w - 24, d.x));
+        const ryClamp = Math.max(floorY - 12, Math.min(floorY + 18, d.y));
+        if (d.kind === 'coin') {
+          draw3DCoin(ctx, rxClamp, ryClamp, Math.min(d.size, 26), 0.45, 0, d.isHead, 0.92, ryClamp);
+        } else {
+          const t = FACE_TARGET_ROT[d.face];
+          draw3DDie(ctx, rxClamp, ryClamp - 4, Math.min(d.size, 24), t.rx + 0.36, t.ry, 0, state.die.targetFace, 0.95, ryClamp, false);
+        }
+      }
+    } else if (!hasActive) {
+      // 대기 상태 중앙 히어로 오브젝트
+      if (mode === 'coin') {
+        const r = Math.min(44, h * 0.23);
+        draw3DCoin(ctx, w * 0.5, floorY - r * 0.72, r, 0.58, 0, true, 1, floorY);
+      } else {
+        const half = Math.min(36, h * 0.21);
+        const target = FACE_TARGET_ROT[state.die.targetFace];
+        draw3DDie(ctx, w * 0.5, floorY - half * 1.15, half, target.rx + 0.38, target.ry + 0.35, 0.08, state.die.targetFace, 1, floorY, true);
+      }
+    }
+
+    // 움직이는 3D 객체들
+    const sorted = activeBodies.slice().sort((a, b) => a.y - b.y);
+    for (let i = 0; i < sorted.length; i++) {
+      const b = sorted[i];
+      if (b.delay > 0) continue;
+      if (b.kind === 'coin') {
+        const tilt = b.settled ? 0.52 : Math.cos(b.rx);
+        const showingHead = b.settled ? b.isHead : Math.cos(b.rx) >= 0;
+        draw3DCoin(ctx, b.x, b.y, b.size, tilt, b.rz, showingHead, 1, b.floorY);
+      } else {
+        draw3DDie(ctx, b.x, b.y, b.size, b.rx, b.ry, b.rz, state.die.targetFace, 1, b.floorY, false);
+      }
+    }
+
+    // 반짝임 파티클
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  /* ---------------- 상대도수 수렴 그래프 ---------------- */
+  function buildChartPoints() {
+    if (mode === 'coin') {
+      const cs = state.coin;
+      return cs.checkpoints.map(pt => ({ n: pt.n, x: pt.h, rn: pt.h / pt.n }));
+    } else {
+      const ds = state.die;
+      const tf = ds.targetFace;
+      return ds.checkpoints.map(pt => ({ n: pt.n, x: pt.c[tf] || 0, rn: (pt.c[tf] || 0) / pt.n }));
+    }
+  }
+
+  function drawChart() {
+    const canvas = document.getElementById('lln-chart-canvas');
+    const info = resizeCanvas(canvas);
+    if (!info) return;
+    const { ctx, w, h } = info;
+    ctx.clearRect(0, 0, w, h);
+
+    const pts = buildChartPoints();
+    chartPointsCache = pts;
+    const p = mode === 'coin' ? state.coin.p : DIE_PROB;
+    const padL = 42, padR = 14, padT = 14, padB = 24;
+    const pw = Math.max(40, w - padL - padR);
+    const ph = Math.max(40, h - padT - padB);
+
+    const yMin = yZoom ? Math.max(0, p - 0.25) : 0;
+    const yMax = yZoom ? Math.min(1, p + 0.25) : 1;
+    const yToPx = (val) => padT + (1 - Math.max(yMin, Math.min(yMax, val) - yMin) / (yMax - yMin)) * ph;
+    const yToPxRaw = (val) => padT + (1 - (val - yMin) / (yMax - yMin)) * ph;
+
+    const maxN = Math.max(10, pts.length > 0 ? pts[pts.length - 1].n : 10);
+    const xToPx = (nVal) => {
+      if (scaleMode === 'log') {
+        const lMin = Math.log10(1);
+        const lMax = Math.log10(Math.max(10, maxN));
+        return padL + ((Math.log10(Math.max(1, nVal)) - lMin) / (lMax - lMin)) * pw;
+      }
+      return padL + (nVal / maxN) * pw;
+    };
+
+    // 그리드
+    ctx.strokeStyle = '#eef2f7';
+    ctx.lineWidth = 1;
+    const ySteps = 4;
+    ctx.fillStyle = '#64748b';
+    ctx.font = '600 10px -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (let i = 0; i <= ySteps; i++) {
+      const val = yMin + ((yMax - yMin) * i) / ySteps;
+      const py = yToPxRaw(val);
+      ctx.beginPath();
+      ctx.moveTo(padL, py);
+      ctx.lineTo(padL + pw, py);
+      ctx.stroke();
+      ctx.fillText(val.toFixed(2), padL - 5, py);
+    }
+
+    // X축 눈금
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    const xTicks = scaleMode === 'log'
+      ? [1, 10, 100, 1000, 10000].filter(v => v <= maxN || v === 10)
+      : [0, Math.round(maxN * 0.25), Math.round(maxN * 0.5), Math.round(maxN * 0.75), maxN];
+    for (let i = 0; i < xTicks.length; i++) {
+      const tv = xTicks[i];
+      const px = xToPx(Math.max(scaleMode === 'log' ? 1 : 0, tv));
+      ctx.strokeStyle = '#f1f5f9';
+      ctx.beginPath();
+      ctx.moveTo(px, padT);
+      ctx.lineTo(px, padT + ph);
+      ctx.stroke();
+      ctx.fillStyle = '#64748b';
+      ctx.fillText(tv >= 1000 ? (tv / 1000) + 'k' : String(tv), px, padT + ph + 6);
+    }
+
+    // 95% 신뢰 깔때기 음영: p ± 1.96 * sqrt(p(1-p)/n)
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(padL, padT, pw, ph);
+    ctx.clip();
+
+    const bandSteps = 48;
+    ctx.beginPath();
+    for (let i = 0; i <= bandSteps; i++) {
+      const t = i / bandSteps;
+      const nVal = scaleMode === 'log'
+        ? Math.pow(10, t * Math.log10(Math.max(10, maxN)))
+        : Math.max(1, t * maxN);
+      const margin = 1.96 * Math.sqrt((p * (1 - p)) / nVal);
+      const px = xToPx(nVal);
+      const py = yToPxRaw(Math.min(yMax, p + margin));
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    for (let i = bandSteps; i >= 0; i--) {
+      const t = i / bandSteps;
+      const nVal = scaleMode === 'log'
+        ? Math.pow(10, t * Math.log10(Math.max(10, maxN)))
+        : Math.max(1, t * maxN);
+      const margin = 1.96 * Math.sqrt((p * (1 - p)) / nVal);
+      const px = xToPx(nVal);
+      const py = yToPxRaw(Math.max(yMin, p - margin));
+      ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(79, 70, 229, 0.10)';
+    ctx.fill();
+
+    // 허용 오차선 p ± ε
+    ctx.strokeStyle = 'rgba(5, 150, 105, 0.48)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 4]);
+    [p + eps, p - eps].forEach(ev => {
+      if (ev >= yMin && ev <= yMax) {
+        const py = yToPxRaw(ev);
+        ctx.beginPath();
+        ctx.moveTo(padL, py);
+        ctx.lineTo(padL + pw, py);
+        ctx.stroke();
+      }
+    });
+    ctx.setLineDash([]);
+
+    // 이론 확률선 y = p
+    const pPy = yToPxRaw(p);
+    ctx.strokeStyle = '#dc2626';
+    ctx.lineWidth = 1.8;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.moveTo(padL, pPy);
+    ctx.lineTo(padL + pw, pPy);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 실제 상대도수 곡선
+    if (pts.length > 0) {
+      ctx.strokeStyle = mode === 'coin' ? '#d97706' : '#4f46e5';
+      ctx.lineWidth = 2.2;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      for (let i = 0; i < pts.length; i++) {
+        const px = xToPx(pts[i].n);
+        const py = yToPxRaw(pts[i].rn);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // 마지막 점 강조
+      const last = pts[pts.length - 1];
+      const lx = xToPx(last.n);
+      const ly = yToPxRaw(last.rn);
+      ctx.fillStyle = mode === 'coin' ? '#d97706' : '#4f46e5';
+      ctx.beginPath();
+      ctx.arc(lx, ly, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // 호버 포인트 강조
+      if (chartHoverIdx >= 0 && chartHoverIdx < pts.length) {
+        const hp = pts[chartHoverIdx];
+        const hx = xToPx(hp.n);
+        const hy = yToPxRaw(hp.rn);
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.25)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(hx, padT);
+        ctx.lineTo(hx, padT + ph);
+        ctx.stroke();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(hx, hy, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else {
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '700 12px -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('상단의 던지기 버튼을 눌러 상대도수 수렴을 관찰하세요', padL + pw * 0.5, padT + ph * 0.5);
+    }
+
+    ctx.restore();
+
+    // 축 테두리
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padL, padT);
+    ctx.lineTo(padL, padT + ph);
+    ctx.lineTo(padL + pw, padT + ph);
+    ctx.stroke();
+  }
+
+  function handleChartHover(ev) {
+    const canvas = document.getElementById('lln-chart-canvas');
+    const tip = document.getElementById('lln-chart-tooltip');
+    if (!canvas || !tip || chartPointsCache.length === 0) return;
+    const rect = canvas.getBoundingClientRect();
+    const mx = ev.clientX - rect.left;
+    const padL = 42, padR = 14;
+    const pw = Math.max(40, rect.width - padL - padR);
+    if (mx < padL || mx > rect.width - padR) {
+      chartHoverIdx = -1;
+      tip.classList.add('lln-hidden');
+      drawChart();
+      return;
+    }
+    const maxN = Math.max(10, chartPointsCache[chartPointsCache.length - 1].n);
+    const ratio = (mx - padL) / pw;
+    const targetN = scaleMode === 'log'
+      ? Math.pow(10, ratio * Math.log10(Math.max(10, maxN)))
+      : ratio * maxN;
+    let bestIdx = 0;
+    let bestDist = Infinity;
+    for (let i = 0; i < chartPointsCache.length; i++) {
+      const d = Math.abs(chartPointsCache[i].n - targetN);
+      if (d < bestDist) { bestDist = d; bestIdx = i; }
+    }
+    chartHoverIdx = bestIdx;
+    const pt = chartPointsCache[bestIdx];
+    const p = mode === 'coin' ? state.coin.p : DIE_PROB;
+    tip.textContent = 'n=' + pt.n.toLocaleString() + ' · R=' + pt.rn.toFixed(4) + ' · 오차=' + Math.abs(pt.rn - p).toFixed(4);
+    tip.style.left = Math.min(rect.width - 190, Math.max(8, mx + 10)) + 'px';
+    tip.style.top = '8px';
+    tip.classList.remove('lln-hidden');
+    drawChart();
+  }
+
+  /* ---------------- UI 업데이트 ---------------- */
+  function updateAllUI() {
+    const m = getActiveMetrics();
+    const isCoin = mode === 'coin';
+
+    // 모드 버튼 및 전용 바
+    const coinBtn = document.getElementById('lln-mode-coin');
+    const dieBtn = document.getElementById('lln-mode-die');
+    if (coinBtn) coinBtn.classList.toggle('active', isCoin);
+    if (dieBtn) dieBtn.classList.toggle('active', !isCoin);
+
+    const dieTargetBar = document.getElementById('lln-die-target-bar');
+    if (dieTargetBar) dieTargetBar.classList.toggle('lln-hidden', isCoin);
+
+    const coinCtrl = document.getElementById('lln-ctrl-coin');
+    const dieCtrl = document.getElementById('lln-ctrl-die');
+    if (coinCtrl) coinCtrl.classList.toggle('lln-hidden', !isCoin);
+    if (dieCtrl) dieCtrl.classList.toggle('lln-hidden', isCoin);
+
+    // 주사위 목표 눈 버튼 동기화
+    document.querySelectorAll('.lln-face-btn').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.face) === state.die.targetFace);
     });
 
-    host.innerHTML = `
-      <div id="coin-container">
-        <div class="app-header">
-          <h1>큰 수의 법칙 🎲</h1>
-          <div class="header-btns">
-            <button class="coin-btn" onclick="ConceptCoinApp.goHome()">🏠 홈으로</button>
-          </div>
-        </div>
-        
-        <p class="highlight-msg" id="coin-stats-msg">버튼을 눌러 동전을 던져 확률이 어떻게 변하는지 확인하세요!</p>
-        
-        <div class="chart-wrapper"><canvas id="coinChart"></canvas></div>
-        
-        <div class="coin-actions">
-          <button class="action-btn" onclick="ConceptCoinApp.throwCoins(1)">+ 1번 던지기</button>
-          <button class="action-btn" onclick="ConceptCoinApp.throwCoins(10)">+ 10번 던지기</button>
-          <button class="action-btn" onclick="ConceptCoinApp.throwCoins(100)">+ 100번 던지기</button>
-          <button class="action-btn mega" onclick="ConceptCoinApp.throwCoins(1000)">+ 1,000번 던지기</button>
-        </div>
-        <div class="retry-btn-wrapper">
-          <button class="coin-btn" style="margin-top:20px;" onclick="ConceptCoinApp.initCoinApp()">🔄 초기화</button>
-        </div>
-      </div>
-    `;
+    // 실험대 오버레이
+    const stTitle = document.getElementById('lln-stage-title');
+    if (stTitle) stTitle.textContent = isCoin ? '🪙 3D 동전 물리 실험대 (앞/뒤)' : '🎲 3D 주사위 물리 실험대 (목표 눈 ' + state.die.targetFace + ')';
+    const stPill = document.getElementById('lln-stage-last');
+    if (stPill) {
+      stPill.textContent = '최근: ' + lastResultText;
+      stPill.className = 'lln-stage-pill ' + lastResultCls;
+    }
 
-    initCoinApp();
+    // 차트 헤더 이론값 뱃지
+    const thBadge = document.getElementById('lln-chart-badge');
+    if (thBadge) {
+      thBadge.textContent = isCoin
+        ? '이론 확률 p = ' + state.coin.p.toFixed(2) + ' (' + (state.coin.p * 100).toFixed(0) + '%)'
+        : '목표 눈 ' + state.die.targetFace + ' · 이론 p = 1/6 (16.67%)';
+    }
+
+    // 최근 20회 칩
+    const strip = document.getElementById('lln-recent-strip');
+    if (strip) {
+      if (isCoin) {
+        if (state.coin.recent.length === 0) {
+          strip.innerHTML = '<span class="lln-chip-empty">동전을 던지면 최근 20회 결과가 표시됩니다.</span>';
+        } else {
+          strip.innerHTML = state.coin.recent.map(h =>
+            '<span class="lln-chip ' + (h ? 'h' : 't') + '">' + (h ? '앞' : '뒤') + '</span>'
+          ).join('');
+        }
+      } else {
+        if (state.die.recent.length === 0) {
+          strip.innerHTML = '<span class="lln-chip-empty">주사위를 던지면 최근 20회 눈이 표시됩니다.</span>';
+        } else {
+          const tf = state.die.targetFace;
+          strip.innerHTML = state.die.recent.map(f =>
+            '<span class="lln-chip d' + (f === tf ? ' hit' : '') + '">' + f + '</span>'
+          ).join('');
+        }
+      }
+    }
+
+    // KPI 업데이트
+    const elN = document.getElementById('lln-kpi-n');
+    const elRn = document.getElementById('lln-kpi-rn');
+    const elRnSub = document.getElementById('lln-kpi-rn-sub');
+    const elErr = document.getElementById('lln-kpi-err');
+    const elErrSub = document.getElementById('lln-kpi-err-sub');
+    const elBadge = document.getElementById('lln-status-badge');
+
+    if (elN) elN.textContent = m.n.toLocaleString();
+    if (elRn) elRn.textContent = m.n > 0 ? m.rn.toFixed(4) : '-';
+    if (elRnSub) elRnSub.textContent = m.n > 0 ? ((m.rn * 100).toFixed(2) + '% / 이론 ' + (m.p * 100).toFixed(2) + '%') : '이론 ' + (m.p * 100).toFixed(2) + '%';
+    if (elErr) elErr.textContent = m.n > 0 ? m.err.toFixed(4) : '-';
+    if (elErrSub) {
+      if (m.n === 0) elErrSub.textContent = '허용 오차 ±' + eps.toFixed(2);
+      else elErrSub.textContent = m.err <= eps ? '±' + eps.toFixed(2) + ' 이내 진입 ✓' : '±' + eps.toFixed(2) + ' 바깥';
+    }
+    if (elBadge) {
+      if (m.n === 0) { elBadge.textContent = '대기 중'; elBadge.className = 'lln-badge'; }
+      else if (m.err <= eps) { elBadge.textContent = '오차 ±' + eps.toFixed(2) + ' 수렴 중'; elBadge.className = 'lln-badge ok'; }
+      else { elBadge.textContent = '시행 더 필요'; elBadge.className = 'lln-badge warn'; }
+    }
+
+    // 비율 막대
+    const fill = document.getElementById('lln-ratio-fill');
+    const marker = document.getElementById('lln-ratio-marker');
+    const capL = document.getElementById('lln-ratio-cap-l');
+    const capR = document.getElementById('lln-ratio-cap-r');
+    if (fill) {
+      fill.style.width = (m.n > 0 ? (m.rn * 100).toFixed(2) : 0) + '%';
+      fill.classList.toggle('die', !isCoin);
+    }
+    if (marker) marker.style.left = (m.p * 100).toFixed(2) + '%';
+    if (capL) capL.textContent = isCoin ? '앞면 ' + m.x.toLocaleString() + '회' : '눈 ' + state.die.targetFace + ': ' + m.x.toLocaleString() + '회';
+    if (capR) capR.textContent = isCoin ? '뒷면 ' + m.rest.toLocaleString() + '회' : '그 외 눈 ' + m.rest.toLocaleString() + '회';
+
+    // 보조 지표
+    const elCnt = document.getElementById('lln-m-cnt');
+    const elDiff = document.getElementById('lln-m-diff');
+    const elStreak = document.getElementById('lln-m-streak');
+    const elSe = document.getElementById('lln-m-se');
+    if (elCnt) elCnt.textContent = m.x.toLocaleString() + ' / ' + m.rest.toLocaleString();
+    if (elDiff) elDiff.textContent = m.n > 0 ? m.diffCount.toFixed(1) + '회' : '-';
+    if (elStreak) elStreak.textContent = m.n > 0 ? m.maxStreak + '연속' : '-';
+    if (elSe) elSe.textContent = m.n > 0 ? m.se.toFixed(4) : '-';
+
+    // 확률 슬라이더 & 체비쇼프 표시
+    const pVal = document.getElementById('lln-p-val');
+    if (pVal) pVal.textContent = state.coin.p.toFixed(2);
+    const chebVal = document.getElementById('lln-cheb-val');
+    if (chebVal) chebVal.textContent = m.n > 0 ? (m.cheb * 100).toFixed(1) + '%' : '-';
+    const chebDesc = document.getElementById('lln-cheb-desc');
+    if (chebDesc) chebDesc.innerHTML = '체비쇼프 하한 P(|R<sub>n</sub> − p| &lt; ' + eps.toFixed(2) + ') ≥';
+
+    renderActiveTab(m);
+    drawChart();
+    draw3DStage();
+  }
+
+  function renderActiveTab(m) {
+    const body = document.getElementById('lln-tab-body');
+    if (!body) return;
+    document.querySelectorAll('.lln-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === activeTab));
+
+    if (activeTab === 'table') {
+      const pts = buildChartPoints();
+      if (pts.length === 0) {
+        body.innerHTML = '<table class="lln-table"><thead><tr><th>시행(n)</th><th>목표 횟수</th><th>상대도수 R<sub>n</sub></th><th>|R<sub>n</sub>−p|</th><th>|X−np|</th></tr></thead><tbody><tr><td colspan="5" class="empty-row">시행을 시작하면 구간별 수렴 요약표가 채워집니다.</td></tr></tbody></table>';
+        return;
+      }
+      const rows = [];
+      for (let i = 0; i < MILESTONES.length; i++) {
+        const ms = MILESTONES[i];
+        const found = pts.find(pt => pt.n >= ms);
+        if (found && found.n < m.n) {
+          rows.push({ label: ms.toLocaleString(), n: found.n, x: found.x, rn: found.rn, isNow: false });
+        }
+      }
+      rows.push({ label: '현재 (' + m.n.toLocaleString() + ')', n: m.n, x: m.x, rn: m.rn, isNow: true });
+      const htmlRows = rows.map(r => {
+        const err = Math.abs(r.rn - m.p);
+        const diff = Math.abs(r.x - r.n * m.p);
+        return '<tr class="' + (r.isNow ? 'is-now' : '') + '">' +
+          '<td>' + r.label + '</td>' +
+          '<td>' + r.x.toLocaleString() + '</td>' +
+          '<td>' + r.rn.toFixed(4) + '</td>' +
+          '<td>' + err.toFixed(4) + '</td>' +
+          '<td>' + diff.toFixed(1) + '</td></tr>';
+      }).join('');
+      body.innerHTML = '<table class="lln-table"><thead><tr><th>시행(n)</th><th>목표 횟수</th><th>상대도수 R<sub>n</sub></th><th>|R<sub>n</sub>−p|</th><th>|X−np|</th></tr></thead><tbody>' + htmlRows + '</tbody></table>';
+      return;
+    }
+
+    if (activeTab === 'dist') {
+      if (mode === 'die') {
+        const ds = state.die;
+        const maxPct = Math.max(0.32, ...[1, 2, 3, 4, 5, 6].map(f => ds.n > 0 ? ds.counts[f] / ds.n : 0));
+        const rows = [1, 2, 3, 4, 5, 6].map(f => {
+          const c = ds.counts[f] || 0;
+          const pct = ds.n > 0 ? c / ds.n : 0;
+          const wPct = Math.min(100, (pct / maxPct) * 100);
+          const refLeft = Math.min(100, (DIE_PROB / maxPct) * 100);
+          const isT = f === ds.targetFace;
+          return '<div class="lln-dist-row">' +
+            '<div class="lln-dist-lbl' + (isT ? ' target' : '') + '">' + (isT ? '★ ' : '') + '눈 ' + f + '</div>' +
+            '<div class="lln-dist-track">' +
+              '<div class="lln-dist-bar' + (isT ? ' target' : '') + '" style="width:' + wPct.toFixed(1) + '%;"></div>' +
+              '<div class="lln-dist-ref" style="left:' + refLeft.toFixed(1) + '%;" title="이론 확률 1/6 (16.67%)"></div>' +
+            '</div>' +
+            '<div class="lln-dist-val">' + c.toLocaleString() + '회 (' + (pct * 100).toFixed(1) + '%)</div>' +
+          '</div>';
+        }).join('');
+        body.innerHTML = '<div class="lln-dist-wrap">' + rows +
+          '<div style="font-size:0.69rem;color:#64748b;margin-top:2px;">빨간 세로선 = 이론 확률 <strong>1/6 (16.67%)</strong> · 총합 검증: ' + ds.counts.reduce((a, b) => a + b, 0).toLocaleString() + ' / ' + ds.n.toLocaleString() + '회</div></div>';
+      } else {
+        const cs = state.coin;
+        const hPct = cs.n > 0 ? cs.heads / cs.n : 0;
+        const tPct = cs.n > 0 ? cs.tails / cs.n : 0;
+        const refH = cs.p * 100;
+        const refT = (1 - cs.p) * 100;
+        body.innerHTML = '<div class="lln-dist-wrap">' +
+          '<div class="lln-dist-row">' +
+            '<div class="lln-dist-lbl target">🪙 앞(H)</div>' +
+            '<div class="lln-dist-track"><div class="lln-dist-bar head" style="width:' + (hPct * 100).toFixed(1) + '%;"></div><div class="lln-dist-ref" style="left:' + refH.toFixed(1) + '%;"></div></div>' +
+            '<div class="lln-dist-val">' + cs.heads.toLocaleString() + '회 (' + (hPct * 100).toFixed(1) + '%)</div>' +
+          '</div>' +
+          '<div class="lln-dist-row">' +
+            '<div class="lln-dist-lbl">⚪ 뒤(T)</div>' +
+            '<div class="lln-dist-track"><div class="lln-dist-bar" style="width:' + (tPct * 100).toFixed(1) + '%;"></div><div class="lln-dist-ref" style="left:' + refT.toFixed(1) + '%;"></div></div>' +
+            '<div class="lln-dist-val">' + cs.tails.toLocaleString() + '회 (' + (tPct * 100).toFixed(1) + '%)</div>' +
+          '</div>' +
+          '<div style="font-size:0.69rem;color:#64748b;margin-top:2px;">빨간 세로선 = 이론 확률 앞 ' + refH.toFixed(0) + '% · 뒤 ' + refT.toFixed(0) + '%</div>' +
+        '</div>';
+      }
+      return;
+    }
+
+    // 통계 해석 & 오개념
+    const summaryNote = m.n === 0
+      ? '아직 실험 전입니다. <strong>+10 와르르</strong> 또는 <strong>+100 와르르</strong>로 빠르게 표본을 모아 보세요.'
+      : '현재 <strong>' + m.n.toLocaleString() + '회</strong> 시행에서 상대도수는 <strong>' + m.rn.toFixed(4) + '</strong>이며, 이론 확률(' + m.p.toFixed(4) + ')과의 비율 오차는 <strong>' + m.err.toFixed(4) + '</strong>, 절대 횟수 차이 |X−np|는 <strong>' + m.diffCount.toFixed(1) + '회</strong>입니다.';
+    body.innerHTML = '<div class="lln-note-list">' +
+      '<div class="lln-note emerald"><strong>현재 관찰 요약:</strong> ' + summaryNote + '</div>' +
+      '<div class="lln-note amber"><strong>오개념 1 · 비율 수렴 ≠ 횟수 차이 0:</strong> 시행 n이 커질수록 <em>비율</em> |X/n − p|는 0에 가까워지지만, <em>절대 횟수 차이</em> |X − np|는 오히려 √n에 비례해 커질 수 있습니다.</div>' +
+      '<div class="lln-note"><strong>오개념 2 · 도박사의 오류:</strong> 동전 앞면이나 주사위 6이 오래 안 나와도 다음 한 번의 확률은 그대로 ' + (mode === 'coin' ? state.coin.p.toFixed(2) : '1/6') + '입니다. (독립 시행)</div>' +
+      '<div class="lln-note"><strong>오차 4배 법칙:</strong> 표준오차 σ = √(p(1−p)/n)이므로 오차를 절반으로 줄이려면 시행 횟수를 <strong>4배</strong> 늘려야 합니다.</div>' +
+    '</div>';
+  }
+
+  /* ---------------- KaTeX 모달 ---------------- */
+  function openTheoryModal() {
+    const modal = document.getElementById('lln-theory-modal');
+    if (!modal) return;
+    modal.classList.remove('lln-hidden');
+    if (window.katex && typeof window.katex.render === 'function') {
+      modal.querySelectorAll('[data-tex]').forEach(el => {
+        try {
+          window.katex.render(el.getAttribute('data-tex'), el, { displayMode: el.dataset.display === '1', throwOnError: false });
+        } catch (e) { el.textContent = el.getAttribute('data-tex'); }
+      });
+    }
+  }
+
+  function closeTheoryModal() {
+    const modal = document.getElementById('lln-theory-modal');
+    if (modal) modal.classList.add('lln-hidden');
+  }
+
+  /* ---------------- 모드 전환 & 초기화 ---------------- */
+  function setMode(nextMode) {
+    if (mode === nextMode) return;
+    flushPending();
+    stopTimers();
+    mode = nextMode;
+    activeBodies = [];
+    particles = [];
+    chartHoverIdx = -1;
+    const tip = document.getElementById('lln-chart-tooltip');
+    if (tip) tip.classList.add('lln-hidden');
+    lastResultText = nextMode === 'coin'
+      ? (state.coin.n > 0 ? (state.coin.recent[0] ? '앞면 (H)' : '뒷면 (T)') : '아직 시행 전')
+      : (state.die.n > 0 ? ('눈 ' + state.die.recent[0]) : '아직 시행 전');
+    lastResultCls = '';
+    updateAllUI();
+  }
+
+  function setDieTarget(face) {
+    const f = Math.max(1, Math.min(6, Number(face) || 6));
+    state.die.targetFace = f;
+    updateAllUI();
   }
 
   function initCoinApp() {
-    totalFlips = 0; 
-    totalHeads = 0; 
-    chartLabels = []; 
-    chartRealData = []; 
-    chartBaseData = [];
-    
-    document.getElementById('coin-stats-msg').innerText = "버튼을 눌러 동전을 던져보세요!";
-    
-    if (coinChart) coinChart.destroy();
-    
-    coinChart = new Chart(document.getElementById('coinChart').getContext('2d'), {
-      type: 'line', 
-      data: { 
-        labels: chartLabels, 
-        datasets: [
-          { 
-            label: '실제 앞면 비율', 
-            data: chartRealData, 
-            borderColor: '#6366f1', 
-            backgroundColor: 'rgba(99, 102, 241, 0.1)', 
-            borderWidth: 2, 
-            pointRadius: 0, 
-            fill: true,
-            tension: 0.1
-          }, 
-          { 
-            label: '수학적 확률 (0.5)', 
-            data: chartBaseData, 
-            borderColor: '#ef4444', 
-            borderWidth: 2, 
-            borderDash: [5, 5], 
-            pointRadius: 0, 
-            fill: false 
-          }
-        ] 
-      },
-      options: { 
-        responsive: true, 
-        maintainAspectRatio: false, 
-        animation: { duration: 300 }, 
-        plugins: {
-          legend: { labels: { color: '#475569' } }
-        },
-        scales: { 
-          y: { min: 0, max: 1, ticks: { color: '#64748b' }, grid: { color: '#e2e8f0' } }, 
-          x: { display: false } 
-        } 
-      }
-    });
-  }
-
-  function throwCoins(times) {
-    for (let i = 0; i < times; i++) {
-      totalFlips++; 
-      if (Math.random() < 0.5) totalHeads++;
-      if (times === 1 || (times <= 100 && totalFlips % 10 === 0) || totalFlips % 100 === 0 || i === times - 1) { 
-        chartLabels.push(totalFlips); 
-        chartRealData.push(totalHeads / totalFlips); 
-        chartBaseData.push(0.5); 
-      }
+    stopTimers();
+    pendingBodies = [];
+    activeBodies = [];
+    settledDecor = [];
+    particles = [];
+    chartHoverIdx = -1;
+    if (mode === 'coin') {
+      state.coin = makeCoinState();
+      const s = document.getElementById('lln-p-slider');
+      if (s) s.value = '0.5';
+    } else {
+      const keepTarget = state.die.targetFace;
+      state.die = makeDieState();
+      state.die.targetFace = keepTarget;
     }
-    coinChart.update();
-    document.getElementById('coin-stats-msg').innerHTML = `총 <strong>${totalFlips.toLocaleString()}번</strong> 던졌습니다. 앞면: ${totalHeads.toLocaleString()}번 (${((totalHeads / totalFlips) * 100).toFixed(2)}%)`;
+    lastResultText = '아직 시행 전';
+    lastResultCls = '';
+    const tip = document.getElementById('lln-chart-tooltip');
+    if (tip) tip.classList.add('lln-hidden');
+    updateAllUI();
   }
 
   function goHome() {
+    stopTimers();
     if (window.LegacyBridge && typeof window.LegacyBridge.backHome === 'function') {
       window.LegacyBridge.backHome();
     }
   }
 
-  return { mount, initCoinApp, throwCoins, goHome };
+  function bindEvents() {
+    const byId = (id) => document.getElementById(id);
+    byId('lln-mode-coin')?.addEventListener('click', () => setMode('coin'));
+    byId('lln-mode-die')?.addEventListener('click', () => setMode('die'));
+    byId('lln-btn-1')?.addEventListener('click', () => throwTrials(1));
+    byId('lln-btn-10')?.addEventListener('click', () => throwTrials(10));
+    byId('lln-btn-100')?.addEventListener('click', () => throwTrials(100));
+    byId('lln-btn-1000')?.addEventListener('click', () => throwTrials(1000));
+    byId('lln-btn-auto')?.addEventListener('click', toggleAuto);
+    byId('lln-btn-reset')?.addEventListener('click', initCoinApp);
+    byId('lln-btn-sfx')?.addEventListener('click', (e) => {
+      sfxOn = !sfxOn;
+      e.currentTarget.textContent = sfxOn ? '🔊 효과음' : '🔇 음소거';
+    });
+    byId('lln-btn-theory')?.addEventListener('click', openTheoryModal);
+    byId('lln-modal-close')?.addEventListener('click', closeTheoryModal);
+    byId('lln-theory-modal')?.addEventListener('click', (e) => {
+      if (e.target.id === 'lln-theory-modal') closeTheoryModal();
+    });
+
+    document.querySelectorAll('.lln-face-btn').forEach(btn => {
+      btn.addEventListener('click', () => setDieTarget(btn.dataset.face));
+    });
+
+    byId('lln-scale-lin')?.addEventListener('click', (e) => {
+      scaleMode = 'linear';
+      e.currentTarget.classList.add('active');
+      byId('lln-scale-log')?.classList.remove('active');
+      drawChart();
+    });
+    byId('lln-scale-log')?.addEventListener('click', (e) => {
+      scaleMode = 'log';
+      e.currentTarget.classList.add('active');
+      byId('lln-scale-lin')?.classList.remove('active');
+      drawChart();
+    });
+    byId('lln-y-zoom')?.addEventListener('click', (e) => {
+      yZoom = !yZoom;
+      e.currentTarget.classList.toggle('active', yZoom);
+      e.currentTarget.textContent = yZoom ? 'Y축: p 확대' : 'Y축: 전체';
+      drawChart();
+    });
+
+    // DOM 고정 슬라이더: app-bridge.js의 ▶ 자동재생과 호환
+    const pSlider = byId('lln-p-slider');
+    if (pSlider) {
+      const onPChange = () => {
+        const nextP = Math.max(0.1, Math.min(0.9, parseFloat(pSlider.value) || 0.5));
+        state.coin.p = nextP;
+        recomputeCoinFromP();
+      };
+      pSlider.addEventListener('input', onPChange);
+      pSlider.addEventListener('change', onPChange);
+    }
+
+    document.querySelectorAll('[data-p-preset]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const v = parseFloat(btn.dataset.pPreset);
+        if (pSlider) pSlider.value = v.toFixed(2);
+        state.coin.p = v;
+        recomputeCoinFromP();
+      });
+    });
+
+    document.querySelectorAll('[data-eps]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        eps = parseFloat(btn.dataset.eps);
+        document.querySelectorAll('[data-eps]').forEach(b => b.classList.toggle('active', b === btn));
+        updateAllUI();
+      });
+    });
+
+    document.querySelectorAll('.lln-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.dataset.tab;
+        renderActiveTab(getActiveMetrics());
+      });
+    });
+
+    const chartCanvas = byId('lln-chart-canvas');
+    if (chartCanvas) {
+      chartCanvas.addEventListener('mousemove', handleChartHover);
+      chartCanvas.addEventListener('mouseleave', () => {
+        chartHoverIdx = -1;
+        byId('lln-chart-tooltip')?.classList.add('lln-hidden');
+        drawChart();
+      });
+    }
+
+    window.addEventListener('resize', () => {
+      draw3DStage();
+      drawChart();
+    });
+  }
+
+  function mount(container) {
+    let host = null;
+    if (typeof container === 'string') host = document.querySelector(container);
+    else if (container instanceof HTMLElement) host = container;
+    if (!host) host = window.MathLabUtils?.getMountContainer ? window.MathLabUtils.getMountContainer(container) : document.getElementById('mathlab-view');
+    if (!host || !(host instanceof HTMLElement)) host = document.getElementById('mathlab-view') || document.getElementById('new-root') || document.body;
+    hostEl = host;
+
+    stopTimers();
+    host.innerHTML = `
+      <div id="lln-shell">
+        <div id="lln-topbar">
+          <div class="lln-bar-group">
+            <div class="lln-seg" role="tablist" aria-label="실험 도구 선택">
+              <button type="button" class="lln-seg-btn active" id="lln-mode-coin">🪙 동전</button>
+              <button type="button" class="lln-seg-btn" id="lln-mode-die">🎲 주사위</button>
+            </div>
+            <button type="button" class="lln-btn primary" id="lln-btn-1">+1 던지기</button>
+            <button type="button" class="lln-btn burst" id="lln-btn-10">+10 와르르</button>
+            <button type="button" class="lln-btn burst" id="lln-btn-100">+100 와르르</button>
+            <button type="button" class="lln-btn mega" id="lln-btn-1000">+1,000 고속</button>
+            <button type="button" class="lln-btn auto" id="lln-btn-auto">▶ 연속</button>
+          </div>
+          <div class="lln-bar-group">
+            <button type="button" class="lln-btn" id="lln-btn-sfx">🔊 효과음</button>
+            <button type="button" class="lln-btn" id="lln-btn-reset">🔄 초기화</button>
+            <button type="button" class="lln-btn theory" id="lln-btn-theory">📐 원리 모달</button>
+          </div>
+        </div>
+
+        <div id="lln-grid">
+          <div class="lln-col-left">
+            <section class="lln-card" id="lln-stage-card">
+              <div class="lln-card-head">
+                <span class="lln-card-title" id="lln-stage-title">🪙 3D 동전 물리 실험대 (앞/뒤)</span>
+                <div id="lln-die-target-bar" class="lln-hidden" aria-label="목표 눈 선택">
+                  <span class="lln-die-lbl">목표 눈</span>
+                  <button type="button" class="lln-face-btn" data-face="1">1</button>
+                  <button type="button" class="lln-face-btn" data-face="2">2</button>
+                  <button type="button" class="lln-face-btn" data-face="3">3</button>
+                  <button type="button" class="lln-face-btn" data-face="4">4</button>
+                  <button type="button" class="lln-face-btn" data-face="5">5</button>
+                  <button type="button" class="lln-face-btn active" data-face="6">6</button>
+                </div>
+              </div>
+              <div class="lln-stage-wrap">
+                <canvas id="lln-3d-canvas"></canvas>
+                <div class="lln-stage-overlay">
+                  <span class="lln-stage-pill" id="lln-stage-last">최근: 아직 시행 전</span>
+                  <span class="lln-stage-pill">3D 회전 · 바운스 · 와르르</span>
+                </div>
+              </div>
+              <div class="lln-recent-row">
+                <span class="lln-recent-lbl">최근 20회</span>
+                <div id="lln-recent-strip"><span class="lln-chip-empty">동전을 던지면 최근 20회 결과가 표시됩니다.</span></div>
+              </div>
+            </section>
+
+            <section class="lln-card" id="lln-chart-card">
+              <div class="lln-card-head">
+                <span class="lln-card-title">📈 상대도수 수렴 그래프</span>
+                <div class="lln-bar-group">
+                  <span class="lln-badge info" id="lln-chart-badge">이론 확률 p = 0.50 (50%)</span>
+                  <div class="lln-seg">
+                    <button type="button" class="lln-seg-btn active" id="lln-scale-lin" style="padding:2px 7px;font-size:0.7rem;">선형 n</button>
+                    <button type="button" class="lln-seg-btn" id="lln-scale-log" style="padding:2px 7px;font-size:0.7rem;">로그 log n</button>
+                  </div>
+                  <button type="button" class="lln-btn sm" id="lln-y-zoom">Y축: 전체</button>
+                </div>
+              </div>
+              <div class="lln-chart-wrap">
+                <canvas id="lln-chart-canvas"></canvas>
+                <div id="lln-chart-tooltip" class="lln-hidden"></div>
+              </div>
+            </section>
+          </div>
+
+          <aside id="lln-dash-panel">
+            <section class="lln-card" id="lln-kpi-card">
+              <div class="lln-card-head">
+                <span class="lln-card-title">📊 종합 통계 요약</span>
+                <span class="lln-badge" id="lln-status-badge">대기 중</span>
+              </div>
+              <div class="lln-kpi-hero">
+                <div class="lln-kpi-box">
+                  <div class="lln-kpi-label">총 시행 (n)</div>
+                  <div class="lln-kpi-val" id="lln-kpi-n">0</div>
+                  <div class="lln-kpi-sub">누적 횟수</div>
+                </div>
+                <div class="lln-kpi-box accent">
+                  <div class="lln-kpi-label">상대도수 (R<sub>n</sub>)</div>
+                  <div class="lln-kpi-val" id="lln-kpi-rn">-</div>
+                  <div class="lln-kpi-sub" id="lln-kpi-rn-sub">이론 50.00%</div>
+                </div>
+                <div class="lln-kpi-box">
+                  <div class="lln-kpi-label">오차 |R<sub>n</sub> − p|</div>
+                  <div class="lln-kpi-val" id="lln-kpi-err">-</div>
+                  <div class="lln-kpi-sub" id="lln-kpi-err-sub">허용 오차 ±0.05</div>
+                </div>
+              </div>
+              <div>
+                <div class="lln-ratio-wrap">
+                  <div class="lln-ratio-fill" id="lln-ratio-fill"></div>
+                  <div class="lln-ratio-marker" id="lln-ratio-marker"></div>
+                </div>
+                <div class="lln-ratio-caption">
+                  <span id="lln-ratio-cap-l">앞면 0회</span>
+                  <span style="color:#dc2626;">빨간선 = 이론 p</span>
+                  <span id="lln-ratio-cap-r">뒷면 0회</span>
+                </div>
+              </div>
+              <div class="lln-kpi-subgrid">
+                <div class="lln-mini-tile"><span class="lln-mini-k">목표 / 나머지</span><span class="lln-mini-v" id="lln-m-cnt">0 / 0</span></div>
+                <div class="lln-mini-tile"><span class="lln-mini-k">횟수 차이 |X−np|</span><span class="lln-mini-v" id="lln-m-diff">-</span></div>
+                <div class="lln-mini-tile"><span class="lln-mini-k">최대 연속 기록</span><span class="lln-mini-v" id="lln-m-streak">-</span></div>
+                <div class="lln-mini-tile"><span class="lln-mini-k">표준오차 σ</span><span class="lln-mini-v" id="lln-m-se">-</span></div>
+              </div>
+            </section>
+
+            <section class="lln-card" id="lln-ctrl-card">
+              <div id="lln-ctrl-coin">
+                <div class="lln-ctrl-row">
+                  <span class="lln-ctrl-lbl">이론 확률 p</span>
+                  <div class="lln-slider-wrap">
+                    <input type="range" id="lln-p-slider" min="0.10" max="0.90" step="0.05" value="0.50" aria-label="동전 앞면 이론 확률 p">
+                    <span class="lln-p-readout" id="lln-p-val">0.50</span>
+                  </div>
+                </div>
+                <div class="lln-bar-group" style="margin-top:5px;">
+                  <button type="button" class="lln-btn sm" data-p-preset="0.50">공정 0.50</button>
+                  <button type="button" class="lln-btn sm" data-p-preset="0.70">편향 0.70</button>
+                  <button type="button" class="lln-btn sm" data-p-preset="0.20">희귀 0.20</button>
+                </div>
+              </div>
+              <div id="lln-ctrl-die" class="lln-hidden">
+                <div class="lln-ctrl-row">
+                  <span class="lln-ctrl-lbl">공정 주사위 목표 눈</span>
+                  <span class="lln-badge info">이론 확률 p = 1/6 ≈ 16.67%</span>
+                </div>
+              </div>
+              <div class="lln-ctrl-row" style="margin-top:2px;">
+                <span class="lln-ctrl-lbl">허용 오차 ε</span>
+                <div class="lln-bar-group">
+                  <button type="button" class="lln-btn sm active" data-eps="0.05">±0.05</button>
+                  <button type="button" class="lln-btn sm" data-eps="0.02">±0.02</button>
+                  <button type="button" class="lln-btn sm" data-eps="0.01">±0.01</button>
+                </div>
+              </div>
+              <div class="lln-cheb-box">
+                <span id="lln-cheb-desc">체비쇼프 하한 P(|R<sub>n</sub> − p| &lt; 0.05) ≥</span>
+                <strong id="lln-cheb-val">-</strong>
+              </div>
+            </section>
+
+            <section class="lln-card" id="lln-tabs-card">
+              <div class="lln-tab-head">
+                <button type="button" class="lln-tab-btn active" data-tab="table">📊 구간별 수렴표</button>
+                <button type="button" class="lln-tab-btn" data-tab="dist">🎲 눈별·면별 분포</button>
+                <button type="button" class="lln-tab-btn" data-tab="guide">💡 통계 해석 &amp; 오개념</button>
+              </div>
+              <div id="lln-tab-body"></div>
+            </section>
+          </aside>
+        </div>
+
+        <div id="lln-theory-modal" class="lln-hidden" role="dialog" aria-modal="true" aria-labelledby="lln-modal-title">
+          <div class="lln-modal-panel">
+            <div class="lln-modal-head">
+              <h2 id="lln-modal-title">📐 큰 수의 법칙 수학적 원리</h2>
+              <button type="button" class="lln-btn sm" id="lln-modal-close">닫기 ✕</button>
+            </div>
+            <div class="lln-modal-body">
+              <div class="lln-sec">
+                <h3>1. 큰 수의 법칙 (Law of Large Numbers)</h3>
+                <p>한 시행에서 사건 A가 일어날 수학적 확률이 p일 때, 독립 시행을 n번 반복하여 일어난 횟수를 X라 하면, 시행 횟수 n이 커질수록 상대도수 X/n이 p에 가까워질 확률이 1에 수렴합니다.</p>
+                <div class="lln-math-box" data-display="1" data-tex="\\lim_{n \\to \\infty} P\\left(\\left|\\frac{X}{n} - p\\right| < \\varepsilon\\right) = 1"></div>
+                <p>공정한 동전의 앞면은 p = 1/2 = 0.5, 공정한 주사위의 특정 눈(1~6 중 하나)은 p = 1/6 ≈ 0.1667입니다.</p>
+              </div>
+              <div class="lln-sec">
+                <h3>2. 표준오차와 95% 신뢰 깔때기</h3>
+                <p>상대도수 R<sub>n</sub> = X/n의 표준편차(표준오차)는 n의 제곱근에 반비례합니다. 따라서 그래프 위의 95% 신뢰 깔때기는 시행이 커질수록 좁아지며, 오차를 절반으로 줄이려면 시행 횟수를 4배 늘려야 합니다.</p>
+                <div class="lln-math-box" data-display="1" data-tex="\\sigma_{R_n} = \\sqrt{\\frac{p(1-p)}{n}}, \\quad p \\pm 1.96\\sqrt{\\frac{p(1-p)}{n}}"></div>
+              </div>
+              <div class="lln-sec">
+                <h3>3. 체비쇼프 부등식을 통한 보장 하한</h3>
+                <p>임의의 양수 ε에 대해 상대도수가 이론 확률 p에서 ε 이상 벗어날 확률은 다음과 같이 위에서 제한됩니다.</p>
+                <div class="lln-math-box" data-display="1" data-tex="P\\left(\\left|\\frac{X}{n} - p\\right| \\ge \\varepsilon\\right) \\le \\frac{p(1-p)}{n\\varepsilon^2}"></div>
+              </div>
+              <div class="lln-sec">
+                <h3>4. 자주 생기는 통계 오개념</h3>
+                <p><strong>• 비율 수렴 vs 절대 횟수 차이:</strong> n이 커지면 비율 |X/n − p|는 줄어들지만, 횟수 차이 |X − np|는 오히려 커질 수 있습니다.</p>
+                <p><strong>• 도박사의 오류:</strong> 동전 앞면이나 주사위 6이 여러 번 안 나왔다고 해서 다음 시행에서 더 잘 나오지 않습니다. 각 시행은 서로 독립입니다.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    bindEvents();
+    updateAllUI();
+  }
+
+  return { mount, initCoinApp, throwCoins: throwTrials, throwTrials, setMode, setDieTarget, goHome };
 })();
 
 /* 하단 안전 등록 및 레거시/Gen-3 상호 실행 브리지 */
@@ -251,7 +2373,7 @@ function registerConceptCoinApp() {
         window.MathLabGames.register({
           id: 'coin-app',
           title: '큰 수의 법칙',
-          icon: '🎲',
+          icon: '🪙',
           sourceType: 'new',
           players: '1인',
           isMultiplayer: false,
@@ -260,7 +2382,7 @@ function registerConceptCoinApp() {
           destroy() { },
           goHome() { ConceptCoinApp.goHome(); }
         });
-      } catch (e) { console.warn('coin-app 등록 방어:', e); }
+      } catch (e) {}
     }
   }
 }
@@ -272,7 +2394,6 @@ setTimeout(registerConceptCoinApp, 500);
 
 window.ConceptCoinApp = ConceptCoinApp;
 
-// 레거시 호환성 브리지
 window.initCoinApp = function() {
   registerConceptCoinApp();
   if (window.LegacyBridge && typeof window.LegacyBridge.hideAllLegacySections === 'function') {
@@ -280,7 +2401,7 @@ window.initCoinApp = function() {
     window.LegacyBridge.showNewRoot();
   }
   if (typeof window.MathLabGames !== 'undefined' && typeof window.MathLabGames.mount === 'function') {
-    try { window.MathLabGames.mount('coin-app'); return; } catch(e) {}
+    try { window.MathLabGames.mount('coin-app'); return; } catch (e) {}
   }
   const targetEl = document.getElementById('mathlab-view') || document.getElementById('new-root');
   ConceptCoinApp.mount(targetEl);
