@@ -548,13 +548,13 @@
       state.score += bonus;
       updateMeta();
       setStatus(`모든 런을 완성했습니다! +${bonus}점 (총 ${state.score}점)`, 'ok');
-      if (window.MathLabRunner && typeof window.MathLabRunner.setScore === 'function') {
-        try { window.MathLabRunner.setScore(state.score); } catch (e) {}
+      if (typeof window.setRunnerScore === 'function') {
+        try { window.setRunnerScore(state.score); } catch (e) {}
       }
       if (typeof window.showRankingModal === 'function') {
-        try { window.showRankingModal(APP_TITLE, state.score, true, 'board-kakuro'); } catch (e) {}
+        try { window.showRankingModal(APP_ID, state.score, { title: '🏆 ' + APP_TITLE + ' · 명예의 전당' }); } catch (e) {}
       } else if (window.parent && typeof window.parent.showRankingModal === 'function') {
-        try { window.parent.showRankingModal(APP_TITLE, state.score, true, 'board-kakuro'); } catch (e) {}
+        try { window.parent.showRankingModal(APP_ID, state.score, { title: '🏆 ' + APP_TITLE + ' · 명예의 전당' }); } catch (e) {}
       }
     } else {
       setStatus(`현재 완성된 런: ${done} / ${allRuns.length}. 빨간색 중복·합 초과 칸을 확인하세요.`, 'err');

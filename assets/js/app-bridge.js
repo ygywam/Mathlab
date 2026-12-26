@@ -229,15 +229,21 @@
         if (id === 'home') window.MathLabUtils.goHome();
       };
 
+      function resolveSafeId(candidate) {
+        const cleaned = String(candidate || '').replace(/[^a-zA-Z0-9_-]/g, '');
+        if (!cleaned || cleaned === 'general') return ${safeAppId};
+        return cleaned;
+      }
+
       // 부모 창의 Firebase·모달·토스트 브릿지 연결
       window.loadGameLeaderboard = function(gameName, isDesc, containerId) {
         if (window.parent && window.parent.MathLabFirebase) {
-          window.parent.MathLabFirebase.loadLeaderboard(gameName, containerId, document);
+          window.parent.MathLabFirebase.loadLeaderboard(resolveSafeId(gameName), containerId, document);
         }
       };
       window.saveGameScore = function(sheetId, gameName, nickname, score) {
         if (window.parent && window.parent.MathLabFirebase) {
-          window.parent.MathLabFirebase.submitScore(gameName, nickname, score);
+          window.parent.MathLabFirebase.submitScore(resolveSafeId(gameName), nickname, score);
         }
       };
       window.setRunnerScore = function(score, options) {
@@ -249,13 +255,16 @@
       };
       window.showRankingModal = function(appId, score, options) {
         try {
-          const targetId = appId || ${safeLaunchId};
-          const mergedOpts = Object.assign({ appId: targetId }, options || {});
+          const targetId = resolveSafeId(appId);
+          const safeOpts = (options && typeof options === 'object')
+            ? options
+            : { title: '🏆 ' + ${JSON.stringify(app.title || '')} + ' · 명예의 전당' };
+          const mergedOpts = Object.assign({ appId: targetId }, safeOpts);
           if (window.parent && window.parent.__setRunnerScore) {
             window.parent.__setRunnerScore(score, mergedOpts);
           }
           if (window.parent && typeof window.parent.showRankingModal === 'function') {
-            window.parent.showRankingModal(targetId, score, options);
+            window.parent.showRankingModal(targetId, score, safeOpts);
           }
         } catch(e) {}
       };

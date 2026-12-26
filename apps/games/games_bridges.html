@@ -525,8 +525,8 @@
       state.score += pts;
       setFeedback(`완성! 모든 차수와 연결성 조건을 만족했습니다 (+${pts}점).`, 'ok');
       updateStats();
-      if (window.MathLabRunner && typeof window.MathLabRunner.setScore === 'function') {
-        try { window.MathLabRunner.setScore(state.score); } catch (e) {}
+      if (typeof window.setRunnerScore === 'function') {
+        try { window.setRunnerScore(state.score); } catch (e) {}
       }
       pushRemoteState();
     } else if (bad.length > 0) {

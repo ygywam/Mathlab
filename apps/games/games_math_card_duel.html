@@ -335,8 +335,10 @@
 
   function startRound() {
     state.target = Math.floor(Math.random() * 41) - 16; // -16 ~ +24
-    state.hands.p1 = dealFive();
-    state.hands.p2 = dealFive();
+    // 공정 배분: -9~+9 (19장) 정수 덱에서 무작위 5장을 뽑아 양쪽에 동일하게 배분
+    const shared = dealFive();
+    state.hands.p1 = shared.slice();
+    state.hands.p2 = shared.slice();
     state.picks = [];
     state.op = '+';
     state.useAbs = false;
@@ -344,7 +346,7 @@
     state.locked = { p1: null, p2: null };
     state.turn = 'p1';
     state.revealed = false;
-    setStatus(state.mode === '1p' ? '카드 2장과 연산자를 골라 목표 수에 가깝게 만드세요.' : 'P1 차례: 카드 2장과 연산자를 골라 수식을 확정하세요.');
+    setStatus(state.mode === '1p' ? '같은 5장 패에서 2장과 연산자를 골라 목표 수에 가깝게 만드세요.' : 'P1 차례: 같은 5장 패에서 2장과 연산자를 골라 수식을 확정하세요.');
     renderUI();
     pushRemoteState();
   }
@@ -496,13 +498,13 @@
     const sc = state.scores.p1;
     setStatus(`최종 종료! P1 ${sc}점 vs ${state.mode === '1p' ? 'AI' : 'P2'} ${state.scores.p2}점`, true);
     renderUI();
-    if (window.MathLabRunner && typeof window.MathLabRunner.setScore === 'function') {
-      try { window.MathLabRunner.setScore(sc); } catch (e) {}
+    if (typeof window.setRunnerScore === 'function') {
+      try { window.setRunnerScore(sc); } catch (e) {}
     }
     if (typeof window.showRankingModal === 'function') {
-      try { window.showRankingModal(APP_TITLE, sc, true, 'board-math-card-duel'); } catch (e) {}
+      try { window.showRankingModal(APP_ID, sc, { title: '🏆 ' + APP_TITLE + ' · 명예의 전당' }); } catch (e) {}
     } else if (window.parent && typeof window.parent.showRankingModal === 'function') {
-      try { window.parent.showRankingModal(APP_TITLE, sc, true, 'board-math-card-duel'); } catch (e) {}
+      try { window.parent.showRankingModal(APP_ID, sc, { title: '🏆 ' + APP_TITLE + ' · 명예의 전당' }); } catch (e) {}
     }
   }
 
@@ -592,8 +594,7 @@
             <span class="mcd-chip">라운드 <b id="mcd-round">1/${TOTAL_ROUNDS}</b></span>
             <span class="mcd-chip">P1 <b id="mcd-p1-score">0</b></span>
             <span class="mcd-chip"><span id="mcd-p2-lbl">AI</span> <b id="mcd-p2-score">0</b></span>
-            <button type="button" class="mcd-btn" id="mcd-btn-guide">📐 원리</button>
-            <button type="button" class="mcd-btn" id="mcd-btn-new">🔄 새 대결</button>
+            <button type="button" class="mcd-btn" id="mcd-btn-guide">📖 게임 방법 · 원리</button>
           </div>
         </div>
 
@@ -623,7 +624,7 @@
               </div>
 
               <div class="mcd-hand-sec">
-                <div class="mcd-hand-title"><span id="mcd-hand-lbl">P1 손패 (카드 2장 선택)</span><span>첫째 연산자 둘째</span></div>
+                <div class="mcd-hand-title"><span id="mcd-hand-lbl">P1 손패 (카드 2장 선택)</span><span>🎴 -9~+9 덱(19장) 중 5장 공정 배분 · 동일 패 대결</span></div>
                 <div class="mcd-cards" id="mcd-cards"></div>
               </div>
 
@@ -652,9 +653,11 @@
 
         <div class="mcd-modal" id="mcd-modal" role="dialog" aria-modal="true">
           <div class="mcd-modal-box">
-            <div class="mcd-modal-head"><h3>📐 정수 연산과 절댓값 거리</h3><button type="button" class="mcd-btn" id="mcd-modal-close">닫기</button></div>
-            <div class="mcd-msec"><b>1. 목표와의 거리</b><div id="mcd-katex-d" style="text-align:center;margin:6px 0;"></div>수직선 위에서 결과 V와 목표 T 사이의 거리는 절댓값 |V - T|로 계산합니다.</div>
-            <div class="mcd-msec"><b>2. 곱셈 부호 규칙</b><br>같은 부호끼리의 곱은 양수(+), 다른 부호끼리의 곱은 음수(-)가 됩니다. 음수×음수는 큰 양수를 만들 수 있습니다.</div>
+            <div class="mcd-modal-head"><h3>📖 정수 수식 카드 대전 · 게임 방법 및 원리</h3><button type="button" class="mcd-btn" id="mcd-modal-close">닫기</button></div>
+            <div class="mcd-msec"><b>1. 카드 배분 원리 (공정 대결)</b><br>매 라운드 -9부터 +9까지 총 19장의 정수 카드 덱에서 무작위로 5장을 뽑습니다. <b>나와 상대(AI 또는 P2) 모두 똑같은 5장</b>을 받아 같은 조건에서 전략 대결을 펼칩니다.</div>
+            <div class="mcd-msec"><b>2. 2장 선택과 연산 순서</b><br>주어진 5장 중 <b>서로 다른 2장</b>을 차례대로 고르고 연산자(<b>+</b>, <b>−</b>, <b>×</b>)를 선택합니다. 뺄셈은 <i>첫째 카드 − 둘째 카드</i> 순서이므로 선택 순서에 따라 결과가 달라집니다.</div>
+            <div class="mcd-msec"><b>3. 승부 판정과 점수 규칙</b><div id="mcd-katex-d" style="text-align:center;margin:6px 0;"></div>목표 수 T와의 거리 |V − T|가 더 작은 쪽이 승리합니다.<br>• 라운드 승리: <b>+30점</b> (무승부 각 +15점)<br>• 정확 적중(거리 0): <b>+40점</b> 보너스<br>• 2연승 이상: <b>+10점</b> 연승 보너스</div>
+            <div class="mcd-msec"><b>4. 특수 카드 (경기당 각 1회)</b><br>• <b>|결과|</b>: 계산 결과를 절댓값(0 이상)으로 바꿉니다.<br>• <b>×(-1)</b>: 계산 결과의 부호를 반대로 뒤집습니다.</div>
           </div>
         </div>
       </div>
@@ -667,7 +670,6 @@
     byId('mcd-abs-btn').addEventListener('click', () => { state.useAbs = !state.useAbs; renderUI(); });
     byId('mcd-neg-btn').addEventListener('click', () => { state.useNeg = !state.useNeg; renderUI(); });
     byId('mcd-submit').addEventListener('click', commitTurn);
-    byId('mcd-btn-new').addEventListener('click', () => resetGame(state.mode));
     byId('mcd-btn-guide').addEventListener('click', openGuide);
     byId('mcd-modal-close').addEventListener('click', closeModal);
     byId('mcd-modal').addEventListener('click', (e) => { if (e.target.id === 'mcd-modal') closeModal(); });

@@ -1346,8 +1346,8 @@
       "curriculumSubject": "확률과 통계",
       "curriculumUnit": "확률",
       "gradeLevel": "고등학교",
-      "summary": "",
-      "description": "방 인원을 늘리며 같은 생일 쌍이 생길 확률을 예측하는 확률 게임",
+      "summary": "손님을 초대하다 생일이 겹치기 전에 탈출하는 1~2인 푸시-유어-럭 파티 게임",
+      "description": "원형 파티 방에 손님이 늘수록 비교 쌍 n(n-1)/2와 충돌 확률이 폭증함을 몸으로 체감하는 1인 탈출·2인 치킨게임입니다.",
       "concepts": [
         "생일 역설",
         "확률",
@@ -1359,7 +1359,7 @@
       "useCases": [],
       "difficulty": "보통",
       "duration": "10분",
-      "multiplayer": "1인",
+      "multiplayer": "1~2인",
       "tags": [
         "생일 패러독스",
         "생일 역설",
@@ -1378,7 +1378,8 @@
       ],
       "fileName": "games_birthday_paradox.html",
       "path": "apps/games/games_birthday_paradox.html",
-      "order": 31
+      "order": 31,
+      "hideRanking": false
     },
     {
       "id": "kenken",
@@ -5154,7 +5155,8 @@
       ],
       "fileName": "games_bayes_bag_detective.html",
       "path": "apps/concepts/games_bayes_bag_detective.html",
-      "order": 114
+      "order": 114,
+      "hideRanking": true
     },
     {
       "id": "chaos-game-gasket",
@@ -6039,8 +6041,8 @@
       "curriculumSubject": "수학1",
       "curriculumUnit": "정수와 유리수",
       "gradeLevel": "중학교",
-      "summary": "정수 카드 2장과 연산자·특수 카드로 목표 수에 가장 가까운 수식을 만드는 1~2인 전략 게임",
-      "description": "양수·음수 카드와 +, -, ×, 절댓값, 부호 반전 특수 카드를 활용해 목표 수와의 거리 |V - T|를 최소화하는 한국어 수학 카드 게임입니다.",
+      "summary": "같은 5장 정수 카드에서 2장과 연산자·특수 카드를 골라 목표 수와 거리를 겨루는 전략 게임",
+      "description": "-9~+9 덱(19장)에서 무작위 5장을 양쪽에 공정 배분하여 사칙연산과 절댓값 거리 |V-T|를 겨룹니다.",
       "concepts": [
         "정수사칙연산",
         "절댓값",

@@ -73,3 +73,13 @@
   1. **Wave 2 Batch 1 (핵심 버그·다크 테마 우선 3종)**: `large-numbers-betting`, `markov-weather-chain`, `bayes-bag-detective`
   2. **Wave 2 Batch 2 (실생활 응용 3종)**: `lotto-simulator`, `lotto-network`, `random-walk-stock`
   3. **Wave 2 Batch 3 (통계 개념·게임 4종 마무리)**: `stats-concept-lab`, `data-center-spy`, `birthday-paradox`, `z-score-survival`
+
+### 명예의 전당 ID 격리 · 사용자 피드백 정비 · Wave 2 Batch 1 완료 (2026-12-27)
+| 앱 ID | 앱 이름 | 상태 | 콘솔 에러 | 핵심 개선 및 실측 검증 결과 | QR 허브 v2 |
+| --- | --- | --- | --- | --- | --- |
+| `app-bridge.js` | 공통 랭킹 ID 격리 | **수정 완료** | 0건 | `resolveSafeId()`로 한글 제목/빈 ID/`general` 유입 시 현재 앱 ASCII ID로 강제 치환(`?v=3.7`) + Batch 3/4 6개 게임 `APP_ID`·`setRunnerScore` 통일 | 공통 |
+| `math-card-duel` | 정수 수식 카드 대전 | **보강 완료** | 0건 | 전용 랭킹 격리(`has525=false`), `-9~+9`(19장) 중 **동일 5장 공정 배분**, 상세 4항목 `📖 게임 방법 · 원리` 모달(`Escape`), 중복 `새 대결` 버튼 제거, Fit OFF/ON 무스크롤·모바일 PASS | `choice` |
+| `birthday-paradox` | 생일 패러독스 방 탈출 | **전면 재기획 완료** | 0건 | 푸시-유어-럭 파티 게임(1인 탈출 5R / 2인 치킨게임), 원형 파티 방·거미줄·충돌 스파크, **`○월 ○일` 한국어 표기**, **100% KaTeX 직접 렌더**, `1,000회 분포` 모달(`Escape`), Fit OFF/ON 무스크롤·모바일 PASS | `choice` |
+| `large-numbers-betting` | 대수의 법칙 베팅 챌린지 | **Gen-3.5 완료** | 0건 | 라이트 테마, 중복 랭킹 제거, `1000회 45~55%` 배당 **`1.29배`**(순이익 보장), `0` 입력 버그 해소, Fit OFF/ON 무스크롤·모바일 PASS | `slider` |
+| `markov-weather-chain` | 마르코프 날씨 체인 도박 | **Gen-3.5 완료** | 0건 | 라이트 테마, 중복 랭킹 제거, `1~9P` 소프트락 해소, 확률 트리 SVG 라벨 겹침 0건, 장기 수렴 모달(`Escape`), Fit OFF/ON 무스크롤·모바일 PASS | `choice` |
+| `bayes-bag-detective` | 베이즈 정리와 조건부 확률 | **Gen-3.5 완료** | 0건 | 외부 CDN 0건, `hideRanking: true`, 슬라이드 1~4 상단 `✕`/`Escape` 닫기, Tab 1 KaTeX 분수 행 분리(겹침 0건), Fit OFF/ON 무스크롤·모바일 PASS | `choice` |

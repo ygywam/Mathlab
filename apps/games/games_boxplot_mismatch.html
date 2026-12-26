@@ -580,14 +580,14 @@
   function finish() {
     state.finished = true;
     toast(`종료! 최종 ${state.score}점`, 'ok');
-    if (window.MathLabRunner && typeof window.MathLabRunner.setScore === 'function') {
-      try { window.MathLabRunner.setScore(state.score); } catch (e) {}
+    if (typeof window.setRunnerScore === 'function') {
+      try { window.setRunnerScore(state.score); } catch (e) {}
     }
     if (typeof window.showRankingModal === 'function') {
-      try { window.showRankingModal(APP_TITLE, state.score, true, BOARD); return; } catch (e) {}
+      try { window.showRankingModal(APP_ID, state.score, { title: '🏆 ' + APP_TITLE + ' · 명예의 전당' }); return; } catch (e) {}
     }
     if (window.parent && typeof window.parent.showRankingModal === 'function') {
-      try { window.parent.showRankingModal(APP_TITLE, state.score, true, BOARD); } catch (e) {}
+      try { window.parent.showRankingModal(APP_ID, state.score, { title: '🏆 ' + APP_TITLE + ' · 명예의 전당' }); } catch (e) {}
     }
   }
 

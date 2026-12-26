@@ -721,25 +721,129 @@
     {
       "selector": ".mcd-top-left",
       "title": "🃏 1. 1인(vs AI) / 2인 대결",
-      "body": "혼자 AI와 대결하거나 전자칠판에서 두 명이 5라운드 정수 수식 전략 대결을 펼칠 수 있습니다.",
+      "body": "혼자 AI와 대결하거나 전자칠판에서 두 명이 같은 조건으로 5라운드 정수 수식 대결을 펼칩니다.",
       "noteColor": "yellow"
     },
     {
-      "selector": ".mcd-target-bar",
-      "title": "🎯 2. 목표 수와 거리 점수",
-      "body": "목표 수 T와의 거리 |V - T|가 작을수록 유리하며, 정확히 맞히면 +40점 보너스를 얻습니다.",
+      "selector": ".mcd-hand-sec",
+      "title": "🎴 2. 같은 5장 공정 배분",
+      "body": "-9~+9 덱(19장)에서 뽑은 똑같은 5장을 양쪽이 받습니다. 그중 2장과 연산자(+, −, ×)를 골라 조합하세요.",
       "noteColor": "sky"
     },
     {
       "selector": ".mcd-op-bar",
       "title": "⚡ 3. 연산자와 특수 카드",
-      "body": "카드 2장과 +, -, ×를 고르고, 경기당 1회씩 쓸 수 있는 |결과|·×(-1) 카드로 역전을 노려 보세요.",
+      "body": "뺄셈은 선택 순서에 주의하세요. 경기당 1회 쓸 수 있는 |결과|와 ×(-1)로 역전을 노릴 수 있습니다.",
       "noteColor": "mint"
     },
     {
       "selector": "#mcd-btn-guide",
-      "title": "📐 4. 원리 모달 & QR 리모컨",
-      "body": "원리 버튼으로 정수 부호 규칙과 절댓값 거리를 확인하고, 상단 QR 버튼으로 스마트폰에서 카드를 고르세요.",
+      "title": "📖 4. 상세 규칙 · 명예의 전당",
+      "body": "게임 방법 버튼에서 거리 점수 규칙을 확인하고, 5라운드 종료 후 전용 명예의 전당에 기록을 남기세요.",
+      "noteColor": "pink"
+    }
+  ],
+  "birthday-paradox": [
+    {
+      "selector": ".bp-top-left",
+      "title": "🎂 1. 1인 탈출 / 2인 치킨게임",
+      "body": "1인 모드는 5라운드 누적 점수 대결, 2인 모드는 내 차례에 생일이 겹치면 패배하는 치킨게임입니다.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": ".bp-canvas-wrap",
+      "title": "🕸️ 2. 원형 파티 방 & 비교 쌍",
+      "body": "손님이 늘어날수록 생일(○월 ○일) 아바타 사이의 비교 선이 빽빽해지고, 겹치면 붉은 선으로 충돌합니다.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": ".bp-actions",
+      "title": "🚪 3. 초대 vs 문 잠그고 탈출",
+      "body": "인원이 많을수록 라운드 점수가 크게 오르지만, 터지면 0점입니다. 타이밍을 잡아 탈출하세요.",
+      "noteColor": "mint"
+    },
+    {
+      "selector": "#bp-hist-btn",
+      "title": "📊 4. 1,000회 분포 · 원리 · QR",
+      "body": "1,000번의 파티가 실제로 몇 명째에 터졌는지 확인하고, 상단 QR로 학생 스마트폰에서 함께 초대·탈출하세요.",
+      "noteColor": "pink"
+    }
+  ],
+  "large-numbers-betting": [
+    {
+      "selector": ".lnb-top-left",
+      "title": "🎰 1. 1인용 / 팀 대항",
+      "body": "개별 자산 베팅 또는 학급 팀별 예측 구간 대결을 선택하세요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": ".lnb-opts",
+      "title": "🎲 2. 사건·시행 횟수 선택",
+      "body": "동전 앞면·주사위 6·편향 주사위와 10/100/1000회를 조합해 수렴 속도를 비교하세요.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": "#lnb-1p-box",
+      "title": "📊 3. 예측 구간과 배당",
+      "body": "구간 폭이 좁을수록 높은 배당을 얻으며, 모든 유효 구간에서 승리 시 순이익이 발생합니다.",
+      "noteColor": "mint"
+    },
+    {
+      "selector": "#lnb-guide-btn",
+      "title": "📐 4. 큰 수의 법칙 & QR",
+      "body": "원리 버튼으로 수식을 확인하고 상단 QR로 학생 스마트폰에서 예측 구간을 조절하세요.",
+      "noteColor": "pink"
+    }
+  ],
+  "markov-weather-chain": [
+    {
+      "selector": ".mwc-top-left",
+      "title": "🌦️ 1. 난이도 선택",
+      "body": "쉬움(2상태·2일), 보통(2상태·3일), 도전(3상태·5일) 중 선택하세요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": "#mwc-matrix-wrap",
+      "title": "📊 2. 전이 확률 표 읽기",
+      "body": "오늘 날씨 행에서 내일 날씨 열로 이동할 확률을 확인해 n일 뒤 분포를 추론하세요.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": "#mwc-hint-btn",
+      "title": "🌳 3. 확률 트리 & 장기 수렴",
+      "body": "힌트로 1~2일 확률 트리를 펼치고, [장기 수렴]으로 30일 뒤 정상 분포를 확인하세요.",
+      "noteColor": "mint"
+    },
+    {
+      "selector": "#mwc-submit-btn",
+      "title": "📦 4. 베팅 제출 & QR",
+      "body": "1~9P가 남아도 올인으로 끝까지 도전할 수 있으며, 상단 QR로 학생과 날씨를 예측하세요.",
+      "noteColor": "pink"
+    }
+  ],
+  "bayes-bag-detective": [
+    {
+      "selector": ".bb-top-left",
+      "title": "🎒 1. 3가지 학습 탭",
+      "body": "구슬 주머니 추론, 기준율 무시 오류, 응용 문제 4선을 순서대로 탐구하세요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": "#bb-bags",
+      "title": "🔍 2. 구슬 관측 후 주머니 추론",
+      "body": "뽑힌 구슬 색을 보고 어느 주머니일 사후 확률이 가장 높은지 골라 확인하세요.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": "#bb-post-list",
+      "title": "📈 3. 사후 확률 수식 카드",
+      "body": "주머니별 사후 확률 막대와 베이즈 공식이 행별로 분리되어 한눈에 비교됩니다.",
+      "noteColor": "mint"
+    },
+    {
+      "selector": "#bb-guide-btn",
+      "title": "📐 4. 슬라이드 원리 & QR",
+      "body": "언제든 닫기(✕)·Escape로 닫히는 슬라이드 원리와 상단 QR 주머니 투표를 활용하세요.",
       "noteColor": "pink"
     }
   ]
