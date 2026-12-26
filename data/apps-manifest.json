@@ -1777,7 +1777,7 @@
     {
       "id": "tractor-shengji",
       "launchId": "tractor-shengji",
-      "title": "升级 (Sheng Ji) • 拖拉机",
+      "title": "승급 트랙터 카드",
       "icon": "🚜",
       "appType": "game",
       "curriculumRole": "game",
@@ -1786,15 +1786,32 @@
       "curriculumSubject": "창의수학",
       "curriculumUnit": "카드게임",
       "gradeLevel": "전연령",
-      "summary": "",
-      "description": "트랙터 트럼프 카드로 즐기는 중국의 전통 카드 게임입니다.",
-      "concepts": [],
+      "summary": "2덱 104장으로 점수 카드(5, 10, K)를 모으는 4인 2:2 전략 트릭테이킹 게임",
+      "description": "중국 전통 4인 2:2 카드게임(升级)을 바탕으로 으뜸패, 따라내기, 카드 카운팅과 확률 추론을 연습합니다.",
+      "concepts": [
+        "카드카운팅",
+        "확률추론",
+        "전략사고"
+      ],
       "useCases": [],
       "difficulty": "보통",
       "duration": "",
       "multiplayer": "1인",
-      "tags": [],
-      "keywords": [],
+      "tags": [
+        "트랙터",
+        "승급",
+        "카드게임",
+        "트릭테이킹",
+        "확률",
+        "전략"
+      ],
+      "keywords": [
+        "승급",
+        "트랙터",
+        "카드게임",
+        "카운팅",
+        "전략"
+      ],
       "fileName": "games_tractor_shengji.html",
       "path": "apps/games/games_tractor_shengji.html",
       "order": 42
@@ -3261,8 +3278,8 @@
     {
       "id": "kakuro",
       "launchId": "kakuro",
-      "title": "가쿠로 (Kakuro)",
-      "icon": "📝",
+      "title": "가쿠로",
+      "icon": "🧮",
       "appType": "game",
       "curriculumRole": "game",
       "curriculumBand": "all",
@@ -3551,7 +3568,7 @@
     {
       "id": "bridges",
       "launchId": "bridges",
-      "title": "다리 놓기 (Bridges)",
+      "title": "다리 놓기",
       "icon": "🌉",
       "appType": "game",
       "curriculumRole": "game",
@@ -6009,6 +6026,56 @@
       "fileName": "concept_conic_sections.html",
       "path": "apps/concepts/concept_conic_sections.html",
       "order": 130
+    },
+    {
+      "id": "math-card-duel",
+      "launchId": "math-card-duel",
+      "title": "정수 수식 카드 대전",
+      "icon": "🃏",
+      "appType": "game",
+      "curriculumRole": "game",
+      "curriculumBand": "middle",
+      "curriculumSchool": "중학교",
+      "curriculumSubject": "수학1",
+      "curriculumUnit": "정수와 유리수",
+      "gradeLevel": "중학교",
+      "summary": "정수 카드 2장과 연산자·특수 카드로 목표 수에 가장 가까운 수식을 만드는 1~2인 전략 게임",
+      "description": "양수·음수 카드와 +, -, ×, 절댓값, 부호 반전 특수 카드를 활용해 목표 수와의 거리 |V - T|를 최소화하는 한국어 수학 카드 게임입니다.",
+      "concepts": [
+        "정수사칙연산",
+        "절댓값",
+        "거리",
+        "전략사고"
+      ],
+      "useCases": [
+        "전자칠판",
+        "개인 연습",
+        "1대1 대결",
+        "모둠 활동"
+      ],
+      "difficulty": "보통",
+      "duration": "10분",
+      "multiplayer": "1~2인",
+      "tags": [
+        "정수",
+        "카드게임",
+        "사칙연산",
+        "절댓값",
+        "2인대결",
+        "중1"
+      ],
+      "keywords": [
+        "정수",
+        "카드",
+        "대전",
+        "수식",
+        "절댓값",
+        "거리"
+      ],
+      "fileName": "games_math_card_duel.html",
+      "path": "apps/games/games_math_card_duel.html",
+      "order": 131
     }
-  ]
+  ],
+  "totalCount": 128
 }

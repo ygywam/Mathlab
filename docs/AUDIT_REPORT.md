@@ -41,3 +41,11 @@
 | `tax-electricity-functions` | 생활 속 함수 | **Gen-3.5 완료** | 0건 | Chart.js→HiDPI 구간별 일차함수 Canvas, 소득세(연속)/전기요금(불연속)+다자녀 30% 할인(상한 16,000원, `800kWh`: `183,045→167,045원`), 고대비 KaTeX 모달(`Escape`), `hideRanking: true`, Fit OFF/ON 무스크롤 PASS | `slider` |
 | `scatter-r-guesser` | 산점도 상관계수 추측기 | **Gen-3.5 완료** | 0건 | 시작 정답 사전 노출 제거(`0.00`), `🔄` 클릭 시 `▶` 자동재생 정지 연동, 중복 홈·명예의 전당 제거, 회귀선 힌트·오차 바·도전 타이머·KaTeX 슬라이드(`Escape`), Fit OFF/ON 무스크롤 PASS | `slider` |
 | `boxplot-mismatch` | 상자수염 그림 미스매치 | **Gen-3.5 완료** | 0건 | 공통 x축 비교·이상치 생성 보장, `도전(5쌍)` Fit OFF/ON 무스크롤 PASS, 5수 요약 피드백·힌트, 2줄 KaTeX 원리 모달(`Escape`), 중복 크롬 제거, QR 모달(`ML-5705`) 실측 PASS | `choice` |
+
+### Wave 1 Batch 4 Gen-3.5 완료 (2026-12-26) — **Wave 1 전체 완료 (14/14 + 신규 1종)**
+| 앱 ID | 앱 이름 | 상태 | 콘솔 에러 | 핵심 개선 및 검증 결과 | QR 허브 v2 |
+| --- | --- | --- | --- | --- | --- |
+| `kakuro` | 가쿠로 | **Gen-3.5 완료** | 0건 | 라이트 테마 전환, **1칸 런 0건(6개 시드 전수 검증)**, 2열 고정 런 패널(키패드 밀림 제거), 메모 모드, KaTeX 모달(`Escape`), Fit OFF/ON 무스크롤 PASS, 모바일 `7×7` `--kk-cs: 40px` 보정 | `keypad` |
+| `bridges` | 다리 놓기 | **Gen-3.5 완료** | 0건 | 라이트 테마 전환, **`도전` 탭 활성 알약 고정 해소**, **라운드 전환 시 퀴즈 입력/배너 완전 초기화**, SVG 정중앙 대칭 배치, KaTeX 악수 보조정리 모달(`Escape`), Fit OFF/ON 무스크롤·모바일 PASS | `keypad` |
+| `tractor-shengji` | 승급 트랙터 카드 | **Gen-3.5 완료** | 0건 | 중국 전통 4인 2:2(`升级`) 유지 + 한국어 제목 정비, **트릭 1 첫 패 전 힌트 강조 및 손패 정렬 변형 버그 수정**, 2×13 컴팩트 손패, 중복 홈/랭킹 제거, Fit OFF/ON 무스크롤·모바일 PASS | `choice` |
+| `math-card-duel` | 정수 수식 카드 대전 | **신규 추가 완료** | 0건 | 한국어 수학 전략 카드게임(1인 vs AI / 2인 대결, 5라운드, 목표 수 거리 `\|V-T\|`, 특수 카드 `\|결과\|`·`×(-1)`), KaTeX 모달(`Escape`), QR 모달 실측 PASS, Fit OFF/ON 무스크롤·모바일 PASS | `choice` |

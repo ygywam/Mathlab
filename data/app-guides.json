@@ -638,5 +638,109 @@
       "body": "원리 버튼에서 IQR과 이상치 기준 공식을 확인하고, 상단 QR 버튼으로 학급이 함께 짝을 골라 보세요.",
       "noteColor": "pink"
     }
+  ],
+  "kakuro": [
+    {
+      "selector": ".kk-top-left",
+      "title": "🧮 1. 난이도 선택 (표준 2칸 이상 런)",
+      "body": "쉬움(5×5), 보통(6×6), 도전(7×7) 모두 1칸 런 없이 검증된 표준 가쿠로 퍼즐입니다.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": "#kk-grid",
+      "title": "🔍 2. 가로·세로 목표 합 읽기",
+      "body": "힌트 칸의 우상단 파란 숫자는 가로 합, 좌하단 노란 숫자는 세로 합입니다. 한 런 안에 중복 숫자는 금지됩니다.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": "#kk-run-panel",
+      "title": "📊 3. 고정 런 진행률 & 키패드",
+      "body": "칸을 눌러도 키패드가 밀리지 않으며, 남은 합과 입력 개수를 오른쪽 패널에서 바로 확인할 수 있습니다.",
+      "noteColor": "mint"
+    },
+    {
+      "selector": "#kk-btn-guide",
+      "title": "📐 4. 유일 조합 & QR 리모컨",
+      "body": "원리 버튼으로 1~9 합 분할 조합을 확인하고, 상단 QR 버튼으로 학생 키패드와 연동할 수 있습니다.",
+      "noteColor": "pink"
+    }
+  ],
+  "bridges": [
+    {
+      "selector": ".bg-top-left",
+      "title": "🌉 1. 난이도 선택",
+      "body": "쉬움·보통·도전(제한 시간 420초) 중 선택하면 역산 검증된 단일 연결 그래프 퍼즐이 중앙에 표시됩니다.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": ".bg-svg-wrap",
+      "title": "🔗 2. 다리 연결 (0→1→2겹)",
+      "body": "두 섬 사이 점선이나 두 섬을 차례대로 눌러 다리를 놓으세요. 다른 다리와 교차할 수 없습니다.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": ".bg-quiz",
+      "title": "📐 3. 악수 보조정리 퀴즈",
+      "body": "모든 섬 숫자의 총합을 맞히면 +5점 보너스를 받습니다. 총합은 항상 다리 개수의 2배입니다.",
+      "noteColor": "mint"
+    },
+    {
+      "selector": "#bg-btn-guide",
+      "title": "💡 4. 힌트 · 정답 확인 · QR",
+      "body": "원리 모달로 그래프 연결성을 확인하고, 상단 QR 버튼으로 학급이 퀴즈 정답을 함께 제출할 수 있습니다.",
+      "noteColor": "pink"
+    }
+  ],
+  "tractor-shengji": [
+    {
+      "selector": ".tr-top-left",
+      "title": "🚜 1. 으뜸패(트럼프) 확인",
+      "body": "상단에 표시된 문양과 숫자(10)는 일반 문양을 모두 이기는 으뜸패입니다.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": ".tr-table",
+      "title": "🃏 2. 4인 2:2 트릭 진행",
+      "body": "마주 보는 파트너 AI와 한 팀이 되어 26번의 트릭 동안 점수 카드(5, 10, K)를 더 많이 획득하세요.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": ".tr-hand-box",
+      "title": "💡 3. 손패와 힌트 강조",
+      "body": "내 차례에 낼 수 있는 합법 카드만 밝게 표시됩니다. 첫 패 전에도 힌트를 누르면 추천 카드가 강조됩니다.",
+      "noteColor": "mint"
+    },
+    {
+      "selector": "#tr-btn-guide",
+      "title": "📐 4. 규칙·공식 & QR 참여",
+      "body": "규칙 모달에서 2덱 총점(200점) 구조를 확인하고, 상단 QR 버튼으로 스마트폰에서 카드를 낼 수 있습니다.",
+      "noteColor": "pink"
+    }
+  ],
+  "math-card-duel": [
+    {
+      "selector": ".mcd-top-left",
+      "title": "🃏 1. 1인(vs AI) / 2인 대결",
+      "body": "혼자 AI와 대결하거나 전자칠판에서 두 명이 5라운드 정수 수식 전략 대결을 펼칠 수 있습니다.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": ".mcd-target-bar",
+      "title": "🎯 2. 목표 수와 거리 점수",
+      "body": "목표 수 T와의 거리 |V - T|가 작을수록 유리하며, 정확히 맞히면 +40점 보너스를 얻습니다.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": ".mcd-op-bar",
+      "title": "⚡ 3. 연산자와 특수 카드",
+      "body": "카드 2장과 +, -, ×를 고르고, 경기당 1회씩 쓸 수 있는 |결과|·×(-1) 카드로 역전을 노려 보세요.",
+      "noteColor": "mint"
+    },
+    {
+      "selector": "#mcd-btn-guide",
+      "title": "📐 4. 원리 모달 & QR 리모컨",
+      "body": "원리 버튼으로 정수 부호 규칙과 절댓값 거리를 확인하고, 상단 QR 버튼으로 스마트폰에서 카드를 고르세요.",
+      "noteColor": "pink"
+    }
   ]
 }

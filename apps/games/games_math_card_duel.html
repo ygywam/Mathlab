@@ -1,0 +1,712 @@
+<style>
+  .mcd-lab, .mcd-lab * { box-sizing: border-box; }
+  .mcd-lab {
+    font-family: 'Pretendard', 'Noto Sans KR', system-ui, sans-serif;
+    background: #f8fafc;
+    color: #0f172a;
+    height: calc(100vh - 14px);
+    max-height: calc(100vh - 14px);
+    width: 100%;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow: hidden;
+    user-select: none;
+  }
+  .mcd-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 13px;
+    padding: 7px 12px;
+    flex-shrink: 0;
+  }
+  .mcd-top-left, .mcd-top-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .mcd-title { margin: 0; font-size: 1.04rem; font-weight: 900; color: #0f172a; white-space: nowrap; }
+  .mcd-mode {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .mcd-mode.on { background: #4f46e5; border-color: #4f46e5; color: #ffffff; }
+  .mcd-chip {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #475569;
+    white-space: nowrap;
+  }
+  .mcd-chip b { color: #4f46e5; font-variant-numeric: tabular-nums; }
+  .mcd-btn {
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #1e293b;
+    border-radius: 9px;
+    padding: 5px 10px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .mcd-btn:hover { background: #f1f5f9; }
+  .mcd-btn.go { background: #059669; border-color: #059669; color: #ffffff; }
+  .mcd-btn.go:disabled { opacity: 0.45; cursor: not-allowed; }
+  .mcd-btn.primary { background: #4f46e5; border-color: #4f46e5; color: #ffffff; }
+
+  .mcd-main {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(290px, 0.85fr);
+    gap: 12px;
+  }
+  .mcd-left { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+  .mcd-target-bar {
+    background: linear-gradient(135deg, #eef2ff, #e0f2fe);
+    border: 1.5px solid #a5b4fc;
+    border-radius: 14px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .mcd-target-num {
+    font-size: 2rem;
+    font-weight: 900;
+    color: #3730a3;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .mcd-mission { font-size: 0.84rem; font-weight: 800; color: #1e293b; }
+  .mcd-mission-sub { font-size: 0.74rem; color: #475569; font-weight: 600; margin-top: 2px; }
+
+  .mcd-arena {
+    flex: 1;
+    min-height: 0;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .mcd-duel-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 10px;
+  }
+  .mcd-expr-box {
+    background: #f8fafc;
+    border: 2px dashed #cbd5e1;
+    border-radius: 12px;
+    padding: 10px;
+    text-align: center;
+    min-height: 78px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+  }
+  .mcd-expr-box.win { background: #ecfdf5; border-color: #059669; border-style: solid; }
+  .mcd-expr-lbl { font-size: 0.72rem; font-weight: 800; color: #64748b; }
+  .mcd-expr-val { font-size: 1.18rem; font-weight: 900; color: #0f172a; font-variant-numeric: tabular-nums; }
+  .mcd-expr-dist { font-size: 0.74rem; font-weight: 700; color: #4f46e5; }
+
+  .mcd-hand-sec { display: flex; flex-direction: column; gap: 8px; }
+  .mcd-hand-title { display: flex; justify-content: space-between; font-size: 0.76rem; font-weight: 800; color: #475569; }
+  .mcd-cards {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .mcd-card {
+    height: 78px;
+    border-radius: 12px;
+    border: 2px solid #cbd5e1;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: 900;
+    cursor: pointer;
+    transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s;
+  }
+  .mcd-card.pos { color: #0369a1; border-color: #bae6fd; background: #f0f9ff; }
+  .mcd-card.neg { color: #b91c1c; border-color: #fecaca; background: #fef2f2; }
+  .mcd-card.zero { color: #047857; border-color: #a7f3d0; background: #ecfdf5; }
+  .mcd-card:hover { transform: translateY(-4px); }
+  .mcd-card.sel { border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.25); transform: translateY(-6px); }
+  .mcd-card span { font-size: 0.66rem; font-weight: 700; color: #64748b; margin-top: 2px; }
+
+  .mcd-op-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .mcd-ops { display: flex; gap: 6px; }
+  .mcd-op {
+    width: 44px;
+    height: 36px;
+    border-radius: 9px;
+    border: 1.5px solid #cbd5e1;
+    background: #f8fafc;
+    font-size: 1.1rem;
+    font-weight: 900;
+    color: #0f172a;
+    cursor: pointer;
+  }
+  .mcd-op.on { background: #4f46e5; border-color: #4f46e5; color: #ffffff; }
+  .mcd-spec {
+    padding: 6px 10px;
+    border-radius: 9px;
+    border: 1.5px solid #f59e0b;
+    background: #fffbeb;
+    color: #92400e;
+    font-size: 0.76rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .mcd-spec.on { background: #d97706; color: #ffffff; }
+  .mcd-spec:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .mcd-side {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 0;
+  }
+  .mcd-log {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .mcd-log-row {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    padding: 7px 9px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #334155;
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .mcd-status {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #1e293b;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+  .mcd-status.ok { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+
+  .mcd-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9000;
+    padding: 16px;
+  }
+  .mcd-modal.on { display: flex; }
+  .mcd-modal-box {
+    background: #ffffff;
+    border-radius: 16px;
+    max-width: 500px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 18px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18);
+  }
+  .mcd-modal-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 10px; }
+  .mcd-modal-head h3 { margin: 0; font-size: 1rem; font-weight: 900; color: #4f46e5; }
+  .mcd-msec { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; font-size: 0.85rem; line-height: 1.6; color: #334155; }
+
+  @media (max-width: 900px) {
+    .mcd-lab { height: auto; max-height: none; overflow: visible; padding: 10px; }
+    .mcd-main { grid-template-columns: 1fr; }
+    .mcd-card { height: 64px; font-size: 1.25rem; }
+  }
+</style>
+
+<script>
+(function () {
+  'use strict';
+
+  const APP_ID = 'math-card-duel';
+  const APP_TITLE = '정수 수식 카드 대전';
+  const TOTAL_ROUNDS = 5;
+
+  const state = {
+    mode: '1p',
+    round: 1,
+    turn: 'p1',
+    target: 0,
+    scores: { p1: 0, p2: 0 },
+    hands: { p1: [], p2: [] },
+    picks: [],
+    op: '+',
+    useAbs: false,
+    useNeg: false,
+    specialsUsed: { p1: { abs: false, neg: false }, p2: { abs: false, neg: false } },
+    locked: { p1: null, p2: null },
+    revealed: false,
+    history: [],
+    streak: 0,
+    finished: false
+  };
+
+  let host = null;
+  let keyHandler = null;
+
+  function byId(id) { return document.getElementById(id); }
+
+  function dealFive() {
+    const pool = [];
+    for (let v = -9; v <= 9; v++) pool.push(v);
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = pool[i]; pool[i] = pool[j]; pool[j] = t;
+    }
+    return pool.slice(0, 5).sort((a, b) => a - b);
+  }
+
+  function evalFormula(a, op, b, useAbs, useNeg) {
+    let val = op === '+' ? a + b : (op === '-' ? a - b : a * b);
+    let expr = `(${a}) ${op === '*' ? '×' : op} (${b})`;
+    if (useAbs) { val = Math.abs(val); expr = `|${expr}|`; }
+    if (useNeg) { val = -val; expr = `-(${expr})`; }
+    return { val, expr, dist: Math.abs(val - state.target) };
+  }
+
+  function aiPickBest(hand) {
+    let best = null;
+    const ops = ['+', '-', '*'];
+    for (let i = 0; i < hand.length; i++) {
+      for (let j = 0; j < hand.length; j++) {
+        if (i === j) continue;
+        ops.forEach((op) => {
+          const r = evalFormula(hand[i], op, hand[j], false, false);
+          if (!best || r.dist < best.dist) best = { ...r, a: hand[i], b: hand[j], op };
+        });
+      }
+    }
+    return best;
+  }
+
+  function startRound() {
+    state.target = Math.floor(Math.random() * 41) - 16; // -16 ~ +24
+    state.hands.p1 = dealFive();
+    state.hands.p2 = dealFive();
+    state.picks = [];
+    state.op = '+';
+    state.useAbs = false;
+    state.useNeg = false;
+    state.locked = { p1: null, p2: null };
+    state.turn = 'p1';
+    state.revealed = false;
+    setStatus(state.mode === '1p' ? '카드 2장과 연산자를 골라 목표 수에 가깝게 만드세요.' : 'P1 차례: 카드 2장과 연산자를 골라 수식을 확정하세요.');
+    renderUI();
+    pushRemoteState();
+  }
+
+  function setStatus(text, ok) {
+    const el = byId('mcd-status');
+    if (!el) return;
+    el.textContent = text;
+    el.className = 'mcd-status' + (ok ? ' ok' : '');
+  }
+
+  function getCurrentEval() {
+    if (state.picks.length < 2) return null;
+    const h = state.hands[state.turn];
+    return evalFormula(h[state.picks[0]], state.op, h[state.picks[1]], state.useAbs, state.useNeg);
+  }
+
+  function renderUI() {
+    host.querySelectorAll('.mcd-mode').forEach((b) => b.classList.toggle('on', b.dataset.m === state.mode));
+    byId('mcd-round').textContent = `${state.round}/${TOTAL_ROUNDS}`;
+    byId('mcd-p1-score').textContent = String(state.scores.p1);
+    byId('mcd-p2-score').textContent = String(state.scores.p2);
+    byId('mcd-p2-lbl').textContent = state.mode === '1p' ? 'AI' : 'P2';
+    byId('mcd-target').textContent = (state.target > 0 ? '+' : '') + state.target;
+
+    const hand = state.hands[state.turn];
+    byId('mcd-hand-lbl').textContent = `${state.turn === 'p1' ? 'P1' : 'P2'} 손패 (카드 2장 선택)`;
+    const cardsEl = byId('mcd-cards');
+    cardsEl.innerHTML = hand.map((v, i) => {
+      const cls = v > 0 ? 'pos' : (v < 0 ? 'neg' : 'zero');
+      const selIdx = state.picks.indexOf(i);
+      const sel = selIdx !== -1 ? ' sel' : '';
+      return `<button type="button" class="mcd-card ${cls}${sel}" data-ci="${i}">${v > 0 ? '+' + v : v}<span>${selIdx === 0 ? '첫째' : (selIdx === 1 ? '둘째' : (v < 0 ? '음수' : (v > 0 ? '양수' : '0')))}</span></button>`;
+    }).join('');
+    cardsEl.querySelectorAll('[data-ci]').forEach((b) => {
+      b.addEventListener('click', () => {
+        if (state.revealed || state.finished) return;
+        const idx = parseInt(b.dataset.ci, 10);
+        const pos = state.picks.indexOf(idx);
+        if (pos !== -1) state.picks.splice(pos, 1);
+        else if (state.picks.length < 2) state.picks.push(idx);
+        else { state.picks.shift(); state.picks.push(idx); }
+        renderUI();
+        pushRemoteState();
+      });
+    });
+
+    host.querySelectorAll('.mcd-op').forEach((b) => b.classList.toggle('on', b.dataset.op === state.op));
+    const su = state.specialsUsed[state.turn];
+    const absBtn = byId('mcd-abs-btn');
+    const negBtn = byId('mcd-neg-btn');
+    absBtn.disabled = su.abs || state.revealed || state.finished;
+    negBtn.disabled = su.neg || state.revealed || state.finished;
+    absBtn.classList.toggle('on', state.useAbs);
+    negBtn.classList.toggle('on', state.useNeg);
+
+    const cur = getCurrentEval();
+    const p1Box = byId('mcd-p1-box');
+    const p2Box = byId('mcd-p2-box');
+    p1Box.className = 'mcd-expr-box';
+    p2Box.className = 'mcd-expr-box';
+
+    if (state.revealed) {
+      const r1 = state.locked.p1, r2 = state.locked.p2;
+      byId('mcd-p1-expr').textContent = `${r1.expr} = ${r1.val}`;
+      byId('mcd-p1-dist').textContent = `목표 거리 |V - T| = ${r1.dist}`;
+      byId('mcd-p2-expr').textContent = `${r2.expr} = ${r2.val}`;
+      byId('mcd-p2-dist').textContent = `목표 거리 |V - T| = ${r2.dist}`;
+      if (r1.dist < r2.dist) p1Box.classList.add('win');
+      else if (r2.dist < r1.dist) p2Box.classList.add('win');
+    } else {
+      byId('mcd-p1-expr').textContent = state.locked.p1 ? '확정 완료 (비공개)' : (state.turn === 'p1' && cur ? `${cur.expr} = ${cur.val}` : '선택 중...');
+      byId('mcd-p1-dist').textContent = state.turn === 'p1' && cur ? `거리 ${cur.dist}` : '';
+      byId('mcd-p2-expr').textContent = state.mode === '1p' ? 'AI 대기 중' : (state.turn === 'p2' && cur ? `${cur.expr} = ${cur.val}` : '대기 중');
+      byId('mcd-p2-dist').textContent = state.turn === 'p2' && cur ? `거리 ${cur.dist}` : '';
+    }
+
+    const sub = byId('mcd-submit');
+    if (state.finished) {
+      sub.textContent = '경기 종료';
+      sub.disabled = true;
+    } else if (state.revealed) {
+      sub.textContent = state.round >= TOTAL_ROUNDS ? '🏆 최종 결과' : '➡️ 다음 라운드';
+      sub.disabled = false;
+    } else {
+      sub.textContent = '✅ 수식 확정';
+      sub.disabled = !cur;
+    }
+
+    const logEl = byId('mcd-log');
+    logEl.innerHTML = state.history.length
+      ? state.history.map((h) => `<div class="mcd-log-row"><span>R${h.round} · T=${h.target}</span><span>${h.winner} (P1:${h.v1}, ${state.mode === '1p' ? 'AI' : 'P2'}:${h.v2})</span></div>`).join('')
+      : '<div style="font-size:0.76rem;color:#94a3b8;text-align:center;padding:12px 0;">라운드 기록이 여기에 표시됩니다.</div>';
+  }
+
+  function commitTurn() {
+    if (state.finished) return;
+    if (state.revealed) {
+      if (state.round >= TOTAL_ROUNDS) finishGame();
+      else { state.round++; startRound(); }
+      return;
+    }
+    const res = getCurrentEval();
+    if (!res) return;
+    if (state.useAbs) state.specialsUsed[state.turn].abs = true;
+    if (state.useNeg) state.specialsUsed[state.turn].neg = true;
+    state.locked[state.turn] = res;
+
+    if (state.mode === '1p') {
+      state.locked.p2 = aiPickBest(state.hands.p2);
+      resolveRound();
+    } else if (state.turn === 'p1') {
+      state.turn = 'p2';
+      state.picks = [];
+      state.useAbs = false;
+      state.useNeg = false;
+      setStatus('P2 차례: 카드 2장과 연산자를 골라 수식을 확정하세요.');
+      renderUI();
+      pushRemoteState();
+    } else {
+      resolveRound();
+    }
+  }
+
+  function resolveRound() {
+    state.revealed = true;
+    const r1 = state.locked.p1, r2 = state.locked.p2;
+    let winner = '무승부';
+    if (r1.dist < r2.dist) {
+      state.streak++;
+      state.scores.p1 += 30 + (r1.dist === 0 ? 40 : 0) + (state.streak >= 2 ? 10 : 0);
+      winner = 'P1 승';
+    } else if (r2.dist < r1.dist) {
+      state.streak = 0;
+      state.scores.p2 += 30 + (r2.dist === 0 ? 40 : 0);
+      winner = state.mode === '1p' ? 'AI 승' : 'P2 승';
+    } else {
+      state.scores.p1 += 15 + (r1.dist === 0 ? 40 : 0);
+      state.scores.p2 += 15 + (r2.dist === 0 ? 40 : 0);
+    }
+    state.history.unshift({ round: state.round, target: state.target, winner, v1: r1.val, v2: r2.val });
+    setStatus(`R${state.round} 결과: ${winner}! (거리 ${r1.dist} vs ${r2.dist})`, true);
+    renderUI();
+    pushRemoteState();
+  }
+
+  function finishGame() {
+    state.finished = true;
+    const sc = state.scores.p1;
+    setStatus(`최종 종료! P1 ${sc}점 vs ${state.mode === '1p' ? 'AI' : 'P2'} ${state.scores.p2}점`, true);
+    renderUI();
+    if (window.MathLabRunner && typeof window.MathLabRunner.setScore === 'function') {
+      try { window.MathLabRunner.setScore(sc); } catch (e) {}
+    }
+    if (typeof window.showRankingModal === 'function') {
+      try { window.showRankingModal(APP_TITLE, sc, true, 'board-math-card-duel'); } catch (e) {}
+    } else if (window.parent && typeof window.parent.showRankingModal === 'function') {
+      try { window.parent.showRankingModal(APP_TITLE, sc, true, 'board-math-card-duel'); } catch (e) {}
+    }
+  }
+
+  function resetGame(mode) {
+    if (mode) state.mode = mode;
+    state.round = 1;
+    state.scores = { p1: 0, p2: 0 };
+    state.specialsUsed = { p1: { abs: false, neg: false }, p2: { abs: false, neg: false } };
+    state.history = [];
+    state.streak = 0;
+    state.finished = false;
+    startRound();
+  }
+
+  function openGuide() {
+    const m = byId('mcd-modal');
+    if (!m) return;
+    m.classList.add('on');
+    if (typeof katex !== 'undefined') {
+      const k = byId('mcd-katex-d');
+      if (k) katex.render('d = |V - T|, \\quad a - b = a + (-b)', k, { throwOnError: false, displayMode: true });
+    }
+  }
+
+  function closeModal() { const m = byId('mcd-modal'); if (m) m.classList.remove('on'); }
+
+  function pushRemoteState() {
+    if (!window.MathLabRemote || typeof window.MathLabRemote.pushState !== 'function') return;
+    const hand = state.hands[state.turn] || [];
+    window.MathLabRemote.pushState({
+      round: state.round,
+      prompt: `R${state.round} · 목표 T = ${state.target > 0 ? '+' + state.target : state.target}`,
+      statusText: `P1 ${state.scores.p1} : ${state.mode === '1p' ? 'AI' : 'P2'} ${state.scores.p2}`,
+      options: state.revealed ? [] : hand.map((v, i) => ({ value: `c:${i}`, label: `${v > 0 ? '+' + v : v}` }))
+    }, true);
+  }
+
+  function registerRemote() {
+    if (!window.MathLabRemote || typeof window.MathLabRemote.registerAdapter !== 'function') return;
+    window.MathLabRemote.registerAdapter({
+      appId: APP_ID,
+      title: APP_TITLE,
+      icon: '🃏',
+      controller: {
+        type: 'choice',
+        version: '1',
+        cols: 3,
+        oncePerRound: false,
+        options: [],
+        actions: [
+          { id: 'op_+', label: '+' },
+          { id: 'op_-', label: '-' },
+          { id: 'op_*', label: '×' },
+          { id: 'commit', label: '확정', variant: 'green' }
+        ]
+      },
+      onAction(act) {
+        if (!act || state.finished) return;
+        if (act.type === 'choice' && typeof act.value === 'string' && act.value.startsWith('c:') && !state.revealed) {
+          const idx = parseInt(act.value.slice(2), 10);
+          const pos = state.picks.indexOf(idx);
+          if (pos !== -1) state.picks.splice(pos, 1);
+          else if (state.picks.length < 2) state.picks.push(idx);
+          else { state.picks.shift(); state.picks.push(idx); }
+          renderUI();
+        } else if (act.type === 'action') {
+          if (act.action === 'op_+' || act.action === 'op_-' || act.action === 'op_*') {
+            state.op = act.action.slice(3);
+            renderUI();
+          } else if (act.action === 'commit') commitTurn();
+        }
+      }
+    });
+    pushRemoteState();
+  }
+
+  function renderHTML() {
+    return `
+      <div class="mcd-lab" id="mcd-root">
+        <div class="mcd-topbar">
+          <div class="mcd-top-left">
+            <h2 class="mcd-title">🃏 정수 수식 카드 대전</h2>
+            <button type="button" class="mcd-mode on" data-m="1p">1인 (vs AI)</button>
+            <button type="button" class="mcd-mode" data-m="2p">2인 대결</button>
+          </div>
+          <div class="mcd-top-right">
+            <span class="mcd-chip">라운드 <b id="mcd-round">1/${TOTAL_ROUNDS}</b></span>
+            <span class="mcd-chip">P1 <b id="mcd-p1-score">0</b></span>
+            <span class="mcd-chip"><span id="mcd-p2-lbl">AI</span> <b id="mcd-p2-score">0</b></span>
+            <button type="button" class="mcd-btn" id="mcd-btn-guide">📐 원리</button>
+            <button type="button" class="mcd-btn" id="mcd-btn-new">🔄 새 대결</button>
+          </div>
+        </div>
+
+        <div class="mcd-main">
+          <div class="mcd-left">
+            <div class="mcd-target-bar">
+              <div>
+                <div class="mcd-mission">목표 수에 가장 가까운 수식을 완성하세요</div>
+                <div class="mcd-mission-sub">승리 +30 · 정확 적중(거리 0) +40 · 연승 +10</div>
+              </div>
+              <div class="mcd-target-num" id="mcd-target">0</div>
+            </div>
+
+            <div class="mcd-arena">
+              <div class="mcd-duel-row">
+                <div class="mcd-expr-box" id="mcd-p1-box">
+                  <div class="mcd-expr-lbl">P1 수식</div>
+                  <div class="mcd-expr-val" id="mcd-p1-expr">선택 중...</div>
+                  <div class="mcd-expr-dist" id="mcd-p1-dist"></div>
+                </div>
+                <div style="font-weight:900;color:#94a3b8;font-size:0.9rem;">VS</div>
+                <div class="mcd-expr-box" id="mcd-p2-box">
+                  <div class="mcd-expr-lbl">상대 수식</div>
+                  <div class="mcd-expr-val" id="mcd-p2-expr">AI 대기 중</div>
+                  <div class="mcd-expr-dist" id="mcd-p2-dist"></div>
+                </div>
+              </div>
+
+              <div class="mcd-hand-sec">
+                <div class="mcd-hand-title"><span id="mcd-hand-lbl">P1 손패 (카드 2장 선택)</span><span>첫째 연산자 둘째</span></div>
+                <div class="mcd-cards" id="mcd-cards"></div>
+              </div>
+
+              <div class="mcd-op-bar">
+                <div class="mcd-ops">
+                  <button type="button" class="mcd-op on" data-op="+">+</button>
+                  <button type="button" class="mcd-op" data-op="-">−</button>
+                  <button type="button" class="mcd-op" data-op="*">×</button>
+                  <button type="button" class="mcd-spec" id="mcd-abs-btn">|결과|</button>
+                  <button type="button" class="mcd-spec" id="mcd-neg-btn">×(-1)</button>
+                </div>
+                <button type="button" class="mcd-btn go" id="mcd-submit" disabled>✅ 수식 확정</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="mcd-side">
+            <div class="mcd-status" id="mcd-status">카드 2장과 연산자를 골라 목표 수에 가깝게 만드세요.</div>
+            <div style="font-size:0.78rem;font-weight:900;color:#334155;">5라운드 기록</div>
+            <div class="mcd-log" id="mcd-log"></div>
+            <div style="font-size:0.72rem;color:#64748b;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:7px 9px;">
+              특수 카드(<b>|결과|</b>, <b>×(-1)</b>)는 경기당 각 1회만 사용할 수 있습니다.
+            </div>
+          </div>
+        </div>
+
+        <div class="mcd-modal" id="mcd-modal" role="dialog" aria-modal="true">
+          <div class="mcd-modal-box">
+            <div class="mcd-modal-head"><h3>📐 정수 연산과 절댓값 거리</h3><button type="button" class="mcd-btn" id="mcd-modal-close">닫기</button></div>
+            <div class="mcd-msec"><b>1. 목표와의 거리</b><div id="mcd-katex-d" style="text-align:center;margin:6px 0;"></div>수직선 위에서 결과 V와 목표 T 사이의 거리는 절댓값 |V - T|로 계산합니다.</div>
+            <div class="mcd-msec"><b>2. 곱셈 부호 규칙</b><br>같은 부호끼리의 곱은 양수(+), 다른 부호끼리의 곱은 음수(-)가 됩니다. 음수×음수는 큰 양수를 만들 수 있습니다.</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function bind() {
+    host.querySelectorAll('.mcd-mode').forEach((b) => b.addEventListener('click', () => resetGame(b.dataset.m)));
+    host.querySelectorAll('.mcd-op').forEach((b) => b.addEventListener('click', () => { state.op = b.dataset.op; renderUI(); }));
+    byId('mcd-abs-btn').addEventListener('click', () => { state.useAbs = !state.useAbs; renderUI(); });
+    byId('mcd-neg-btn').addEventListener('click', () => { state.useNeg = !state.useNeg; renderUI(); });
+    byId('mcd-submit').addEventListener('click', commitTurn);
+    byId('mcd-btn-new').addEventListener('click', () => resetGame(state.mode));
+    byId('mcd-btn-guide').addEventListener('click', openGuide);
+    byId('mcd-modal-close').addEventListener('click', closeModal);
+    byId('mcd-modal').addEventListener('click', (e) => { if (e.target.id === 'mcd-modal') closeModal(); });
+    keyHandler = (e) => { if (e.key === 'Escape') closeModal(); };
+    document.addEventListener('keydown', keyHandler);
+  }
+
+  function mount(container) {
+    host = (typeof container === 'string') ? document.querySelector(container) : container;
+    if (!host) host = document.getElementById('mathlab-view') || document.getElementById('new-root') || document.body;
+    host.style.display = '';
+    host.style.padding = '0';
+    host.style.maxWidth = '100%';
+    host.innerHTML = renderHTML();
+    bind();
+    resetGame('1p');
+    registerRemote();
+  }
+
+  function destroy() {
+    if (keyHandler) { document.removeEventListener('keydown', keyHandler); keyHandler = null; }
+    if (host) host.innerHTML = '';
+  }
+
+  const API = { mount, resetGame: () => resetGame(state.mode), destroy };
+  window.MathCardDuel = API;
+
+  function reg() {
+    if (!window.MathLabGames || !window.MathLabGames.register) return;
+    if (window.MathLabGames.get && window.MathLabGames.get(APP_ID)) return;
+    window.MathLabGames.register({
+      id: APP_ID, title: APP_TITLE, icon: '🃏', sourceType: 'new',
+      mount(c) { API.mount(c); }, reset() { API.resetGame(); }, destroy() { API.destroy(); }
+    });
+  }
+  reg();
+  window.addEventListener('DOMContentLoaded', reg);
+  setTimeout(reg, 100);
+  window.initMathCardDuelGame = function () { reg(); if (window.MathLabGames?.mount) { try { window.MathLabGames.mount(APP_ID); return; } catch (e) {} } API.mount(); };
+  window.launchMathCardDuelGame = window.initMathCardDuelGame;
+})();
+</script>

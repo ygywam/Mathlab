@@ -33,3 +33,4 @@
 - [x] 30단계: Wave 1 개편 1차 — C등급 2종(`confidence-interval-fishing`·`liar-village`) Gen-3.5 전면 개편(무스크롤·유일해 72/72 수학 검증·KaTeX 모달·4단계 가이드·범용 QR 허브 v2 `ML-5705` 연동)·GitHub 푸시·`H:` 동기화
 - [x] 31단계: Wave 1 개편 2차 — 중복 통합 3쌍(`monty-hall` 3D+쇼 · `polynomial-anatomy` 1+2 · `loan-simulator`→`finance-math`+QR), 구 URL 별칭(`MERGED_ALIASES`)·캐시 방지(`?v=3.5`·`no-store`), 매니페스트 130→127 정리·실측 검증·GitHub 푸시·`H:` 동기화
 - [x] 32단계: Wave 1 개편 3차 — `trig-dj`·`tax-electricity-functions`·`scatter-r-guesser`·`boxplot-mismatch` 4종 Gen-3.5 전면 개편(HiDPI Canvas·`tan` 점근선·다자녀 30% 할인·자동재생 정지 연동·공통 x축 5쌍 무스크롤·KaTeX 모달·4단계 가이드·QR 허브 v2)·GitHub 푸시·`H:` 동기화
+- [x] 33단계: Wave 1 개편 4차(최종) — `kakuro`·`bridges`·`tractor-shengji` Gen-3.5 전면 개편 및 신규 한국어 수학 카드게임 `정수 수식 카드 대전`(`math-card-duel`) 추가(총 128개 앱·표준 가쿠로 6시드 검증·라이트 테마·QR 허브 v2)·GitHub 푸시·`H:` 동기화

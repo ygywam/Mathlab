@@ -1,1339 +1,712 @@
-<!-- 다리 놓기 (Bridges / Hashiwokakero) - Gen-3 그래프 차수 & 연결성 연속 누적 완결판 -->
 <style>
-  .game-bridges {
+  .bg-lab, .bg-lab * { box-sizing: border-box; }
+  .bg-lab {
+    font-family: 'Pretendard', 'Noto Sans KR', system-ui, sans-serif;
+    background: #f8fafc;
+    color: #0f172a;
+    height: calc(100vh - 14px);
+    max-height: calc(100vh - 14px);
     width: 100%;
-    max-width: 1040px;
-    margin: 0 auto;
-    padding: 18px;
-    background: #0f172a;
-    color: #e2e8f0;
-    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
-    border-radius: 24px;
-    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.55);
+    padding: 8px 12px;
     display: flex;
     flex-direction: column;
-    gap: 16px;
-    position: relative;
-    box-sizing: border-box;
+    gap: 8px;
+    overflow: hidden;
     user-select: none;
-    -webkit-user-select: none;
   }
-
-  .game-bridges * { box-sizing: border-box; }
-
-  /* 상단 헤더 */
-  .game-bridges .bg-header {
+  .bg-topbar {
     display: flex;
-    flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    background: #1e293b;
-    border: 1px solid #334155;
-    padding: 14px 20px;
-    border-radius: 16px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+    gap: 8px;
+    flex-wrap: wrap;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 13px;
+    padding: 7px 12px;
+    flex-shrink: 0;
   }
-
-  .game-bridges .title-group {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .game-bridges .title-icon {
-    font-size: 2rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 48px;
-    height: 48px;
-    background: rgba(16, 185, 129, 0.15);
-    border-radius: 14px;
-    border: 1px solid rgba(16, 185, 129, 0.3);
-  }
-
-  .game-bridges .title-text {
-    font-size: 1.4rem;
-    font-weight: 900;
-    color: #f8fafc;
-    letter-spacing: -0.02em;
-  }
-
-  .game-bridges .title-badge {
+  .bg-top-left, .bg-top-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .bg-title { margin: 0; font-size: 1.04rem; font-weight: 900; color: #0f172a; white-space: nowrap; }
+  .bg-diff {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    border-radius: 8px;
+    padding: 4px 10px;
     font-size: 0.78rem;
     font-weight: 800;
-    background: #10b981;
-    color: #0f172a;
+    cursor: pointer;
+  }
+  .bg-diff.on { background: #059669; border-color: #059669; color: #ffffff; }
+  .bg-chip {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 999px;
     padding: 3px 10px;
-    border-radius: 6px;
-  }
-
-  .game-bridges .header-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  .game-bridges .btn-header {
-    background: #334155;
-    color: #e2e8f0;
-    border: 1px solid #475569;
-    padding: 8px 14px;
-    border-radius: 10px;
-    font-size: 0.88rem;
-    font-weight: 800;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    transition: all 0.2s ease;
-  }
-
-  .game-bridges .btn-header:hover {
-    background: #475569;
-    color: #ffffff;
-    transform: translateY(-1px);
-  }
-
-  .game-bridges .btn-header.check-btn {
-    background: #3b82f6;
-    color: #ffffff;
-    border-color: #2563eb;
-  }
-
-  .game-bridges .btn-header.check-btn:hover { background: #2563eb; }
-
-  .game-bridges .btn-header.hint-btn {
-    background: #f59e0b;
-    color: #0f172a;
-    border-color: #d97706;
-  }
-
-  .game-bridges .btn-header.hint-btn:hover { background: #d97706; color: #ffffff; }
-
-  .game-bridges .btn-header.hof {
-    background: #10b981;
-    color: #ffffff;
-    border-color: #059669;
-  }
-
-  .game-bridges .btn-header.hof:hover { background: #059669; }
-
-  .game-bridges .btn-header.home {
-    background: rgba(244, 63, 94, 0.18);
-    color: #fda4af;
-    border-color: rgba(244, 63, 94, 0.4);
-  }
-
-  .game-bridges .btn-header.home:hover {
-    background: rgba(244, 63, 94, 0.35);
-    color: #ffffff;
-  }
-
-  /* 모드 선택 탭 & 상태 바 */
-  .game-bridges .bg-status-bar {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    background: rgba(30, 41, 59, 0.85);
-    border: 1px solid #334155;
-    padding: 12px 18px;
-    border-radius: 14px;
-  }
-
-  .game-bridges .mode-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    background: #0f172a;
-    padding: 4px;
-    border-radius: 10px;
-    border: 1px solid #334155;
-  }
-
-  .game-bridges .mode-btn {
-    background: transparent;
-    border: none;
-    color: #94a3b8;
-    padding: 7px 16px;
-    border-radius: 8px;
-    font-size: 0.88rem;
-    font-weight: 800;
-    cursor: pointer;
-    transition: all 0.2s;
-  }
-
-  .game-bridges .mode-btn.active {
-    background: #10b981;
-    color: #ffffff;
-    box-shadow: 0 2px 6px rgba(16, 185, 129, 0.4);
-  }
-
-  .game-bridges .info-group {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-    flex-wrap: wrap;
-  }
-
-  .game-bridges .info-item {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 0.95rem;
-    color: #cbd5e1;
+    font-size: 0.76rem;
     font-weight: 700;
+    color: #475569;
+    white-space: nowrap;
   }
-
-  .game-bridges .info-value { font-weight: 900; color: #34d399; }
-  .game-bridges .info-value.warn { color: #f87171; }
-
-  /* 메인 SVG 캔버스 & 퀴즈 레이아웃 */
-  .game-bridges .main-stage {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    background: #1e293b;
-    border: 2px solid #334155;
-    border-radius: 20px;
-    padding: 20px;
-    position: relative;
-  }
-
-  .game-bridges .svg-wrapper {
-    background: #090d16;
-    border: 2px solid #334155;
-    border-radius: 16px;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 440px;
-    box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.8);
-  }
-
-  .game-bridges svg.bridges-svg {
-    width: 100%;
-    max-width: 560px;
-    height: 440px;
-    display: block;
-  }
-
-  /* SVG 섬 & 다리 호버/선택 스타일 */
-  .game-bridges .island-circle {
+  .bg-chip b { color: #059669; font-variant-numeric: tabular-nums; }
+  .bg-btn {
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #1e293b;
+    border-radius: 9px;
+    padding: 6px 10px;
+    font-size: 0.78rem;
+    font-weight: 800;
     cursor: pointer;
-    transition: fill 0.2s, stroke 0.2s, transform 0.15s;
+    white-space: nowrap;
   }
+  .bg-btn:hover { background: #f1f5f9; }
+  .bg-btn.primary { background: #0284c7; border-color: #0284c7; color: #ffffff; }
+  .bg-btn.green { background: #059669; border-color: #059669; color: #ffffff; }
+  .bg-btn.warn { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
 
-  .game-bridges .island-circle:hover { stroke-width: 4px; transform: scale(1.06); }
-  .game-bridges .island-text { pointer-events: none; font-family: 'JetBrains Mono', monospace; font-weight: 900; }
-
-  .game-bridges .bridge-hit-area {
-    fill: transparent;
-    cursor: pointer;
+  .bg-main {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(300px, 0.85fr);
+    gap: 12px;
   }
-
-  .game-bridges .bridge-hit-area:hover + .bridge-preview {
-    stroke: rgba(56, 189, 248, 0.35);
-    stroke-width: 6px;
-  }
-
-  /* 악수 보조정리 관찰 & 퀴즈 바 */
-  .game-bridges .quiz-box {
-    background: rgba(15, 23, 42, 0.8);
-    border: 1px solid #475569;
+  .bg-board-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
     border-radius: 14px;
-    padding: 14px 18px;
+    padding: 10px;
     display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
+    flex-direction: column;
+    min-height: 0;
+    gap: 6px;
   }
-
-  .game-bridges .quiz-text {
-    font-size: 0.94rem;
-    font-weight: 800;
-    color: #fbbf24;
-  }
-
-  .game-bridges .quiz-actions {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-  }
-
-  .game-bridges .quiz-input {
-    width: 70px;
-    padding: 8px;
-    border-radius: 8px;
-    border: 1px solid #475569;
-    background: #0f172a;
-    color: #f8fafc;
-    font-weight: 900;
-    text-align: center;
-  }
-
-  /* 피드백 바 & 하단 컨트롤 */
-  .game-bridges .feedback-box {
-    min-height: 48px;
-    padding: 12px 16px;
-    border-radius: 12px;
-    font-size: 0.96rem;
-    font-weight: 800;
+  .bg-svg-wrap {
+    flex: 1;
+    min-height: 220px;
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
-    text-align: center;
-    background: #0f172a;
-    border: 1px solid #334155;
+    overflow: hidden;
   }
+  #bg-svg { width: 100%; height: 100%; display: block; }
+  .bg-isl { cursor: pointer; transition: fill 0.15s, stroke 0.15s; }
+  .bg-hit { fill: transparent; cursor: pointer; }
+  .bg-hit:hover { stroke: rgba(2, 132, 199, 0.25); stroke-width: 14; stroke-linecap: round; }
 
-  /* 하단 상시 명예의 전당 보드 */
-  .game-bridges .bottom-ranking-card {
-    background: #1e293b;
-    border: 2px solid #334155;
-    border-radius: 20px;
-    padding: 20px;
-    margin-top: 10px;
+  .bg-side {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 12px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
-  }
-
-  .game-bridges .ranking-header {
-    display: flex;
     justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid #334155;
-    padding-bottom: 10px;
-    flex-wrap: wrap;
-    gap: 8px;
+    gap: 10px;
+    min-height: 0;
   }
+  .bg-kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .bg-kpi {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 8px 6px;
+    text-align: center;
+  }
+  .bg-kpi-k { font-size: 0.7rem; color: #64748b; font-weight: 700; }
+  .bg-kpi-v { font-size: 1rem; color: #0f172a; font-weight: 900; margin-top: 2px; font-variant-numeric: tabular-nums; }
 
-  .game-bridges .ranking-title {
-    font-size: 1.15rem;
+  .bg-quiz {
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .bg-quiz-title { font-size: 0.78rem; font-weight: 900; color: #92400e; }
+  .bg-quiz-row { display: flex; gap: 6px; }
+  .bg-quiz-input {
+    width: 90px;
+    padding: 6px 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    font-size: 0.88rem;
     font-weight: 800;
-    color: #f8fafc;
+    text-align: center;
+  }
+  .bg-quiz-status { font-size: 0.76rem; font-weight: 700; color: #78350f; min-height: 1.2em; }
+
+  .bg-feedback {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    font-weight: 700;
+    color: #334155;
+    min-height: 52px;
     display: flex;
     align-items: center;
-    gap: 8px;
   }
+  .bg-feedback.ok { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+  .bg-feedback.err { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
 
-  /* 모달 */
-  .game-bridges .modal-backdrop {
+  .bg-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+
+  .bg-modal {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.8);
-    backdrop-filter: blur(6px);
+    background: rgba(15, 23, 42, 0.45);
     display: none;
     align-items: center;
     justify-content: center;
-    z-index: 10000;
-    padding: 20px;
+    z-index: 9000;
+    padding: 16px;
   }
-
-  .game-bridges .modal-backdrop.open { display: flex; }
-
-  .game-bridges .modal-box {
-    background: #1e293b;
-    border: 1px solid #334155;
-    border-radius: 22px;
+  .bg-modal.on { display: flex; }
+  .bg-modal-box {
+    background: #ffffff;
+    border-radius: 16px;
+    max-width: 500px;
     width: 100%;
-    max-width: 580px;
     max-height: 85vh;
     overflow-y: auto;
-    padding: 24px;
-    color: #e2e8f0;
-    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.75);
+    padding: 18px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18);
   }
+  .bg-modal-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 10px; }
+  .bg-modal-head h3 { margin: 0; font-size: 1rem; font-weight: 900; color: #059669; }
+  .bg-msec { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; font-size: 0.85rem; line-height: 1.6; color: #334155; }
 
-  .game-bridges .modal-title {
-    font-size: 1.35rem;
-    font-weight: 900;
-    color: #f8fafc;
-    margin: 0 0 16px 0;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    border-bottom: 1px solid #334155;
-    padding-bottom: 12px;
+  @media (max-width: 900px) {
+    .bg-lab { height: auto; max-height: none; overflow: visible; padding: 10px; }
+    .bg-main { grid-template-columns: 1fr; }
+    .bg-svg-wrap { height: 300px; flex: none; }
   }
-
-  .game-bridges .rule-list {
-    margin: 0 0 16px 0;
-    padding-left: 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    font-size: 0.95rem;
-    line-height: 1.6;
-    color: #cbd5e1;
-  }
-
-  .game-bridges .modal-close-btn {
-    width: 100%;
-    background: #10b981;
-    color: #0f172a;
-    border: none;
-    padding: 12px;
-    border-radius: 12px;
-    font-size: 1rem;
-    font-weight: 900;
-    cursor: pointer;
-    margin-top: 18px;
-    transition: background 0.2s;
-  }
-
-  .game-bridges .modal-close-btn:hover { background: #059669; color: #ffffff; }
 </style>
 
 <script>
-  /* ==========================================================================
-     Bridges 모듈 - 다리 놓기 (역산 생성 문제은행 30선 + 자율 생성 엔진 완결판)
-     ========================================================================== */
-  const Bridges = (function () {
-    // 🌟 [보안] XSS 방어용 HTML 특수기호 이스케이프 함수
-    function escapeHTML(str) {
-      if (!str) return '';
-      return String(str).replace(/[&<>"']/g, function(match) {
-        const escape = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
-        return escape[match];
-      });
-    }
+(function () {
+  'use strict';
 
-    // 100% 역산 생성 알고리즘으로 검증 및 생성된 30개 고정 문제은행 (EASY 10선, NORMAL 10선, HARD 10선)
-    const PUZZLE_SEEDS = {
-      EASY: [
-        // #1 (7x7, 6섬)
-        { cols: 7, rows: 7, islands: [ { id: 0, x: 1, y: 3, deg: 4 }, { id: 1, x: 1, y: 5, deg: 2 }, { id: 2, x: 3, y: 3, deg: 3 }, { id: 3, x: 3, y: 5, deg: 5 }, { id: 4, x: 1, y: 1, deg: 2 }, { id: 5, x: 5, y: 5, deg: 2 } ] },
-        // #2 (7x7, 6섬)
-        { cols: 7, rows: 7, islands: [ { id: 0, x: 5, y: 3, deg: 3 }, { id: 1, x: 1, y: 1, deg: 4 }, { id: 2, x: 3, y: 3, deg: 3 }, { id: 3, x: 5, y: 5, deg: 2 }, { id: 4, x: 3, y: 1, deg: 2 }, { id: 5, x: 1, y: 3, deg: 4 } ] },
-        // #3 (7x7, 6섬)
-        { cols: 7, rows: 7, islands: [ { id: 0, x: 1, y: 3, deg: 5 }, { id: 1, x: 5, y: 1, deg: 4 }, { id: 2, x: 5, y: 3, deg: 6 }, { id: 3, x: 1, y: 5, deg: 2 }, { id: 4, x: 5, y: 5, deg: 2 }, { id: 5, x: 1, y: 1, deg: 3 } ] },
-        // #4 (7x7, 6섬)
-        { cols: 7, rows: 7, islands: [ { id: 0, x: 1, y: 1, deg: 2 }, { id: 1, x: 3, y: 1, deg: 3 }, { id: 2, x: 3, y: 3, deg: 3 }, { id: 3, x: 5, y: 3, deg: 3 }, { id: 4, x: 1, y: 3, deg: 3 }, { id: 5, x: 5, y: 1, deg: 4 } ] },
-        // #5 (7x7, 6섬)
-        { cols: 7, rows: 7, islands: [ { id: 0, x: 1, y: 5, deg: 2 }, { id: 1, x: 1, y: 1, deg: 4 }, { id: 2, x: 3, y: 1, deg: 6 }, { id: 3, x: 5, y: 3, deg: 4 }, { id: 4, x: 3, y: 3, deg: 6 }, { id: 5, x: 5, y: 1, deg: 2 } ] },
-        // #6 (7x7, 6섬)
-        { cols: 7, rows: 7, islands: [ { id: 0, x: 1, y: 1, deg: 4 }, { id: 1, x: 1, y: 5, deg: 2 }, { id: 2, x: 3, y: 1, deg: 4 }, { id: 3, x: 5, y: 3, deg: 4 }, { id: 4, x: 5, y: 1, deg: 2 }, { id: 5, x: 3, y: 3, deg: 4 } ] },
-        // #7 (7x7, 6섬)
-        { cols: 7, rows: 7, islands: [ { id: 0, x: 5, y: 3, deg: 4 }, { id: 1, x: 3, y: 5, deg: 2 }, { id: 2, x: 3, y: 3, deg: 5 }, { id: 3, x: 5, y: 5, deg: 3 }, { id: 4, x: 1, y: 3, deg: 3 }, { id: 5, x: 1, y: 5, deg: 1 } ] },
-        // #8 (7x7, 6섬)
-        { cols: 7, rows: 7, islands: [ { id: 0, x: 3, y: 3, deg: 5 }, { id: 1, x: 1, y: 3, deg: 5 }, { id: 2, x: 1, y: 1, deg: 2 }, { id: 3, x: 3, y: 1, deg: 4 }, { id: 4, x: 5, y: 3, deg: 4 }, { id: 5, x: 5, y: 1, deg: 2 } ] },
-        // #9 (7x7, 6섬)
-        { cols: 7, rows: 7, islands: [ { id: 0, x: 5, y: 5, deg: 2 }, { id: 1, x: 3, y: 1, deg: 2 }, { id: 2, x: 5, y: 1, deg: 3 }, { id: 3, x: 3, y: 5, deg: 4 }, { id: 4, x: 1, y: 5, deg: 2 }, { id: 5, x: 1, y: 1, deg: 1 } ] },
-        // #10 (7x7, 6섬)
-        { cols: 7, rows: 7, islands: [ { id: 0, x: 5, y: 3, deg: 4 }, { id: 1, x: 3, y: 3, deg: 6 }, { id: 2, x: 1, y: 5, deg: 2 }, { id: 3, x: 3, y: 5, deg: 4 }, { id: 4, x: 1, y: 3, deg: 2 }, { id: 5, x: 5, y: 5, deg: 2 } ] }
-      ],
-      NORMAL: [
-        // #1 (9x9, 9섬)
-        { cols: 9, rows: 9, islands: [ { id: 0, x: 5, y: 7, deg: 4 }, { id: 1, x: 3, y: 3, deg: 4 }, { id: 2, x: 3, y: 7, deg: 4 }, { id: 3, x: 5, y: 5, deg: 4 }, { id: 4, x: 7, y: 5, deg: 4 }, { id: 5, x: 1, y: 7, deg: 2 }, { id: 6, x: 7, y: 7, deg: 4 }, { id: 7, x: 1, y: 3, deg: 2 }, { id: 8, x: 3, y: 5, deg: 4 } ] },
-        // #2 (9x9, 9섬)
-        { cols: 9, rows: 9, islands: [ { id: 0, x: 5, y: 5, deg: 4 }, { id: 1, x: 3, y: 7, deg: 4 }, { id: 2, x: 3, y: 3, deg: 3 }, { id: 3, x: 7, y: 3, deg: 4 }, { id: 4, x: 1, y: 3, deg: 2 }, { id: 5, x: 7, y: 5, deg: 4 }, { id: 6, x: 5, y: 3, deg: 5 }, { id: 7, x: 1, y: 7, deg: 2 }, { id: 8, x: 7, y: 7, deg: 2 } ] },
-        // #3 (9x9, 9섬)
-        { cols: 9, rows: 9, islands: [ { id: 0, x: 1, y: 1, deg: 4 }, { id: 1, x: 3, y: 5, deg: 4 }, { id: 2, x: 3, y: 1, deg: 5 }, { id: 3, x: 7, y: 5, deg: 4 }, { id: 4, x: 7, y: 1, deg: 4 }, { id: 5, x: 1, y: 5, deg: 4 }, { id: 6, x: 5, y: 5, deg: 6 }, { id: 7, x: 5, y: 1, deg: 4 }, { id: 8, x: 5, y: 7, deg: 3 } ] },
-        // #4 (9x9, 9섬)
-        { cols: 9, rows: 9, islands: [ { id: 0, x: 3, y: 7, deg: 2 }, { id: 1, x: 1, y: 3, deg: 3 }, { id: 2, x: 1, y: 7, deg: 2 }, { id: 3, x: 1, y: 1, deg: 1 }, { id: 4, x: 3, y: 3, deg: 6 }, { id: 5, x: 5, y: 3, deg: 6 }, { id: 6, x: 3, y: 1, deg: 2 }, { id: 7, x: 5, y: 1, deg: 2 }, { id: 8, x: 5, y: 7, deg: 2 } ] },
-        // #5 (9x9, 9섬)
-        { cols: 9, rows: 9, islands: [ { id: 0, x: 3, y: 3, deg: 5 }, { id: 1, x: 3, y: 1, deg: 3 }, { id: 2, x: 5, y: 3, deg: 4 }, { id: 3, x: 1, y: 1, deg: 3 }, { id: 4, x: 1, y: 3, deg: 4 }, { id: 5, x: 7, y: 1, deg: 2 }, { id: 6, x: 5, y: 1, deg: 4 }, { id: 7, x: 7, y: 3, deg: 3 }, { id: 8, x: 3, y: 5, deg: 2 } ] },
-        // #6 (9x9, 9섬)
-        { cols: 9, rows: 9, islands: [ { id: 0, x: 7, y: 7, deg: 4 }, { id: 1, x: 5, y: 5, deg: 4 }, { id: 2, x: 1, y: 7, deg: 2 }, { id: 3, x: 5, y: 7, deg: 6 }, { id: 4, x: 7, y: 5, deg: 4 }, { id: 5, x: 3, y: 7, deg: 4 }, { id: 6, x: 3, y: 5, deg: 2 }, { id: 7, x: 1, y: 3, deg: 2 }, { id: 8, x: 1, y: 5, deg: 4 } ] },
-        // #7 (9x9, 9섬)
-        { cols: 9, rows: 9, islands: [ { id: 0, x: 7, y: 1, deg: 2 }, { id: 1, x: 7, y: 3, deg: 5 }, { id: 2, x: 1, y: 3, deg: 3 }, { id: 3, x: 5, y: 3, deg: 6 }, { id: 4, x: 3, y: 3, deg: 6 }, { id: 5, x: 5, y: 5, deg: 2 }, { id: 6, x: 3, y: 1, deg: 2 }, { id: 7, x: 1, y: 1, deg: 1 }, { id: 8, x: 7, y: 5, deg: 3 } ] },
-        // #8 (9x9, 9섬)
-        { cols: 9, rows: 9, islands: [ { id: 0, x: 3, y: 5, deg: 6 }, { id: 1, x: 5, y: 5, deg: 4 }, { id: 2, x: 5, y: 3, deg: 3 }, { id: 3, x: 1, y: 3, deg: 2 }, { id: 4, x: 3, y: 3, deg: 5 }, { id: 5, x: 1, y: 5, deg: 4 }, { id: 6, x: 5, y: 7, deg: 3 }, { id: 7, x: 3, y: 7, deg: 4 }, { id: 8, x: 1, y: 7, deg: 3 } ] },
-        // #9 (9x9, 9섬)
-        { cols: 9, rows: 9, islands: [ { id: 0, x: 3, y: 3, deg: 3 }, { id: 1, x: 5, y: 1, deg: 4 }, { id: 2, x: 1, y: 3, deg: 3 }, { id: 3, x: 5, y: 3, deg: 6 }, { id: 4, x: 1, y: 1, deg: 2 }, { id: 5, x: 7, y: 3, deg: 4 }, { id: 6, x: 5, y: 5, deg: 3 }, { id: 7, x: 7, y: 1, deg: 2 }, { id: 8, x: 7, y: 5, deg: 3 } ] },
-        // #10 (9x9, 9섬)
-        { cols: 9, rows: 9, islands: [ { id: 0, x: 3, y: 1, deg: 2 }, { id: 1, x: 7, y: 5, deg: 2 }, { id: 2, x: 7, y: 1, deg: 4 }, { id: 3, x: 5, y: 5, deg: 3 }, { id: 4, x: 5, y: 1, deg: 6 }, { id: 5, x: 7, y: 3, deg: 4 }, { id: 6, x: 5, y: 3, deg: 6 }, { id: 7, x: 3, y: 3, deg: 3 }, { id: 8, x: 1, y: 1, deg: 2 } ] }
-      ],
-      HARD: [
-        // #1 (11x11, 12섬)
-        { cols: 11, rows: 11, islands: [ { id: 0, x: 5, y: 7, deg: 4 }, { id: 1, x: 3, y: 7, deg: 5 }, { id: 2, x: 5, y: 9, deg: 4 }, { id: 3, x: 5, y: 5, deg: 4 }, { id: 4, x: 3, y: 5, deg: 6 }, { id: 5, x: 7, y: 7, deg: 3 }, { id: 6, x: 1, y: 5, deg: 4 }, { id: 7, x: 1, y: 7, deg: 4 }, { id: 8, x: 3, y: 9, deg: 3 }, { id: 9, x: 7, y: 9, deg: 2 }, { id: 10, x: 1, y: 9, deg: 2 }, { id: 11, x: 7, y: 5, deg: 3 } ] },
-        // #2 (11x11, 12섬)
-        { cols: 11, rows: 11, islands: [ { id: 0, x: 7, y: 3, deg: 4 }, { id: 1, x: 5, y: 1, deg: 3 }, { id: 2, x: 3, y: 1, deg: 2 }, { id: 3, x: 3, y: 3, deg: 4 }, { id: 4, x: 3, y: 5, deg: 4 }, { id: 5, x: 5, y: 3, deg: 6 }, { id: 6, x: 7, y: 5, deg: 4 }, { id: 7, x: 5, y: 5, deg: 6 }, { id: 8, x: 1, y: 3, deg: 2 }, { id: 9, x: 1, y: 5, deg: 2 }, { id: 10, x: 7, y: 1, deg: 2 }, { id: 11, x: 5, y: 7, deg: 1 } ] },
-        // #3 (11x11, 12섬)
-        { cols: 11, rows: 11, islands: [ { id: 0, x: 5, y: 5, deg: 3 }, { id: 1, x: 7, y: 7, deg: 3 }, { id: 2, x: 7, y: 5, deg: 5 }, { id: 3, x: 5, y: 7, deg: 5 }, { id: 4, x: 3, y: 7, deg: 5 }, { id: 5, x: 5, y: 3, deg: 3 }, { id: 6, x: 7, y: 3, deg: 3 }, { id: 7, x: 3, y: 5, deg: 4 }, { id: 8, x: 3, y: 9, deg: 2 }, { id: 9, x: 5, y: 9, deg: 4 }, { id: 10, x: 7, y: 9, deg: 3 }, { id: 11, x: 3, y: 3, deg: 2 } ] },
-        // #4 (11x11, 12섬)
-        { cols: 11, rows: 11, islands: [ { id: 0, x: 3, y: 3, deg: 5 }, { id: 1, x: 1, y: 3, deg: 4 }, { id: 2, x: 3, y: 7, deg: 4 }, { id: 3, x: 5, y: 3, deg: 4 }, { id: 4, x: 1, y: 5, deg: 3 }, { id: 5, x: 3, y: 5, deg: 6 }, { id: 6, x: 3, y: 1, deg: 3 }, { id: 7, x: 1, y: 1, deg: 2 }, { id: 8, x: 5, y: 5, deg: 4 }, { id: 9, x: 5, y: 1, deg: 2 }, { id: 10, x: 1, y: 7, deg: 2 }, { id: 11, x: 5, y: 7, deg: 3 } ] },
-        // #5 (11x11, 12섬)
-        { cols: 11, rows: 11, islands: [ { id: 0, x: 5, y: 5, deg: 5 }, { id: 1, x: 7, y: 5, deg: 3 }, { id: 2, x: 3, y: 5, deg: 5 }, { id: 3, x: 3, y: 3, deg: 3 }, { id: 4, x: 1, y: 3, deg: 2 }, { id: 5, x: 1, y: 5, deg: 4 }, { id: 6, x: 5, y: 7, deg: 5 }, { id: 7, x: 5, y: 3, deg: 4 }, { id: 8, x: 1, y: 7, deg: 3 }, { id: 9, x: 3, y: 7, deg: 6 }, { id: 10, x: 7, y: 7, deg: 2 }, { id: 11, x: 7, y: 3, deg: 2 } ] },
-        // #6 (11x11, 12섬)
-        { cols: 11, rows: 11, islands: [ { id: 0, x: 3, y: 3, deg: 5 }, { id: 1, x: 5, y: 3, deg: 5 }, { id: 2, x: 3, y: 5, deg: 6 }, { id: 3, x: 3, y: 1, deg: 3 }, { id: 4, x: 1, y: 3, deg: 3 }, { id: 5, x: 5, y: 5, deg: 5 }, { id: 6, x: 5, y: 1, deg: 4 }, { id: 7, x: 1, y: 1, deg: 2 }, { id: 8, x: 1, y: 5, deg: 3 }, { id: 9, x: 7, y: 3, deg: 3 }, { id: 10, x: 7, y: 1, deg: 2 }, { id: 11, x: 7, y: 5, deg: 3 } ] },
-        // #7 (11x11, 12섬)
-        { cols: 11, rows: 11, islands: [ { id: 0, x: 5, y: 5, deg: 4 }, { id: 1, x: 3, y: 7, deg: 5 }, { id: 2, x: 3, y: 5, deg: 6 }, { id: 3, x: 3, y: 3, deg: 4 }, { id: 4, x: 5, y: 3, deg: 4 }, { id: 5, x: 1, y: 5, deg: 4 }, { id: 6, x: 1, y: 7, deg: 3 }, { id: 7, x: 5, y: 7, deg: 6 }, { id: 8, x: 7, y: 7, deg: 3 }, { id: 9, x: 7, y: 5, deg: 4 }, { id: 10, x: 1, y: 3, deg: 2 }, { id: 11, x: 7, y: 3, deg: 3 } ] },
-        // #8 (11x11, 12섬)
-        { cols: 11, rows: 11, islands: [ { id: 0, x: 5, y: 7, deg: 4 }, { id: 1, x: 5, y: 5, deg: 6 }, { id: 2, x: 3, y: 7, deg: 4 }, { id: 3, x: 7, y: 5, deg: 5 }, { id: 4, x: 3, y: 5, deg: 4 }, { id: 5, x: 5, y: 3, deg: 4 }, { id: 6, x: 7, y: 7, deg: 3 }, { id: 7, x: 7, y: 3, deg: 3 }, { id: 8, x: 3, y: 3, deg: 3 }, { id: 9, x: 9, y: 5, deg: 3 }, { id: 10, x: 9, y: 7, deg: 2 }, { id: 11, x: 9, y: 3, deg: 1 } ] },
-        // #9 (11x11, 12섬)
-        { cols: 11, rows: 11, islands: [ { id: 0, x: 3, y: 3, deg: 4 }, { id: 1, x: 5, y: 5, deg: 6 }, { id: 2, x: 7, y: 5, deg: 4 }, { id: 3, x: 3, y: 5, deg: 5 }, { id: 4, x: 5, y: 3, deg: 4 }, { id: 5, x: 5, y: 7, deg: 4 }, { id: 6, x: 7, y: 3, deg: 3 }, { id: 7, x: 7, y: 7, deg: 3 }, { id: 8, x: 3, y: 7, deg: 3 }, { id: 9, x: 1, y: 5, deg: 2 }, { id: 10, x: 1, y: 3, deg: 2 }, { id: 11, x: 1, y: 7, deg: 2 } ] },
-        // #10 (11x11, 12섬)
-        { cols: 11, rows: 11, islands: [ { id: 0, x: 3, y: 5, deg: 5 }, { id: 1, x: 7, y: 5, deg: 4 }, { id: 2, x: 5, y: 5, deg: 5 }, { id: 3, x: 5, y: 3, deg: 4 }, { id: 4, x: 7, y: 3, deg: 4 }, { id: 5, x: 5, y: 7, deg: 3 }, { id: 6, x: 3, y: 3, deg: 4 }, { id: 7, x: 7, y: 7, deg: 3 }, { id: 8, x: 3, y: 7, deg: 3 }, { id: 9, x: 9, y: 3, deg: 2 }, { id: 10, x: 9, y: 5, deg: 4 }, { id: 11, x: 9, y: 7, deg: 1 } ] }
-      ]
-    };
+  const APP_ID = 'bridges';
+  const APP_TITLE = '다리 놓기';
 
-    let currentMode = 'EASY';
-    let round = 1;
-    let modeStepIdx = 0;
-    let currentPuzzle = null;
-    let validPairs = [];   // 가능한 다리 쌍 배열 [{ u, v, key: '0-1', orientation: 'H'|'V', minCoord, maxCoord, fixedCoord }]
-    let bridgeState = {};  // '0-1': 0 | 1 | 2 (다리 겹 수)
-    let selectedIsland = -1;
-    let score = 0;
-    let hintCount = 0;
-    let quizSolved = false;
-    let timeLeft = 0;
-    let timerInterval = null;
-    let isGameOver = false;
-    let isCurrentSolved = false;
+  const SEEDS = {
+    EASY: [
+      { cols: 7, rows: 7, islands: [{ id: 0, x: 1, y: 3, deg: 4 }, { id: 1, x: 1, y: 5, deg: 2 }, { id: 2, x: 3, y: 3, deg: 3 }, { id: 3, x: 3, y: 5, deg: 5 }, { id: 4, x: 1, y: 1, deg: 2 }, { id: 5, x: 5, y: 5, deg: 2 }] },
+      { cols: 7, rows: 7, islands: [{ id: 0, x: 5, y: 3, deg: 3 }, { id: 1, x: 1, y: 1, deg: 4 }, { id: 2, x: 3, y: 3, deg: 3 }, { id: 3, x: 5, y: 5, deg: 2 }, { id: 4, x: 3, y: 1, deg: 2 }, { id: 5, x: 1, y: 3, deg: 4 }] },
+      { cols: 7, rows: 7, islands: [{ id: 0, x: 1, y: 3, deg: 5 }, { id: 1, x: 5, y: 1, deg: 4 }, { id: 2, x: 5, y: 3, deg: 6 }, { id: 3, x: 1, y: 5, deg: 2 }, { id: 4, x: 5, y: 5, deg: 2 }, { id: 5, x: 1, y: 1, deg: 3 }] },
+      { cols: 7, rows: 7, islands: [{ id: 0, x: 1, y: 1, deg: 2 }, { id: 1, x: 3, y: 1, deg: 3 }, { id: 2, x: 3, y: 3, deg: 3 }, { id: 3, x: 5, y: 3, deg: 3 }, { id: 4, x: 1, y: 3, deg: 3 }, { id: 5, x: 5, y: 1, deg: 4 }] },
+      { cols: 7, rows: 7, islands: [{ id: 0, x: 1, y: 5, deg: 2 }, { id: 1, x: 1, y: 1, deg: 4 }, { id: 2, x: 3, y: 1, deg: 6 }, { id: 3, x: 5, y: 3, deg: 4 }, { id: 4, x: 3, y: 3, deg: 6 }, { id: 5, x: 5, y: 1, deg: 2 }] }
+    ],
+    NORMAL: [
+      { cols: 9, rows: 9, islands: [{ id: 0, x: 5, y: 7, deg: 4 }, { id: 1, x: 3, y: 3, deg: 4 }, { id: 2, x: 3, y: 7, deg: 4 }, { id: 3, x: 5, y: 5, deg: 4 }, { id: 4, x: 7, y: 5, deg: 4 }, { id: 5, x: 1, y: 7, deg: 2 }, { id: 6, x: 7, y: 7, deg: 4 }, { id: 7, x: 1, y: 3, deg: 2 }, { id: 8, x: 3, y: 5, deg: 4 }] },
+      { cols: 9, rows: 9, islands: [{ id: 0, x: 5, y: 5, deg: 4 }, { id: 1, x: 3, y: 7, deg: 4 }, { id: 2, x: 3, y: 3, deg: 3 }, { id: 3, x: 7, y: 3, deg: 4 }, { id: 4, x: 1, y: 3, deg: 2 }, { id: 5, x: 7, y: 5, deg: 4 }, { id: 6, x: 5, y: 3, deg: 5 }, { id: 7, x: 1, y: 7, deg: 2 }, { id: 8, x: 7, y: 7, deg: 2 }] },
+      { cols: 9, rows: 9, islands: [{ id: 0, x: 1, y: 1, deg: 4 }, { id: 1, x: 3, y: 5, deg: 4 }, { id: 2, x: 3, y: 1, deg: 5 }, { id: 3, x: 7, y: 5, deg: 4 }, { id: 4, x: 7, y: 1, deg: 4 }, { id: 5, x: 1, y: 5, deg: 4 }, { id: 6, x: 5, y: 5, deg: 6 }, { id: 7, x: 5, y: 1, deg: 4 }, { id: 8, x: 5, y: 7, deg: 3 }] }
+    ],
+    HARD: [
+      { cols: 11, rows: 11, islands: [{ id: 0, x: 5, y: 7, deg: 4 }, { id: 1, x: 3, y: 7, deg: 5 }, { id: 2, x: 5, y: 9, deg: 4 }, { id: 3, x: 5, y: 5, deg: 4 }, { id: 4, x: 3, y: 5, deg: 6 }, { id: 5, x: 7, y: 7, deg: 3 }, { id: 6, x: 1, y: 5, deg: 4 }, { id: 7, x: 1, y: 7, deg: 4 }, { id: 8, x: 3, y: 9, deg: 3 }, { id: 9, x: 7, y: 9, deg: 2 }, { id: 10, x: 1, y: 9, deg: 2 }, { id: 11, x: 7, y: 5, deg: 3 }] },
+      { cols: 11, rows: 11, islands: [{ id: 0, x: 7, y: 3, deg: 4 }, { id: 1, x: 5, y: 1, deg: 3 }, { id: 2, x: 3, y: 1, deg: 2 }, { id: 3, x: 3, y: 3, deg: 4 }, { id: 4, x: 3, y: 5, deg: 4 }, { id: 5, x: 5, y: 3, deg: 6 }, { id: 6, x: 7, y: 5, deg: 4 }, { id: 7, x: 5, y: 5, deg: 6 }, { id: 8, x: 1, y: 3, deg: 2 }, { id: 9, x: 1, y: 5, deg: 2 }, { id: 10, x: 7, y: 1, deg: 2 }, { id: 11, x: 5, y: 7, deg: 1 }] }
+    ]
+  };
 
-    // 역산 생성 알고리즘: 미리 연결된 단일 스패닝 트리를 만들고 교차점 다리 수를 세어 오류 없는 퍼즐 무한 생성!
-    function generateConstructivePuzzle(mode) {
-      let cols = 7, rows = 7, numIslands = 6;
-      if (mode === 'NORMAL') { cols = 9; rows = 9; numIslands = 9; }
-      if (mode === 'HARD') { cols = 11; rows = 11; numIslands = 12; }
+  const state = {
+    mode: 'EASY',
+    round: 1,
+    stepIdx: 0,
+    score: 0,
+    timeLeft: 0,
+    puzzle: null,
+    pairs: [],
+    bridges: {},
+    selIsland: -1,
+    solved: false,
+    quizSolved: false
+  };
 
-      const candPoints = [];
-      const step = mode === 'EASY' ? 2 : mode === 'NORMAL' ? 2 : 2;
-      for (let r = 1; r < rows; r += step) {
-        for (let c = 1; c < cols; c += step) {
-          candPoints.push({ x: c, y: r });
-        }
+  let host = null;
+  let timer = null;
+  let keyHandler = null;
+
+  function byId(id) { return document.getElementById(id); }
+
+  function generatePuzzle(mode) {
+    const cfg = mode === 'HARD' ? { cols: 11, rows: 11, n: 12 } : (mode === 'NORMAL' ? { cols: 9, rows: 9, n: 9 } : { cols: 7, rows: 7, n: 6 });
+    const pts = [];
+    for (let r = 1; r < cfg.rows; r += 2) for (let c = 1; c < cfg.cols; c += 2) pts.push({ x: c, y: r });
+    pts.sort(() => Math.random() - 0.5);
+    const islands = pts.slice(0, cfg.n).map((p, id) => ({ id, x: p.x, y: p.y, deg: 0 }));
+    const pairs = buildPairs(islands);
+    const parent = islands.map((_, i) => i);
+    const find = (x) => parent[x] === x ? x : (parent[x] = find(parent[x]));
+    const laid = [];
+    const shuffled = pairs.slice().sort(() => Math.random() - 0.5);
+    shuffled.forEach((p) => {
+      if (find(p.u) !== find(p.v) && !laid.some((lp) => crosses(p, lp))) {
+        parent[find(p.u)] = find(p.v);
+        laid.push({ ...p, count: 1 + Math.floor(Math.random() * 2) });
       }
+    });
+    shuffled.forEach((p) => {
+      const ex = laid.find((lp) => lp.key === p.key);
+      if (ex) { if (ex.count < 2 && Math.random() > 0.45) ex.count = 2; }
+      else if (!laid.some((lp) => crosses(p, lp)) && Math.random() > 0.65) laid.push({ ...p, count: 1 + Math.floor(Math.random() * 2) });
+    });
+    islands.forEach((isl) => {
+      isl.deg = laid.reduce((s, lp) => (lp.u === isl.id || lp.v === isl.id) ? s + lp.count : s, 0);
+    });
+    if (islands.some((i) => i.deg === 0)) return JSON.parse(JSON.stringify(SEEDS[mode][0]));
+    return { cols: cfg.cols, rows: cfg.rows, islands };
+  }
 
-      candPoints.sort(() => Math.random() - 0.5);
-      const selected = candPoints.slice(0, Math.min(numIslands, candPoints.length));
-      const islands = selected.map((pt, idx) => ({ id: idx, x: pt.x, y: pt.y, deg: 0 }));
-
-      const allPairs = [];
-      for (let i = 0; i < islands.length; i++) {
-        for (let j = i + 1; j < islands.length; j++) {
-          const u = islands[i], v = islands[j];
-          if (u.y === v.y) {
-            const minX = Math.min(u.x, v.x), maxX = Math.max(u.x, v.x);
-            if (!islands.some(w => w.y === u.y && w.x > minX && w.x < maxX)) {
-              allPairs.push({ u: u.id, v: v.id, orient: 'H', min: minX, max: maxX, fixed: u.y });
-            }
-          } else if (u.x === v.x) {
-            const minY = Math.min(u.y, v.y), maxY = Math.max(u.y, v.y);
-            if (!islands.some(w => w.x === u.x && w.y > minY && w.y < maxY)) {
-              allPairs.push({ u: u.id, v: v.id, orient: 'V', min: minY, max: maxY, fixed: u.x });
-            }
+  function buildPairs(islands) {
+    const out = [];
+    for (let i = 0; i < islands.length; i++) {
+      for (let j = i + 1; j < islands.length; j++) {
+        const u = islands[i], v = islands[j];
+        if (u.y === v.y) {
+          const mn = Math.min(u.x, v.x), mx = Math.max(u.x, v.x);
+          if (!islands.some((w) => w.y === u.y && w.x > mn && w.x < mx)) {
+            out.push({ u: u.id, v: v.id, key: `${u.id}-${v.id}`, orient: 'H', min: mn, max: mx, fixed: u.y });
+          }
+        } else if (u.x === v.x) {
+          const mn = Math.min(u.y, v.y), mx = Math.max(u.y, v.y);
+          if (!islands.some((w) => w.x === u.x && w.y > mn && w.y < mx)) {
+            out.push({ u: u.id, v: v.id, key: `${u.id}-${v.id}`, orient: 'V', min: mn, max: mx, fixed: u.x });
           }
         }
       }
-
-      const checkIntersect = (p1, p2) => {
-        if (p1.orient === p2.orient) return false;
-        const h = p1.orient === 'H' ? p1 : p2;
-        const v = p1.orient === 'V' ? p1 : p2;
-        return (h.fixed > v.min && h.fixed < v.max && v.fixed > h.min && v.fixed < h.max);
-      };
-
-      const parent = islands.map((_, i) => i);
-      const find = x => (parent[x] === x ? x : (parent[x] = find(parent[x])));
-      const union = (x, y) => {
-        const rx = find(x), ry = find(y);
-        if (rx !== ry) { parent[rx] = ry; return true; }
-        return false;
-      };
-
-      const laidPairs = [];
-      allPairs.sort(() => Math.random() - 0.5);
-
-      for (let i = 0; i < allPairs.length; i++) {
-        const p = allPairs[i];
-        if (find(p.u) !== find(p.v)) {
-          if (!laidPairs.some(lp => checkIntersect(p, lp))) {
-            union(p.u, p.v);
-            laidPairs.push({ ...p, count: 1 + Math.floor(Math.random() * 2) });
-          }
-        }
-      }
-
-      for (let i = 0; i < allPairs.length; i++) {
-        const p = allPairs[i];
-        const existing = laidPairs.find(lp => lp.u === p.u && lp.v === p.v);
-        if (existing) {
-          if (existing.count < 2 && Math.random() > 0.4) existing.count = 2;
-        } else {
-          if (!laidPairs.some(lp => checkIntersect(p, lp)) && Math.random() > 0.6) {
-            laidPairs.push({ ...p, count: 1 + Math.floor(Math.random() * 2) });
-          }
-        }
-      }
-
-      islands.forEach(isl => {
-        isl.deg = laidPairs.reduce((acc, lp) => {
-          if (lp.u === isl.id || lp.v === isl.id) return acc + lp.count;
-          return acc;
-        }, 0);
-      });
-
-      if (islands.some(i => i.deg === 0)) {
-        return PUZZLE_SEEDS[mode][0];
-      }
-
-      return { cols, rows, islands };
     }
-
-    function mount(container, context) {
-      let host = null;
-      if (typeof container === 'string') host = document.querySelector(container);
-      else if (container instanceof HTMLElement) host = container;
-      if (!host) host = window.MathLabUtils?.getMountContainer ? window.MathLabUtils.getMountContainer(container) : document.getElementById('mathlab-view');
-      if (!host) host = document.getElementById('new-root') || document.getElementById('game-container');
-
-      if (!host) {
-        let createdHost = document.getElementById('bridges-force-host');
-        if (!createdHost) {
-          createdHost = document.createElement('div');
-          createdHost.id = 'bridges-force-host';
-          document.body.appendChild(createdHost);
-        }
-        host = createdHost;
-      }
-
-      const footerEl = document.querySelector('footer, #footer, .app-footer') || 
-                       Array.from(document.querySelectorAll('div, p, span')).find(el => el.textContent && el.textContent.includes('2026 기록조율사'));
-      if (footerEl && host.compareDocumentPosition(footerEl) & Node.DOCUMENT_POSITION_PRECEDING) {
-        footerEl.parentNode.insertBefore(host, footerEl);
-      }
-
-      host.style.display = '';
-
-      host.innerHTML = `
-        <div class="game-bridges" id="bridges-app">
-          <!-- 상단 헤더 -->
-          <div class="bg-header">
-            <div class="title-group">
-              <div class="title-icon">🌉</div>
-              <div>
-                <div style="display:flex; align-items:center; gap:8px;">
-                  <span class="title-text">다리 놓기 (Bridges)</span>
-                  <span class="title-badge">그래프 차수 & 연결성</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="header-actions">
-              <button class="btn-header home" onclick="Bridges.goHome()"><span>🏠 홈으로</span></button>
-              <button class="btn-header" onclick="Bridges.showGuideModal()"><span>📖 규칙 안내</span></button>
-              <button class="btn-header hint-btn" onclick="Bridges.useHint()"><span>💡 확정 다리 힌트 (-5점)</span></button>
-              <button class="btn-header check-btn" id="bg-main-action-btn" onclick="Bridges.onMainAction()"><span>✅ 최종 완성 제출</span></button>
-              <button class="btn-header hof" onclick="Bridges.showRankingModal()"><span>🏆 명예의 전당</span></button>
-              <button class="btn-header" style="background:#10b981; color:white;" onclick="Bridges.resetGame(false)"><span>🔄 처음부터 다시</span></button>
-            </div>
-          </div>
-
-          <!-- 상태 바 -->
-          <div class="bg-status-bar">
-            <div class="mode-tabs">
-              <button class="mode-btn active" id="bg-btn-easy" onclick="Bridges.handleTabClick('EASY')">🟢 쉬움 (10선+생성)</button>
-              <button class="mode-btn" id="bg-btn-normal" onclick="Bridges.handleTabClick('NORMAL')">🔵 보통 (10선+생성)</button>
-              <button class="mode-btn" id="bg-btn-hard" onclick="Bridges.handleTabClick('HARD')">🟣 도전 (10선+생성)</button>
-            </div>
-
-            <div class="info-group">
-              <div class="info-item"><span>📋 진행:</span> <span class="info-value" id="bg-round-val">ROUND #1 (쉬움 #1)</span></div>
-              <div class="info-item"><span>🏝️ 섬 개수:</span> <span class="info-value" id="bg-island-val">6개</span></div>
-              <div class="info-item" id="bg-timer-wrap" style="display:none;"><span>⏱️ 남은 시간:</span> <span class="info-value warn" id="bg-timer-val">420초</span></div>
-              <div class="info-item"><span>💡 힌트 사용:</span> <span class="info-value warn" id="bg-hint-val">0회</span></div>
-              <div class="info-item"><span>⭐ 누적 점수:</span> <span class="info-value" id="bg-score-val">0점</span></div>
-            </div>
-          </div>
-
-          <!-- 메인 SVG 스테이지 & 관찰 퀴즈 -->
-          <div class="main-stage">
-            <div class="svg-wrapper">
-              <svg class="bridges-svg" id="bg-svg-canvas" viewBox="0 0 500 440"></svg>
-            </div>
-
-            <div class="quiz-box" id="bg-quiz-box">
-              <div class="quiz-text" id="bg-quiz-prompt">📐 [악수 보조정리 관찰] 모든 섬에 적힌 숫자(차수)를 모두 더하면 총합이 얼마일까요? 그리고 전체 다리 개수와 무슨 관계일까요?</div>
-              <div class="quiz-actions" id="bg-quiz-actions">
-                <input type="number" class="quiz-input" id="bg-quiz-input" placeholder="정답">
-                <button class="btn-header check-btn" style="padding:6px 12px; font-size:0.86rem;" onclick="Bridges.checkQuiz()">퀴즈 정답 제출 (+5점)</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- 피드백 바 -->
-          <div class="feedback-box" id="bg-feedback">💡 두 섬 사이의 선(통로)을 누르거나 두 섬을 드래그하여 다리를 0→1→2겹 순환 연결하세요. 교차 없이 모든 섬을 하나로 연결해야 합니다!</div>
-
-          <!-- 하단 상시 명예의 전당 보드 -->
-          <div class="bottom-ranking-card">
-            <div class="ranking-header">
-              <div class="ranking-title">🏆 다리 놓기 (Bridges) 명예의 전당 (실시간 랭킹 보드)</div>
-              <button class="btn-header hint-btn" onclick="Bridges.manualStopAndSave()" style="font-size:0.82rem; padding:5px 10px;">🏁 내 점수 즉시 정산 등록</button>
-            </div>
-            <div id="board-bridges-bottom">
-              <p style="text-align:center; color:#94a3b8; padding:12px 0;">랭킹 데이터를 불러오는 중...</p>
-            </div>
-          </div>
-
-          <!-- 1. 규칙 안내 모달 -->
-          <div class="modal-backdrop" id="bg-guide-modal">
-            <div class="modal-box">
-              <h3 class="modal-title">📖 다리 놓기 (하시와카케로) 규칙 및 그래프 이론</h3>
-              <ul class="rule-list">
-                <li><b>🎯 핵심 규칙 1 (차수 조건)</b>: 각 섬에 적힌 숫자는 그 섬과 연결되어야 하는 <b>다리의 총 개수(차수, Degree)</b>입니다.</li>
-                <li><b>🌉 다리 규칙 2 (최대 2겹)</b>: 다리는 수평 또는 수직 직선으로만 놓을 수 있으며, 두 섬 사이에 <b>최대 2겹</b>까지 연결할 수 있습니다.</li>
-                <li><b>❌ 교차 금지 (평면 그래프)</b>: 다른 다리나 섬을 가로질러 다리가 <b>교차할 수 없습니다</b>.</li>
-                <li><b>🔗 전체 연결성 (단일 그래프)</b>: 다리를 모두 놓았을 때, 어떤 섬에서 출발하더라도 다리를 따라 <b>모든 다른 섬에 도달할 수 있도록 하나로 연결</b>되어야 합니다! (분리된 섬 그룹 금지)</li>
-                <li><b>📐 악수 보조정리 (Handshaking Lemma)</b>: 모든 섬의 차수(숫자)를 더한 합은 언제나 <b>[총 다리 수 × 2]</b>와 같습니다! (각 다리가 양쪽 섬의 차수를 1씩 올려주기 때문)</li>
-                <li><b>🔬 역산 생성 알고리즘 탑재</b>: 미리 연결된 단일 그래프를 만든 뒤 교차점에 다리 수를 세는 역산 방식으로 100% 오류 없는 문제은행 30선 및 무한 자율 생성을 지원합니다!</li>
-              </ul>
-              <button class="modal-close-btn" onclick="Bridges.closeModals()">확인 및 다리 건설 시작</button>
-            </div>
-          </div>
-
-          <!-- 2. 명예의 전당 등록 모달 -->
-          <div class="modal-backdrop" id="bg-ranking-modal">
-            <div class="modal-box">
-              <h3 class="modal-title" id="bg-ranking-modal-title">🏆 다리 놓기 명예의 전당</h3>
-              <div id="bg-gameover-summary" style="background:#0f172a; padding:14px; border-radius:12px; border:1px solid #334155; margin-bottom:14px; text-align:center;"></div>
-              <div id="board-bridges">
-                <p style="text-align:center; color:#94a3b8;">랭킹 데이터를 불러오는 중...</p>
-              </div>
-              <div style="margin-top:16px; display:flex; gap:8px;">
-                <input type="text" id="bg-nickname-input" placeholder="도전자 닉네임 (예: 3반 그래프왕)" maxlength="18" style="flex:1; padding:12px; border-radius:10px; border:1px solid #334155; background:#0f172a; color:#f8fafc; font-weight:700; font-size:0.98rem; text-align:center;">
-                <button class="btn-header hof" style="padding:0 20px;" onclick="Bridges.submitRankScore()">등록</button>
-              </div>
-              <button class="modal-close-btn" onclick="Bridges.closeModals()">창 닫기</button>
-            </div>
-          </div>
-        </div>
-      `;
-
-      resetGame(false);
-      renderBottomLeaderboard();
-    }
-
-    function handleTabClick(targetMode) {
-      if (targetMode === currentMode) return;
-      if (score > 0) {
-        showBanner(`🔄 [${targetMode}] 모드로 이동합니다. 현재 누적 점수(${score}점)가 유지됩니다!`, '#facc15');
-      }
-      setMode(targetMode, true);
-    }
-
-    function setMode(mode, keepScore = true) {
-      currentMode = mode;
-      modeStepIdx = 0;
-      document.querySelectorAll('#bridges-app .mode-btn').forEach(btn => btn.classList.remove('active'));
-      const activeBtn = document.getElementById('bg-btn-' + mode.toLowerCase());
-      if (activeBtn) activeBtn.classList.add('active');
-
-      const timerWrap = document.getElementById('bg-timer-wrap');
-      if (timerWrap) timerWrap.style.display = mode === 'HARD' ? 'flex' : 'none';
-
-      resetGame(keepScore);
-    }
-
-    function resetGame(keepScore = false) {
-      if (timerInterval) clearInterval(timerInterval);
-      timerInterval = null;
-
-      if (!keepScore) {
-        score = 0;
-        round = 1;
-        modeStepIdx = 0;
-      }
-
-      loadNextPuzzle(true);
-    }
-
-    function loadNextPuzzle(isInitial = false) {
-      if (timerInterval) clearInterval(timerInterval);
-      timerInterval = null;
-
-      isCurrentSolved = false;
-      selectedIsland = -1;
-      hintCount = 0;
-      quizSolved = false;
-
-      const actionBtn = document.getElementById('bg-main-action-btn');
-      if (actionBtn) {
-        actionBtn.style.background = '#3b82f6';
-        actionBtn.innerHTML = '<span>✅ 최종 완성 제출</span>';
-      }
-
-      const pool = PUZZLE_SEEDS[currentMode] || PUZZLE_SEEDS.EASY;
-      if (modeStepIdx < pool.length) {
-        currentPuzzle = JSON.parse(JSON.stringify(pool[modeStepIdx]));
-      } else {
-        currentPuzzle = generateConstructivePuzzle(currentMode);
-      }
-
-      validPairs = [];
-      const islands = currentPuzzle.islands;
-      for (let i = 0; i < islands.length; i++) {
-        for (let j = i + 1; j < islands.length; j++) {
-          const u = islands[i];
-          const v = islands[j];
-
-          if (u.y === v.y) {
-            const minX = Math.min(u.x, v.x);
-            const maxX = Math.max(u.x, v.x);
-            const blocked = islands.some(w => w.y === u.y && w.x > minX && w.x < maxX);
-            if (!blocked) {
-              validPairs.push({
-                u: u.id, v: v.id, key: `${u.id}-${v.id}`,
-                orientation: 'H', minCoord: minX, maxCoord: maxX, fixedCoord: u.y
-              });
-            }
-          }
-          else if (u.x === v.x) {
-            const minY = Math.min(u.y, v.y);
-            const maxY = Math.max(u.y, v.y);
-            const blocked = islands.some(w => w.x === u.x && w.y > minY && w.y < maxY);
-            if (!blocked) {
-              validPairs.push({
-                u: u.id, v: v.id, key: `${u.id}-${v.id}`,
-                orientation: 'V', minCoord: minY, maxCoord: maxY, fixedCoord: u.x
-              });
-            }
-          }
-        }
-      }
-
-      bridgeState = {};
-      validPairs.forEach(p => bridgeState[p.key] = 0);
-
-      if (currentMode === 'HARD') {
-        timeLeft = 420;
-        timerInterval = setInterval(() => {
-          if (isGameOver || isCurrentSolved) return;
-          timeLeft--;
-          if (timeLeft <= 0) {
-            timeLeft = 0;
-            triggerGameOver('⏰ 도전 모드 타임어택 제한 시간 종료!');
-          }
-          updateUI();
-        }, 1000);
-      }
-
-      setupQuiz();
-      renderSvg();
-      updateUI();
-
-      const stageDesc = modeStepIdx < pool.length ? `#${modeStepIdx + 1}` : `역산자율 #${modeStepIdx - pool.length + 1}`;
-      if (!isInitial) {
-        showBanner(`🚀 [ROUND #${round} / ${stageDesc}] 새로운 섬 지도 연결 개시! 이전 점수를 이어갑니다.`, '#38bdf8');
-      } else {
-        showBanner(`💡 섬 ${islands.length}개 로드 완료! 섬 사이 통로를 클릭하여 다리를 건설하세요.`, '#38bdf8');
-      }
-    }
-
-    function setupQuiz() {
-      const promptEl = document.getElementById('bg-quiz-prompt');
-      const inputEl = document.getElementById('bg-quiz-input');
-      const actionsEl = document.getElementById('bg-quiz-actions');
-
-      if (!promptEl || !currentPuzzle) return;
-
-      const totalDegSum = currentPuzzle.islands.reduce((acc, cur) => acc + cur.deg, 0);
-      const correctBridgeCount = totalDegSum / 2;
-
-      if (currentMode === 'EASY') {
-        promptEl.innerHTML = `📐 <b>[악수 보조정리 관찰]</b> 이 섬들의 숫자 총합은 <b style="color:#38bdf8;">${totalDegSum}</b>입니다! 따라서 완성될 총 다리 개수는 정확히 절반인 <b style="color:#34d399;">${correctBridgeCount}개</b>입니다.`;
-        if (actionsEl) actionsEl.style.display = 'none';
-      } else {
-        promptEl.innerHTML = `📐 <b>[악수 보조정리 퀴즈]</b> 이 지도에 적힌 모든 섬의 차수 합은 <b>${totalDegSum}</b>입니다. 완성될 <b>다리의 총 개수</b>는 몇 개일까요?`;
-        if (actionsEl) actionsEl.style.display = 'flex';
-        if (inputEl) { inputEl.value = ''; inputEl.disabled = false; }
-      }
-    }
-
-    function checkQuiz() {
-      if (quizSolved || isGameOver) return;
-      const inputEl = document.getElementById('bg-quiz-input');
-      const val = parseInt(inputEl?.value || '');
-
-      const totalDegSum = currentPuzzle.islands.reduce((acc, cur) => acc + cur.deg, 0);
-      const ans = totalDegSum / 2;
-
-      if (val === ans) {
-        quizSolved = true;
-        score += 5;
-        updateUI();
-        if (inputEl) inputEl.disabled = true;
-        const actionsEl = document.getElementById('bg-quiz-actions');
-        if (actionsEl) actionsEl.innerHTML = '<span style="color:#34d399; font-weight:900;">🎉 정답 (+5점)! 차수 합의 절반이 다리 수입니다!</span>';
-        showBanner(`🎉 퀴즈 정답! 다리 1개가 양쪽 섬의 차수를 1씩 올리므로 총 다리 수는 ${ans}개입니다 (+5점)`, '#34d399');
-      } else {
-        showBanner(`❌ 퀴즈 오답! 힌트: 모든 섬에 적힌 숫자의 합(${totalDegSum})을 2로 나누어 보세요!`, '#f87171');
-      }
-    }
-
-    function renderSvg() {
-      const svgEl = document.getElementById('bg-svg-canvas');
-      if (!svgEl || !currentPuzzle) return;
-
-      const cols = currentPuzzle.cols;
-      const rows = currentPuzzle.rows;
-      const cellW = 460 / cols;
-      const cellH = 400 / rows;
-      const getPt = (col, row) => ({ x: 20 + col * cellW, y: 20 + row * cellH });
-
-      let bridgesHtml = '';
-      validPairs.forEach(p => {
-        const u = currentPuzzle.islands.find(w => w.id === p.u);
-        const v = currentPuzzle.islands.find(w => w.id === p.v);
-        const pt1 = getPt(u.x, u.y);
-        const pt2 = getPt(v.x, v.y);
-        const count = bridgeState[p.key] || 0;
-
-        bridgesHtml += `
-          <line x1="${pt1.x}" y1="${pt1.y}" x2="${pt2.x}" y2="${pt2.y}" stroke="transparent" stroke-width="24" class="bridge-hit-area" onclick="Bridges.onBridgeClick('${p.key}')"/>
-          <line x1="${pt1.x}" y1="${pt1.y}" x2="${pt2.x}" y2="${pt2.y}" stroke="transparent" stroke-width="6" class="bridge-preview"/>
-        `;
-
-        if (count === 1) {
-          bridgesHtml += `<line x1="${pt1.x}" y1="${pt1.y}" x2="${pt2.x}" y2="${pt2.y}" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" pointer-events="none"/>`;
-        } else if (count === 2) {
-          const offset = 4;
-          if (p.orientation === 'H') {
-            bridgesHtml += `
-              <line x1="${pt1.x}" y1="${pt1.y - offset}" x2="${pt2.x}" y2="${pt2.y - offset}" stroke="#facc15" stroke-width="5" stroke-linecap="round" pointer-events="none"/>
-              <line x1="${pt1.x}" y1="${pt1.y + offset}" x2="${pt2.x}" y2="${pt2.y + offset}" stroke="#facc15" stroke-width="5" stroke-linecap="round" pointer-events="none"/>
-            `;
-          } else {
-            bridgesHtml += `
-              <line x1="${pt1.x - offset}" y1="${pt1.y}" x2="${pt2.x - offset}" y2="${pt2.y}" stroke="#facc15" stroke-width="5" stroke-linecap="round" pointer-events="none"/>
-              <line x1="${pt1.x + offset}" y1="${pt1.y}" x2="${pt2.x + offset}" y2="${pt2.y}" stroke="#facc15" stroke-width="5" stroke-linecap="round" pointer-events="none"/>
-            `;
-          }
-        }
-      });
-
-      let islandsHtml = '';
-      currentPuzzle.islands.forEach(isl => {
-        const pt = getPt(isl.x, isl.y);
-        const curDeg = getCurDegree(isl.id);
-        let fillColor = '#1e293b';
-        let strokeColor = '#38bdf8';
-
-        if (curDeg === isl.deg) {
-          fillColor = '#064e3b';
-          strokeColor = '#34d399';
-        } else if (curDeg > isl.deg) {
-          fillColor = '#7f1d1d';
-          strokeColor = '#f87171';
-        }
-
-        if (selectedIsland === isl.id) {
-          strokeColor = '#facc15';
-        }
-
-        islandsHtml += `
-          <g onclick="Bridges.onIslandClick(${isl.id})">
-            <circle cx="${pt.x}" cy="${pt.y}" r="22" fill="${fillColor}" stroke="${strokeColor}" stroke-width="3.5" class="island-circle"/>
-            <text x="${pt.x}" y="${pt.y + 6}" fill="#ffffff" font-size="16" text-anchor="middle" class="island-text">${isl.deg}</text>
-          </g>
-        `;
-      });
-
-      svgEl.innerHTML = `
-        <rect x="0" y="0" width="500" height="440" fill="#020617"/>
-        <g id="bg-bridges-layer">${bridgesHtml}</g>
-        <g id="bg-islands-layer">${islandsHtml}</g>
-      `;
-    }
-
-    function getCurDegree(islandId) {
-      let sum = 0;
-      validPairs.forEach(p => {
-        if (p.u === islandId || p.v === islandId) {
-          sum += (bridgeState[p.key] || 0);
-        }
-      });
-      return sum;
-    }
-
-    function onBridgeClick(pairKey) {
-      if (isGameOver || isCurrentSolved) return;
-      const targetPair = validPairs.find(p => p.key === pairKey);
-      if (!targetPair) return;
-
-      const curCount = bridgeState[pairKey] || 0;
-      const nextCount = (curCount + 1) % 3;
-
-      if (nextCount > curCount && checkIntersection(targetPair)) {
-        showBanner(`❌ 교차 차단! 다리는 서로 가로질러 교차할 수 없습니다 (평면 그래프 조건)`, '#f87171');
-        return;
-      }
-
-      bridgeState[pairKey] = nextCount;
-      renderSvg();
-      checkAutoCompletion();
-    }
-
-    function checkIntersection(newPair) {
-      for (let i = 0; i < validPairs.length; i++) {
-        const other = validPairs[i];
-        if (other.key === newPair.key) continue;
-        const count = bridgeState[other.key] || 0;
-        if (count === 0) continue;
-
-        if (newPair.orientation !== other.orientation) {
-          const hPair = newPair.orientation === 'H' ? newPair : other;
-          const vPair = newPair.orientation === 'V' ? newPair : other;
-
-          if (hPair.fixedCoord > vPair.minCoord && hPair.fixedCoord < vPair.maxCoord &&
-              vPair.fixedCoord > hPair.minCoord && vPair.fixedCoord < hPair.maxCoord) {
-            return true;
-          }
-        }
-      }
-      return false;
-    }
-
-    function onIslandClick(id) {
-      if (isGameOver || isCurrentSolved) return;
-
-      if (selectedIsland === -1) {
-        selectedIsland = id;
-        renderSvg();
-        showBanner(`👆 섬 [차수 ${currentPuzzle.islands.find(i=>i.id===id).deg}] 선택! 연결할 옆 섬을 클릭하세요.`, '#facc15');
-        return;
-      }
-
-      if (selectedIsland === id) {
-        selectedIsland = -1;
-        renderSvg();
-        showBanner('💡 섬 선택이 취소되었습니다.', '#94a3b8');
-        return;
-      }
-
-      const key1 = `${selectedIsland}-${id}`;
-      const key2 = `${id}-${selectedIsland}`;
-      const pair = validPairs.find(p => p.key === key1 || p.key === key2);
-
-      if (pair) {
-        onBridgeClick(pair.key);
-        selectedIsland = -1;
-      } else {
-        selectedIsland = id;
-        renderSvg();
-        showBanner('⚠️ 두 섬 사이에 방해 섬이 있거나 직선상에 없어 연결할 수 없습니다. 다른 섬을 선택하세요.', '#f87171');
-      }
-    }
-
-    function useHint() {
-      if (isGameOver || isCurrentSolved) return;
-      hintCount++;
-      score = Math.max(0, score - 5);
-      updateUI();
-
-      for (let i = 0; i < validPairs.length; i++) {
-        const p = validPairs[i];
-        const cur = bridgeState[p.key] || 0;
-        if (cur < 2 && !checkIntersection(p)) {
-          bridgeState[p.key] = cur + 1;
-          renderSvg();
-          showBanner(`💡 확정 다리 힌트 적용 (-5점)! 두 섬 간의 다리를 연결했습니다.`, '#facc15');
-          checkAutoCompletion();
-          return;
-        }
-      }
-      showBanner(`⚠️ 더 이상 추천할 다리가 없습니다!`, '#f87171');
-    }
-
-    function checkAutoCompletion() {
-      const allDegOk = currentPuzzle.islands.every(isl => getCurDegree(isl.id) === isl.deg);
-      if (allDegOk && checkConnectivity()) {
-        onMainAction();
-      }
-    }
-
-    function checkConnectivity() {
-      if (currentPuzzle.islands.length === 0) return true;
-      const adj = {};
-      currentPuzzle.islands.forEach(i => adj[i.id] = []);
-
-      validPairs.forEach(p => {
-        if ((bridgeState[p.key] || 0) > 0) {
-          adj[p.u].push(p.v);
-          adj[p.v].push(p.u);
-        }
-      });
-
-      const visited = new Set();
-      const queue = [currentPuzzle.islands[0].id];
-      visited.add(currentPuzzle.islands[0].id);
-
-      while (queue.length > 0) {
-        const cur = queue.shift();
-        adj[cur].forEach(nxt => {
-          if (!visited.has(nxt)) {
-            visited.add(nxt);
-            queue.push(nxt);
-          }
+    return out;
+  }
+
+  function crosses(p1, p2) {
+    if (p1.orient === p2.orient) return false;
+    const h = p1.orient === 'H' ? p1 : p2;
+    const v = p1.orient === 'V' ? p1 : p2;
+    return h.fixed > v.min && h.fixed < v.max && v.fixed > h.min && v.fixed < h.max;
+  }
+
+  function curDeg(id) {
+    let s = 0;
+    state.pairs.forEach((p) => {
+      if (p.u === id || p.v === id) s += state.bridges[p.key] || 0;
+    });
+    return s;
+  }
+
+  function countComponents() {
+    const n = state.puzzle.islands.length;
+    const seen = new Array(n).fill(false);
+    let comps = 0;
+    for (let i = 0; i < n; i++) {
+      if (seen[i]) continue;
+      comps++;
+      const q = [i]; seen[i] = true;
+      while (q.length) {
+        const cur = q.shift();
+        state.pairs.forEach((p) => {
+          if ((state.bridges[p.key] || 0) <= 0) return;
+          const nb = p.u === cur ? p.v : (p.v === cur ? p.u : -1);
+          if (nb !== -1 && !seen[nb]) { seen[nb] = true; q.push(nb); }
         });
       }
-
-      return visited.size === currentPuzzle.islands.length;
     }
+    return comps;
+  }
 
-    function onMainAction() {
-      if (isCurrentSolved) {
-        round++;
-        modeStepIdx++;
+  function setFeedback(text, kind) {
+    const el = byId('bg-feedback');
+    if (!el) return;
+    el.textContent = text;
+    el.className = 'bg-feedback' + (kind ? ' ' + kind : '');
+  }
 
-        const pool = PUZZLE_SEEDS[currentMode] || PUZZLE_SEEDS.EASY;
-        if (currentMode === 'EASY' && modeStepIdx >= pool.length && modeStepIdx >= 12) {
-          showBanner(`🎉 쉬움 12라운드 완벽 마스터! [🔵 보통 모드(9×9)]로 자동 승급하여 누적 점수가 이어집니다!`, '#facc15');
-          setMode('NORMAL', true);
-        } else if (currentMode === 'NORMAL' && modeStepIdx >= pool.length && modeStepIdx >= 12) {
-          showBanner(`🔥 보통 12라운드 완벽 마스터! [🟣 도전 모드(11×11)]로 자동 승급하여 누적 점수가 이어집니다!`, '#facc15');
-          setMode('HARD', true);
-        } else {
-          loadNextPuzzle(false);
+  function toggleBridge(pair) {
+    if (state.solved) return;
+    const cur = state.bridges[pair.key] || 0;
+    if (cur === 0) {
+      const blocked = state.pairs.some((p) => p.key !== pair.key && (state.bridges[p.key] || 0) > 0 && crosses(pair, p));
+      if (blocked) { setFeedback('다른 다리와 교차할 수 없습니다.', 'err'); return; }
+    }
+    state.bridges[pair.key] = (cur + 1) % 3;
+    renderSVG();
+    updateStats();
+  }
+
+  function renderSVG() {
+    const svg = byId('bg-svg');
+    if (!svg || !state.puzzle) return;
+    const isls = state.puzzle.islands;
+    const W = 520, H = 400, pad = 54;
+    let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+    isls.forEach((i) => { minX = Math.min(minX, i.x); maxX = Math.max(maxX, i.x); minY = Math.min(minY, i.y); maxY = Math.max(maxY, i.y); });
+    const spanX = Math.max(2, maxX - minX);
+    const spanY = Math.max(2, maxY - minY);
+    const scale = Math.min((W - pad * 2) / spanX, (H - pad * 2) / spanY);
+    const offX = W / 2 - ((minX + maxX) / 2) * scale;
+    const offY = H / 2 - ((minY + maxY) / 2) * scale;
+    const px = (x) => offX + x * scale;
+    const py = (y) => offY + y * scale;
+
+    const parts = [];
+    // 가이드 점선
+    state.pairs.forEach((p) => {
+      const u = isls[p.u], v = isls[p.v];
+      parts.push(`<line x1="${px(u.x)}" y1="${py(u.y)}" x2="${px(v.x)}" y2="${py(v.y)}" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 5"/>`);
+    });
+
+    // 다리 렌더링
+    state.pairs.forEach((p) => {
+      const cnt = state.bridges[p.key] || 0;
+      const u = isls[p.u], v = isls[p.v];
+      const x1 = px(u.x), y1 = py(u.y), x2 = px(v.x), y2 = py(v.y);
+      if (cnt === 1) {
+        parts.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#0284c7" stroke-width="5" stroke-linecap="round"/>`);
+      } else if (cnt === 2) {
+        const dx = p.orient === 'V' ? 5 : 0;
+        const dy = p.orient === 'H' ? 5 : 0;
+        parts.push(`<line x1="${x1 - dx}" y1="${y1 - dy}" x2="${x2 - dx}" y2="${y2 - dy}" stroke="#0284c7" stroke-width="4" stroke-linecap="round"/>`);
+        parts.push(`<line x1="${x1 + dx}" y1="${y1 + dy}" x2="${x2 + dx}" y2="${y2 + dy}" stroke="#0284c7" stroke-width="4" stroke-linecap="round"/>`);
+      }
+      parts.push(`<line class="bg-hit" data-pkey="${p.key}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="20"/>`);
+    });
+
+    // 섬 렌더링
+    const rad = isls.length >= 11 ? 20 : 23;
+    isls.forEach((i) => {
+      const cx = px(i.x), cy = py(i.y);
+      const deg = curDeg(i.id);
+      const ok = deg === i.deg;
+      const over = deg > i.deg;
+      const sel = state.selIsland === i.id;
+      const fill = over ? '#fef2f2' : (ok ? '#ecfdf5' : '#ffffff');
+      const stroke = sel ? '#d97706' : (over ? '#dc2626' : (ok ? '#059669' : '#0284c7'));
+      const txtColor = over ? '#b91c1c' : (ok ? '#047857' : '#0f172a');
+      parts.push(`<g data-isl="${i.id}" style="cursor:pointer;">
+        <circle class="bg-isl" cx="${cx}" cy="${cy}" r="${rad}" fill="${fill}" stroke="${stroke}" stroke-width="${sel ? 4 : 3}"/>
+        <text x="${cx}" y="${cy + 5}" text-anchor="middle" font-size="${rad - 5}" font-weight="900" fill="${txtColor}">${i.deg}</text>
+      </g>`);
+    });
+
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.innerHTML = parts.join('');
+
+    svg.querySelectorAll('[data-pkey]').forEach((line) => {
+      line.addEventListener('click', () => {
+        const pair = state.pairs.find((p) => p.key === line.dataset.pkey);
+        if (pair) toggleBridge(pair);
+      });
+    });
+    svg.querySelectorAll('[data-isl]').forEach((g) => {
+      g.addEventListener('click', () => {
+        const id = parseInt(g.dataset.isl, 10);
+        if (state.selIsland === -1) state.selIsland = id;
+        else if (state.selIsland === id) state.selIsland = -1;
+        else {
+          const pair = state.pairs.find((p) => (p.u === state.selIsland && p.v === id) || (p.u === id && p.v === state.selIsland));
+          if (pair) toggleBridge(pair);
+          else setFeedback('같은 행/열의 인접한 두 섬만 연결할 수 있습니다.', 'err');
+          state.selIsland = -1;
         }
-      } else {
-        checkSolution();
-      }
-    }
+        renderSVG();
+      });
+    });
+  }
 
-    function checkSolution() {
-      if (isGameOver || isCurrentSolved) return;
-
-      for (let i = 0; i < currentPuzzle.islands.length; i++) {
-        const isl = currentPuzzle.islands[i];
-        const cur = getCurDegree(isl.id);
-        if (cur !== isl.deg) {
-          score = Math.max(0, score - 2);
-          updateUI();
-          showBanner(`❌ 일부 섬의 숫자(차수)가 맞지 않습니다 (-2점). 초록색으로 모두 충족시켜야 합니다!`, '#f87171');
-          return;
-        }
-      }
-
-      if (!checkConnectivity()) {
-        score = Math.max(0, score - 2);
-        updateUI();
-        showBanner(`⚠️ 모든 섬의 차수는 맞지만, 섬 그룹이 2개 이상으로 분리되어 있습니다 (-2점). 모든 섬이 다리로 하나로 연결되어야 합니다!`, '#f87171');
-        return;
-      }
-
-      isCurrentSolved = true;
-      let gain = 20;
-      if (currentMode === 'NORMAL') gain = 25;
-      if (currentMode === 'HARD') gain = 35;
-      if (hintCount === 0) gain += 5;
-
-      score += gain;
-      updateUI();
-
-      showBanner(`🎉 완벽합니다! 차수와 단일 연결성 조건을 모두 만족했습니다! (+${gain}점 누적) [▶ 다음 지도 진행 (+)]을 누르세요.`, '#34d399');
-
-      const actionBtn = document.getElementById('bg-main-action-btn');
-      if (actionBtn) {
-        actionBtn.style.background = '#10b981';
-        actionBtn.innerHTML = '<span>▶ 다음 섬 지도 진행 (+)</span>';
-      }
-    }
-
-    function showBanner(msg, color) {
-      const banner = document.getElementById('bg-feedback');
-      if (banner) {
-        banner.textContent = msg;
-        banner.style.color = color || '#38bdf8';
-      }
-    }
-
-    function manualStopAndSave() {
-      triggerGameOver(`🏁 [${currentMode} ROUND #${round}] 최종 조기 정산 완료!`);
-    }
-
-    function triggerGameOver(reasonMsg) {
-      if (isGameOver && !reasonMsg.includes('정산')) return;
-      isGameOver = true;
-      if (timerInterval) clearInterval(timerInterval);
-
-      showBanner(reasonMsg, '#f87171');
-      setTimeout(() => {
-        showRankingModal(reasonMsg);
-      }, 500);
-    }
-
-    function updateUI() {
-      const pool = PUZZLE_SEEDS[currentMode] || PUZZLE_SEEDS.EASY;
-      const roundVal = document.getElementById('bg-round-val');
-      const islandVal = document.getElementById('bg-island-val');
-      const timerVal = document.getElementById('bg-timer-val');
-      const hintVal = document.getElementById('bg-hint-val');
-      const scoreVal = document.getElementById('bg-score-val');
-
-      const stageDesc = modeStepIdx < pool.length ? `#${modeStepIdx + 1}` : `역산자율 #${modeStepIdx - pool.length + 1}`;
-      if (roundVal) roundVal.textContent = `ROUND #${round} (${currentMode === 'EASY' ? '쉬움' : currentMode === 'NORMAL' ? '보통' : '도전'} ${stageDesc})`;
-      if (islandVal) islandVal.textContent = `${currentPuzzle ? currentPuzzle.islands.length : 6}개`;
-      if (timerVal) timerVal.textContent = `${timeLeft}초`;
-      if (hintVal) hintVal.textContent = `${hintCount}회`;
-      if (scoreVal) scoreVal.textContent = `${score}점`;
-    }
-
-    function showGuideModal() { document.getElementById('bg-guide-modal')?.classList.add('open'); }
-    function showRankingModal(reasonMsg = '') {
-      document.getElementById('bg-ranking-modal')?.classList.add('open');
-      const titleEl = document.getElementById('bg-ranking-modal-title');
-      const sumEl = document.getElementById('bg-gameover-summary');
-
-      if (titleEl) {
-        titleEl.textContent = reasonMsg ? '🏁 다리 놓기 수사 기록 정산' : '🏆 다리 놓기 명예의 전당';
-      }
-
-      if (sumEl) {
-        sumEl.innerHTML = `
-          <div style="font-size:1.15rem; font-weight:900; color:#f87171; margin-bottom:6px;">${reasonMsg || '명예의 전당 랭킹 조회'}</div>
-          <div style="font-size:1.35rem; font-weight:900; color:#38bdf8;">최종 누적 점수: ${score}점</div>
-          <div style="font-size:0.98rem; color:#facc15; margin-top:4px; font-weight:800;">최종 멈춘 위치: [${currentMode}] ROUND #${round}</div>
-        `;
-      }
-
-      if (typeof loadGameLeaderboard === 'function') {
-        loadGameLeaderboard('다리놓기하시와카케로', true, 'board-bridges');
-      }
-    }
-
-    function renderBottomLeaderboard() {
-      if (typeof loadGameLeaderboard === 'function') {
-        // 🌟 수정 완료: 내림차순 정렬 (true)
-        loadGameLeaderboard('다리놓기하시와카케로', true, 'board-bridges-bottom');
-      } else {
-        try {
-          let list = JSON.parse(localStorage.getItem('mathlab_lb_bridges') || '[]');
-          const bottomEl = document.getElementById('board-bridges-bottom');
-          if (bottomEl) {
-            if (list.length === 0) {
-              bottomEl.innerHTML = '<p style="text-align:center; color:#94a3b8; padding:12px 0;">아직 등록된 명예의 전당 기록이 없습니다. 첫 번째 다리 건설 왕이 되어보세요!</p>';
-            } else {
-              bottomEl.innerHTML = `
-                <div style="display:flex; flex-direction:column; gap:6px;">
-                  ${list.slice(0, 5).map((item, idx) => `
-                    <div style="display:flex; justify-content:space-between; align-items:center; background:#0f172a; padding:10px 14px; border-radius:10px; border:1px solid #334155;">
-                      <span style="font-weight:800; color:${idx === 0 ? '#facc15' : '#cbd5e1'};">${idx === 0 ? '👑 1위' : `${idx + 1}위`} - ${escapeHTML(item.nickname)}</span>
-                      <span style="color:#38bdf8; font-weight:900;">${item.score}점 (${item.modeSummary || item.mode || 'EASY'})</span>
-                    </div>
-                  `).join('')}
-                </div>
-              `;
-            }
-          }
-        } catch(e) {}
-      }
-    }
-
-    function closeModals() {
-      document.querySelectorAll('.game-bridges .modal-backdrop').forEach(el => el.classList.remove('open'));
-    }
-
-    function submitRankScore() {
-      const input = document.getElementById('bg-nickname-input');
-      const nickname = input ? input.value.trim() : '';
-      if (!nickname) {
-        const titleEl = document.getElementById('bg-ranking-modal-title');
-        if(titleEl) { titleEl.innerHTML = '<span style="color:#f87171;">⚠️ 닉네임을 입력해 주세요!</span>'; setTimeout(() => titleEl.textContent = '🏆 다리 놓기 명예의 전당', 2000); }
-        return;
-      }
-
-      const modeSummary = `${currentMode} (R#${round})`;
-
-      try {
-        let list = JSON.parse(localStorage.getItem('mathlab_lb_bridges') || '[]');
-        const dateStr = new Date().toLocaleDateString('ko-KR', { month: '2-digit', day: '2-digit' });
-        list.push({ nickname, score, date: dateStr, mode: currentMode, round, modeSummary });
-        list.sort((a, b) => b.score - a.score);
-        localStorage.setItem('mathlab_lb_bridges', JSON.stringify(list.slice(0, 20)));
-      } catch (e) {}
-
-      if (typeof window.submitRanking === 'function') {
-        window.submitRanking('다리놓기하시와카케로', score, true, 'bg-nickname-input', 'board-bridges');
-      } else if (typeof window.parent?.submitRanking === 'function') {
-        window.parent.submitRanking('다리놓기하시와카케로', score, true, 'bg-nickname-input', 'board-bridges');
-      } else {
-        const titleEl = document.getElementById('bg-ranking-modal-title');
-        if(titleEl) { titleEl.innerHTML = '<span style="color:#34d399;">🎉 명예의 전당 등록 완료!</span>'; }
-        if (input) input.value = '';
-        setTimeout(() => closeModals(), 1500);
-      }
-
-      renderBottomLeaderboard();
-    }
-
-    function goHome() {
-      destroy();
-      if (window.LegacyBridge && typeof window.LegacyBridge.backHome === 'function') { try { window.LegacyBridge.backHome(); return; } catch(e) {} }
-      if (typeof window.renderLegacyDashboardHome === 'function') { try { window.renderLegacyDashboardHome(); return; } catch(e) {} }
-      if (typeof window.MathLabRenderHome === 'function') { try { window.MathLabRenderHome(); return; } catch(e) {} }
-
-      const mathlabRoot = document.getElementById('mathlab-root');
-      const legacyRoot = document.getElementById('legacy-root');
-      if (mathlabRoot) mathlabRoot.classList.add('hidden');
-      if (legacyRoot) legacyRoot.classList.remove('hidden');
-
-      const dashboard = document.getElementById('dashboard-screen');
-      if (dashboard) { dashboard.classList.add('active'); dashboard.style.display = ''; }
-      window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
-    }
-
-    function destroy() {
-      if (timerInterval) clearInterval(timerInterval);
-    }
-
-    return {
-      id: 'bridges',
-      title: '다리 놓기 (Bridges)',
-      icon: '🌉',
-      mount, resetGame, destroy, setMode, handleTabClick, onBridgeClick, onIslandClick,
-      useHint, checkQuiz, onMainAction, manualStopAndSave,
-      showGuideModal, showRankingModal, closeModals, submitRankScore, renderBottomLeaderboard, goHome
-    };
-  })();
-
-  /* 하단 안전 등록 4중 브리지 */
-  function registerBridges() {
-    if (typeof window.MathLabGames !== 'undefined' && typeof window.MathLabGames.register === 'function') {
-      if (!window.MathLabGames.get('bridges')) {
-        try {
-          window.MathLabGames.register({
-            id: Bridges.id,
-            title: Bridges.title,
-            icon: Bridges.icon,
-            sourceType: 'new',
-            mount(container, context) { Bridges.mount(container, context); },
-            reset() { Bridges.resetGame(false); },
-            destroy() { Bridges.destroy(); },
-            goHome() { Bridges.goHome(); }
-          });
-        } catch (e) {
-          console.warn('bridges 안전 등록 방어:', e);
-        }
-      }
+  function updateStats() {
+    host.querySelectorAll('.bg-diff').forEach((b) => b.classList.toggle('on', b.dataset.m === state.mode));
+    const isls = state.puzzle.islands;
+    const okCount = isls.filter((i) => curDeg(i.id) === i.deg).length;
+    const totalBridges = Object.values(state.bridges).reduce((a, b) => a + b, 0);
+    const comps = countComponents();
+    byId('bg-round').textContent = `#${state.round}`;
+    byId('bg-score').textContent = String(state.score);
+    byId('bg-k-ok').textContent = `${okCount}/${isls.length}`;
+    byId('bg-k-comp').textContent = `${comps}개`;
+    byId('bg-k-br').textContent = `${totalBridges}개`;
+    byId('bg-timer-chip').style.display = state.mode === 'HARD' ? '' : 'none';
+    const act = byId('bg-main-btn');
+    if (act) {
+      act.textContent = state.solved ? '➡️ 다음 퍼즐' : '✅ 정답 확인';
+      act.className = 'bg-btn ' + (state.solved ? 'primary' : 'green');
     }
   }
 
-  registerBridges();
-  window.addEventListener('DOMContentLoaded', registerBridges);
-  setTimeout(registerBridges, 100);
-  setTimeout(registerBridges, 500);
+  function loadPuzzle() {
+    if (timer) { clearInterval(timer); timer = null; }
+    state.solved = false;
+    state.quizSolved = false;
+    state.selIsland = -1;
+    state.bridges = {};
 
-  window.Bridges = Bridges;
-  window.initBridgesGame = function() {
-    const target = document.getElementById('game-bridges-app') || document.getElementById('mathlab-view');
-    Bridges.mount(target);
-  };
-  window.launchBridgesGame = function() {
-    registerBridges();
-    if (typeof window.MathLabGames !== 'undefined' && typeof window.MathLabGames.mount === 'function') {
-      try { window.MathLabGames.mount('bridges'); return; } catch(e) {}
+    const pool = SEEDS[state.mode] || SEEDS.EASY;
+    state.puzzle = state.stepIdx < pool.length ? JSON.parse(JSON.stringify(pool[state.stepIdx])) : generatePuzzle(state.mode);
+    state.pairs = buildPairs(state.puzzle.islands);
+
+    // 라운드 변경 시 퀴즈 입력·배너 완전 초기화
+    const qi = byId('bg-quiz-input');
+    const qb = byId('bg-quiz-btn');
+    const qs = byId('bg-quiz-status');
+    if (qi) { qi.value = ''; qi.disabled = false; }
+    if (qb) qb.disabled = false;
+    if (qs) qs.textContent = `모든 섬 숫자의 총합을 입력하면 +5점 보너스!`;
+
+    setFeedback('두 섬 사이 점선이나 섬 2개를 눌러 다리를 놓으세요 (0→1→2겹).');
+    renderSVG();
+    updateStats();
+    if (state.mode === 'HARD') {
+      state.timeLeft = 420;
+      const tv = byId('bg-timer'); if (tv) tv.textContent = '420초';
+      timer = setInterval(() => {
+        if (state.solved) return;
+        state.timeLeft--;
+        const el = byId('bg-timer'); if (el) el.textContent = `${state.timeLeft}초`;
+        if (state.timeLeft <= 0) { clearInterval(timer); timer = null; setFeedback('제한 시간이 종료되었습니다.', 'err'); }
+      }, 1000);
     }
-    Bridges.mount();
-  };
+    pushRemoteState();
+  }
+
+  function checkQuiz(valOverride) {
+    if (state.quizSolved) return;
+    const sumDeg = state.puzzle.islands.reduce((a, b) => a + b.deg, 0);
+    const qi = byId('bg-quiz-input');
+    const v = valOverride !== undefined ? parseInt(valOverride, 10) : parseInt(qi.value, 10);
+    const qs = byId('bg-quiz-status');
+    if (v === sumDeg) {
+      state.quizSolved = true;
+      state.score += 5;
+      if (qi) qi.disabled = true;
+      if (byId('bg-quiz-btn')) byId('bg-quiz-btn').disabled = true;
+      if (qs) qs.textContent = `정답! 차수 총합 ${sumDeg} = 다리 ${sumDeg / 2}개 × 2 (+5점)`;
+      updateStats();
+      pushRemoteState();
+    } else {
+      if (qs) qs.textContent = `오답입니다. 섬 숫자들을 다시 더해 보세요.`;
+    }
+  }
+
+  function useHint() {
+    if (state.solved) return;
+    const target = state.pairs.find((p) => (state.bridges[p.key] || 0) === 0 && !state.pairs.some((q) => (state.bridges[q.key] || 0) > 0 && crosses(p, q)));
+    if (!target) { setFeedback('추가할 수 있는 빈 통로가 없습니다.', 'err'); return; }
+    state.bridges[target.key] = 1;
+    state.score = Math.max(0, state.score - 5);
+    renderSVG();
+    updateStats();
+    setFeedback('통로 1곳에 다리를 연결했습니다 (-5점).');
+  }
+
+  function onMainAction() {
+    if (state.solved) {
+      state.round++;
+      state.stepIdx++;
+      loadPuzzle();
+      return;
+    }
+    const isls = state.puzzle.islands;
+    const bad = isls.filter((i) => curDeg(i.id) !== i.deg);
+    const comps = countComponents();
+    if (bad.length === 0 && comps === 1) {
+      state.solved = true;
+      if (timer) { clearInterval(timer); timer = null; }
+      const pts = state.mode === 'HARD' ? 40 : (state.mode === 'NORMAL' ? 30 : 20);
+      state.score += pts;
+      setFeedback(`완성! 모든 차수와 연결성 조건을 만족했습니다 (+${pts}점).`, 'ok');
+      updateStats();
+      if (window.MathLabRunner && typeof window.MathLabRunner.setScore === 'function') {
+        try { window.MathLabRunner.setScore(state.score); } catch (e) {}
+      }
+      pushRemoteState();
+    } else if (bad.length > 0) {
+      setFeedback(`차수가 맞지 않는 섬이 ${bad.length}개 있습니다.`, 'err');
+    } else {
+      setFeedback(`모든 섬이 하나로 연결되지 않았습니다 (현재 ${comps}개 묶음).`, 'err');
+    }
+  }
+
+  function switchMode(mode) {
+    state.mode = mode;
+    state.stepIdx = 0;
+    loadPuzzle();
+  }
+
+  function openGuide() {
+    const m = byId('bg-modal');
+    if (!m) return;
+    m.classList.add('on');
+    if (typeof katex !== 'undefined') {
+      const k = byId('bg-katex-hs');
+      if (k) katex.render('\\sum_{v \\in V} \\deg(v) = 2|E|', k, { throwOnError: false, displayMode: true });
+    }
+  }
+
+  function closeModal() {
+    const m = byId('bg-modal');
+    if (m) m.classList.remove('on');
+  }
+
+  function pushRemoteState() {
+    if (!window.MathLabRemote || typeof window.MathLabRemote.pushState !== 'function') return;
+    window.MathLabRemote.pushState({
+      round: state.round,
+      prompt: state.quizSolved ? '악수 보조정리 퀴즈 완료' : '모든 섬 숫자의 총합은?',
+      statusText: `점수 ${state.score}점 · 연결 묶음 ${countComponents()}개`
+    }, true);
+  }
+
+  function registerRemote() {
+    if (!window.MathLabRemote || typeof window.MathLabRemote.registerAdapter !== 'function') return;
+    window.MathLabRemote.registerAdapter({
+      appId: APP_ID,
+      title: APP_TITLE,
+      icon: '🌉',
+      controller: {
+        type: 'keypad',
+        version: '1',
+        allowNeg: false,
+        allowDot: false,
+        actions: [
+          { id: 'hint', label: '힌트 (-5)' },
+          { id: 'check', label: '정답 확인', variant: 'green' }
+        ]
+      },
+      onAction(act) {
+        if (!act) return;
+        if (act.type === 'answer') checkQuiz(act.value);
+        else if (act.type === 'action') {
+          if (act.action === 'hint') useHint();
+          else if (act.action === 'check') onMainAction();
+        }
+      }
+    });
+    pushRemoteState();
+  }
+
+  function renderHTML() {
+    return `
+      <div class="bg-lab" id="bg-root">
+        <div class="bg-topbar">
+          <div class="bg-top-left">
+            <h2 class="bg-title">🌉 다리 놓기</h2>
+            <button type="button" class="bg-diff on" data-m="EASY">쉬움</button>
+            <button type="button" class="bg-diff" data-m="NORMAL">보통</button>
+            <button type="button" class="bg-diff" data-m="HARD">도전</button>
+          </div>
+          <div class="bg-top-right">
+            <span class="bg-chip">라운드 <b id="bg-round">#1</b></span>
+            <span class="bg-chip" id="bg-timer-chip" style="display:none;">시간 <b id="bg-timer">420초</b></span>
+            <span class="bg-chip">점수 <b id="bg-score">0</b></span>
+            <button type="button" class="bg-btn" id="bg-btn-guide">📐 원리</button>
+          </div>
+        </div>
+
+        <div class="bg-main">
+          <div class="bg-board-card">
+            <div class="bg-svg-wrap"><svg id="bg-svg"></svg></div>
+            <div style="font-size:0.75rem;color:#475569;font-weight:700;text-align:center;">수평·수직만 연결 · 최대 2겹 · 교차 금지 · 모든 섬 하나로 연결</div>
+          </div>
+
+          <div class="bg-side">
+            <div class="bg-kpi-grid">
+              <div class="bg-kpi"><div class="bg-kpi-k">충족 섬</div><div class="bg-kpi-v" id="bg-k-ok">0/6</div></div>
+              <div class="bg-kpi"><div class="bg-kpi-k">연결 묶음</div><div class="bg-kpi-v" id="bg-k-comp">6개</div></div>
+              <div class="bg-kpi"><div class="bg-kpi-k">놓인 다리</div><div class="bg-kpi-v" id="bg-k-br">0개</div></div>
+            </div>
+
+            <div class="bg-quiz">
+              <div class="bg-quiz-title">📐 악수 보조정리 퀴즈</div>
+              <div class="bg-quiz-row">
+                <input type="number" class="bg-quiz-input" id="bg-quiz-input" placeholder="총합">
+                <button type="button" class="bg-btn primary" id="bg-quiz-btn" style="flex:1;">제출 (+5점)</button>
+              </div>
+              <div class="bg-quiz-status" id="bg-quiz-status">모든 섬 숫자의 총합을 입력하면 +5점 보너스!</div>
+            </div>
+
+            <div class="bg-feedback" id="bg-feedback">두 섬 사이 점선이나 섬 2개를 눌러 다리를 놓으세요.</div>
+
+            <div class="bg-actions">
+              <button type="button" class="bg-btn warn" id="bg-hint-btn">💡 힌트 (-5)</button>
+              <button type="button" class="bg-btn green" id="bg-main-btn">✅ 정답 확인</button>
+              <button type="button" class="bg-btn" id="bg-clear-btn">지우기</button>
+              <button type="button" class="bg-btn" id="bg-new-btn">🔄 새 퍼즐</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-modal" id="bg-modal" role="dialog" aria-modal="true">
+          <div class="bg-modal-box">
+            <div class="bg-modal-head"><h3>📐 그래프 이론과 악수 보조정리</h3><button type="button" class="bg-btn" id="bg-modal-close">닫기</button></div>
+            <div class="bg-msec"><b>1. 차수(Degree)와 연결성</b><br>섬에 적힌 숫자는 그 섬에 연결되어야 하는 다리의 총 개수(차수)이며, 완성된 그래프는 어떤 섬에서도 다른 모든 섬으로 이동 가능한 단일 연결 그래프여야 합니다.</div>
+            <div class="bg-msec"><b>2. 악수 보조정리</b><div id="bg-katex-hs" style="text-align:center;margin:6px 0;"></div>다리 1개가 양쪽 섬의 차수를 1씩 늘리므로, 모든 섬의 숫자를 더한 값은 항상 총 다리 수의 2배입니다.</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function bind() {
+    host.querySelectorAll('.bg-diff').forEach((b) => b.addEventListener('click', () => switchMode(b.dataset.m)));
+    byId('bg-quiz-btn').addEventListener('click', () => checkQuiz());
+    byId('bg-quiz-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') checkQuiz(); });
+    byId('bg-hint-btn').addEventListener('click', useHint);
+    byId('bg-main-btn').addEventListener('click', onMainAction);
+    byId('bg-clear-btn').addEventListener('click', () => { state.bridges = {}; renderSVG(); updateStats(); setFeedback('모든 다리를 지웠습니다.'); });
+    byId('bg-new-btn').addEventListener('click', () => { state.stepIdx++; loadPuzzle(); });
+    byId('bg-btn-guide').addEventListener('click', openGuide);
+    byId('bg-modal-close').addEventListener('click', closeModal);
+    byId('bg-modal').addEventListener('click', (e) => { if (e.target.id === 'bg-modal') closeModal(); });
+    keyHandler = (e) => { if (e.key === 'Escape') closeModal(); };
+    document.addEventListener('keydown', keyHandler);
+  }
+
+  function mount(container) {
+    host = (typeof container === 'string') ? document.querySelector(container) : container;
+    if (!host) host = document.getElementById('mathlab-view') || document.getElementById('new-root') || document.body;
+    host.style.display = '';
+    host.style.padding = '0';
+    host.style.maxWidth = '100%';
+    state.score = 0;
+    state.round = 1;
+    state.stepIdx = 0;
+    host.innerHTML = renderHTML();
+    bind();
+    loadPuzzle();
+    registerRemote();
+  }
+
+  function destroy() {
+    if (timer) { clearInterval(timer); timer = null; }
+    if (keyHandler) { document.removeEventListener('keydown', keyHandler); keyHandler = null; }
+    if (host) host.innerHTML = '';
+  }
+
+  const API = { mount, reset: () => { state.stepIdx++; loadPuzzle(); }, destroy };
+  window.Bridges = API;
+
+  function reg() {
+    if (!window.MathLabGames || !window.MathLabGames.register) return;
+    if (window.MathLabGames.get && window.MathLabGames.get(APP_ID)) return;
+    window.MathLabGames.register({
+      id: APP_ID, title: APP_TITLE, icon: '🌉', sourceType: 'new',
+      mount(c) { API.mount(c); }, reset() { API.reset(); }, destroy() { API.destroy(); }
+    });
+  }
+  reg();
+  window.addEventListener('DOMContentLoaded', reg);
+  setTimeout(reg, 100);
+  window.initBridgesGame = function () { reg(); if (window.MathLabGames?.mount) { try { window.MathLabGames.mount(APP_ID); return; } catch (e) {} } API.mount(); };
+  window.launchBridgesGame = window.initBridgesGame;
+})();
 </script>
