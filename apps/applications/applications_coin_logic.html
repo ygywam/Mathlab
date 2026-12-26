@@ -801,37 +801,6 @@ const ConceptCoinApp = (function() {
   const MILESTONES = [10, 50, 100, 500, 1000, 5000];
   const DIE_PROB = 1 / 6;
 
-  // 주사위 표준 마주보는 눈 합=7 배치: top=1(bottom=6), front=2(back=5), right=3(left=4)
-  const DIE_PIPS = {
-    1: [[0, 0]],
-    2: [[-0.5, -0.5], [0.5, 0.5]],
-    3: [[-0.5, -0.5], [0, 0], [0.5, 0.5]],
-    4: [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]],
-    5: [[-0.5, -0.5], [0.5, -0.5], [0, 0], [-0.5, 0.5], [0.5, 0.5]],
-    6: [[-0.5, -0.55], [0.5, -0.55], [-0.5, 0], [0.5, 0], [-0.5, 0.55], [0.5, 0.55]]
-  };
-
-  // 각 눈을 화면 앞-위(약간 기울어진 3D 정면)로 보이기 위한 최종 오일러 각도 (rx, ry)
-  // 기준 로컬 좌표: +Z=2(front), -Z=5(back), +Y=6(bottom), -Y=1(top), +X=3(right), -X=4(left)
-  // 카메라 방향이 +Z를 바라본다고 할 때, 목표 면 법선이 (0, -0.55, 0.83) 부근으로 향하도록 회전
-  const DIE_FACE_NORMALS = [
-    { face: 1, n: [0, -1, 0], u: [1, 0, 0], v: [0, 0, 1] },
-    { face: 6, n: [0, 1, 0],  u: [1, 0, 0], v: [0, 0, -1] },
-    { face: 2, n: [0, 0, 1],  u: [1, 0, 0], v: [0, 1, 0] },
-    { face: 5, n: [0, 0, -1], u: [-1, 0, 0], v: [0, 1, 0] },
-    { face: 3, n: [1, 0, 0],  u: [0, 0, -1], v: [0, 1, 0] },
-    { face: 4, n: [-1, 0, 0], u: [0, 0, 1], v: [0, 1, 0] }
-  ];
-
-  const FACE_TARGET_ROT = {
-    1: { rx: Math.PI * 0.5, ry: 0 },
-    6: { rx: -Math.PI * 0.5, ry: 0 },
-    2: { rx: 0, ry: 0 },
-    5: { rx: 0, ry: Math.PI },
-    3: { rx: 0, ry: -Math.PI * 0.5 },
-    4: { rx: 0, ry: Math.PI * 0.5 }
-  };
-
   let hostEl = null;
   let mode = 'coin'; // 'coin' | 'die'
   let scaleMode = 'linear'; // 'linear' | 'log'
@@ -850,7 +819,7 @@ const ConceptCoinApp = (function() {
   let activeBodies = [];
   let settledDecor = [];
   let particles = [];
-  let lastResultText = '아직 시행 전';
+  let lastResultText = '';
   let lastResultCls = '';
   let chartPointsCache = [];
   let chartHoverIdx = -1;
@@ -1044,8 +1013,8 @@ const ConceptCoinApp = (function() {
       recent.push(cs.uSamples[i] < p);
     }
     cs.recent = recent;
-    lastResultText = '확률 p=' + p.toFixed(2) + ' 재계산 완료';
-    lastResultCls = '';
+    lastResultText = cs.recent.length > 0 ? (cs.recent[0] ? '앞면' : '뒷면') : '';
+    lastResultCls = cs.recent.length > 0 ? (cs.recent[0] ? 'last-head' : 'last-tail') : '';
     updateAllUI();
   }
 
@@ -1374,7 +1343,7 @@ const ConceptCoinApp = (function() {
             d.applied = true;
             settledChanged = true;
             applyDieOutcome(d.face, false);
-            lastResultText = '눈 ' + d.face + (d.face === state.die.targetFace ? ' (목표 적중!)' : '');
+            lastResultText = '눈 ' + d.face + (d.face === state.die.targetFace ? ' ★' : '');
             lastResultCls = d.face === state.die.targetFace ? 'last-hit' : '';
           }
         }
@@ -1528,7 +1497,7 @@ const ConceptCoinApp = (function() {
         for (let i = 0; i < nNow; i++) {
           const f = 1 + Math.floor(Math.random() * 6);
           applyDieOutcome(f, i === nNow - 1 && left <= chunk);
-          lastResultText = '눈 ' + f + (f === state.die.targetFace ? ' (목표 적중!)' : '');
+          lastResultText = '눈 ' + f + (f === state.die.targetFace ? ' ★' : '');
           lastResultCls = f === state.die.targetFace ? 'last-hit' : '';
         }
         left -= nNow;
@@ -1552,7 +1521,7 @@ const ConceptCoinApp = (function() {
         const nNow = Math.min(chunk, left);
         for (let i = 0; i < nNow; i++) {
           const isH = applyCoinOutcome(Math.random(), i === nNow - 1 && left <= chunk);
-          lastResultText = isH ? '앞면 (H)' : '뒷면 (T)';
+          lastResultText = isH ? '앞면' : '뒷면';
           lastResultCls = isH ? 'last-head' : 'last-tail';
         }
         left -= nNow;
@@ -1573,11 +1542,11 @@ const ConceptCoinApp = (function() {
     if (autoTimer) {
       clearInterval(autoTimer);
       autoTimer = 0;
-      if (btn) { btn.textContent = '▶ 연속'; btn.classList.remove('running'); }
+      if (btn) { btn.textContent = '▶ 자동'; btn.classList.remove('running'); }
       return;
     }
     ensureAudio();
-    if (btn) { btn.textContent = '⏸ 일시정지'; btn.classList.add('running'); }
+    if (btn) { btn.textContent = '⏸ 정지'; btn.classList.add('running'); }
     throwTrials(10);
     autoTimer = setInterval(() => {
       if (pendingBodies.length > 80) flushPending();
@@ -1590,7 +1559,7 @@ const ConceptCoinApp = (function() {
     if (batchTimer) { clearInterval(batchTimer); batchTimer = 0; }
     if (diceRaf) { cancelAnimationFrame(diceRaf); diceRaf = 0; }
     const btn = document.getElementById('lln-btn-auto');
-    if (btn) { btn.textContent = '▶ 연속'; btn.classList.remove('running'); }
+    if (btn) { btn.textContent = '▶ 자동'; btn.classList.remove('running'); }
   }
 
   function startAnimLoop() {
@@ -1787,101 +1756,6 @@ const ConceptCoinApp = (function() {
     ctx.restore();
   }
 
-  function rotVec(v, rx, ry, rz) {
-    let x = v[0], y = v[1], z = v[2];
-    // X
-    let c = Math.cos(rx), s = Math.sin(rx);
-    let y1 = y * c - z * s;
-    let z1 = y * s + z * c;
-    y = y1; z = z1;
-    // Y
-    c = Math.cos(ry); s = Math.sin(ry);
-    let x2 = x * c + z * s;
-    let z2 = -x * s + z * c;
-    x = x2; z = z2;
-    // Z
-    c = Math.cos(rz); s = Math.sin(rz);
-    let x3 = x * c - y * s;
-    let y3 = x * s + y * c;
-    return [x3, y3, z];
-  }
-
-  function draw3DDie(ctx, cx, cy, half, rx, ry, rz, targetFace, alpha, floorShadowY, isIdleHero) {
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    // 바닥 그림자
-    const alt = Math.max(0, floorShadowY - cy);
-    const sScale = Math.max(0.32, 1 - alt / 260);
-    ctx.fillStyle = 'rgba(15, 23, 42, ' + (0.20 * sScale).toFixed(3) + ')';
-    ctx.beginPath();
-    ctx.ellipse(cx, floorShadowY + half * 0.62, half * 1.15 * sScale, half * 0.34 * sScale, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    const persp = 4.2;
-    const proj = (p) => {
-      const k = persp / (persp - p[2]);
-      return [cx + p[0] * half * k, cy + p[1] * half * k, p[2]];
-    };
-
-    const faces = [];
-    for (let i = 0; i < DIE_FACE_NORMALS.length; i++) {
-      const f = DIE_FACE_NORMALS[i];
-      const rn = rotVec(f.n, rx, ry, rz);
-      if (rn[2] <= -0.02) continue; // backface culling
-      const ru = rotVec(f.u, rx, ry, rz);
-      const rv = rotVec(f.v, rx, ry, rz);
-      const corners = [
-        [f.n[0] - f.u[0] - f.v[0], f.n[1] - f.u[1] - f.v[1], f.n[2] - f.u[2] - f.v[2]],
-        [f.n[0] + f.u[0] - f.v[0], f.n[1] + f.u[1] - f.v[1], f.n[2] + f.u[2] - f.v[2]],
-        [f.n[0] + f.u[0] + f.v[0], f.n[1] + f.u[1] + f.v[1], f.n[2] + f.u[2] + f.v[2]],
-        [f.n[0] - f.u[0] + f.v[0], f.n[1] - f.u[1] + f.v[1], f.n[2] - f.u[2] + f.v[2]]
-      ].map(c => proj(rotVec(c, rx, ry, rz)));
-      const avgZ = (corners[0][2] + corners[1][2] + corners[2][2] + corners[3][2]) / 4;
-      faces.push({ face: f.face, n: f.n, u: f.u, v: f.v, rn, ru, rv, corners, avgZ });
-    }
-    faces.sort((a, b) => a.avgZ - b.avgZ);
-
-    for (let i = 0; i < faces.length; i++) {
-      const f = faces[i];
-      const light = Math.max(0.2, Math.min(1, 0.52 + f.rn[0] * -0.25 + f.rn[1] * -0.35 + f.rn[2] * 0.45));
-      const isTarget = f.face === targetFace;
-      const base = isTarget
-        ? [Math.round(218 + light * 30), Math.round(224 + light * 28), 255]
-        : [Math.round(205 + light * 48), Math.round(206 + light * 46), Math.round(202 + light * 44)];
-
-      ctx.beginPath();
-      ctx.moveTo(f.corners[0][0], f.corners[0][1]);
-      ctx.lineTo(f.corners[1][0], f.corners[1][1]);
-      ctx.lineTo(f.corners[2][0], f.corners[2][1]);
-      ctx.lineTo(f.corners[3][0], f.corners[3][1]);
-      ctx.closePath();
-      ctx.fillStyle = 'rgb(' + base[0] + ',' + base[1] + ',' + base[2] + ')';
-      ctx.fill();
-      ctx.lineWidth = isTarget ? (half > 20 ? 2.2 : 1.4) : (half > 20 ? 1.4 : 0.9);
-      ctx.strokeStyle = isTarget ? '#4f46e5' : '#94a3b8';
-      ctx.stroke();
-
-      // 눈(pip) 그리기
-      const pips = DIE_PIPS[f.face];
-      const pipR = Math.max(1.5, half * (f.face === 1 ? 0.21 : 0.16) * (0.72 + f.rn[2] * 0.28));
-      for (let j = 0; j < pips.length; j++) {
-        const pu = pips[j][0];
-        const pv = pips[j][1];
-        const pt3 = rotVec([
-          f.n[0] + f.u[0] * pu + f.v[0] * pv,
-          f.n[1] + f.u[1] * pu + f.v[1] * pv,
-          f.n[2] + f.u[2] * pu + f.v[2] * pv
-        ], rx, ry, rz);
-        const pp = proj(pt3);
-        ctx.fillStyle = f.face === 1 ? '#dc2626' : (isTarget ? '#312e81' : '#0f172a');
-        ctx.beginPath();
-        ctx.arc(pp[0], pp[1], pipR, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-    ctx.restore();
-  }
-
   function draw3DStage() {
     const canvas = document.getElementById('lln-3d-canvas');
     const info = resizeCanvas(canvas);
@@ -1917,7 +1791,7 @@ const ConceptCoinApp = (function() {
     const floorY = h * 0.78;
     const hasActive = activeBodies.length > 0;
 
-    // 정착된 동전들(와르르 잔상, 엄격한 트레이 경계 클램프)
+    // 정착된 동전들(트레이 경계 내부)
     if (mode === 'coin') {
       const floorTop = Math.max(58, h * 0.44);
       const floorBot = Math.max(floorTop, h - 22);
@@ -2144,7 +2018,7 @@ const ConceptCoinApp = (function() {
       ctx.font = '700 12px -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('상단의 던지기 버튼을 눌러 상대도수 수렴을 관찰하세요', padL + pw * 0.5, padT + ph * 0.5);
+      ctx.fillText('던지기 버튼을 눌러 시작하세요', padL + pw * 0.5, padT + ph * 0.5);
     }
 
     ctx.restore();
@@ -2224,21 +2098,25 @@ const ConceptCoinApp = (function() {
     if (diceArena) diceArena.classList.toggle('lln-hidden', isCoin);
     if (!isCoin) syncDieTargetsVisual();
 
-    // 실험대 오버레이
+    // 실험대 헤더
     const stTitle = document.getElementById('lln-stage-title');
-    if (stTitle) stTitle.textContent = isCoin ? '🪙 3D 동전 물리 실험대 (앞/뒤)' : '🎲 3D 주사위 물리 실험대 (목표 눈 ' + state.die.targetFace + ')';
+    if (stTitle) stTitle.textContent = isCoin ? '🪙 동전 던지기' : '🎲 주사위 던지기 (눈 ' + state.die.targetFace + ')';
     const stPill = document.getElementById('lln-stage-last');
     if (stPill) {
-      stPill.textContent = '최근: ' + lastResultText;
-      stPill.className = 'lln-stage-pill ' + lastResultCls;
+      if (!lastResultText) {
+        stPill.classList.add('lln-hidden');
+      } else {
+        stPill.textContent = lastResultText;
+        stPill.className = 'lln-stage-pill ' + lastResultCls;
+      }
     }
 
     // 차트 헤더 이론값 뱃지
     const thBadge = document.getElementById('lln-chart-badge');
     if (thBadge) {
       thBadge.textContent = isCoin
-        ? '이론 확률 p = ' + state.coin.p.toFixed(2) + ' (' + (state.coin.p * 100).toFixed(0) + '%)'
-        : '목표 눈 ' + state.die.targetFace + ' · 이론 p = 1/6 (16.67%)';
+        ? 'p = ' + state.coin.p.toFixed(2)
+        : '눈 ' + state.die.targetFace + ' · p = 1/6';
     }
 
     // 최근 20회 칩
@@ -2246,7 +2124,7 @@ const ConceptCoinApp = (function() {
     if (strip) {
       if (isCoin) {
         if (state.coin.recent.length === 0) {
-          strip.innerHTML = '<span class="lln-chip-empty">동전을 던지면 최근 20회 결과가 표시됩니다.</span>';
+          strip.innerHTML = '<span class="lln-chip-empty">기록 없음</span>';
         } else {
           strip.innerHTML = state.coin.recent.map(h =>
             '<span class="lln-chip ' + (h ? 'h' : 't') + '">' + (h ? '앞' : '뒤') + '</span>'
@@ -2254,7 +2132,7 @@ const ConceptCoinApp = (function() {
         }
       } else {
         if (state.die.recent.length === 0) {
-          strip.innerHTML = '<span class="lln-chip-empty">주사위를 던지면 최근 20회 눈이 표시됩니다.</span>';
+          strip.innerHTML = '<span class="lln-chip-empty">기록 없음</span>';
         } else {
           const tf = state.die.targetFace;
           strip.innerHTML = state.die.recent.map(f =>
@@ -2281,9 +2159,9 @@ const ConceptCoinApp = (function() {
       else elErrSub.textContent = m.err <= eps ? '±' + eps.toFixed(2) + ' 이내 진입 ✓' : '±' + eps.toFixed(2) + ' 바깥';
     }
     if (elBadge) {
-      if (m.n === 0) { elBadge.textContent = '대기 중'; elBadge.className = 'lln-badge'; }
-      else if (m.err <= eps) { elBadge.textContent = '오차 ±' + eps.toFixed(2) + ' 수렴 중'; elBadge.className = 'lln-badge ok'; }
-      else { elBadge.textContent = '시행 더 필요'; elBadge.className = 'lln-badge warn'; }
+      if (m.n === 0) { elBadge.textContent = '대기'; elBadge.className = 'lln-badge'; }
+      else if (m.err <= eps) { elBadge.textContent = '±' + eps.toFixed(2) + ' 이내'; elBadge.className = 'lln-badge ok'; }
+      else { elBadge.textContent = '±' + eps.toFixed(2) + ' 바깥'; elBadge.className = 'lln-badge warn'; }
     }
 
     // 비율 막대
@@ -2315,7 +2193,7 @@ const ConceptCoinApp = (function() {
     const chebVal = document.getElementById('lln-cheb-val');
     if (chebVal) chebVal.textContent = m.n > 0 ? (m.cheb * 100).toFixed(1) + '%' : '-';
     const chebDesc = document.getElementById('lln-cheb-desc');
-    if (chebDesc) chebDesc.innerHTML = '체비쇼프 하한 P(|R<sub>n</sub> − p| &lt; ' + eps.toFixed(2) + ') ≥';
+    if (chebDesc) chebDesc.innerHTML = 'P(|R<sub>n</sub> − p| &lt; ' + eps.toFixed(2) + ') ≥';
 
     renderActiveTab(m);
     drawChart();
@@ -2330,7 +2208,7 @@ const ConceptCoinApp = (function() {
     if (activeTab === 'table') {
       const pts = buildChartPoints();
       if (pts.length === 0) {
-        body.innerHTML = '<table class="lln-table"><thead><tr><th>시행(n)</th><th>목표 횟수</th><th>상대도수 R<sub>n</sub></th><th>|R<sub>n</sub>−p|</th><th>|X−np|</th></tr></thead><tbody><tr><td colspan="5" class="empty-row">시행을 시작하면 구간별 수렴 요약표가 채워집니다.</td></tr></tbody></table>';
+        body.innerHTML = '<table class="lln-table"><thead><tr><th>시행(n)</th><th>목표 횟수</th><th>상대도수 R<sub>n</sub></th><th>|R<sub>n</sub>−p|</th><th>|X−np|</th></tr></thead><tbody><tr><td colspan="5" class="empty-row">시행 기록 없음</td></tr></tbody></table>';
         return;
       }
       const rows = [];
@@ -2376,7 +2254,7 @@ const ConceptCoinApp = (function() {
           '</div>';
         }).join('');
         body.innerHTML = '<div class="lln-dist-wrap">' + rows +
-          '<div style="font-size:0.69rem;color:#64748b;margin-top:2px;">빨간 세로선 = 이론 확률 <strong>1/6 (16.67%)</strong> · 총합 검증: ' + ds.counts.reduce((a, b) => a + b, 0).toLocaleString() + ' / ' + ds.n.toLocaleString() + '회</div></div>';
+          '<div style="font-size:0.69rem;color:#64748b;margin-top:2px;">기준선: <strong>1/6 (16.67%)</strong> · 합계 ' + ds.counts.reduce((a, b) => a + b, 0).toLocaleString() + ' / ' + ds.n.toLocaleString() + '회</div></div>';
       } else {
         const cs = state.coin;
         const hPct = cs.n > 0 ? cs.heads / cs.n : 0;
@@ -2394,21 +2272,17 @@ const ConceptCoinApp = (function() {
             '<div class="lln-dist-track"><div class="lln-dist-bar" style="width:' + (tPct * 100).toFixed(1) + '%;"></div><div class="lln-dist-ref" style="left:' + refT.toFixed(1) + '%;"></div></div>' +
             '<div class="lln-dist-val">' + cs.tails.toLocaleString() + '회 (' + (tPct * 100).toFixed(1) + '%)</div>' +
           '</div>' +
-          '<div style="font-size:0.69rem;color:#64748b;margin-top:2px;">빨간 세로선 = 이론 확률 앞 ' + refH.toFixed(0) + '% · 뒤 ' + refT.toFixed(0) + '%</div>' +
+          '<div style="font-size:0.69rem;color:#64748b;margin-top:2px;">기준선: 앞 ' + refH.toFixed(0) + '% · 뒤 ' + refT.toFixed(0) + '%</div>' +
         '</div>';
       }
       return;
     }
 
-    // 통계 해석 & 오개념
-    const summaryNote = m.n === 0
-      ? '아직 실험 전입니다. <strong>+10 와르르</strong> 또는 <strong>+100 와르르</strong>로 빠르게 표본을 모아 보세요.'
-      : '현재 <strong>' + m.n.toLocaleString() + '회</strong> 시행에서 상대도수는 <strong>' + m.rn.toFixed(4) + '</strong>이며, 이론 확률(' + m.p.toFixed(4) + ')과의 비율 오차는 <strong>' + m.err.toFixed(4) + '</strong>, 절대 횟수 차이 |X−np|는 <strong>' + m.diffCount.toFixed(1) + '회</strong>입니다.';
+    // 개념 정리
     body.innerHTML = '<div class="lln-note-list">' +
-      '<div class="lln-note emerald"><strong>현재 관찰 요약:</strong> ' + summaryNote + '</div>' +
-      '<div class="lln-note amber"><strong>오개념 1 · 비율 수렴 ≠ 횟수 차이 0:</strong> 시행 n이 커질수록 <em>비율</em> |X/n − p|는 0에 가까워지지만, <em>절대 횟수 차이</em> |X − np|는 오히려 √n에 비례해 커질 수 있습니다.</div>' +
-      '<div class="lln-note"><strong>오개념 2 · 도박사의 오류:</strong> 동전 앞면이나 주사위 6이 오래 안 나와도 다음 한 번의 확률은 그대로 ' + (mode === 'coin' ? state.coin.p.toFixed(2) : '1/6') + '입니다. (독립 시행)</div>' +
-      '<div class="lln-note"><strong>오차 4배 법칙:</strong> 표준오차 σ = √(p(1−p)/n)이므로 오차를 절반으로 줄이려면 시행 횟수를 <strong>4배</strong> 늘려야 합니다.</div>' +
+      '<div class="lln-note amber"><strong>비율과 횟수:</strong> n이 커지면 비율 |X/n − p|는 0에 가까워지지만, 횟수 차이 |X − np|는 커질 수 있습니다.</div>' +
+      '<div class="lln-note"><strong>독립 시행:</strong> 이전 결과와 무관하게 다음 시행 확률은 항상 ' + (mode === 'coin' ? state.coin.p.toFixed(2) : '1/6') + '입니다.</div>' +
+      '<div class="lln-note"><strong>표준오차:</strong> σ = √(p(1−p)/n)이므로 오차를 절반으로 줄이려면 시행 횟수를 4배 늘려야 합니다.</div>' +
     '</div>';
   }
 
@@ -2444,8 +2318,8 @@ const ConceptCoinApp = (function() {
     if (tip) tip.classList.add('lln-hidden');
     if (nextMode === 'die' && diceBodies.length === 0) showIdleDie();
     lastResultText = nextMode === 'coin'
-      ? (state.coin.n > 0 ? (state.coin.recent[0] ? '앞면 (H)' : '뒷면 (T)') : '아직 시행 전')
-      : (state.die.n > 0 ? ('눈 ' + state.die.recent[0]) : '아직 시행 전');
+      ? (state.coin.n > 0 ? (state.coin.recent[0] ? '앞면' : '뒷면') : '')
+      : (state.die.n > 0 ? ('눈 ' + state.die.recent[0]) : '');
     lastResultCls = '';
     updateAllUI();
   }
@@ -2476,7 +2350,7 @@ const ConceptCoinApp = (function() {
       diceBodies = [];
       showIdleDie();
     }
-    lastResultText = '아직 시행 전';
+    lastResultText = '';
     lastResultCls = '';
     const tip = document.getElementById('lln-chart-tooltip');
     if (tip) tip.classList.add('lln-hidden');
@@ -2502,7 +2376,7 @@ const ConceptCoinApp = (function() {
     byId('lln-btn-reset')?.addEventListener('click', initCoinApp);
     byId('lln-btn-sfx')?.addEventListener('click', (e) => {
       sfxOn = !sfxOn;
-      e.currentTarget.textContent = sfxOn ? '🔊 효과음' : '🔇 음소거';
+      e.currentTarget.textContent = sfxOn ? '🔊 소리' : '🔇 음소거';
     });
     byId('lln-btn-theory')?.addEventListener('click', openTheoryModal);
     byId('lln-modal-close')?.addEventListener('click', closeTheoryModal);
@@ -2529,7 +2403,7 @@ const ConceptCoinApp = (function() {
     byId('lln-y-zoom')?.addEventListener('click', (e) => {
       yZoom = !yZoom;
       e.currentTarget.classList.toggle('active', yZoom);
-      e.currentTarget.textContent = yZoom ? 'Y축: p 확대' : 'Y축: 전체';
+      e.currentTarget.textContent = yZoom ? '확대' : '전체';
       drawChart();
     });
 
@@ -2603,16 +2477,16 @@ const ConceptCoinApp = (function() {
               <button type="button" class="lln-seg-btn active" id="lln-mode-coin">🪙 동전</button>
               <button type="button" class="lln-seg-btn" id="lln-mode-die">🎲 주사위</button>
             </div>
-            <button type="button" class="lln-btn primary" id="lln-btn-1">+1 던지기</button>
-            <button type="button" class="lln-btn burst" id="lln-btn-10">+10 와르르</button>
-            <button type="button" class="lln-btn burst" id="lln-btn-100">+100 와르르</button>
-            <button type="button" class="lln-btn mega" id="lln-btn-1000">+1,000 고속</button>
-            <button type="button" class="lln-btn auto" id="lln-btn-auto">▶ 연속</button>
+            <button type="button" class="lln-btn primary" id="lln-btn-1">+1회</button>
+            <button type="button" class="lln-btn burst" id="lln-btn-10">+10회</button>
+            <button type="button" class="lln-btn burst" id="lln-btn-100">+100회</button>
+            <button type="button" class="lln-btn mega" id="lln-btn-1000">+1,000회</button>
+            <button type="button" class="lln-btn auto" id="lln-btn-auto">▶ 자동</button>
           </div>
           <div class="lln-bar-group">
-            <button type="button" class="lln-btn" id="lln-btn-sfx">🔊 효과음</button>
+            <button type="button" class="lln-btn" id="lln-btn-sfx">🔊 소리</button>
             <button type="button" class="lln-btn" id="lln-btn-reset">🔄 초기화</button>
-            <button type="button" class="lln-btn theory" id="lln-btn-theory">📐 원리 모달</button>
+            <button type="button" class="lln-btn theory" id="lln-btn-theory">📐 원리</button>
           </div>
         </div>
 
@@ -2620,7 +2494,7 @@ const ConceptCoinApp = (function() {
           <div class="lln-col-left">
             <section class="lln-card" id="lln-stage-card">
               <div class="lln-card-head">
-                <span class="lln-card-title" id="lln-stage-title">🪙 3D 동전 물리 실험대 (앞/뒤)</span>
+                <span class="lln-card-title" id="lln-stage-title">🪙 동전 던지기</span>
                 <div id="lln-die-target-bar" class="lln-hidden" aria-label="목표 눈 선택">
                   <span class="lln-die-lbl">목표 눈</span>
                   <button type="button" class="lln-face-btn" data-face="1">1</button>
@@ -2633,28 +2507,27 @@ const ConceptCoinApp = (function() {
               </div>
               <div class="lln-stage-wrap">
                 <canvas id="lln-3d-canvas"></canvas>
-                <div id="lln-dice-arena" class="lln-hidden" aria-label="3D 주사위 트레이"></div>
+                <div id="lln-dice-arena" class="lln-hidden" aria-label="주사위 트레이"></div>
                 <div class="lln-stage-overlay">
-                  <span class="lln-stage-pill" id="lln-stage-last">최근: 아직 시행 전</span>
-                  <span class="lln-stage-pill">트레이 안 3D 회전 · 바운스 · 와르르</span>
+                  <span class="lln-stage-pill lln-hidden" id="lln-stage-last"></span>
                 </div>
               </div>
               <div class="lln-recent-row">
                 <span class="lln-recent-lbl">최근 20회</span>
-                <div id="lln-recent-strip"><span class="lln-chip-empty">동전을 던지면 최근 20회 결과가 표시됩니다.</span></div>
+                <div id="lln-recent-strip"><span class="lln-chip-empty">기록 없음</span></div>
               </div>
             </section>
 
             <section class="lln-card" id="lln-chart-card">
               <div class="lln-card-head">
-                <span class="lln-card-title">📈 상대도수 수렴 그래프</span>
+                <span class="lln-card-title">📈 상대도수 추이</span>
                 <div class="lln-bar-group">
-                  <span class="lln-badge info" id="lln-chart-badge">이론 확률 p = 0.50 (50%)</span>
+                  <span class="lln-badge info" id="lln-chart-badge">p = 0.50</span>
                   <div class="lln-seg">
-                    <button type="button" class="lln-seg-btn active" id="lln-scale-lin" style="padding:2px 7px;font-size:0.7rem;">선형 n</button>
-                    <button type="button" class="lln-seg-btn" id="lln-scale-log" style="padding:2px 7px;font-size:0.7rem;">로그 log n</button>
+                    <button type="button" class="lln-seg-btn active" id="lln-scale-lin" style="padding:2px 7px;font-size:0.7rem;">선형</button>
+                    <button type="button" class="lln-seg-btn" id="lln-scale-log" style="padding:2px 7px;font-size:0.7rem;">로그</button>
                   </div>
-                  <button type="button" class="lln-btn sm" id="lln-y-zoom">Y축: 전체</button>
+                  <button type="button" class="lln-btn sm" id="lln-y-zoom">전체</button>
                 </div>
               </div>
               <div class="lln-chart-wrap">
@@ -2667,8 +2540,8 @@ const ConceptCoinApp = (function() {
           <aside id="lln-dash-panel">
             <section class="lln-card" id="lln-kpi-card">
               <div class="lln-card-head">
-                <span class="lln-card-title">📊 종합 통계 요약</span>
-                <span class="lln-badge" id="lln-status-badge">대기 중</span>
+                <span class="lln-card-title">📊 통계 요약</span>
+                <span class="lln-badge" id="lln-status-badge">대기</span>
               </div>
               <div class="lln-kpi-hero">
                 <div class="lln-kpi-box">
@@ -2694,14 +2567,13 @@ const ConceptCoinApp = (function() {
                 </div>
                 <div class="lln-ratio-caption">
                   <span id="lln-ratio-cap-l">앞면 0회</span>
-                  <span style="color:#dc2626;">빨간선 = 이론 p</span>
                   <span id="lln-ratio-cap-r">뒷면 0회</span>
                 </div>
               </div>
               <div class="lln-kpi-subgrid">
                 <div class="lln-mini-tile"><span class="lln-mini-k">목표 / 나머지</span><span class="lln-mini-v" id="lln-m-cnt">0 / 0</span></div>
                 <div class="lln-mini-tile"><span class="lln-mini-k">횟수 차이 |X−np|</span><span class="lln-mini-v" id="lln-m-diff">-</span></div>
-                <div class="lln-mini-tile"><span class="lln-mini-k">최대 연속 기록</span><span class="lln-mini-v" id="lln-m-streak">-</span></div>
+                <div class="lln-mini-tile"><span class="lln-mini-k">최대 연속</span><span class="lln-mini-v" id="lln-m-streak">-</span></div>
                 <div class="lln-mini-tile"><span class="lln-mini-k">표준오차 σ</span><span class="lln-mini-v" id="lln-m-se">-</span></div>
               </div>
             </section>
@@ -2723,8 +2595,8 @@ const ConceptCoinApp = (function() {
               </div>
               <div id="lln-ctrl-die" class="lln-hidden">
                 <div class="lln-ctrl-row">
-                  <span class="lln-ctrl-lbl">공정 주사위 목표 눈</span>
-                  <span class="lln-badge info">이론 확률 p = 1/6 ≈ 16.67%</span>
+                  <span class="lln-ctrl-lbl">이론 확률</span>
+                  <span class="lln-badge info">p = 1/6 (16.67%)</span>
                 </div>
               </div>
               <div class="lln-ctrl-row" style="margin-top:2px;">
@@ -2736,16 +2608,16 @@ const ConceptCoinApp = (function() {
                 </div>
               </div>
               <div class="lln-cheb-box">
-                <span id="lln-cheb-desc">체비쇼프 하한 P(|R<sub>n</sub> − p| &lt; 0.05) ≥</span>
+                <span id="lln-cheb-desc">P(|R<sub>n</sub> − p| &lt; 0.05) ≥</span>
                 <strong id="lln-cheb-val">-</strong>
               </div>
             </section>
 
             <section class="lln-card" id="lln-tabs-card">
               <div class="lln-tab-head">
-                <button type="button" class="lln-tab-btn active" data-tab="table">📊 구간별 수렴표</button>
-                <button type="button" class="lln-tab-btn" data-tab="dist">🎲 눈별·면별 분포</button>
-                <button type="button" class="lln-tab-btn" data-tab="guide">💡 통계 해석 &amp; 오개념</button>
+                <button type="button" class="lln-tab-btn active" data-tab="table">구간별 요약</button>
+                <button type="button" class="lln-tab-btn" data-tab="dist">분포</button>
+                <button type="button" class="lln-tab-btn" data-tab="guide">개념 정리</button>
               </div>
               <div id="lln-tab-body"></div>
             </section>
