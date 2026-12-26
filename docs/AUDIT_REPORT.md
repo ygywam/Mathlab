@@ -33,3 +33,11 @@
   1. **논리/UI 버그 `C`등급 2종**: `confidence-interval-fishing`, `liar-village`
   2. **중복 통합 3쌍**: `monty-hall` + `monty-hall-show` (3D 문 열기 + QR), `loan-simulator` → `finance-math`, `polynomial-anatomy` + `cubic-anatomy-2` (1:1 좌표평면 + QR)
   3. **초소형·구형 차트·다크 테마 정비**: `scatter-r-guesser`, `boxplot-mismatch`, `trig-dj`, `tax-electricity-functions`, `kakuro`, `bridges`, `tractor-shengji` (+ 신규 한국어 수학 카드게임)
+
+### Wave 1 Batch 3 Gen-3.5 완료 (2026-12-26)
+| 앱 ID | 앱 이름 | 상태 | 콘솔 에러 | 핵심 개선 및 검증 결과 | QR 허브 v2 |
+| --- | --- | --- | --- | --- | --- |
+| `trig-dj` | 삼각함수 DJ | **Gen-3.5 완료** | 0건 | Chart.js→HiDPI Canvas, `tan` 점근선 단절·점선 표시, `--` 이중 마이너스 해소, 6종 각 변환 칩, 1:1 축척, KaTeX 모달(`Escape`), 모바일 헤더 줄바꿈, `hideRanking: true`, Fit OFF/ON 무스크롤 PASS | `slider` |
+| `tax-electricity-functions` | 생활 속 함수 | **Gen-3.5 완료** | 0건 | Chart.js→HiDPI 구간별 일차함수 Canvas, 소득세(연속)/전기요금(불연속)+다자녀 30% 할인(상한 16,000원, `800kWh`: `183,045→167,045원`), 고대비 KaTeX 모달(`Escape`), `hideRanking: true`, Fit OFF/ON 무스크롤 PASS | `slider` |
+| `scatter-r-guesser` | 산점도 상관계수 추측기 | **Gen-3.5 완료** | 0건 | 시작 정답 사전 노출 제거(`0.00`), `🔄` 클릭 시 `▶` 자동재생 정지 연동, 중복 홈·명예의 전당 제거, 회귀선 힌트·오차 바·도전 타이머·KaTeX 슬라이드(`Escape`), Fit OFF/ON 무스크롤 PASS | `slider` |
+| `boxplot-mismatch` | 상자수염 그림 미스매치 | **Gen-3.5 완료** | 0건 | 공통 x축 비교·이상치 생성 보장, `도전(5쌍)` Fit OFF/ON 무스크롤 PASS, 5수 요약 피드백·힌트, 2줄 KaTeX 원리 모달(`Escape`), 중복 크롬 제거, QR 모달(`ML-5705`) 실측 PASS | `choice` |

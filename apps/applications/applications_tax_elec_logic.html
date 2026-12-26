@@ -1,521 +1,978 @@
 <style>
-/* Gen-3 수학 실험실 표준 테마 (Premium Light) */
-#tax-elec-container {
-  background: #ffffff;
-  color: #1e293b;
-  padding: 24px;
-  border-radius: 16px;
-  max-width: 1000px;
-  margin: 0 auto;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
-  border: 1px solid #e2e8f0;
-}
-#tax-elec-container .app-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-  border-bottom: 1px solid #e2e8f0;
-  padding-bottom: 15px;
-}
-#tax-elec-container .app-header h1 {
-  margin: 0;
-  font-size: 2rem;
-  color: #0f172a;
-}
-#tax-elec-container .header-btns {
-  display: flex;
-  gap: 10px;
-}
-#tax-elec-container .tax-btn {
-  background: #f1f5f9;
-  color: #334155;
-  border: 1px solid #cbd5e1;
-  padding: 8px 16px;
-  border-radius: 8px;
-  cursor: pointer;
-  font-weight: bold;
-  transition: all 0.2s;
-}
-#tax-elec-container .tax-btn:hover { background: #e2e8f0; }
-#tax-elec-container .tax-btn.primary {
-  background: #3b82f6;
-  color: #ffffff;
-  border-color: #2563eb;
-}
-#tax-elec-container .tax-btn.primary:hover { background: #2563eb; }
+  .tef-lab, .tef-lab * { box-sizing: border-box; }
+  .tef-lab {
+    font-family: 'Pretendard', 'Noto Sans KR', system-ui, sans-serif;
+    background: #f8fafc;
+    color: #0f172a;
+    height: calc(100vh - 14px);
+    max-height: calc(100vh - 14px);
+    width: 100%;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow: hidden;
+  }
+  .tef-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 8px 14px;
+    flex-shrink: 0;
+  }
+  .tef-title-group { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .tef-title { margin: 0; font-size: 1.08rem; font-weight: 900; color: #0f172a; white-space: nowrap; }
+  .tef-sub { font-size: 0.78rem; color: #64748b; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tef-top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .tef-btn {
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #1e293b;
+    border-radius: 10px;
+    padding: 6px 11px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .tef-btn:hover { background: #f1f5f9; }
+  .tef-btn.primary { background: #0284c7; border-color: #0284c7; color: #ffffff; }
 
-#tax-elec-container .tax-elec-tabs {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 20px;
-}
-#tax-elec-container .tax-elec-tabs button {
-  flex: 1;
-  padding: 15px;
-  background: #f8fafc;
-  color: #475569;
-  border: 2px solid #cbd5e1;
-  border-radius: 10px;
-  cursor: pointer;
-  font-weight: bold;
-  font-size: 1.1rem;
-  transition: all 0.3s ease;
-}
-#tax-elec-container .tax-elec-tabs button.active {
-  background: rgba(59, 130, 246, 0.1);
-  color: #3b82f6;
-  border-color: #3b82f6;
-}
+  .tef-main {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1.42fr) minmax(320px, 1fr);
+    gap: 12px;
+  }
+  .tef-left, .tef-right {
+    min-height: 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .tef-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 12px;
+  }
+  .tef-graph-card {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .tef-graph-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #475569;
+  }
+  .tef-canvas-wrap {
+    flex: 1;
+    min-height: 220px;
+    position: relative;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #ffffff;
+    overflow: hidden;
+  }
+  #tef-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: ew-resize;
+    touch-action: none;
+  }
 
-#tax-elec-container .chart-wrapper {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 15px;
-  margin-bottom: 20px;
-  height: 400px;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.02);
-}
+  .tef-tier-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .tef-tier-strip.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tef-tier-chip {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 6px 8px;
+    text-align: center;
+    font-size: 0.74rem;
+    color: #475569;
+    font-weight: 700;
+  }
+  .tef-tier-chip.active {
+    background: #eff6ff;
+    border-color: #0284c7;
+    color: #0369a1;
+  }
+  .tef-tier-chip b { display: block; font-size: 0.86rem; color: #0f172a; margin-top: 2px; }
+  .tef-tier-chip.active b { color: #0369a1; }
 
-#tax-elec-container .sliders-wrapper {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 20px;
-  margin-bottom: 20px;
-}
-#tax-elec-container .sliders-wrapper.hidden { display: none; }
-#tax-elec-container .slider-group label {
-  display: block;
-  font-weight: bold;
-  margin-bottom: 15px;
-  color: #475569;
-  font-size: 1.1rem;
-}
-#tax-elec-container .slider-group input[type="range"] {
-  width: 100%;
-  accent-color: #3b82f6;
-  height: 8px;
-}
+  .tef-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .tef-tab {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+  }
+  .tef-tab.active {
+    background: #0284c7;
+    border-color: #0284c7;
+    color: #ffffff;
+  }
 
-#tax-elec-container .calc-board {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 20px;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.02);
-}
-#tax-elec-container .formula-title {
-  color: #3b82f6;
-  font-weight: bold;
-  margin-bottom: 10px;
-  font-size: 1.2rem;
-}
-#tax-elec-container .formula-math {
-  color: #1e293b;
-  font-size: 1.3rem;
-  padding: 15px;
-  background: #f1f5f9;
-  border-radius: 8px;
-  min-height: 50px;
-  overflow-x: auto;
-  margin-bottom: 15px;
-  border: 1px solid #e2e8f0;
-}
-#tax-elec-container .survey-result {
-  color: #d97706;
-  font-size: 1.1rem;
-  line-height: 1.6;
-  border-top: 1px dashed #cbd5e1;
-  padding-top: 15px;
-}
+  .tef-kpi-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .tef-kpi {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+  .tef-kpi.accent {
+    background: #f0fdf4;
+    border-color: #86efac;
+  }
+  .tef-kpi-k { font-size: 0.72rem; color: #64748b; font-weight: 700; }
+  .tef-kpi-v { font-size: 1.05rem; color: #0f172a; font-weight: 900; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .tef-kpi.accent .tef-kpi-v { color: #047857; }
+  .tef-kpi-sub { font-size: 0.72rem; color: #475569; margin-top: 2px; font-weight: 600; }
 
-/* Modal */
-#tax-modal-overlay {
-  position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background: rgba(0,0,0,0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 99999;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.3s ease;
-}
-#tax-modal-overlay.show {
-  opacity: 1;
-  pointer-events: auto;
-}
-.tax-modal-content {
-  background: #ffffff;
-  color: #1e293b;
-  padding: 30px;
-  border-radius: 16px;
-  max-width: 500px;
-  width: 90%;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
-  line-height: 1.6;
-}
-.tax-modal-content h2 { color: #3b82f6; margin-top: 0; }
-.tax-modal-content ul { padding-left: 20px; color: #475569; }
-.tax-modal-content li { margin-bottom: 10px; }
+  .tef-slider-panel {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .tef-sl-row.hidden { display: none; }
+  .tef-sl-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: #1e293b;
+    margin-bottom: 6px;
+  }
+  .tef-sl-head b { color: #0284c7; font-variant-numeric: tabular-nums; }
+  .tef-sl-wrap { display: flex; align-items: center; gap: 6px; }
+  .tef-sl-wrap input[type="range"] { flex: 1; accent-color: #0284c7; cursor: pointer; margin: 0; }
+  .tef-check-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed #cbd5e1;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #1e293b;
+    cursor: pointer;
+  }
+  .tef-check-row input { width: 16px; height: 16px; accent-color: #0284c7; cursor: pointer; }
+
+  .tef-formula-card {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 10px 12px;
+    overflow: auto;
+  }
+  .tef-formula-title { font-size: 0.74rem; font-weight: 800; color: #64748b; margin-bottom: 4px; text-align: center; }
+  #tax-formula { font-size: 0.74rem; color: #0f172a; text-align: center; overflow-x: auto; }
+  #tax-formula .katex-display { margin: 0.2em 0; }
+  #tef-desc { font-size: 0.78rem; color: #334155; text-align: center; margin-top: 6px; font-weight: 600; line-height: 1.45; }
+
+  .tef-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9000;
+    padding: 16px;
+  }
+  .tef-modal.open { display: flex; }
+  .tef-modal-box {
+    background: #ffffff;
+    border-radius: 16px;
+    max-width: 580px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 20px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18);
+  }
+  .tef-modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+  }
+  .tef-modal-head h3 { margin: 0; font-size: 1.05rem; font-weight: 900; color: #0f172a; }
+  .tef-msec {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 11px 13px;
+    margin-bottom: 10px;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: #334155;
+  }
+  .tef-msec h4 { margin: 0 0 6px; font-size: 0.88rem; font-weight: 900; color: #0369a1; }
+  .tef-math { margin: 6px 0; text-align: center; overflow-x: auto; }
+
+  @media (max-width: 900px) {
+    .tef-lab { height: auto; max-height: none; overflow: visible; padding: 10px; }
+    .tef-main { grid-template-columns: 1fr; }
+    .tef-canvas-wrap { min-height: 250px; height: 250px; flex: none; }
+    .tef-tier-strip { grid-template-columns: repeat(2, 1fr); }
+    .tef-sub { display: none; }
+  }
 </style>
 
 <script>
-const ConceptTaxElecApp = (function() {
-  let taxElecChart = null;
-  let currentTaxMode = 'tax';
-  let taxElecRafId = null;
-  let lastTaxElecFormula = '';
+(function () {
+  'use strict';
 
-  function mount(container, context = {}) {
-    let host = null;
-    if (typeof container === 'string') host = document.querySelector(container);
-    else if (container instanceof HTMLElement) host = container;
-    if (!host) host = window.MathLabUtils?.getMountContainer ? window.MathLabUtils.getMountContainer(container) : document.getElementById('mathlab-view');
-    if (!host || !(host instanceof HTMLElement)) host = document.getElementById('new-root') || document.getElementById('game-container') || document.getElementById('mathlab-view');
+  const APP_ID = 'tax-electricity-functions';
+  const LAUNCH_ID = 'tax-elec-app';
 
-    if (!host || !(host instanceof HTMLElement) || host === document.body) {
-      let createdHost = document.getElementById('tax-elec-force-host');
-      if (!createdHost) {
-        createdHost = document.createElement('div');
-        createdHost.id = 'tax-elec-force-host';
-        document.body.appendChild(createdHost);
+  const TAX_TIERS = [
+    { min: 0, max: 1400, rate: 0.06, ded: 0, label: '~1,400만', rateText: '기울기 0.06 (6%)', color: 'rgba(14, 165, 233, 0.08)' },
+    { min: 1400, max: 5000, rate: 0.15, ded: 126, label: '1,400~5,000만', rateText: '기울기 0.15 (15%)', color: 'rgba(16, 185, 129, 0.08)' },
+    { min: 5000, max: 8800, rate: 0.24, ded: 576, label: '5,000~8,800만', rateText: '기울기 0.24 (24%)', color: 'rgba(245, 158, 11, 0.10)' },
+    { min: 8800, max: 15000, rate: 0.35, ded: 1544, label: '8,800만 초과', rateText: '기울기 0.35 (35%)', color: 'rgba(239, 68, 68, 0.08)' }
+  ];
+
+  const ELEC_TIERS = [
+    { min: 0, max: 300, base: 910, rate: 120.0, label: '~300 kWh', rateText: '120.0원/kWh', color: 'rgba(14, 165, 233, 0.08)' },
+    { min: 300, max: 450, base: 1600, rate: 214.6, label: '301~450 kWh', rateText: '214.6원/kWh', color: 'rgba(245, 158, 11, 0.10)' },
+    { min: 450, max: 800, base: 7300, rate: 307.3, label: '450 kWh 초과', rateText: '307.3원/kWh', color: 'rgba(239, 68, 68, 0.08)' }
+  ];
+
+  const state = {
+    mode: 'tax',
+    taxX: 4600,
+    elecX: 380,
+    multiChild: false
+  };
+
+  let host = null;
+  let canvas = null;
+  let ctx = null;
+  let resizeObserver = null;
+  let keyHandler = null;
+  let lastFormulaKey = '';
+  let dragging = false;
+
+  function byId(id) {
+    return document.getElementById(id);
+  }
+
+  function calcTax(x) {
+    if (x <= 1400) return x * 0.06;
+    if (x <= 5000) return x * 0.15 - 126;
+    if (x <= 8800) return x * 0.24 - 576;
+    return x * 0.35 - 1544;
+  }
+
+  function getTaxTierIdx(x) {
+    if (x <= 1400) return 0;
+    if (x <= 5000) return 1;
+    if (x <= 8800) return 2;
+    return 3;
+  }
+
+  function calcElecRaw(x) {
+    if (x <= 300) return 910 + x * 120.0;
+    if (x <= 450) return 1600 + 300 * 120.0 + (x - 300) * 214.6;
+    return 7300 + 300 * 120.0 + 150 * 214.6 + (x - 450) * 307.3;
+  }
+
+  function calcElec(x, isMulti) {
+    const raw = calcElecRaw(x);
+    const discount = isMulti ? Math.min(raw * 0.3, 16000) : 0;
+    return { raw, discount, final: raw - discount };
+  }
+
+  function getElecTierIdx(x) {
+    if (x <= 300) return 0;
+    if (x <= 450) return 1;
+    return 2;
+  }
+
+  function getBounds(w, h) {
+    const padL = 62, padR = 18, padT = 22, padB = 34;
+    const plotW = Math.max(40, w - padL - padR);
+    const plotH = Math.max(40, h - padT - padB);
+    if (state.mode === 'tax') {
+      return { padL, padR, padT, padB, plotW, plotH, xMin: 0, xMax: 15000, yMin: 0, yMax: 4000 };
+    }
+    return { padL, padR, padT, padB, plotW, plotH, xMin: 0, xMax: 800, yMin: 0, yMax: 200000 };
+  }
+
+  function drawGraph() {
+    if (!canvas || !ctx) return;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(200, Math.round(rect.width));
+    const h = Math.max(180, Math.round(rect.height));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, w, h);
+
+    const b = getBounds(w, h);
+    const toX = (x) => b.padL + ((x - b.xMin) / (b.xMax - b.xMin)) * b.plotW;
+    const toY = (y) => b.padT + ((b.yMax - y) / (b.yMax - b.yMin)) * b.plotH;
+
+    const tiers = state.mode === 'tax' ? TAX_TIERS : ELEC_TIERS;
+    const activeIdx = state.mode === 'tax' ? getTaxTierIdx(state.taxX) : getElecTierIdx(state.elecX);
+
+    // 구간별 음영 배경
+    tiers.forEach((t, idx) => {
+      const x1 = toX(t.min);
+      const x2 = toX(t.max);
+      ctx.fillStyle = idx === activeIdx ? t.color.replace(/0\.\d+\)/, '0.18)') : t.color;
+      ctx.fillRect(x1, b.padT, x2 - x1, b.plotH);
+
+      if (idx > 0) {
+        ctx.strokeStyle = '#94a3b8';
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(x1, b.padT);
+        ctx.lineTo(x1, b.padT + b.plotH);
+        ctx.stroke();
+        ctx.setLineDash([]);
       }
-      host = createdHost;
-    }
 
-    const footerEl = document.querySelector('footer, #footer, .app-footer') || 
-                     Array.from(document.querySelectorAll('div, p, span')).find(el => el.textContent && el.textContent.includes('2026 기록조율사'));
-    if (footerEl && host && typeof host.compareDocumentPosition === 'function' && (host.compareDocumentPosition(footerEl) & Node.DOCUMENT_POSITION_PRECEDING)) {
-      footerEl.parentNode.insertBefore(host, footerEl);
-    }
-
-    host.style.display = '';
-    host.style.visibility = 'visible';
-    host.style.opacity = '1';
-
-    let parent = host.parentElement;
-    while (parent && parent !== document.body && parent !== document.documentElement) {
-      if (parent.style && parent.style.display === 'none') parent.style.display = 'block';
-      if (parent.style && parent.style.visibility === 'hidden') parent.style.visibility = 'visible';
-      parent = parent.parentElement;
-    }
-
-    document.querySelectorAll('header, .navbar, #app-header, .top-bar, #floating-home-btn, .floating-home').forEach(el => {
-      if (el && el.style && el.style.display === 'none') el.style.display = '';
+      ctx.fillStyle = idx === activeIdx ? '#0369a1' : '#64748b';
+      ctx.font = '800 10px Pretendard, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText(state.mode === 'tax' ? `${Math.round(t.rate * 100)}%` : `${t.rate}원`, (x1 + x2) / 2, b.padT + 6);
     });
 
-    // 템플릿 리터럴 마크다운 백틱 사용 금지 (Gen-3 규격)
-    host.innerHTML = `
-      <div id="tax-elec-container">
-        <div class="app-header">
-          <h1>생활 속 함수 💳</h1>
-          <div class="header-btns">
-            <button class="tax-btn primary" onclick="ConceptTaxElecApp.showGuide()">📖 개념 가이드</button>
-            <button class="tax-btn" onclick="ConceptTaxElecApp.goHome()">🏠 홈으로</button>
-          </div>
-        </div>
-        
-        <p style="color:#94a3b8; margin-bottom: 20px;">구간별 함수(조건부 함수)가 실생활 세금과 요금에 어떻게 적용되는지 확인해봅시다.</p>
-        
-        <div class="tax-elec-tabs" id="tax-tabs">
-          <button class="tab-btn active" onclick="ConceptTaxElecApp.switchTaxElec('tax')" id="tab-tax">종합소득세 (누진세)</button>
-          <button class="tab-btn" onclick="ConceptTaxElecApp.switchTaxElec('elec')" id="tab-elec">전기요금 (누진제)</button>
-        </div>
-        
-        <div class="chart-wrapper">
-          <canvas id="taxElecChart"></canvas>
-        </div>
-        
-        <div class="sliders-wrapper" id="sliders-tax">
-          <div class="slider-group">
-            <label for="slider-tax-x">나의 과세표준(만원): <span id="val-tax-x" style="color:#38bdf8;">3000</span> 만원</label>
-            <input type="range" id="slider-tax-x" min="1000" max="15000" step="100" value="3000" oninput="ConceptTaxElecApp.updateTaxElec()">
-          </div>
-        </div>
-        
-        <div class="sliders-wrapper hidden" id="sliders-elec">
-          <div class="slider-group">
-            <label for="slider-elec-x">월간 전력 사용량 (kWh): <span id="val-elec-x" style="color:#38bdf8;">350</span> kWh</label>
-            <input type="range" id="slider-elec-x" min="0" max="800" step="10" value="350" oninput="ConceptTaxElecApp.updateTaxElec()">
-          </div>
-          <div class="slider-group" style="grid-column: 1 / -1; display:flex; align-items:center; gap:10px; margin-top:10px; background:#f1f5f9; padding:15px; border-radius:8px; border:1px solid #cbd5e1;">
-            <input type="checkbox" id="chk-multi-child" onchange="ConceptTaxElecApp.updateTaxElec()" style="width:20px; height:20px; margin:0;">
-            <label for="chk-multi-child" style="margin:0; cursor:pointer; color:#1e293b;">👶👶👶 3자녀 이상 다자녀 가구 할인 (30% 할인)</label>
-          </div>
-        </div>
-        
-        <div class="calc-board">
-          <div class="formula-title" id="tax-title">수학적 표현 (조건부 함수)</div>
-          <div class="formula-math" id="tax-formula"></div>
-          <div class="survey-result" id="tax-desc">...</div>
-        </div>
-      </div>
+    // 가로 격자 및 y 눈금
+    const yTicks = state.mode === 'tax' ? [0, 1000, 2000, 3000, 4000] : [0, 50000, 100000, 150000, 200000];
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 1;
+    ctx.fillStyle = '#475569';
+    ctx.font = '700 10px Pretendard, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    yTicks.forEach((yv) => {
+      const py = toY(yv);
+      ctx.beginPath();
+      ctx.moveTo(b.padL, py);
+      ctx.lineTo(b.padL + b.plotW, py);
+      ctx.stroke();
+      const lbl = state.mode === 'tax' ? `${yv.toLocaleString()}` : `${(yv / 10000).toFixed(0)}만`;
+      ctx.fillText(lbl, b.padL - 7, py);
+    });
 
-      <!-- Guide Modal -->
-      <div id="tax-modal-overlay" class="tax-elec-modal-overlay">
-        <div class="tax-modal-content">
-          <h2>💡 생활 속 함수 가이드</h2>
-          <p>종합소득세와 전기요금은 <strong>조건부 함수(Piecewise function)</strong>의 완벽한 실생활 사례입니다.</p>
-          <ul>
-            <li><strong>누진세(종합소득세)</strong>: 소득 구간(과세표준)이 높아질수록 더 높은 세율이 적용되는 계단식 함수입니다. 부의 재분배를 위한 수학적 장치입니다.</li>
-            <li><strong>누진제(전기요금)</strong>: 전기를 많이 쓸수록 단가가 급격히 상승하는 함수입니다. 에너지 절약을 유도하기 위해 설계되었습니다.</li>
-          </ul>
-          <p style="color:#facc15; font-size:0.95rem; margin-top:15px;">슬라이더를 움직여 x축(입력값)이 변할 때 구간에 따라 적용되는 식이 어떻게 달라지는지 관찰해 보세요!</p>
-          <div style="text-align:right; margin-top:20px;">
-            <button class="close-btn" onclick="ConceptTaxElecApp.hideGuide()">닫기</button>
+    // x축 눈금
+    const xTicks = state.mode === 'tax' ? [0, 1400, 5000, 8800, 12000, 15000] : [0, 150, 300, 450, 600, 800];
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    xTicks.forEach((xv) => {
+      const px = toX(xv);
+      ctx.fillText(xv.toLocaleString(), px, b.padT + b.plotH + 7);
+    });
+
+    // 축선
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(b.padL, b.padT);
+    ctx.lineTo(b.padL, b.padT + b.plotH);
+    ctx.lineTo(b.padL + b.plotW, b.padT + b.plotH);
+    ctx.stroke();
+
+    // 그래프 곡선
+    if (state.mode === 'tax') {
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      [0, 1400, 5000, 8800, 15000].forEach((xv, i) => {
+        const px = toX(xv), py = toY(calcTax(xv));
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+
+      // 경계점 표시
+      [1400, 5000, 8800].forEach((xv) => {
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#0284c7';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(toX(xv), toY(calcTax(xv)), 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      });
+
+      const curX = state.taxX;
+      const curY = calcTax(curX);
+      drawMarker(toX(curX), toY(curY), b, `${curX.toLocaleString()}만`, `${Math.round(curY).toLocaleString()}만원`);
+    } else {
+      // 할인 전 점선 (다자녀 할인 활성화 시)
+      const drawElecSegs = (fn, color, width, dash) => {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.setLineDash(dash || []);
+        [[0, 300], [300.01, 450], [450.01, 800]].forEach(([s, e]) => {
+          ctx.beginPath();
+          for (let i = 0; i <= 40; i++) {
+            const xv = s + (i / 40) * (e - s);
+            const px = toX(xv), py = toY(fn(xv));
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        });
+        ctx.setLineDash([]);
+      };
+
+      if (state.multiChild) {
+        drawElecSegs((x) => calcElecRaw(x), '#94a3b8', 2, [5, 5]);
+      }
+      drawElecSegs((x) => calcElec(x, state.multiChild).final, '#0284c7', 3, []);
+
+      // 불연속 점프 원 표시 (x=300, 450)
+      [300, 450].forEach((bp) => {
+        const yLeft = calcElec(bp, state.multiChild).final;
+        const yRight = calcElec(bp + 0.01, state.multiChild).final;
+        ctx.fillStyle = '#0284c7';
+        ctx.beginPath();
+        ctx.arc(toX(bp), toY(yLeft), 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#0284c7';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(toX(bp), toY(yRight), 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      });
+
+      const res = calcElec(state.elecX, state.multiChild);
+      drawMarker(toX(state.elecX), toY(res.final), b, `${state.elecX}kWh`, `${Math.round(res.final).toLocaleString()}원`);
+    }
+
+    // 축 단위 표시
+    ctx.fillStyle = '#64748b';
+    ctx.font = '700 10px Pretendard, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText(state.mode === 'tax' ? '과세표준 (만원)' : '전력 사용량 (kWh)', b.padL + b.plotW, b.padT - 4);
+    ctx.textAlign = 'left';
+    ctx.fillText(state.mode === 'tax' ? '세액 (만원)' : '요금 (원)', 8, b.padT - 4);
+  }
+
+  function drawMarker(px, py, b, xLbl, yLbl) {
+    ctx.strokeStyle = 'rgba(5, 150, 105, 0.55)';
+    ctx.setLineDash([4, 3]);
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(px, b.padT + b.plotH);
+    ctx.lineTo(px, py);
+    ctx.lineTo(b.padL, py);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = '#059669';
+    ctx.beginPath();
+    ctx.arc(px, py, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    const tag = `${xLbl} → ${yLbl}`;
+    ctx.font = '800 11px Pretendard, sans-serif';
+    const tw = ctx.measureText(tag).width + 14;
+    let bx = px + 10;
+    let by = py - 28;
+    if (bx + tw > b.padL + b.plotW) bx = px - tw - 10;
+    if (by < b.padT + 18) by = py + 12;
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(bx, by, tw, 22, 6);
+    else ctx.rect(bx, by, tw, 22);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(tag, bx + tw / 2, by + 11);
+  }
+
+  function updateUI() {
+    const isTax = state.mode === 'tax';
+    host.querySelectorAll('[data-mode]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.mode === state.mode);
+    });
+    byId('tef-row-tax').classList.toggle('hidden', !isTax);
+    byId('tef-row-elec').classList.toggle('hidden', isTax);
+
+    const slTax = byId('slider-tax-x');
+    const slElec = byId('slider-elec-x');
+    if (slTax && Number(slTax.value) !== state.taxX) slTax.value = String(state.taxX);
+    if (slElec && Number(slElec.value) !== state.elecX) slElec.value = String(state.elecX);
+    const chk = byId('chk-multi-child');
+    if (chk) chk.checked = state.multiChild;
+
+    byId('val-tax-x').textContent = `${state.taxX.toLocaleString()}만원`;
+    byId('val-elec-x').textContent = `${state.elecX.toLocaleString()} kWh`;
+
+    const strip = byId('tef-tier-strip');
+    const headInfo = byId('tef-graph-info');
+
+    if (isTax) {
+      const idx = getTaxTierIdx(state.taxX);
+      const t = TAX_TIERS[idx];
+      const tax = calcTax(state.taxX);
+      const effRate = state.taxX > 0 ? (tax / state.taxX) * 100 : 0;
+
+      if (headInfo) headInfo.textContent = '연속 구간별 일차함수 · 경계에서 기울기만 증가';
+      byId('tef-k1-k').textContent = '현재 과세표준';
+      byId('tef-k1-v').textContent = `${state.taxX.toLocaleString()}만원`;
+      byId('tef-k1-s').textContent = `${idx + 1}구간 (${t.label})`;
+
+      byId('tef-k2-k').textContent = '예상 산출세액';
+      byId('tef-k2-v').textContent = `${Math.round(tax).toLocaleString()}만원`;
+      byId('tef-k2-s').textContent = `평균 실효세율 ${effRate.toFixed(1)}%`;
+
+      byId('tef-k3-k').textContent = '한계세율 (기울기)';
+      byId('tef-k3-v').textContent = `${Math.round(t.rate * 100)}%`;
+      byId('tef-k3-s').textContent = `1만원 증가 시 ${(t.rate * 10000).toLocaleString()}원 증가`;
+
+      byId('tef-k4-k').textContent = '누진공제액 (y절편 보정)';
+      byId('tef-k4-v').textContent = `${t.ded.toLocaleString()}만원`;
+      byId('tef-k4-s').textContent = t.ded === 0 ? '첫 구간 공제 없음' : '경계 연속성 유지 보정';
+
+      if (strip) {
+        strip.className = 'tef-tier-strip';
+        strip.innerHTML = TAX_TIERS.map((tr, i) =>
+          `<div class="tef-tier-chip${i === idx ? ' active' : ''}">${tr.label}<b>${Math.round(tr.rate * 100)}%</b></div>`
+        ).join('');
+      }
+      byId('tef-desc').textContent = `과세표준 ${state.taxX.toLocaleString()}만원은 ${idx + 1}구간에 속하며, ${t.rate}×${state.taxX.toLocaleString()} - ${t.ded} = ${Math.round(tax).toLocaleString()}만원입니다.`;
+    } else {
+      const idx = getElecTierIdx(state.elecX);
+      const t = ELEC_TIERS[idx];
+      const res = calcElec(state.elecX, state.multiChild);
+      const avgUnit = state.elecX > 0 ? res.final / state.elecX : 0;
+
+      if (headInfo) headInfo.textContent = '불연속 구간별 일차함수 · 경계에서 기본요금 점프';
+      byId('tef-k1-k').textContent = '전력 사용량';
+      byId('tef-k1-v').textContent = `${state.elecX.toLocaleString()} kWh`;
+      byId('tef-k1-s').textContent = `${idx + 1}구간 (${t.label})`;
+
+      byId('tef-k2-k').textContent = state.multiChild ? '할인 후 청구 요금' : '예상 청구 요금';
+      byId('tef-k2-v').textContent = `${Math.round(res.final).toLocaleString()}원`;
+      byId('tef-k2-s').textContent = state.multiChild
+        ? `정가 ${Math.round(res.raw).toLocaleString()}원 / 할인 -${Math.round(res.discount).toLocaleString()}원`
+        : `평균 단가 ${avgUnit.toFixed(1)}원/kWh`;
+
+      byId('tef-k3-k').textContent = '구간 전력량 단가 (기울기)';
+      byId('tef-k3-v').textContent = `${t.rate.toFixed(1)}원`;
+      byId('tef-k3-s').textContent = '1 kWh 추가 시 증가분 (할인 전)';
+
+      byId('tef-k4-k').textContent = '기본요금 / 다자녀 할인';
+      byId('tef-k4-v').textContent = `${t.base.toLocaleString()}원`;
+      byId('tef-k4-s').textContent = state.multiChild ? '30% 할인 (상한 16,000원)' : '할인 미적용';
+
+      if (strip) {
+        strip.className = 'tef-tier-strip cols-3';
+        strip.innerHTML = ELEC_TIERS.map((tr, i) =>
+          `<div class="tef-tier-chip${i === idx ? ' active' : ''}">${tr.label}<b>${tr.rate}원/kWh</b></div>`
+        ).join('');
+      }
+      byId('tef-desc').textContent = state.multiChild
+        ? `정가 ${Math.round(res.raw).toLocaleString()}원에서 다자녀 30% 할인(최대 16,000원) ${Math.round(res.discount).toLocaleString()}원이 차감되었습니다.`
+        : `사용량 ${state.elecX}kWh는 ${idx + 1}구간(기본요금 ${t.base.toLocaleString()}원 + kWh당 ${t.rate}원)이 적용됩니다.`;
+    }
+
+    const formulaKey = state.mode;
+    if (formulaKey !== lastFormulaKey) {
+      lastFormulaKey = formulaKey;
+      const fTex = isTax
+        ? `f(x)=\\begin{cases}0.06x & (x\\le 1400)\\\\0.15x-126 & (1400<x\\le 5000)\\\\0.24x-576 & (5000<x\\le 8800)\\\\0.35x-1544 & (x>8800)\\end{cases}`
+        : `f(x)=\\begin{cases}120x+910 & (x\\le 300)\\\\214.6(x-300)+37600 & (300<x\\le 450)\\\\307.3(x-450)+75490 & (x>450)\\end{cases}`;
+      const el = byId('tax-formula');
+      if (el) {
+        if (typeof katex !== 'undefined') katex.render(fTex, el, { throwOnError: false, displayMode: true });
+        else el.textContent = isTax ? '구간별 기울기: 0.06 / 0.15 / 0.24 / 0.35' : '구간별 기울기: 120 / 214.6 / 307.3 (원/kWh)';
+      }
+    }
+  }
+
+  function pushRemoteState() {
+    if (!window.MathLabRemote || typeof window.MathLabRemote.pushState !== 'function') return;
+    const isTax = state.mode === 'tax';
+    const val = isTax ? state.taxX : state.elecX;
+    const resText = isTax
+      ? `세액 ${Math.round(calcTax(val)).toLocaleString()}만원`
+      : `요금 ${Math.round(calcElec(val, state.multiChild).final).toLocaleString()}원`;
+    window.MathLabRemote.pushState({
+      prompt: isTax ? `종합소득세 · 과세표준 ${val.toLocaleString()}만원` : `전기요금 · ${val}kWh${state.multiChild ? ' (다자녀)' : ''}`,
+      statusText: resText,
+      sliders: [isTax
+        ? { id: 'tax_x', label: '과세표준 (만원)', min: 1000, max: 15000, step: 100, value: state.taxX }
+        : { id: 'elec_x', label: '전력 사용량 (kWh)', min: 0, max: 800, step: 10, value: state.elecX }
+      ]
+    }, true);
+  }
+
+  function registerRemote() {
+    if (!window.MathLabRemote || typeof window.MathLabRemote.registerAdapter !== 'function') return;
+    window.MathLabRemote.registerAdapter({
+      appId: APP_ID,
+      title: '생활 속 함수',
+      icon: '⚡',
+      controller: {
+        type: 'slider',
+        version: '1',
+        sliders: [{ id: 'tax_x', label: '과세표준 (만원)', min: 1000, max: 15000, step: 100, value: state.taxX }],
+        actions: [
+          { id: 'mode_tax', label: '소득세' },
+          { id: 'mode_elec', label: '전기요금' },
+          { id: 'toggle_multi', label: '다자녀 할인', variant: 'green' }
+        ]
+      },
+      onAction(act) {
+        if (!act) return;
+        if (act.type === 'slider') {
+          const v = Number(act.value);
+          if (!Number.isFinite(v)) return;
+          if (act.id === 'elec_x' || state.mode === 'elec') {
+            state.elecX = Math.max(0, Math.min(800, Math.round(v / 10) * 10));
+          } else {
+            state.taxX = Math.max(1000, Math.min(15000, Math.round(v / 100) * 100));
+          }
+          updateUI();
+          drawGraph();
+          pushRemoteState();
+        } else if (act.type === 'action') {
+          if (act.action === 'mode_tax') switchMode('tax');
+          else if (act.action === 'mode_elec') switchMode('elec');
+          else if (act.action === 'toggle_multi') {
+            state.mode = 'elec';
+            state.multiChild = !state.multiChild;
+            updateUI();
+            drawGraph();
+            pushRemoteState();
+          }
+        }
+      }
+    });
+    pushRemoteState();
+  }
+
+  function switchMode(mode) {
+    state.mode = mode === 'elec' ? 'elec' : 'tax';
+    lastFormulaKey = '';
+    updateUI();
+    drawGraph();
+    pushRemoteState();
+  }
+
+  function stopAutoplay() {
+    if (!host) return;
+    host.querySelectorAll('.ml-range-play-btn.playing').forEach((btn) => btn.click());
+  }
+
+  function openModal() {
+    const m = byId('tef-modal');
+    if (!m) return;
+    m.classList.add('open');
+    if (typeof katex !== 'undefined') {
+      const m1 = byId('tef-m-f1');
+      const m2 = byId('tef-m-f2');
+      if (m1) katex.render('0.06(1400) = 0.15(1400) - 126 = 84', m1, { throwOnError: false, displayMode: true });
+      if (m2) katex.render('D = \\min(0.3 \\times \\text{요금},\\; 16000)', m2, { throwOnError: false, displayMode: true });
+    }
+  }
+
+  function closeModal() {
+    const m = byId('tef-modal');
+    if (m) m.classList.remove('open');
+  }
+
+  function updateFromPointer(ev) {
+    const rect = canvas.getBoundingClientRect();
+    const b = getBounds(rect.width, rect.height);
+    const ratio = Math.max(0, Math.min(1, (ev.clientX - rect.left - b.padL) / b.plotW));
+    if (state.mode === 'tax') {
+      state.taxX = Math.max(1000, Math.min(15000, Math.round((ratio * 15000) / 100) * 100));
+    } else {
+      state.elecX = Math.max(0, Math.min(800, Math.round((ratio * 800) / 10) * 10));
+    }
+    updateUI();
+    drawGraph();
+    pushRemoteState();
+  }
+
+  function bindEvents() {
+    host.querySelectorAll('[data-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => switchMode(btn.dataset.mode));
+    });
+    byId('slider-tax-x').addEventListener('input', (e) => {
+      state.taxX = parseFloat(e.target.value);
+      updateUI();
+      drawGraph();
+      pushRemoteState();
+    });
+    byId('slider-elec-x').addEventListener('input', (e) => {
+      state.elecX = parseFloat(e.target.value);
+      updateUI();
+      drawGraph();
+      pushRemoteState();
+    });
+    byId('chk-multi-child').addEventListener('change', (e) => {
+      state.multiChild = !!e.target.checked;
+      updateUI();
+      drawGraph();
+      pushRemoteState();
+    });
+    byId('tef-guide-btn').addEventListener('click', openModal);
+    byId('tef-modal-close').addEventListener('click', closeModal);
+    byId('tef-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'tef-modal') closeModal();
+    });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      updateFromPointer(e);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (dragging) updateFromPointer(e);
+    });
+    window.addEventListener('pointerup', () => { dragging = false; });
+
+    keyHandler = (e) => { if (e.key === 'Escape') closeModal(); };
+    document.addEventListener('keydown', keyHandler);
+
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(() => drawGraph());
+      resizeObserver.observe(canvas.parentElement);
+    }
+  }
+
+  function renderHTML() {
+    return `
+      <div class="tef-lab" id="tef-root">
+        <div class="tef-topbar">
+          <div class="tef-title-group">
+            <h1 class="tef-title">⚡ 생활 속 함수</h1>
+            <span class="tef-sub">종합소득세 · 전기요금 구간별 일차함수</span>
+          </div>
+          <div class="tef-top-actions">
+            <button type="button" class="tef-btn" id="tef-guide-btn">📐 원리</button>
+          </div>
+        </div>
+
+        <div class="tef-main">
+          <div class="tef-left">
+            <div class="tef-card tef-graph-card">
+              <div class="tef-graph-head">
+                <span id="tef-graph-info">연속 구간별 일차함수 · 경계에서 기울기만 증가</span>
+                <span>그래프 클릭·드래그로 값 탐색</span>
+              </div>
+              <div class="tef-canvas-wrap">
+                <canvas id="tef-canvas"></canvas>
+              </div>
+            </div>
+            <div class="tef-tier-strip" id="tef-tier-strip"></div>
+          </div>
+
+          <div class="tef-right">
+            <div class="tef-card">
+              <div class="tef-tabs" id="tax-tabs">
+                <button type="button" class="tef-tab active" data-mode="tax">💼 종합소득세</button>
+                <button type="button" class="tef-tab" data-mode="elec">⚡ 주택용 전기요금</button>
+              </div>
+            </div>
+
+            <div class="tef-kpi-grid">
+              <div class="tef-kpi">
+                <div class="tef-kpi-k" id="tef-k1-k">현재 과세표준</div>
+                <div class="tef-kpi-v" id="tef-k1-v">4,600만원</div>
+                <div class="tef-kpi-sub" id="tef-k1-s">2구간</div>
+              </div>
+              <div class="tef-kpi accent">
+                <div class="tef-kpi-k" id="tef-k2-k">예상 산출세액</div>
+                <div class="tef-kpi-v" id="tef-k2-v">564만원</div>
+                <div class="tef-kpi-sub" id="tef-k2-s">평균 실효세율 12.3%</div>
+              </div>
+              <div class="tef-kpi">
+                <div class="tef-kpi-k" id="tef-k3-k">한계세율 (기울기)</div>
+                <div class="tef-kpi-v" id="tef-k3-v">15%</div>
+                <div class="tef-kpi-sub" id="tef-k3-s">1만원 증가 시 증가분</div>
+              </div>
+              <div class="tef-kpi">
+                <div class="tef-kpi-k" id="tef-k4-k">누진공제액</div>
+                <div class="tef-kpi-v" id="tef-k4-v">126만원</div>
+                <div class="tef-kpi-sub" id="tef-k4-s">경계 연속성 유지 보정</div>
+              </div>
+            </div>
+
+            <div class="tef-slider-panel">
+              <div class="tef-sl-row" id="tef-row-tax">
+                <div class="tef-sl-head"><span>연간 과세표준</span><b id="val-tax-x">4,600만원</b></div>
+                <div class="tef-sl-wrap"><input type="range" id="slider-tax-x" min="1000" max="15000" step="100" value="4600"></div>
+              </div>
+              <div class="tef-sl-row hidden" id="tef-row-elec">
+                <div class="tef-sl-head"><span>월 전력 사용량</span><b id="val-elec-x">380 kWh</b></div>
+                <div class="tef-sl-wrap"><input type="range" id="slider-elec-x" min="0" max="800" step="10" value="380"></div>
+                <label class="tef-check-row" for="chk-multi-child">
+                  <input type="checkbox" id="chk-multi-child">
+                  <span>다자녀(3자녀 이상) 30% 할인 적용 (상한 16,000원)</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="tef-formula-card">
+              <div class="tef-formula-title">구간별 일차함수 식</div>
+              <div id="tax-formula"></div>
+              <div id="tef-desc"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tef-modal" id="tef-modal" role="dialog" aria-modal="true" aria-labelledby="tef-modal-title">
+          <div class="tef-modal-box">
+            <div class="tef-modal-head">
+              <h3 id="tef-modal-title">📐 구간별 일차함수와 누진제 원리</h3>
+              <button type="button" class="tef-btn" id="tef-modal-close">닫기</button>
+            </div>
+            <div class="tef-msec">
+              <h4>1. 종합소득세: 연속인 구간별 함수와 누진공제</h4>
+              <p style="margin:0;">구간을 넘을 때 전체 소득이 아닌 <b>초과분</b>에만 높은 세율을 곱하므로 그래프는 경계에서 끊어지지 않고 기울기만 가팔라집니다. y절편을 빼주는 항이 누진공제액입니다.</p>
+              <div class="tef-math" id="tef-m-f1">0.06(1400) = 0.15(1400) - 126 = 84</div>
+            </div>
+            <div class="tef-msec">
+              <h4>2. 전기요금: 불연속 점프와 단가 상승</h4>
+              <p style="margin:0;">300kWh·450kWh 경계를 넘는 순간 전력량 단가뿐 아니라 <b>기본요금</b>(910원 → 1,600원 → 7,300원)도 함께 상승하므로 그래프가 수직으로 점프하는 불연속 구간이 나타납니다.</p>
+            </div>
+            <div class="tef-msec">
+              <h4>3. 다자녀(3자녀 이상) 할인 함수</h4>
+              <div class="tef-math" id="tef-m-f2">D = min(0.3 × 요금, 16000)</div>
+              <p style="margin:0;">요금의 30%와 16,000원 중 작은 값을 할인하므로, 상한을 넘으면 할인 전 그래프를 아래로 16,000원 평행이동한 형태가 됩니다.</p>
+            </div>
           </div>
         </div>
       </div>
     `;
-
-    initTaxElecApp();
   }
 
-  function initTaxElecApp() {
-    if (taxElecChart) taxElecChart.destroy();
-
-    const canvas = document.getElementById('taxElecChart');
-    if (!canvas) return;
-
-    taxElecChart = new Chart(canvas.getContext('2d'), {
-      type: 'line',
-      data: {
-        datasets: [
-          {
-            label: '누진 부과액 (f(x))',
-            data: [],
-            borderColor: '#38bdf8',
-            backgroundColor: 'rgba(56, 189, 248, 0.1)',
-            borderWidth: 3,
-            pointRadius: 0,
-            fill: true
-          },
-          {
-            label: '나의 현재 위치',
-            data: [],
-            backgroundColor: '#facc15',
-            borderColor: '#facc15',
-            pointRadius: 8,
-            pointHoverRadius: 10,
-            showLine: false
-          }
-        ]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        animation: false,
-        scales: {
-          x: { 
-            type: 'linear', 
-            min: 0,
-            grid: { color: '#334155' },
-            ticks: { color: '#94a3b8' }
-          },
-          y: { 
-            min: 0,
-            grid: { color: '#334155' },
-            ticks: { color: '#94a3b8' }
-          }
-        },
-        plugins: {
-          legend: { labels: { color: '#cbd5e1' } }
-        }
-      }
-    });
-
-    switchTaxElec('tax');
+  function mount(container) {
+    host = (typeof container === 'string') ? document.querySelector(container) : container;
+    if (!host) host = document.getElementById('mathlab-view') || document.getElementById('new-root') || document.body;
+    host.style.display = '';
+    host.style.visibility = 'visible';
+    host.style.opacity = '1';
+    host.style.padding = '0';
+    host.style.maxWidth = '100%';
+    lastFormulaKey = '';
+    host.innerHTML = renderHTML();
+    canvas = byId('tef-canvas');
+    ctx = canvas ? canvas.getContext('2d') : null;
+    bindEvents();
+    updateUI();
+    drawGraph();
+    registerRemote();
   }
 
-  function switchTaxElec(mode) {
-    currentTaxMode = mode;
-
-    document.getElementById('tab-tax').classList.remove('active');
-    document.getElementById('tab-elec').classList.remove('active');
-    
-    if (mode === 'tax') {
-      document.getElementById('tab-tax').classList.add('active');
-      document.getElementById('sliders-tax').classList.remove('hidden');
-      document.getElementById('sliders-elec').classList.add('hidden');
-    } else {
-      document.getElementById('tab-elec').classList.add('active');
-      document.getElementById('sliders-tax').classList.add('hidden');
-      document.getElementById('sliders-elec').classList.remove('hidden');
-    }
-
-    lastTaxElecFormula = '';
-    updateTaxElec();
+  function destroy() {
+    stopAutoplay();
+    if (resizeObserver) { resizeObserver.disconnect(); resizeObserver = null; }
+    if (keyHandler) { document.removeEventListener('keydown', keyHandler); keyHandler = null; }
+    if (host) host.innerHTML = '';
+    canvas = null;
+    ctx = null;
   }
 
-  function updateTaxElec() {
-    const taxSlider = document.getElementById('slider-tax-x');
-    const elecSlider = document.getElementById('slider-elec-x');
-
-    if (taxSlider && document.getElementById('val-tax-x')) {
-      document.getElementById('val-tax-x').innerText = taxSlider.value;
-    }
-
-    if (elecSlider && document.getElementById('val-elec-x')) {
-      document.getElementById('val-elec-x').innerText = elecSlider.value;
-    }
-
-    if (taxElecRafId) return;
-
-    taxElecRafId = requestAnimationFrame(() => {
-      taxElecRafId = null;
-      renderTaxElec();
-    });
-  }
-
-  function renderTaxElec() {
-    if (!taxElecChart) return;
-
-    let lineData = [];
-    let myPoint = [];
-    let fText = '';
-    let descText = '';
-
-    if (currentTaxMode === 'tax') {
-      const targetX = parseFloat(document.getElementById('slider-tax-x').value);
-
-      const getTax = (x) => {
-        if (x <= 1400) return x * 0.06;
-        else if (x <= 5000) return x * 0.15 - 126;
-        else if (x <= 8800) return x * 0.24 - 576;
-        else return x * 0.35 - 1544;
-      };
-
-      for (let x = 0; x <= 15000; x += 500) {
-        lineData.push({ x: x, y: getTax(x) });
-      }
-
-      myPoint.push({ x: targetX, y: getTax(targetX) });
-      taxElecChart.options.scales.x.max = 15000;
-
-      fText = `f(x) = \\begin{cases} 0.06x & (x \\leq 1400) \\\\ 0.15x - 126 & (1400 < x \\leq 5000) \\\\ 0.24x - 576 & (5000 < x \\leq 8800) \\\\ 0.35x - 1544 & (x > 8800) \\end{cases}`;
-      descText = `연봉(과세표준)이 <strong>${targetX.toLocaleString()}만원</strong>일 때, ➔ 예상 산출 세액은 <strong style="color:#34d399; font-size:1.3rem;">${Math.round(getTax(targetX)).toLocaleString()}만원</strong> 입니다.`;
-    } else {
-      const targetX = parseFloat(document.getElementById('slider-elec-x').value);
-      const isMultiChild = document.getElementById('chk-multi-child').checked;
-
-      const getElec = (x) => {
-        let bill = 0;
-        if (x <= 300) {
-          bill = 910 + (x * 120.0);
-        } else if (x <= 450) {
-          bill = 1600 + (300 * 120.0) + ((x - 300) * 214.6);
-        } else {
-          bill = 7300 + (300 * 120.0) + (150 * 214.6) + ((x - 450) * 307.3);
-        }
-
-        if (isMultiChild) {
-          const discount = Math.min(bill * 0.3, 16000);
-          bill -= discount;
-        }
-        return bill;
-      };
-
-      for (let x = 0; x <= 800; x += 20) {
-        lineData.push({ x: x, y: getElec(x) });
-      }
-
-      myPoint.push({ x: targetX, y: getElec(targetX) });
-      taxElecChart.options.scales.x.max = 800;
-
-      fText = `f(x) = \\begin{cases} 120x + 910 & (x \\leq 300) \\\\ 214.6(x-300) + 37600 & (300 < x \\leq 450) \\\\ 307.3(x-450) + 77090 & (x > 450) \\end{cases}`;
-      descText = `전력 사용량이 <strong>${targetX.toLocaleString()}kWh</strong>일 때, ➔ 예상 청구 요금은 <strong style="color:#34d399; font-size:1.3rem;">${Math.round(getElec(targetX)).toLocaleString()}원</strong> 입니다.`;
-    }
-
-    taxElecChart.data.datasets[0].data = lineData;
-    taxElecChart.data.datasets[1].data = myPoint;
-    taxElecChart.update('none');
-
-    if (fText !== lastTaxElecFormula) {
-      if (typeof katex !== 'undefined') {
-        katex.render(fText, document.getElementById('tax-formula'), { throwOnError: false, displayMode: true });
-      } else {
-        document.getElementById('tax-formula').innerText = fText;
-      }
-      lastTaxElecFormula = fText;
-    }
-
-    document.getElementById('tax-desc').innerHTML = descText;
-  }
-
-  function showGuide() {
-    const modal = document.getElementById('tax-modal-overlay');
-    if (modal) modal.classList.add('show');
-  }
-
-  function hideGuide() {
-    const modal = document.getElementById('tax-modal-overlay');
-    if (modal) modal.classList.remove('show');
-  }
-
-  function goHome() {
-    if (window.LegacyBridge && typeof window.LegacyBridge.backHome === 'function') {
-      window.LegacyBridge.backHome();
-    }
-  }
-
-  return {
+  const ConceptTaxElecApp = {
     mount,
-    initTaxElecApp,
-    switchTaxElec,
-    updateTaxElec,
-    showGuide,
-    hideGuide,
-    goHome
+    initTaxElecApp() { switchMode('tax'); },
+    switchTaxElec: switchMode,
+    updateTaxElec() { updateUI(); drawGraph(); },
+    showGuide: openModal,
+    hideGuide: closeModal,
+    destroy
   };
-})();
+  window.ConceptTaxElecApp = ConceptTaxElecApp;
 
-/* 하단 안전 등록 및 레거시/Gen-3 상호 실행 브리지 */
-function registerConceptTaxElecApp() {
-  if (typeof window.MathLabGames !== 'undefined' && typeof window.MathLabGames.register === 'function') {
-    if (!window.MathLabGames.get('tax-elec-app')) {
-      try {
-        const gameObj = {
-          id: 'tax-elec-app',
+  function registerMyApp() {
+    if (window.MathLabGames && typeof window.MathLabGames.register === 'function') {
+      if (!window.MathLabGames.get || !window.MathLabGames.get(LAUNCH_ID)) {
+        window.MathLabGames.register({
+          id: LAUNCH_ID,
           title: '생활 속 함수',
-          icon: '💳',
+          icon: '⚡',
           sourceType: 'new',
           players: '1인',
           isMultiplayer: false,
-          mount(container, context) { ConceptTaxElecApp.mount(container, context); },
-          reset() { ConceptTaxElecApp.initTaxElecApp(); },
-          destroy() { },
-          goHome() { ConceptTaxElecApp.goHome(); }
-        };
-        window.MathLabGames.register(gameObj);
-      } catch (e) {
-        console.warn('tax-elec-app 등록 방어:', e);
+          mount(c) { ConceptTaxElecApp.mount(c); },
+          reset() { switchMode('tax'); },
+          destroy() { ConceptTaxElecApp.destroy(); }
+        });
       }
     }
   }
-}
 
-registerConceptTaxElecApp();
-window.addEventListener('DOMContentLoaded', registerConceptTaxElecApp);
-setTimeout(registerConceptTaxElecApp, 100);
-setTimeout(registerConceptTaxElecApp, 500);
+  registerMyApp();
+  window.addEventListener('DOMContentLoaded', registerMyApp);
+  setTimeout(registerMyApp, 100);
 
-window.ConceptTaxElecApp = ConceptTaxElecApp;
-
-window.initTaxElecApp = function() {
-  registerConceptTaxElecApp();
-  if (window.LegacyBridge && typeof window.LegacyBridge.hideAllLegacySections === 'function') {
-    window.LegacyBridge.hideAllLegacySections();
-    window.LegacyBridge.showNewRoot();
-  }
-  if (typeof window.MathLabGames !== 'undefined' && typeof window.MathLabGames.mount === 'function') {
-    try { window.MathLabGames.mount('tax-elec-app'); return; } catch(e) {}
-  }
-  const targetEl = document.getElementById('mathlab-view') || document.getElementById('new-root');
-  ConceptTaxElecApp.mount(targetEl);
-};
+  window.initTaxElecApp = function () {
+    registerMyApp();
+    if (window.MathLabGames && typeof window.MathLabGames.mount === 'function') {
+      try { window.MathLabGames.mount(LAUNCH_ID); return; } catch (e) {}
+    }
+    ConceptTaxElecApp.mount();
+  };
+})();
 </script>

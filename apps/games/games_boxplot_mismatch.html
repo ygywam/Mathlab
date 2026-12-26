@@ -1,84 +1,799 @@
 <style>
-.game-boxplot-mismatch,.game-boxplot-mismatch *{box-sizing:border-box}
-.game-boxplot-mismatch{max-width:1040px;margin:0 auto;padding:16px;font-family:Pretendard,'Noto Sans KR',sans-serif;background:#f8fafc;color:#0f172a;border-radius:16px}
-.bpm-h{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
-.bpm-t{font-size:1.35rem;font-weight:900;margin:0}
-.bpm-btn{border:1px solid #cbd5e1;background:#fff;border-radius:10px;padding:8px 12px;font-weight:700;cursor:pointer}
-.bpm-btn.p{background:#0284c7;border-color:#0284c7;color:#fff}
-.bpm-btn.g{background:#059669;border-color:#059669;color:#fff}
-.bpm-chip{background:#fff;border:1px solid #e2e8f0;border-radius:999px;padding:5px 12px;font-size:.88rem;font-weight:700}
-.bpm-chip b{color:#0284c7}
-.bpm-bar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-.bpm-diff{flex:1;min-width:90px;padding:8px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;font-weight:800;cursor:pointer}
-.bpm-diff.on{background:#e0f2fe;border-color:#0284c7;color:#0369a1}
-.bpm-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media(max-width:800px){.bpm-grid{grid-template-columns:1fr}}
-.bpm-col h4{margin:0 0 8px}
-.bpm-card{background:#fff;border:2px solid #e2e8f0;border-radius:12px;padding:10px;margin-bottom:8px;cursor:pointer}
-.bpm-card.on{border-color:#0284c7;background:#e0f2fe}
-.bpm-card.ok{border-color:#059669;background:#ecfdf5}
-.bpm-card canvas{width:100%;display:block}
-.bpm-msg{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-top:10px;min-height:3em;line-height:1.5}
-.bpm-note{background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:10px;font-size:.88rem;margin-top:8px}
-.bpm-toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-12px);background:#0f172a;color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;z-index:9500;opacity:0;pointer-events:none;transition:.25s}
-.bpm-toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
-.bpm-toast.ok{background:#059669}.bpm-toast.err{background:#dc2626}
-.bpm-modal{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;z-index:9000;padding:16px}
-.bpm-modal.on{display:flex}.bpm-modal .box{background:#fff;border-radius:14px;max-width:460px;width:100%;padding:18px;max-height:80vh;overflow:auto}
+  .bpm-lab, .bpm-lab * { box-sizing: border-box; }
+  .bpm-lab {
+    font-family: 'Pretendard', 'Noto Sans KR', system-ui, sans-serif;
+    background: #f8fafc;
+    color: #0f172a;
+    height: calc(100vh - 14px);
+    max-height: calc(100vh - 14px);
+    width: 100%;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow: hidden;
+  }
+  .bpm-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 13px;
+    padding: 7px 12px;
+    flex-shrink: 0;
+  }
+  .bpm-left-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .bpm-title { margin: 0; font-size: 1.02rem; font-weight: 900; color: #0f172a; white-space: nowrap; }
+  .bpm-diffs { display: flex; gap: 4px; }
+  .bpm-diff {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    border-radius: 8px;
+    padding: 4px 9px;
+    font-size: 0.76rem;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .bpm-diff.on { background: #0284c7; border-color: #0284c7; color: #ffffff; }
+  .bpm-right-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .bpm-chip {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #475569;
+    white-space: nowrap;
+  }
+  .bpm-chip b { color: #0284c7; font-variant-numeric: tabular-nums; }
+  .bpm-btn {
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #1e293b;
+    border-radius: 9px;
+    padding: 5px 10px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .bpm-btn:hover { background: #f1f5f9; }
+  .bpm-btn.p { background: #0284c7; border-color: #0284c7; color: #ffffff; }
+
+  .bpm-board {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .bpm-col {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    gap: 6px;
+  }
+  .bpm-col-title {
+    font-size: 0.8rem;
+    font-weight: 900;
+    color: #334155;
+    padding: 0 2px;
+    flex-shrink: 0;
+    display: flex;
+    justify-content: space-between;
+  }
+  .bpm-col-list {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .bpm-card {
+    flex: 1;
+    min-height: 62px;
+    background: #ffffff;
+    border: 2px solid #e2e8f0;
+    border-radius: 11px;
+    padding: 4px 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    overflow: hidden;
+  }
+  .bpm-card:hover { border-color: #93c5fd; }
+  .bpm-card.on { border-color: #0284c7; background: #e0f2fe; }
+  .bpm-card.ok { border-color: #059669; background: #ecfdf5; cursor: default; }
+  .bpm-card-badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: #f1f5f9;
+    color: #0f172a;
+    font-size: 0.84rem;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .bpm-card.on .bpm-card-badge { background: #0284c7; color: #ffffff; }
+  .bpm-card.ok .bpm-card-badge { background: #059669; color: #ffffff; }
+  .bpm-card-cvwrap { flex: 1; height: 100%; min-width: 0; position: relative; }
+  .bpm-card-cvwrap canvas { width: 100%; height: 100%; display: block; }
+
+  .bpm-footer {
+    flex-shrink: 0;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #1e293b;
+    min-height: 40px;
+  }
+  .bpm-footer.ok { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+  .bpm-footer.err { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+  .bpm-rule-tag {
+    font-size: 0.74rem;
+    color: #475569;
+    background: #f1f5f9;
+    border-radius: 8px;
+    padding: 4px 8px;
+    white-space: nowrap;
+  }
+
+  .bpm-toast {
+    position: fixed;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    background: #0f172a;
+    color: #ffffff;
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    z-index: 9500;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+  }
+  .bpm-toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .bpm-toast.ok { background: #059669; }
+  .bpm-toast.err { background: #dc2626; }
+
+  .bpm-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9000;
+    padding: 16px;
+  }
+  .bpm-modal.on { display: flex; }
+  .bpm-modal-box {
+    background: #ffffff;
+    border-radius: 16px;
+    max-width: 500px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 18px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18);
+  }
+  .bpm-modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+  }
+  .bpm-modal-head h3 { margin: 0; font-size: 1rem; font-weight: 900; color: #0284c7; }
+  .bpm-msec {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: #334155;
+  }
+
+  @media (max-width: 900px) {
+    .bpm-lab { height: auto; max-height: none; overflow: visible; padding: 10px; }
+    .bpm-board { grid-template-columns: 1fr; }
+    .bpm-card { min-height: 84px; flex: none; height: 84px; }
+    .bpm-footer { flex-direction: column; align-items: flex-start; }
+  }
 </style>
+
 <script>
-(function(){
-'use strict';
-var APP_ID='boxplot-mismatch',APP_TITLE='상자수염 그림 미스매치',BOARD='board-boxplot-mismatch',TOTAL=5;
-var state={mounted:false,host:null,diff:'normal',round:1,score:0,finished:false,pairs:0,items:[],leftOrder:[],rightOrder:[],leftSel:null,rightSel:null,matched:{},hintUsed:false,pending:[]};
-function byId(id){return document.getElementById(id)}
-function setText(id,v){var el=byId(id);if(el)el.textContent=String(v)}
-function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
-var toastT=null;function toast(m,t){var el=byId('bpm-toast');if(!el)return;el.textContent=m;el.className='bpm-toast on'+(t?' '+t:'');if(toastT)clearTimeout(toastT);toastT=setTimeout(function(){el.className='bpm-toast'},2200)}
-function quantile(sorted,p){var n=sorted.length;if(!n)return 0;var i=(n-1)*p,lo=Math.floor(i),hi=Math.ceil(i);if(lo===hi)return sorted[lo];return sorted[lo]*(hi-i)+sorted[hi]*(i-lo)}
-function five(arr){var s=arr.slice().sort(function(a,b){return a-b});var q1=quantile(s,.25),med=quantile(s,.5),q3=quantile(s,.75),iqr=q3-q1,loB=q1-1.5*iqr,hiB=q3+1.5*iqr,out=[],i,whiskLo=s[0],whiskHi=s[s.length-1];for(i=0;i<s.length;i++){if(s[i]<loB||s[i]>hiB)out.push(s[i])}for(i=0;i<s.length;i++){if(s[i]>=loB){whiskLo=s[i];break}}for(i=s.length-1;i>=0;i--){if(s[i]<=hiB){whiskHi=s[i];break}}return{min:s[0],q1:q1,med:med,q3:q3,max:s[s.length-1],iqr:iqr,whiskLo:whiskLo,whiskHi:whiskHi,out:out,data:s}}
-function randn(){var u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
-function genDist(kind){var n=40+Math.floor(Math.random()*20),a=[],i;if(kind==='sym'){for(i=0;i<n;i++)a.push(50+8*randn())}else if(kind==='right'){for(i=0;i<n;i++)a.push(30+Math.abs(12*randn())+Math.random()*8)}else if(kind==='left'){for(i=0;i<n;i++)a.push(70-Math.abs(12*randn())-Math.random()*8)}else if(kind==='wide'){for(i=0;i<n;i++)a.push(50+18*randn())}else if(kind==='narrow'){for(i=0;i<n;i++)a.push(50+3.5*randn())}else{for(i=0;i<n;i++)a.push(45+7*randn());a.push(45+7*randn()+28);a.push(45+7*randn()-26)}return five(a)}
-var KINDS=['sym','right','left','wide','narrow','outlier'];
-var LABELS={sym:'대칭',right:'오른쪽 치우침',left:'왼쪽 치우침',wide:'분산 큼',narrow:'분산 작음',outlier:'이상치 포함'};
-function shuffle(a){var b=a.slice(),i,j,t;for(i=b.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=b[i];b[i]=b[j];b[j]=t}return b}
-function startRound(){var n=state.diff==='easy'?3:(state.diff==='hard'?5:4);var kinds=shuffle(KINDS).slice(0,n);var items=kinds.map(function(k,i){return{id:i,kind:k,f:genDist(k)}});state.items=items;state.pairs=n;state.leftOrder=shuffle(items.map(function(x){return x.id}));state.rightOrder=shuffle(items.map(function(x){return x.id}));state.matched={};state.leftSel=null;state.rightSel=null;state.hintUsed=false;render();}
-function drawBox(cv,f){var ctx=cv.getContext('2d'),W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);var pad=28,all=[f.whiskLo,f.whiskHi].concat(f.out),mn=Math.min.apply(null,all),mx=Math.max.apply(null,all),span=mx-mn||1;function X(v){return pad+(v-mn)/span*(W-pad*2)}var y=H/2;ctx.strokeStyle='#0284c7';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(X(f.whiskLo),y);ctx.lineTo(X(f.q1),y);ctx.moveTo(X(f.q3),y);ctx.lineTo(X(f.whiskHi),y);ctx.stroke();ctx.fillStyle='rgba(2,132,199,.18)';ctx.fillRect(X(f.q1),y-18,Math.max(2,X(f.q3)-X(f.q1)),36);ctx.strokeRect(X(f.q1),y-18,Math.max(2,X(f.q3)-X(f.q1)),36);ctx.beginPath();ctx.moveTo(X(f.med),y-18);ctx.lineTo(X(f.med),y+18);ctx.stroke();ctx.beginPath();ctx.moveTo(X(f.whiskLo),y-8);ctx.lineTo(X(f.whiskLo),y+8);ctx.moveTo(X(f.whiskHi),y-8);ctx.lineTo(X(f.whiskHi),y+8);ctx.stroke();ctx.fillStyle='#dc2626';f.out.forEach(function(v){ctx.beginPath();ctx.arc(X(v),y,3.5,0,Math.PI*2);ctx.fill()});ctx.fillStyle='#64748b';ctx.font='10px sans-serif';ctx.fillText('Q1',X(f.q1)-6,y-22);ctx.fillText('Q3',X(f.q3)-6,y-22)}
-function drawHist(cv,f){var ctx=cv.getContext('2d'),W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);var data=f.data,bins=10,mn=data[0],mx=data[data.length-1],bw=(mx-mn)/bins||1,counts=Array(bins).fill(0);data.forEach(function(v){var b=Math.min(bins-1,Math.floor((v-mn)/bw));counts[b]++});var maxC=Math.max.apply(null,counts)||1,pad=20,iw=W-pad*2,ih=H-pad*2;ctx.fillStyle='rgba(2,132,199,.45)';counts.forEach(function(c,i){var x=pad+i*(iw/bins),h=c/maxC*ih;ctx.fillRect(x+1,pad+ih-h,iw/bins-2,h)});ctx.strokeStyle='#e2e8f0';ctx.strokeRect(pad,pad,iw,ih)}
-function drawAll(){state.leftOrder.forEach(function(id){var it=state.items[id],cv=byId('bpm-box-'+id);if(cv)drawBox(cv,it.f)});state.rightOrder.forEach(function(id){var it=state.items[id],cv=byId('bpm-hist-'+id);if(cv)drawHist(cv,it.f)})}
-function render(){setText('bpm-round',state.round+'/'+TOTAL);setText('bpm-score',state.score);var left=byId('bpm-left'),right=byId('bpm-right');if(!left||!right)return;
-left.innerHTML=state.leftOrder.map(function(id){var m=state.matched[id];var cls=m==='ok'?' ok':(state.leftSel===id?' on':'');return '<div class="bpm-card'+cls+'" data-side="L" data-id="'+id+'"><div style="font-weight:800;margin-bottom:4px">박스플롯 '+(id+1)+'</div><canvas id="bpm-box-'+id+'" width="320" height="90"></canvas></div>'}).join('');
-right.innerHTML=state.rightOrder.map(function(id,idx){var m=state.matched[id];var cls=m==='ok'?' ok':(state.rightSel===id?' on':'');return '<div class="bpm-card'+cls+'" data-side="R" data-id="'+id+'"><div style="font-weight:800;margin-bottom:4px">분포 '+String.fromCharCode(65+idx)+'</div><canvas id="bpm-hist-'+id+'" width="320" height="90"></canvas></div>'}).join('');
-document.querySelectorAll('.bpm-diff').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-d')===state.diff)});bindCards();setTimeout(drawAll,0)}
-function bindCards(){document.querySelectorAll('.bpm-card').forEach(function(card){card.onclick=function(){if(state.finished)return;var id=parseInt(card.getAttribute('data-id'),10),side=card.getAttribute('data-side');if(state.matched[id]==='ok')return;if(side==='L')state.leftSel=id;else state.rightSel=id;if(state.leftSel!=null&&state.rightSel!=null)tryMatch();else render()}})}
-function tryMatch(){var L=state.leftSel,R=state.rightSel;if(L===R){state.matched[L]='ok';state.score+=25;toast('짝 맞춤! +25','ok');var f=state.items[L].f;setText('bpm-msg','맞음: Q1='+f.q1.toFixed(1)+', 중앙값='+f.med.toFixed(1)+', Q3='+f.q3.toFixed(1)+', IQR='+f.iqr.toFixed(1)+(f.out.length?' / 이상치 '+f.out.length+'개':''))}else{state.score=Math.max(0,state.score-5);toast('다시 시도 -5','err');setText('bpm-msg','다른 분포입니다. 수염·상자·이상치를 비교하세요.')}state.leftSel=null;state.rightSel=null;setText('bpm-score',state.score);var done=Object.keys(state.matched).filter(function(k){return state.matched[k]==='ok'}).length;if(done>=state.pairs){state.score+=30;setText('bpm-score',state.score);toast('라운드 클리어 +30','ok');var t=setTimeout(function(){if(state.round>=TOTAL)finish();else{state.round++;startRound()}},900);state.pending.push(t)}else render()}
-function finish(){state.finished=true;toast('종료 '+state.score+'점','ok');openRank(true)}
-function openRank(reg){var m=byId('bpm-modal');var list=[];try{list=JSON.parse(localStorage.getItem('mathlab_lb_boxplot')||'[]')}catch(e){}
-var rows=list.slice(0,5).map(function(it,i){return '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #e2e8f0"><span>'+(i+1)+' '+esc(it.nickname)+'</span><b style="color:#0284c7">'+it.score+'</b></div>'}).join('')||'<p style="color:#64748b">기록 없음</p>';
-var regH=reg?'<p><b>최종 '+state.score+'점</b></p><input id="bpm-nick" maxlength="12" placeholder="닉네임" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px"><button class="bpm-btn p" id="bpm-save" style="width:100%;margin-top:8px">등록</button>':'';
-m.innerHTML='<div class="box"><h3>🏆 명예의 전당</h3>'+regH+rows+'<button class="bpm-btn" id="bpm-close" style="width:100%;margin-top:10px">닫기</button></div>';m.className='bpm-modal on';byId('bpm-close').onclick=function(){m.className='bpm-modal'};
-var sb=byId('bpm-save');if(sb)sb.onclick=function(){var nm=(byId('bpm-nick').value||'익명').trim().slice(0,12);try{if(typeof submitRanking==='function')submitRanking(APP_TITLE,state.score,true,nm,BOARD)}catch(e){}try{list.push({nickname:nm,score:state.score});list.sort(function(a,b){return b.score-a.score});localStorage.setItem('mathlab_lb_boxplot',JSON.stringify(list.slice(0,20)))}catch(e){}toast('저장','ok');m.className='bpm-modal';loadRank()}}
-function loadRank(){var el=byId(BOARD);if(!el)return;if(typeof loadGameLeaderboard==='function'){try{loadGameLeaderboard(APP_TITLE,true,BOARD);return}catch(e){}}var list=[];try{list=JSON.parse(localStorage.getItem('mathlab_lb_boxplot')||'[]')}catch(e){}el.innerHTML=list.length?list.slice(0,5).map(function(it,i){return '<div style="display:flex;justify-content:space-between;padding:8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:6px"><span>'+(i+1)+' '+esc(it.nickname)+'</span><b style="color:#0284c7">'+it.score+'</b></div>'}).join(''):'<p style="text-align:center;color:#94a3b8">기록 없음</p>'}
-function showHint(){if(state.hintUsed)return;state.hintUsed=true;state.score=Math.max(0,state.score-10);setText('bpm-score',state.score);setText('bpm-msg','힌트(-10): '+state.items.map(function(it){return (it.id+1)+':'+LABELS[it.kind]+'(IQR '+it.f.iqr.toFixed(1)+')'}).join(' / '));toast('힌트','err')}
-function html(){return '<div class="game-boxplot-mismatch" id="bpm-root"><div class="bpm-h"><h2 class="bpm-t">📦 상자수염 그림 미스매치</h2><div style="display:flex;gap:6px"><button type="button" class="bpm-btn" id="bpm-guide">📖 게임방법</button><button type="button" class="bpm-btn" id="bpm-home">🏠 홈</button></div></div>'+
-'<div class="bpm-bar"><button type="button" class="bpm-diff" data-d="easy">쉬움</button><button type="button" class="bpm-diff on" data-d="normal">보통</button><button type="button" class="bpm-diff" data-d="hard">도전</button></div>'+
-'<div class="bpm-bar"><span class="bpm-chip">라운드 <b id="bpm-round">1/5</b></span><span class="bpm-chip">점수 <b id="bpm-score">0</b></span></div>'+
-'<div class="bpm-grid"><div class="bpm-col"><h4>왼쪽: 상자수염</h4><div id="bpm-left"></div></div><div class="bpm-col"><h4>오른쪽: 분포</h4><div id="bpm-right"></div></div></div>'+
-'<div class="bpm-msg" id="bpm-msg">왼쪽 박스플롯과 오른쪽 분포를 탭-탭으로 짝지으세요.</div>'+
-'<div class="bpm-bar"><button type="button" class="bpm-btn" id="bpm-hint">💡 힌트(-10)</button><button type="button" class="bpm-btn" id="bpm-restart">🔄</button><button type="button" class="bpm-btn p" id="bpm-rank">🏆</button></div>'+
-'<div class="bpm-note">이상치: Q1−1.5×IQR 미만 또는 Q3+1.5×IQR 초과. 사분위는 정렬 후 25/50/75% 위치.</div>'+
-'<div style="margin-top:12px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px"><div style="font-weight:900;margin-bottom:8px">🏆 명예의 전당</div><div id="'+BOARD+'"></div></div>'+
-'<div class="bpm-toast" id="bpm-toast"></div><div class="bpm-modal" id="bpm-modal"></div></div>'}
-function bind(){byId('bpm-home').onclick=goHome;byId('bpm-hint').onclick=showHint;byId('bpm-rank').onclick=function(){openRank(state.finished)};byId('bpm-restart').onclick=function(){state.finished=false;state.round=1;state.score=0;startRound()};
-byId('bpm-guide').onclick=function(){var m=byId('bpm-modal');m.innerHTML='<div class="box"> <h3 style="margin-top:0; color:#0284c7; border-bottom:2px solid #e0f2fe; padding-bottom:8px;">📖 상자수염 그림 미스매치 게임 방법</h3> <div style="font-size:0.95rem; line-height:1.6; color:#334155;"> <p><strong>1. 상자수염 그림이란?</strong><br> 자료의 분포를 5가지 요약 수치(최솟값, 제1사분위수(Q1), 중앙값, 제3사분위수(Q3), 최댓값)를 이용해 상자와 수염 모양으로 시각화한 그래프입니다. 자료가 어떻게 흩어져 있는지, 어느 쪽으로 치우쳐 있는지를 파악할 때 유용합니다.</p> <p><strong>2. 분포 히스토그램과의 관계</strong><br> - <b>대칭 분포:</b> 중앙값이 상자의 가운데에 위치하고, 좌우 수염의 길이가 비슷합니다.<br> - <b>치우친 분포:</b> 막대그래프의 꼬리가 길게 늘어진 쪽으로 상자수염의 길이도 길어집니다. (오른쪽으로 치우치면 오른쪽 수염과 상자 오른쪽 절반이 깁니다)<br> - <b>분산(퍼짐 정도):</b> 넓게 퍼진 자료일수록 사분위수 범위(IQR)가 커져 상자의 폭이 넓어집니다.</p> <p><strong>3. 게임 매칭 팁!</strong><br> 왼쪽의 상자수염 그림과 오른쪽의 분포를 하나씩 <b style="color:#0284c7;">\'탭-탭\'</b>하여 짝을 맞추세요.<br> 중앙값의 위치, 상자(IQR)의 너비, 꼬리의 길이와 이상치 유무를 단서로 활용하면 정답을 찾기 쉽습니다!</p> </div> <button class="bpm-btn p" id="bpm-close" style="width:100%; margin-top:16px;">확인</button></div>';m.className='bpm-modal on';byId('bpm-close').onclick=function(){m.className='bpm-modal'}};
-document.querySelectorAll('.bpm-diff').forEach(function(b){b.onclick=function(){state.diff=b.getAttribute('data-d');state.finished=false;state.round=1;state.score=0;startRound()}})}
-function mount(c){var host=null;if(typeof c==='string'){try{host=document.querySelector(c)}catch(e){}}else if(c instanceof HTMLElement)host=c;if(!host)host=document.getElementById('mathlab-view')||document.getElementById('new-root');
-if(!host||host===document.body){host=document.getElementById('boxplot-mismatch-force-host');if(!host){host=document.createElement('div');host.id='boxplot-mismatch-force-host';document.body.appendChild(host)}}host.style.display='';host.style.minHeight='60vh';state.host=host;state.mounted=true;host.innerHTML=html();bind();startRound();loadRank()}
-function destroy(){state.pending.forEach(clearTimeout);state.pending=[];state.mounted=false;if(state.host)try{state.host.innerHTML=''}catch(e){}state.host=null}
-function goHome(){destroy();var fh=document.getElementById('boxplot-mismatch-force-host');if(fh){fh.style.display='none';fh.innerHTML=''}var mv=document.getElementById('mathlab-view');if(mv){mv.style.display='none';mv.innerHTML=''}var ag=document.querySelector('.app-grid'),ds=document.getElementById('dashboard-screen');if(ag)ag.style.display='';if(ds)ds.style.display='';if(typeof window.goHome==='function')try{window.goHome()}catch(e){}}
-var API={mount:mount,resetGame:function(){state.finished=false;state.round=1;state.score=0;startRound()},destroy:destroy,goHome:goHome};
-function reg(){if(typeof window.MathLabGames==='undefined'||!window.MathLabGames.register)return;try{if(window.MathLabGames.get&&window.MathLabGames.get(APP_ID))return;window.MathLabGames.register({id:APP_ID,title:APP_TITLE,icon:'📦',sourceType:'new',mount:function(c,x){API.mount(c,x)},reset:function(){API.resetGame()},destroy:function(){API.destroy()},goHome:function(){API.goHome()}})}catch(e){console.warn(e)}}
-reg();window.addEventListener('DOMContentLoaded',reg);setTimeout(reg,100);setTimeout(reg,500);
-window.BoxplotMismatch=API;window.initBoxplotMismatchGame=function(){reg();if(window.MathLabGames&&window.MathLabGames.mount){try{window.MathLabGames.mount(APP_ID);return}catch(e){}}API.mount(document.getElementById('mathlab-view'))};window.launchBoxplotMismatchGame=window.initBoxplotMismatchGame;
+(function () {
+  'use strict';
+
+  const APP_ID = 'boxplot-mismatch';
+  const APP_TITLE = '상자수염 그림 미스매치';
+  const BOARD = 'board-boxplot-mismatch';
+  const TOTAL = 5;
+  const KINDS = ['sym', 'right', 'left', 'wide', 'narrow', 'outlier'];
+  const LABELS = {
+    sym: '대칭',
+    right: '오른쪽 치우침',
+    left: '왼쪽 치우침',
+    wide: '산포 큼',
+    narrow: '산포 작음',
+    outlier: '이상치 포함'
+  };
+
+  const state = {
+    mounted: false,
+    diff: 'normal',
+    round: 1,
+    score: 0,
+    finished: false,
+    pairs: 4,
+    items: [],
+    leftOrder: [],
+    rightOrder: [],
+    leftSel: null,
+    rightSel: null,
+    matched: {},
+    hintUsed: false,
+    axisMin: 0,
+    axisMax: 100,
+    pending: []
+  };
+
+  let host = null;
+  let keyHandler = null;
+  let resizeObserver = null;
+  let toastTimer = null;
+
+  function byId(id) { return document.getElementById(id); }
+  function setText(id, v) { const el = byId(id); if (el) el.textContent = String(v); }
+
+  function toast(msg, kind) {
+    const el = byId('bpm-toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = 'bpm-toast on' + (kind ? ' ' + kind : '');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.className = 'bpm-toast'; }, 2000);
+  }
+
+  function quantile(sorted, p) {
+    const n = sorted.length;
+    if (!n) return 0;
+    const idx = (n - 1) * p;
+    const lo = Math.floor(idx), hi = Math.ceil(idx);
+    if (lo === hi) return sorted[lo];
+    return sorted[lo] * (hi - idx) + sorted[hi] * (idx - lo);
+  }
+
+  function five(arr) {
+    const s = arr.slice().sort((a, b) => a - b);
+    const q1 = quantile(s, 0.25);
+    const med = quantile(s, 0.5);
+    const q3 = quantile(s, 0.75);
+    const iqr = q3 - q1;
+    const loB = q1 - 1.5 * iqr;
+    const hiB = q3 + 1.5 * iqr;
+    const out = [];
+    let whiskLo = s[0], whiskHi = s[s.length - 1];
+    for (let i = 0; i < s.length; i++) if (s[i] < loB || s[i] > hiB) out.push(s[i]);
+    for (let i = 0; i < s.length; i++) if (s[i] >= loB) { whiskLo = s[i]; break; }
+    for (let i = s.length - 1; i >= 0; i--) if (s[i] <= hiB) { whiskHi = s[i]; break; }
+    return { min: s[0], q1, med, q3, max: s[s.length - 1], iqr, whiskLo, whiskHi, out, data: s };
+  }
+
+  function randn() {
+    let u = 0, v = 0;
+    while (!u) u = Math.random();
+    while (!v) v = Math.random();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+
+  function genDist(kind) {
+    for (let attempt = 0; attempt < 20; attempt++) {
+      const n = 45 + Math.floor(Math.random() * 16);
+      const a = [];
+      if (kind === 'sym') {
+        for (let i = 0; i < n; i++) a.push(50 + 7.5 * randn());
+      } else if (kind === 'right') {
+        for (let i = 0; i < n; i++) a.push(28 + Math.abs(12 * randn()) + Math.random() * 5);
+      } else if (kind === 'left') {
+        for (let i = 0; i < n; i++) a.push(72 - Math.abs(12 * randn()) - Math.random() * 5);
+      } else if (kind === 'wide') {
+        for (let i = 0; i < n; i++) a.push(50 + 16 * randn());
+      } else if (kind === 'narrow') {
+        for (let i = 0; i < n; i++) a.push(50 + 3.2 * randn());
+      } else {
+        for (let i = 0; i < n; i++) a.push(50 + 6 * randn());
+        a.push(92, 96);
+      }
+      const f = five(a);
+      if (kind === 'outlier' && f.out.length >= 1) return f;
+      if (kind !== 'outlier' && f.out.length === 0) return f;
+    }
+    const fallback = [];
+    for (let i = 0; i < 45; i++) fallback.push(50 + 6 * randn());
+    if (kind === 'outlier') fallback.push(95);
+    return five(fallback);
+  }
+
+  function shuffle(arr) {
+    const b = arr.slice();
+    for (let i = b.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = b[i]; b[i] = b[j]; b[j] = t;
+    }
+    return b;
+  }
+
+  function computeSharedAxis() {
+    let mn = 1e9, mx = -1e9;
+    state.items.forEach((it) => {
+      mn = Math.min(mn, it.f.min);
+      mx = Math.max(mx, it.f.max);
+    });
+    const span = Math.max(10, mx - mn);
+    state.axisMin = Math.floor((mn - span * 0.05) / 5) * 5;
+    state.axisMax = Math.ceil((mx + span * 0.05) / 5) * 5;
+  }
+
+  function resizeCanvas(cv) {
+    const rect = cv.getBoundingClientRect();
+    const w = Math.max(120, Math.round(rect.width));
+    const h = Math.max(48, Math.round(rect.height));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+      cv.width = Math.round(w * dpr);
+      cv.height = Math.round(h * dpr);
+    }
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  function drawAxis(ctx, w, h, padL, padR, axisY) {
+    const span = state.axisMax - state.axisMin || 1;
+    const X = (v) => padL + ((v - state.axisMin) / span) * (w - padL - padR);
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padL, axisY);
+    ctx.lineTo(w - padR, axisY);
+    ctx.stroke();
+
+    ctx.fillStyle = '#64748b';
+    ctx.font = '700 9px Pretendard, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    const ticks = 5;
+    for (let i = 0; i <= ticks; i++) {
+      const v = state.axisMin + (i / ticks) * span;
+      ctx.fillText(String(Math.round(v)), X(v), axisY + 2);
+    }
+  }
+
+  function drawBox(cv, f) {
+    const { ctx, w, h } = resizeCanvas(cv);
+    ctx.clearRect(0, 0, w, h);
+    const padL = 12, padR = 12, axisY = h - 15;
+    const span = state.axisMax - state.axisMin || 1;
+    const X = (v) => padL + ((v - state.axisMin) / span) * (w - padL - padR);
+    const y = Math.max(18, (axisY - 4) / 2);
+    const boxHalf = Math.min(16, Math.max(10, (axisY - 14) / 2));
+
+    drawAxis(ctx, w, h, padL, padR, axisY);
+
+    ctx.strokeStyle = '#0284c7';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(X(f.whiskLo), y); ctx.lineTo(X(f.q1), y);
+    ctx.moveTo(X(f.q3), y); ctx.lineTo(X(f.whiskHi), y);
+    ctx.moveTo(X(f.whiskLo), y - 7); ctx.lineTo(X(f.whiskLo), y + 7);
+    ctx.moveTo(X(f.whiskHi), y - 7); ctx.lineTo(X(f.whiskHi), y + 7);
+    ctx.stroke();
+
+    const bx = X(f.q1), bw = Math.max(3, X(f.q3) - X(f.q1));
+    ctx.fillStyle = 'rgba(2, 132, 199, 0.2)';
+    ctx.fillRect(bx, y - boxHalf, bw, boxHalf * 2);
+    ctx.strokeRect(bx, y - boxHalf, bw, boxHalf * 2);
+
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(X(f.med), y - boxHalf);
+    ctx.lineTo(X(f.med), y + boxHalf);
+    ctx.stroke();
+
+    ctx.fillStyle = '#dc2626';
+    f.out.forEach((v) => {
+      ctx.beginPath();
+      ctx.arc(X(v), y, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
+  function drawHist(cv, f) {
+    const { ctx, w, h } = resizeCanvas(cv);
+    ctx.clearRect(0, 0, w, h);
+    const padL = 12, padR = 12, padT = 6, axisY = h - 15;
+    const span = state.axisMax - state.axisMin || 1;
+    const bins = 16;
+    const bw = span / bins;
+    const counts = new Array(bins).fill(0);
+    f.data.forEach((v) => {
+      const idx = Math.max(0, Math.min(bins - 1, Math.floor((v - state.axisMin) / bw)));
+      counts[idx]++;
+    });
+    const maxC = Math.max.apply(null, counts) || 1;
+    const iw = w - padL - padR;
+    const ih = Math.max(18, axisY - padT);
+
+    drawAxis(ctx, w, h, padL, padR, axisY);
+
+    counts.forEach((c, i) => {
+      if (!c) return;
+      const x = padL + (i / bins) * iw;
+      const bh = (c / maxC) * ih;
+      ctx.fillStyle = 'rgba(2, 132, 199, 0.52)';
+      ctx.fillRect(x + 1, axisY - bh, Math.max(2, iw / bins - 2), bh);
+    });
+  }
+
+  function drawAll() {
+    state.leftOrder.forEach((id) => {
+      const cv = byId(`bpm-box-${id}`);
+      if (cv && state.items[id]) drawBox(cv, state.items[id].f);
+    });
+    state.rightOrder.forEach((id) => {
+      const cv = byId(`bpm-hist-${id}`);
+      if (cv && state.items[id]) drawHist(cv, state.items[id].f);
+    });
+  }
+
+  function setStatus(text, kind) {
+    const el = byId('bpm-msg');
+    if (el) el.textContent = text;
+    const ft = byId('bpm-footer');
+    if (ft) ft.className = 'bpm-footer' + (kind ? ' ' + kind : '');
+  }
+
+  function renderBoard() {
+    setText('bpm-round', `${state.round}/${TOTAL}`);
+    setText('bpm-score', state.score);
+    host.querySelectorAll('.bpm-diff').forEach((b) => b.classList.toggle('on', b.dataset.d === state.diff));
+
+    const left = byId('bpm-left');
+    const right = byId('bpm-right');
+    if (!left || !right) return;
+
+    left.innerHTML = state.leftOrder.map((id, idx) => {
+      const ok = state.matched[id] === 'ok';
+      const cls = ok ? ' ok' : (state.leftSel === id ? ' on' : '');
+      return `<div class="bpm-card${cls}" data-side="L" data-id="${id}">
+        <div class="bpm-card-badge">${idx + 1}</div>
+        <div class="bpm-card-cvwrap"><canvas id="bpm-box-${id}"></canvas></div>
+      </div>`;
+    }).join('');
+
+    right.innerHTML = state.rightOrder.map((id, idx) => {
+      const ok = state.matched[id] === 'ok';
+      const cls = ok ? ' ok' : (state.rightSel === id ? ' on' : '');
+      return `<div class="bpm-card${cls}" data-side="R" data-id="${id}">
+        <div class="bpm-card-badge">${String.fromCharCode(65 + idx)}</div>
+        <div class="bpm-card-cvwrap"><canvas id="bpm-hist-${id}"></canvas></div>
+      </div>`;
+    }).join('');
+
+    host.querySelectorAll('.bpm-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        if (state.finished) return;
+        const id = parseInt(card.dataset.id, 10);
+        const side = card.dataset.side;
+        if (state.matched[id] === 'ok') return;
+        if (side === 'L') state.leftSel = id;
+        else state.rightSel = id;
+        if (state.leftSel !== null && state.rightSel !== null) tryMatch();
+        else { renderBoard(); pushRemoteState(); }
+      });
+    });
+
+    requestAnimationFrame(drawAll);
+  }
+
+  function tryMatch() {
+    const L = state.leftSel;
+    const R = state.rightSel;
+    if (L === R) {
+      state.matched[L] = 'ok';
+      state.score += 25;
+      const f = state.items[L].f;
+      setStatus(
+        `정답 (${LABELS[state.items[L].kind]}): 최솟값 ${f.min.toFixed(1)} · Q1 ${f.q1.toFixed(1)} · 중앙값 ${f.med.toFixed(1)} · Q3 ${f.q3.toFixed(1)} · 최댓값 ${f.max.toFixed(1)} · IQR ${f.iqr.toFixed(1)}${f.out.length ? ` · 이상치 ${f.out.length}개` : ''}`,
+        'ok'
+      );
+      toast('짝 맞춤! +25', 'ok');
+    } else {
+      state.score = Math.max(0, state.score - 5);
+      setStatus('다른 분포입니다. 공통 축 위의 중앙값 위치, 상자 폭(IQR), 수염, 이상치를 비교하세요.', 'err');
+      toast('불일치 -5', 'err');
+    }
+    state.leftSel = null;
+    state.rightSel = null;
+    setText('bpm-score', state.score);
+
+    const done = Object.keys(state.matched).filter((k) => state.matched[k] === 'ok').length;
+    if (done >= state.pairs) {
+      state.score += 30;
+      setText('bpm-score', state.score);
+      toast('라운드 클리어 +30', 'ok');
+      renderBoard();
+      const t = setTimeout(() => {
+        if (state.round >= TOTAL) finish();
+        else { state.round++; startRound(); }
+      }, 950);
+      state.pending.push(t);
+    } else {
+      renderBoard();
+    }
+    pushRemoteState();
+  }
+
+  function startRound() {
+    const n = state.diff === 'easy' ? 3 : (state.diff === 'hard' ? 5 : 4);
+    const kinds = shuffle(KINDS).slice(0, n);
+    state.items = kinds.map((k, i) => ({ id: i, kind: k, f: genDist(k) }));
+    state.pairs = n;
+    state.leftOrder = shuffle(state.items.map((x) => x.id));
+    state.rightOrder = shuffle(state.items.map((x) => x.id));
+    state.matched = {};
+    state.leftSel = null;
+    state.rightSel = null;
+    state.hintUsed = false;
+    computeSharedAxis();
+    setStatus(`공통 축 [${state.axisMin} ~ ${state.axisMax}]에서 왼쪽 상자수염과 오른쪽 히스토그램을 짝지으세요.`);
+    renderBoard();
+    pushRemoteState();
+  }
+
+  function finish() {
+    state.finished = true;
+    toast(`종료! 최종 ${state.score}점`, 'ok');
+    if (window.MathLabRunner && typeof window.MathLabRunner.setScore === 'function') {
+      try { window.MathLabRunner.setScore(state.score); } catch (e) {}
+    }
+    if (typeof window.showRankingModal === 'function') {
+      try { window.showRankingModal(APP_TITLE, state.score, true, BOARD); return; } catch (e) {}
+    }
+    if (window.parent && typeof window.parent.showRankingModal === 'function') {
+      try { window.parent.showRankingModal(APP_TITLE, state.score, true, BOARD); } catch (e) {}
+    }
+  }
+
+  function showHint() {
+    if (state.hintUsed || state.finished) return;
+    state.hintUsed = true;
+    state.score = Math.max(0, state.score - 10);
+    setText('bpm-score', state.score);
+    const hints = state.leftOrder.map((id, idx) => `${idx + 1}:${LABELS[state.items[id].kind]}(IQR ${state.items[id].f.iqr.toFixed(1)})`).join(' / ');
+    setStatus(`힌트(-10): ${hints}`);
+    toast('힌트 사용 (-10)', 'err');
+  }
+
+  function openGuide() {
+    const m = byId('bpm-modal');
+    if (!m) return;
+    m.innerHTML = `<div class="bpm-modal-box">
+      <div class="bpm-modal-head"><h3>📐 상자수염 그림과 5수 요약</h3><button type="button" class="bpm-btn" id="bpm-close">닫기</button></div>
+      <div class="bpm-msec"><b>1. 5수 요약</b><br>자료를 크기순으로 정렬했을 때 <b>최솟값, 제1사분위수(Q1), 중앙값(Q2), 제3사분위수(Q3), 최댓값</b>으로 분포를 요약합니다.</div>
+      <div class="bpm-msec"><b>2. 사분위수 범위와 이상치</b><div id="bpm-katex-iqr" style="text-align:center;margin:6px 0;"></div>이상치는 상자 밖 경계선을 벗어난 자료로 빨간 점으로 표시됩니다.</div>
+      <div class="bpm-msec"><b>3. 히스토그램 대응 팁</b><br>• <b>대칭</b>: 중앙값이 상자 한가운데, 양쪽 수염 길이 비슷.<br>• <b>치우침</b>: 꼬리가 긴 쪽의 수염과 상자 절반이 더 깁니다.<br>• <b>산포</b>: 공통 x축에서 상자 폭(IQR)이 넓을수록 자료가 넓게 퍼져 있습니다.</div>
+    </div>`;
+    m.classList.add('on');
+    if (typeof katex !== 'undefined') {
+      const k = byId('bpm-katex-iqr');
+      if (k) katex.render('\\begin{gathered}\\mathrm{IQR} = Q_3 - Q_1 \\\\ \\text{이상치: } x < Q_1 - 1.5\\,\\mathrm{IQR} \\;\\text{또는}\\; x > Q_3 + 1.5\\,\\mathrm{IQR}\\end{gathered}', k, { throwOnError: false, displayMode: true });
+    }
+    byId('bpm-close').onclick = closeModal;
+  }
+
+  function closeModal() {
+    const m = byId('bpm-modal');
+    if (m) m.classList.remove('on');
+  }
+
+  function restart() {
+    state.pending.forEach(clearTimeout);
+    state.pending = [];
+    state.finished = false;
+    state.round = 1;
+    state.score = 0;
+    startRound();
+  }
+
+  function pushRemoteState() {
+    if (!window.MathLabRemote || typeof window.MathLabRemote.pushState !== 'function') return;
+    const pickingRight = state.leftSel !== null;
+    const opts = pickingRight
+      ? state.rightOrder.map((id, idx) => ({ value: `R:${id}`, label: `분포 ${String.fromCharCode(65 + idx)}` }))
+      : state.leftOrder.map((id, idx) => ({ value: `L:${id}`, label: `상자 ${idx + 1}` }));
+    window.MathLabRemote.pushState({
+      round: state.round,
+      prompt: pickingRight ? `짝이 되는 오른쪽 분포(A~) 선택` : `왼쪽 상자수염(1~) 선택`,
+      statusText: `라운드 ${state.round}/${TOTAL} · 점수 ${state.score}점`,
+      options: opts
+    }, true);
+  }
+
+  function registerRemote() {
+    if (!window.MathLabRemote || typeof window.MathLabRemote.registerAdapter !== 'function') return;
+    window.MathLabRemote.registerAdapter({
+      appId: APP_ID,
+      title: APP_TITLE,
+      icon: '📦',
+      controller: {
+        type: 'choice',
+        version: '1',
+        cols: 2,
+        oncePerRound: false,
+        options: [],
+        actions: [{ id: 'hint', label: '힌트 (-10)' }]
+      },
+      onAction(act) {
+        if (!act || state.finished) return;
+        if (act.type === 'choice' && typeof act.value === 'string') {
+          const [side, idStr] = act.value.split(':');
+          const id = parseInt(idStr, 10);
+          if (!Number.isFinite(id) || state.matched[id] === 'ok') return;
+          if (side === 'L') state.leftSel = id;
+          else if (side === 'R') state.rightSel = id;
+          if (state.leftSel !== null && state.rightSel !== null) tryMatch();
+          else { renderBoard(); pushRemoteState(); }
+        } else if (act.type === 'action' && act.action === 'hint') {
+          showHint();
+        }
+      }
+    });
+    pushRemoteState();
+  }
+
+  function renderHTML() {
+    return `
+      <div class="bpm-lab" id="bpm-root">
+        <div class="bpm-topbar">
+          <div class="bpm-left-top">
+            <h2 class="bpm-title">📦 상자수염 그림 미스매치</h2>
+            <div class="bpm-diffs">
+              <button type="button" class="bpm-diff" data-d="easy">쉬움 (3쌍)</button>
+              <button type="button" class="bpm-diff on" data-d="normal">보통 (4쌍)</button>
+              <button type="button" class="bpm-diff" data-d="hard">도전 (5쌍)</button>
+            </div>
+          </div>
+          <div class="bpm-right-top">
+            <span class="bpm-chip">라운드 <b id="bpm-round">1/${TOTAL}</b></span>
+            <span class="bpm-chip">점수 <b id="bpm-score">0</b></span>
+            <button type="button" class="bpm-btn" id="bpm-hint">💡 힌트(-10)</button>
+            <button type="button" class="bpm-btn" id="bpm-guide">📐 원리</button>
+            <button type="button" class="bpm-btn" id="bpm-restart">🔄</button>
+          </div>
+        </div>
+
+        <div class="bpm-board">
+          <div class="bpm-col">
+            <div class="bpm-col-title"><span>왼쪽: 상자수염 그림 (공통 x축)</span><span>1 ~ N 선택</span></div>
+            <div class="bpm-col-list" id="bpm-left"></div>
+          </div>
+          <div class="bpm-col">
+            <div class="bpm-col-title"><span>오른쪽: 히스토그램 분포 (공통 x축)</span><span>A ~ E 선택</span></div>
+            <div class="bpm-col-list" id="bpm-right"></div>
+          </div>
+        </div>
+
+        <div class="bpm-footer" id="bpm-footer">
+          <span id="bpm-msg">왼쪽 상자수염과 오른쪽 분포를 차례대로 눌러 짝지으세요.</span>
+          <span class="bpm-rule-tag">이상치: Q1−1.5×IQR 미만 · Q3+1.5×IQR 초과</span>
+        </div>
+
+        <div class="bpm-toast" id="bpm-toast"></div>
+        <div class="bpm-modal" id="bpm-modal" role="dialog" aria-modal="true"></div>
+      </div>
+    `;
+  }
+
+  function bind() {
+    byId('bpm-hint').addEventListener('click', showHint);
+    byId('bpm-guide').addEventListener('click', openGuide);
+    byId('bpm-restart').addEventListener('click', restart);
+    byId('bpm-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'bpm-modal') closeModal();
+    });
+    host.querySelectorAll('.bpm-diff').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.diff = b.dataset.d;
+        restart();
+      });
+    });
+    keyHandler = (e) => { if (e.key === 'Escape') closeModal(); };
+    document.addEventListener('keydown', keyHandler);
+
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(() => requestAnimationFrame(drawAll));
+      resizeObserver.observe(host.querySelector('.bpm-board'));
+    }
+  }
+
+  function mount(container) {
+    host = (typeof container === 'string') ? document.querySelector(container) : container;
+    if (!host) host = document.getElementById('mathlab-view') || document.getElementById('new-root') || document.body;
+    host.style.display = '';
+    host.style.padding = '0';
+    host.style.maxWidth = '100%';
+    state.mounted = true;
+    state.finished = false;
+    state.round = 1;
+    state.score = 0;
+    host.innerHTML = renderHTML();
+    bind();
+    startRound();
+    registerRemote();
+  }
+
+  function destroy() {
+    state.pending.forEach(clearTimeout);
+    state.pending = [];
+    if (resizeObserver) { resizeObserver.disconnect(); resizeObserver = null; }
+    if (keyHandler) { document.removeEventListener('keydown', keyHandler); keyHandler = null; }
+    state.mounted = false;
+    if (host) host.innerHTML = '';
+  }
+
+  const API = { mount, resetGame: restart, destroy };
+  window.BoxplotMismatch = API;
+
+  function reg() {
+    if (!window.MathLabGames || !window.MathLabGames.register) return;
+    if (window.MathLabGames.get && window.MathLabGames.get(APP_ID)) return;
+    window.MathLabGames.register({
+      id: APP_ID,
+      title: APP_TITLE,
+      icon: '📦',
+      sourceType: 'new',
+      mount(c) { API.mount(c); },
+      reset() { API.resetGame(); },
+      destroy() { API.destroy(); }
+    });
+  }
+  reg();
+  window.addEventListener('DOMContentLoaded', reg);
+  setTimeout(reg, 100);
+  window.initBoxplotMismatchGame = function () {
+    reg();
+    if (window.MathLabGames && window.MathLabGames.mount) {
+      try { window.MathLabGames.mount(APP_ID); return; } catch (e) {}
+    }
+    API.mount();
+  };
+  window.launchBoxplotMismatchGame = window.initBoxplotMismatchGame;
 })();
 </script>

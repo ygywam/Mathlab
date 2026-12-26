@@ -297,8 +297,8 @@
       "curriculumSubject": "대수",
       "curriculumUnit": "삼각함수",
       "gradeLevel": "고등학교",
-      "summary": "",
-      "description": "파동의 그래프 조율하기",
+      "summary": "진폭·주기·평행이동·각 변환으로 삼각함수 그래프 변화를 관찰하는 실험실",
+      "description": "sin, cos, tan의 진폭(a), 주기 계수(b), 평행이동(c, d)과 6가지 각 변환을 조절하며 점근선과 주기 변화를 탐구합니다.",
       "concepts": [
         "사인함수",
         "코사인함수",
@@ -331,7 +331,8 @@
       ],
       "fileName": "concept_trig_logic.html",
       "path": "apps/concepts/concept_trig_logic.html",
-      "order": 8
+      "order": 8,
+      "hideRanking": true
     },
     {
       "id": "rational-irrational-functions",
@@ -1967,8 +1968,8 @@
       "curriculumSubject": "경제수학",
       "curriculumUnit": "함수와 경제",
       "gradeLevel": "고등학교",
-      "summary": "",
-      "description": "세금과 누진세의 마법",
+      "summary": "종합소득세와 주택용 전기요금을 구간별 일차함수로 분석하는 응용 실험실",
+      "description": "누진세율(연속)과 전기요금 기본요금(불연속) 및 다자녀 30% 할인(상한 16,000원)을 그래프로 비교합니다.",
       "concepts": [
         "함수 모델링",
         "구간별 함수",
@@ -1997,7 +1998,8 @@
       ],
       "fileName": "applications_tax_elec_logic.html",
       "path": "apps/applications/applications_tax_elec_logic.html",
-      "order": 48
+      "order": 48,
+      "hideRanking": true
     },
     {
       "id": "law-large-numbers",
@@ -4577,7 +4579,7 @@
       "curriculumSchool": "중학교",
       "curriculumSubject": "수학3",
       "curriculumUnit": "산점도와 상관관계",
-      "gradeLevel": "고등",
+      "gradeLevel": "중학교",
       "summary": "산점도를 보고 상관계수 r을 추정하는 상관관계 감각 게임",
       "description": "목표 r에 맞게 생성된 산점도를 보고 구간의 방향·강도 또는 수치 r을 추정하며 상관관계 개념을 익히는 게임입니다.",
       "concepts": [
@@ -4618,7 +4620,7 @@
       "id": "boxplot-mismatch",
       "launchId": "boxplot-mismatch",
       "title": "상자수염 그림 미스매치",
-      "icon": "📉",
+      "icon": "📦",
       "appType": "game",
       "curriculumRole": "game",
       "curriculumBand": "middle",
@@ -4626,7 +4628,7 @@
       "curriculumSubject": "수학3",
       "curriculumUnit": "통계",
       "gradeLevel": "중학교",
-      "summary": "",
+      "summary": "공통 x축에서 상자수염 그림과 히스토그램 분포를 짝짓는 통계 게임",
       "description": "상자수염 그림과 히스토그램의 분포 모양을 짝지어 매칭하며 대푯값과 산포도를 이해하는 통계 게임입니다.",
       "concepts": [
         "상자그림",

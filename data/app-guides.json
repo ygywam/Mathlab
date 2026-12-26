@@ -223,22 +223,28 @@
   ],
   "tax-electricity-functions": [
     {
-      "selector": "#tax-tabs, .tax-elec-tabs",
-      "title": "⚡ 1. 종합소득세 / 전기요금 누진제 선택",
-      "body": "구간별 세율이 달라지는 종합소득세 누진세율과, 사용량에 따라 단가가 오르는 전기요금 누진 구간을 바꿔가며 탐구하세요.",
+      "selector": "#tax-tabs",
+      "title": "⚡ 1. 소득세 / 전기요금 전환",
+      "body": "경계에서 연속인 종합소득세와 기본요금이 점프(불연속)하는 전기요금 그래프를 전환해 비교하세요.",
       "noteColor": "yellow"
     },
     {
-      "selector": ".chart-wrapper",
-      "title": "📈 2. 구간별 기울기(일차함수) 그래프",
-      "body": "과세표준이나 전력 사용량이 다음 구간으로 넘어갈 때 그래프의 기울기가 어떻게 더 가팔라지는지 확인하세요.",
+      "selector": ".tef-canvas-wrap",
+      "title": "📈 2. 구간별 기울기와 드래그 탐색",
+      "body": "그래프를 직접 클릭·드래그하면 구간 경계에서 기울기(세율·단가)가 어떻게 달라지는지 즉시 확인할 수 있습니다.",
       "noteColor": "sky"
     },
     {
-      "selector": ".sliders-wrapper",
-      "title": "🎚️ 3. 금액·사용량 조절 & ▶ 자동 관찰",
-      "body": "슬라이더를 움직이거나 [▶] 자동 재생을 켜면 구간 경계에서 세금·요금 증가 속도가 달라지는 지점을 바로 볼 수 있습니다.",
+      "selector": ".tef-slider-panel",
+      "title": "🎚️ 3. 슬라이더·다자녀 할인·▶ 자동 재생",
+      "body": "슬라이더와 [▶] 자동 재생으로 변화율을 관찰하고, 전기요금에서는 다자녀 30% 할인(상한 16,000원)도 켜 보세요.",
       "noteColor": "mint"
+    },
+    {
+      "selector": "#tef-guide-btn",
+      "title": "📐 4. 누진공제 원리 & QR 참여",
+      "body": "원리 버튼으로 누진공제액의 y절편 유도 과정을 확인하고, 상단 QR 버튼으로 학급과 함께 탐색하세요.",
+      "noteColor": "pink"
     }
   ],
   "newton-raphson": [
@@ -553,6 +559,84 @@
       "title": "4. 진리 검증 해설",
       "body": "제출 후 각 인물의 진술이 실제로 참인지 거짓인지 진리값 검증 결과가 표시됩니다.",
       "noteColor": "peach"
+    }
+  ],
+  "trig-dj": [
+    {
+      "selector": ".trig-seg",
+      "title": "🌊 1. 함수 선택 (sin / cos / tan)",
+      "body": "세 함수의 기본형(점선)과 변형 그래프(실선)를 비교하고, tan에서는 빨간 점선 점근선을 확인하세요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": ".trig-angle-grid",
+      "title": "🔄 2. 6가지 각 변환",
+      "body": "x, -x, π/2±x, π±x 버튼을 눌러 sin과 cos가 서로 겹쳐지는 대칭·이동 관계를 찾아보세요.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": ".trig-sliders-card",
+      "title": "🎚️ 3. 계수 조절 및 ▶ 자동 재생",
+      "body": "a, b, c, d 슬라이더나 [▶] 자동 재생을 켜서 진폭·주기·중심선의 변화를 실시간으로 관찰하세요.",
+      "noteColor": "mint"
+    },
+    {
+      "selector": "#trig-guide-btn",
+      "title": "📐 4. 원리 모달 & QR 리모컨",
+      "body": "원리 버튼으로 주기와 각 변환 공식을 확인하고, 상단 QR 버튼으로 학생 스마트폰에서 계수를 함께 조작할 수 있습니다.",
+      "noteColor": "pink"
+    }
+  ],
+  "scatter-r-guesser": [
+    {
+      "selector": ".srg-diffs",
+      "title": "🎯 1. 난이도 선택",
+      "body": "쉬움·보통·도전(35초 제한·이상치 함정 포함) 중 원하는 난이도로 6라운드를 시작하세요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": ".srg-canvas-wrap",
+      "title": "📉 2. 산점도와 평균선 읽기",
+      "body": "점들이 우상향인지 우하향인지, 평균선 주변으로 얼마나 좁게 모여 있는지 보고 상관계수 r을 추정하세요.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": "#srg-opts",
+      "title": "🎚️ 3. 구간 버튼 / 미세 슬라이더",
+      "body": "7개 대표 구간을 빠르게 고르거나 슬라이더로 소수 둘째 자리까지 정밀하게 추정해 제출하세요.",
+      "noteColor": "mint"
+    },
+    {
+      "selector": "#srg-hint",
+      "title": "💡 4. 회귀선 힌트 & 원리",
+      "body": "헷갈릴 때는 회귀선 힌트(-10점)를 사용하고, 상단 QR 버튼으로 학생들과 함께 r 값을 예측해 보세요.",
+      "noteColor": "pink"
+    }
+  ],
+  "boxplot-mismatch": [
+    {
+      "selector": ".bpm-diffs",
+      "title": "📦 1. 난이도 선택 (3~5쌍)",
+      "body": "쉬움(3쌍), 보통(4쌍), 도전(5쌍) 중 선택하면 한 화면에 모든 상자수염 그림과 히스토그램이 배치됩니다.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": ".bpm-board",
+      "title": "🔍 2. 공통 x축으로 분포 비교",
+      "body": "모든 카드가 같은 x축 눈금을 공유합니다. 중앙값 위치, 상자 폭(IQR), 꼬리 길이, 빨간 이상치를 비교하세요.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": "#bpm-hint",
+      "title": "💡 3. 힌트와 5수 요약 확인",
+      "body": "짝을 맞히면 하단에 최솟값·Q1·중앙값·Q3·최댓값·IQR이 표시됩니다. 어려울 땐 힌트(-10점)를 활용하세요.",
+      "noteColor": "mint"
+    },
+    {
+      "selector": "#bpm-guide",
+      "title": "📐 4. 원리 모달 & QR 리모컨",
+      "body": "원리 버튼에서 IQR과 이상치 기준 공식을 확인하고, 상단 QR 버튼으로 학급이 함께 짝을 골라 보세요.",
+      "noteColor": "pink"
     }
   ]
 }
