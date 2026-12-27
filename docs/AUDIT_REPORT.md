@@ -90,3 +90,10 @@
 | `lotto-simulator` | 인생 역전 로또 시뮬레이터 | **Gen-3.5 완료** | 0건 | 순수 Canvas 3D 음영 회전 추첨 드럼 + 최근 6+보너스 볼, 범위 적응형 y축(`3.7만원`~`111.8만원`, 중복 0), `+1,000장 즉시`, `hideRanking: true`, KaTeX 원리 모달(`Escape`), Fit OFF/ON 무스크롤·모바일 PASS | `slider` |
 | `lotto-network` | 로또 숫자 관계망 분석기 | **Gen-3.5 완료** | 0건 | 기본 `150회/최소 3회`로 **초기 연결 `395개`**, stray `<br>`·내부 홈 버튼 제거, **2D 그래프/3D 구형 회전 뷰 토글**, 노드 클릭 하이라이트, TOP 8·9×5 번호판, `hideRanking: true`, KaTeX 모달(`Escape`), Fit OFF/ON 무스크롤·모바일 PASS | `slider` |
 | `random-walk-stock` | 랜덤 워크 주식 시장 | **Gen-3.5 완료** | 0건 | 외부 Google Fonts·KaTeX CDN 0건, 라이트 HiDPI Canvas(`ResizeObserver`, Fit ON 비율 정상), 매수/매도 마커·B&H 비교·`+1틱`, Tab 2·Tab 3 KaTeX 정상, `hideRanking: true`, Fit OFF/ON 무스크롤(우측 압축 보정 후 재검증 PASS)·모바일 PASS | `choice` |
+
+### Wave 2 Batch 3 통계 개념·게임 3종 완료 (2026-12-27) — **Wave 2 전체 완료 (10/10)**
+| 앱 ID | 앱 이름 | 상태 | 콘솔 에러 | 핵심 개선 및 실측 검증 결과 | QR 허브 v2 |
+| --- | --- | --- | --- | --- | --- |
+| `stats-concept-lab` | 통계 개념 탐구실 | **Gen-3.5 완료** | 0건 | 5탭 HiDPI Canvas(`ResizeObserver`), `np/nq` 배지, `1,000개` 표본평균/`5,000회` n−1/`100개` 신뢰구간, 정리 노트 모달, `hideRanking: true`, KaTeX 모달(`Escape`), Fit OFF/ON 무스크롤·모바일 PASS | `slider` |
+| `data-center-spy` | 이상치 검출과 대푯값 탐구 | **Gen-3.5 완료** | 0건 | 외부 Google Fonts·KaTeX CDN 0건, 평균-중앙값 시소 수직선, 이상치 검거 전후 `Δx̄`/`Δm` KaTeX, 수치 허용 퀴즈(`" 30.0 "` PASS), 4슬라이드(`✕`/`Escape`), `hideRanking: true`, Fit OFF/ON 무스크롤·모바일 PASS | `choice` |
+| `z-score-survival` | 정규분포 z점수 서바이벌 | **Gen-3.5 완료** | 0건 | 중복 홈/랭킹 제거 + `setRunnerScore`/`showRankingModal(APP_ID)` 격리, **고정 높이 z표 카드(Fit ON 밀림 0건)**, `도전`+`다시하기` 동기화, KaTeX 모달(`Escape`), Fit OFF/ON 무스크롤·모바일 PASS | `keypad` |

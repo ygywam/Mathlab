@@ -4586,7 +4586,8 @@
       ],
       "fileName": "games_stats_concept_lab.html",
       "path": "apps/concepts/games_stats_concept_lab.html",
-      "order": 102
+      "order": 102,
+      "hideRanking": true
     },
     {
       "id": "scatter-r-guesser",
@@ -5260,7 +5261,8 @@
       ],
       "fileName": "games_data_center_spy.html",
       "path": "apps/concepts/games_data_center_spy.html",
-      "order": 116
+      "order": 116,
+      "hideRanking": true
     },
     {
       "id": "synthetic-division",
