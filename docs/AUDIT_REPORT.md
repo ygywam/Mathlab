@@ -135,3 +135,11 @@
 | `fractal-tree` | 프랙탈 트리 키우기 | **Gen-3.5 완료** | 0건 | 라이트 테마, HiDPI Canvas(`ResizeObserver` 경계 클립), 트리/시어핀스키/자유 샌드박스(4테마), `hideRanking: true`, `분기 규칙 표`·KaTeX 모달(`Escape`), Fit OFF/ON 무스크롤·모바일 `390px` 0 오버플로 PASS | `slider` |
 | `trig-detective` | 삼각비 높이 탐정 | **Gen-3.5 완료** | 0건 | 라이트 주간 측량 SVG, 중복 하단 랭킹/내부 모달 제거 + `setRunnerScore`/`showRankingModal(APP_ID)` 격리, `삼각비 표` 하이라이트·KaTeX 모달(`Escape`), 단일행 `다음 사건 ▶`, Fit OFF/ON 무스크롤·모바일 `390px` 0 오버플로 PASS | `keypad` |
 | `polyhedron-net` | 3D 도형 공작소 | **Gen-3.5 완료** | 0건 | `poly-net-concept` 등록 유지, 8종 입체 힌지 전개 엔진 보존 + **라이트 HiDPI 3D 스튜디오(드래그 회전·자동 펼치기)**, 오일러 지표 스트립·KaTeX 모달(`Escape`), `hideRanking: true`, Fit OFF/ON 무스크롤·모바일 `390px` 0 오버플로 PASS | `slider` |
+
+### Wave 3 Batch 3 최종 4종 완료 — Wave 3 10/10 완료 (2026-12-27)
+| 앱 ID | 앱 이름 | 상태 | 콘솔 에러 | 핵심 개선 및 실측 검증 결과 | QR 허브 v2 |
+| --- | --- | --- | --- | --- | --- |
+| `polyhedron-maze` | 다면체 면 타기 미로 | **Gen-3.5 완료** | 0건 | 외부 Google 효과음 URL 제거(Web Audio 합성음), 라이트 HiDPI 3D 정다면체 5종·BFS 도달성 보석 배치, 오일러 퀴즈·KaTeX 모달(`Escape`), `setRunnerScore`/`showRankingModal(APP_ID)` 격리, Fit OFF/ON 무스크롤·모바일 `390px` 0 오버플로 PASS | `choice` |
+| `rubiks-2d` | 2D 루빅스 펼치기 | **Gen-3.5 완료** | 0건 | 라이트 테마, `alert`/`confirm` 제거, `3×3`/`4×4` 토러스 화살표·목표 미니판·힌트/되돌리기·섞기, 군론 KaTeX 모달(`Escape`), `setRunnerScore`/`showRankingModal(APP_ID)` 격리, `summary` 보완, Fit OFF/ON 무스크롤·모바일 `390px` 0 오버플로 PASS | `choice` |
+| `topology-rings` | 위상 링 풀기 | **Gen-3.5 완료** | 0건 | 라이트 테마, `1인`·`2인` 멀티터치 VS 아레나, 평면 그래프 생성·실시간 교차 카운트·얽힌 중심 힌트, 오일러 부등식 KaTeX 모달(`Escape`), 매니페스트 오기 설명(나이트 투어) 교정 & `hideRanking: true`, Fit OFF/ON 무스크롤·모바일 `390px` 0 오버플로 PASS | `choice` |
+| `chaos-game-gasket` | 카오스 게임과 프랙탈 구조 | **Gen-3.5 완료** | 0건 | 외부 중복 KaTeX CDN 제거, 라이트 HiDPI Canvas 3탭, `⚡ +5,000점` 시에르핀스키 생성, 4슬라이드 모달(`✕`/`Escape`), 차원 퀴즈(`1.585`)·응용 Q1~Q4 KaTeX 토글, `hideRanking: true`, Fit OFF/ON 무스크롤·모바일 `390px` 0 오버플로 PASS | `slider` |

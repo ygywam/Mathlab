@@ -1300,7 +1300,7 @@
       "curriculumSubject": "수학1",
       "curriculumUnit": "입체도형",
       "gradeLevel": "중학교",
-      "summary": "",
+      "summary": "행과 열의 순환 이동으로 목표 색상 배열을 맞추는 2D 토러스 루빅스 퍼즐",
       "description": "3D 큐브 회전을 2D 전개도 이동으로 구현하는 공간 감각 퍼즐",
       "concepts": [
         "회전",
@@ -2563,7 +2563,7 @@
       "curriculumUnit": "위상수학",
       "gradeLevel": "중1~고3",
       "summary": "뒤엉킨 선들의 점(노드)을 드래그해 교차를 모두 풀어내는 위상수학 및 평면 그래프 개념 탐구 앱",
-      "description": "나이트로 체스판 모든 칸을 한 번씩 방문하며 해밀턴 경로와 휴리스틱을 탐구하는 퍼즐",
+      "description": "뒤엉킨 그래프의 노드를 드래그해 선 교차를 모두 풀어내는 위상수학 탐구 앱",
       "concepts": [
         "위상수학",
         "위상동형",
@@ -2574,7 +2574,7 @@
       "useCases": [],
       "difficulty": "보통",
       "duration": "",
-      "multiplayer": "1인",
+      "multiplayer": "1~2인",
       "tags": [
         "위상수학",
         "그래프이론",
@@ -2584,7 +2584,8 @@
       "keywords": [],
       "fileName": "games_topology_rings.html",
       "path": "apps/concepts/games_topology_rings.html",
-      "order": 60
+      "order": 60,
+      "hideRanking": true
     },
     {
       "id": "killer-sudoku",
@@ -5212,7 +5213,8 @@
       ],
       "fileName": "games_chaos_game_gasket.html",
       "path": "apps/concepts/games_chaos_game_gasket.html",
-      "order": 115
+      "order": 115,
+      "hideRanking": true
     },
     {
       "id": "data-center-spy",
