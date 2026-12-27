@@ -2,7 +2,8 @@
   수학 실험실 Gen-3.5 교과 개념 앱: 로그 스케일과 상용로그 항해 (games_log_scale_voyage.html)
   - id: log-scale-voyage / 아이콘: 🚀
   - 유형: 교과 개념 (명예의 전당 미사용)
-  - 외부 CDN 제거 · 라이트 관측 스테이지 · 원시 LaTeX 0건(직접 KaTeX) · 도감 클릭 점프 · 4슬라이드(✕/Escape) · QR 허브 v2(slider)
+  - 연속 지수 줌(Scale of the Universe 스타일) · 27종 순수 Canvas 2D 벡터 일러스트 · 마우스 휠/핀치/자동 항해
+  - 외부 CDN 0건 · 라이트 테마 · 직접 KaTeX · 객체 클릭 비교 · 4슬라이드(✕/Escape) · QR 허브 v2(slider)
 -->
 <style>
   .lsv-app, .lsv-app * { box-sizing: border-box; }
@@ -25,7 +26,7 @@
     display: flex; justify-content: space-between; align-items: center; gap: 8px;
     background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 6px 12px; flex-shrink: 0;
   }
-  .lsv-title { margin: 0; font-size: 1.08rem; font-weight: 900; color: #0284c7; word-break: keep-all; }
+  .lsv-title { margin: 0; font-size: 1.06rem; font-weight: 900; color: #0284c7; word-break: keep-all; }
   .lsv-sub { margin: 1px 0 0; font-size: 0.74rem; color: #64748b; font-weight: 600; }
 
   .lsv-tabs {
@@ -41,7 +42,7 @@
 
   .lsv-btn {
     border: 1px solid #cbd5e1; background: #ffffff; color: #1e293b; border-radius: 9px;
-    padding: 7px 12px; font-size: 0.8rem; font-weight: 800; cursor: pointer;
+    padding: 6px 10px; font-size: 0.78rem; font-weight: 800; cursor: pointer;
     line-height: 1.2; white-space: nowrap;
   }
   .lsv-btn:hover { background: #f1f5f9; }
@@ -49,75 +50,104 @@
   .lsv-btn.p:hover { background: #0369a1; }
   .lsv-btn.g { background: #059669; border-color: #059669; color: #ffffff; }
   .lsv-btn.g:hover { background: #047857; }
+  .lsv-btn.amber { background: #f59e0b; border-color: #d97706; color: #ffffff; }
   .lsv-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
   .lsv-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
   .lsv-panel.hidden { display: none; }
 
-  .lsv-sim-grid { display: grid; grid-template-columns: 1.38fr 1fr; gap: 8px; flex: 1; min-height: 0; }
+  .lsv-sim-grid { display: grid; grid-template-columns: 1.62fr 1fr; gap: 8px; flex: 1; min-height: 0; }
   .lsv-left { display: flex; flex-direction: column; gap: 6px; min-height: 0; min-width: 0; }
 
-  /* Light Observatory Stage */
+  /* Continuous Zoom Canvas Stage */
   .lsv-stage {
-    flex: 1; min-height: 220px; border-radius: 14px;
-    background: linear-gradient(145deg, #f0f9ff 0%, #e0f2fe 55%, #eef2ff 100%);
-    border: 1px solid #bae6fd;
-    position: relative; overflow: hidden;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 16px; text-align: center; cursor: ns-resize; user-select: none;
+    flex: 1; min-height: 260px; border-radius: 14px;
+    border: 1px solid #bae6fd; background: #f0f9ff;
+    position: relative; overflow: hidden; user-select: none; touch-action: none;
   }
-  .lsv-ring {
-    position: absolute; border-radius: 50%; border: 1px dashed rgba(2, 132, 199, 0.25); pointer-events: none;
+  .lsv-stage canvas { width: 100%; height: 100%; display: block; cursor: ns-resize; }
+
+  .lsv-hud-tl {
+    position: absolute; top: 8px; left: 8px; display: flex; flex-wrap: wrap; gap: 5px;
+    align-items: center; z-index: 4;
   }
-  .lsv-emoji { font-size: 4.4rem; line-height: 1; transition: transform 0.2s ease; margin-bottom: 8px; position: relative; z-index: 1; }
-  .lsv-name { font-size: 1.4rem; font-weight: 900; color: #0f172a; position: relative; z-index: 1; }
-  .lsv-meta { font-size: 0.9rem; font-weight: 800; color: #0369a1; margin-top: 4px; position: relative; z-index: 1; }
-  .lsv-pow {
-    margin-top: 8px; padding: 5px 14px; border-radius: 999px;
-    background: rgba(255, 255, 255, 0.92); border: 1px solid #c7d2fe;
-    color: #4f46e5; font-size: 0.9rem; font-weight: 800; position: relative; z-index: 1;
+  .lsv-hud-pill {
+    background: rgba(255, 255, 255, 0.92); border: 1px solid #cbd5e1; border-radius: 999px;
+    padding: 3px 9px; font-size: 0.74rem; font-weight: 800; color: #0f172a;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
   }
-  .lsv-ruler {
-    width: 82%; max-width: 440px; height: 6px; background: rgba(255, 255, 255, 0.85);
-    border-radius: 999px; margin-top: 12px; overflow: hidden; position: relative; z-index: 1;
-    border: 1px solid #bae6fd;
+  .lsv-hud-btn {
+    border: 1px solid #cbd5e1; background: rgba(255, 255, 255, 0.94); color: #0f172a;
+    border-radius: 8px; padding: 4px 8px; font-size: 0.74rem; font-weight: 800; cursor: pointer;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
   }
-  .lsv-ruler-fill { height: 100%; background: linear-gradient(90deg, #0284c7, #6366f1); width: 28%; transition: width 0.15s ease; }
-  .lsv-hint { font-size: 0.74rem; color: #475569; font-weight: 700; margin-top: 6px; position: relative; z-index: 1; }
+  .lsv-hud-btn:hover { background: #e0f2fe; border-color: #0284c7; }
+  .lsv-hud-btn.on { background: #0284c7; color: #ffffff; border-color: #0284c7; }
+
+  .lsv-hud-bl {
+    position: absolute; bottom: 8px; left: 10px; z-index: 4; pointer-events: none;
+    background: rgba(255, 255, 255, 0.88); border: 1px solid #e2e8f0; border-radius: 8px;
+    padding: 3px 8px; font-size: 0.7rem; font-weight: 700; color: #334155;
+  }
+  .lsv-hud-br {
+    position: absolute; bottom: 8px; right: 10px; z-index: 4; pointer-events: none;
+    font-size: 0.7rem; font-weight: 700; color: #475569;
+    background: rgba(255, 255, 255, 0.82); border-radius: 999px; padding: 2px 8px;
+  }
+
+  /* Inline Object Inspection Card */
+  .lsv-inspect {
+    display: none; position: absolute; top: 8px; right: 8px; width: 224px; max-width: calc(100% - 16px);
+    background: rgba(255, 255, 255, 0.97); border: 1px solid #7dd3fc; border-radius: 12px;
+    padding: 10px 11px; z-index: 6; box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14);
+  }
+  .lsv-inspect.on { display: block; }
+  .lsv-insp-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
+  .lsv-insp-name { font-size: 0.88rem; font-weight: 900; color: #0f172a; }
+  .lsv-insp-size { font-size: 0.78rem; font-weight: 800; color: #0284c7; margin-bottom: 4px; }
+  .lsv-insp-desc { font-size: 0.74rem; color: #475569; line-height: 1.45; margin-bottom: 7px; }
+  .lsv-insp-ratio {
+    background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; padding: 5px 7px;
+    font-size: 0.72rem; color: #0f172a; margin-bottom: 7px; overflow-x: auto;
+  }
+  .lsv-insp-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
 
   .lsv-slider-card {
-    background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 9px 12px; flex-shrink: 0;
+    background: #ffffff; border: 1px solid #e2e8f0; border-radius: 11px; padding: 7px 11px; flex-shrink: 0;
   }
-  .lsv-slider-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.84rem; font-weight: 800; margin-bottom: 4px; }
+  .lsv-slider-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; font-weight: 800; margin-bottom: 3px; gap: 8px; }
   .lsv-slider-top b { color: #0284c7; }
   .lsv-slider-card input[type='range'] { width: 100%; accent-color: #0284c7; display: block; margin: 0; cursor: pointer; touch-action: none; }
-  .lsv-ticks { display: flex; justify-content: space-between; font-size: 0.7rem; font-weight: 700; color: #64748b; margin-top: 4px; }
-  .lsv-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex-shrink: 0; }
+  .lsv-ticks { display: flex; justify-content: space-between; font-size: 0.68rem; font-weight: 700; color: #64748b; margin-top: 3px; }
+  .lsv-btn-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; flex-shrink: 0; }
 
   .lsv-right {
-    display: flex; flex-direction: column; gap: 8px; min-height: 0; min-width: 0;
-    background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; overflow: hidden;
+    display: flex; flex-direction: column; gap: 7px; min-height: 0; min-width: 0;
+    background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 9px 11px; overflow: hidden;
   }
+  .lsv-comp-card {
+    background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 10px;
+    padding: 8px 10px; flex-shrink: 0; display: flex; flex-direction: column; gap: 4px;
+  }
+  .lsv-comp-title { font-size: 0.78rem; font-weight: 900; color: #0369a1; display: flex; justify-content: space-between; align-items: center; }
+  .lsv-comp-body { font-size: 0.76rem; color: #0f172a; line-height: 1.45; }
+  .lsv-comp-math { text-align: center; background: #ffffff; border: 1px solid #e0f2fe; border-radius: 7px; padding: 4px 6px; overflow: hidden; }
+
   .lsv-dex-head { display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
-  .lsv-dex-title { font-size: 0.88rem; font-weight: 900; color: #0f172a; }
-  .lsv-dex-cnt { font-size: 0.8rem; font-weight: 800; color: #0284c7; }
+  .lsv-dex-title { font-size: 0.84rem; font-weight: 900; color: #0f172a; }
+  .lsv-dex-cnt { font-size: 0.76rem; font-weight: 800; color: #0284c7; }
   .lsv-dex {
-    display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px;
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px;
     flex: 1; min-height: 0; overflow-y: auto; align-content: start; padding-right: 2px;
   }
   .lsv-dex-item {
-    border: 1px solid #cbd5e1; background: #f8fafc; color: #64748b; border-radius: 8px;
-    padding: 5px 7px; font-size: 0.74rem; font-weight: 800; cursor: pointer;
+    border: 1px solid #cbd5e1; background: #f8fafc; color: #64748b; border-radius: 7px;
+    padding: 4px 6px; font-size: 0.71rem; font-weight: 800; cursor: pointer;
     text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .lsv-dex-item:hover { border-color: #0284c7; }
   .lsv-dex-item.found { background: #ecfdf5; border-color: #6ee7b7; color: #047857; }
-  .lsv-dex-item.active { outline: 2px solid #0284c7; outline-offset: -1px; }
-
-  .lsv-insight {
-    background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 10px;
-    padding: 8px 10px; font-size: 0.78rem; line-height: 1.5; color: #0f172a; flex-shrink: 0;
-  }
+  .lsv-dex-item.active { outline: 2px solid #0284c7; outline-offset: -1px; background: #e0f2fe; color: #0369a1; }
 
   .lsv-math-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 10px; flex: 1; min-height: 0; }
   .lsv-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; min-width: 0; overflow-y: auto; }
@@ -155,8 +185,8 @@
   .lsv-modal-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
   .lsv-modal-head h3 { margin: 0; font-size: 1.02rem; font-weight: 900; color: #0f172a; }
   .lsv-x-btn {
-    border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; width: 30px; height: 30px;
-    border-radius: 8px; font-size: 0.95rem; font-weight: 900; cursor: pointer; flex-shrink: 0;
+    border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; width: 26px; height: 26px;
+    border-radius: 7px; font-size: 0.86rem; font-weight: 900; cursor: pointer; flex-shrink: 0;
   }
   .lsv-x-btn:hover { background: #e2e8f0; }
   .lsv-dots { display: flex; gap: 6px; justify-content: center; margin: 12px 0 8px; }
@@ -166,12 +196,15 @@
   @media (max-width: 900px) {
     .lsv-app { height: auto; max-height: none; overflow: visible; overflow-x: hidden; padding: 8px; gap: 8px; }
     .lsv-header { flex-wrap: wrap; }
-    .lsv-title { font-size: 0.95rem; }
+    .lsv-title { font-size: 0.94rem; }
     .lsv-tab { font-size: 0.76rem; padding: 6px 4px; }
     .lsv-sim-grid, .lsv-math-grid, .lsv-prob-grid { grid-template-columns: 1fr; }
-    .lsv-stage { min-height: 240px; }
-    .lsv-dex { max-height: 220px; }
-    .lsv-ticks { font-size: 0.64rem; }
+    .lsv-stage { height: 300px; min-height: 280px; }
+    .lsv-btn-row .lsv-btn { font-size: 0.7rem; padding: 6px 4px; white-space: normal; line-height: 1.25; }
+    .lsv-dex { max-height: 210px; }
+    .lsv-ticks { font-size: 0.62rem; }
+    .lsv-hud-br { display: none; }
+    .lsv-inspect { width: 196px; top: auto; bottom: 8px; right: 8px; }
   }
 </style>
 
@@ -183,56 +216,59 @@
   var APP_TITLE = '로그 스케일과 상용로그 항해';
   var ICON = '🚀';
   var FORCE = 'log-scale-voyage-force-host';
-  var MIN_EXP = -10;
-  var MAX_EXP = 26;
+  var MIN_EXP = -15;
+  var MAX_EXP = 27;
 
+  // 27개 대표 사물: 실제 과학적 상용로그 지수(m) + 잘 퍼진 상대 배치(angle rad, dist multiplier)
   var OBJECTS = [
-    { exp: -10, name: '수소 원자 지름', emoji: '⚛️', note: '원자 스케일 미시세계 (0.1 nm)' },
-    { exp: -9, name: 'DNA 이중나선 폭', emoji: '🧬', note: '유전 정보 분자 (2 nm)' },
-    { exp: -8, name: '바이러스 크기', emoji: '🦠', note: '나노 미생물 (100 nm)' },
-    { exp: -6, name: '적혈구 세포', emoji: '🩸', note: '인체 혈액 세포 (10 μm)' },
-    { exp: -4, name: '머리카락 굵기', emoji: '💇', note: '사람 머리카락 단면 (100 μm)' },
-    { exp: -3, name: '개미', emoji: '🐜', note: '작은 곤충 (1 mm)' },
-    { exp: -2, name: '모래알', emoji: '🟡', note: '해변 알갱이 (1 cm)' },
-    { exp: -1, name: '손가락 한 뼘', emoji: '✋', note: '일상 길이 단위 (10 cm)' },
-    { exp: 0, name: '사람 키', emoji: '🧍', note: '성인 평균 신장 (1 m)' },
-    { exp: 1, name: '시내버스 길이', emoji: '🚌', note: '대형 교통수단 (10 m)' },
-    { exp: 2, name: '축구 경기장', emoji: '🏟️', note: '규격 경기장 (100 m)' },
-    { exp: 3, name: '한라산 높이', emoji: '⛰️', note: '높은 산 지형 (1 km)' },
-    { exp: 4, name: '대도시 폭', emoji: '🏙️', note: '광역시 권역 (10 km)' },
-    { exp: 5, name: '제주도 길이', emoji: '🏝️', note: '섬 지형 규모 (100 km)' },
-    { exp: 6, name: '한반도 길이', emoji: '🗺️', note: '국가 지리 규모 (1,000 km)' },
-    { exp: 7, name: '지구 지름', emoji: '🌍', note: '행성 지구 (12,742 km)' },
-    { exp: 9, name: '태양 지름', emoji: '☀️', note: '항성 태양' },
-    { exp: 11, name: '지구-태양 거리', emoji: '🪐', note: '천문단위 1 AU' },
-    { exp: 13, name: '태양계 궤도 반경', emoji: '🌠', note: '외곽 행성 궤도' },
-    { exp: 16, name: '광년 스케일', emoji: '⭐', note: '가장 가까운 항성 거리' },
-    { exp: 21, name: '우리은하 지름', emoji: '🌀', note: '약 10만 광년' },
-    { exp: 26, name: '관측 가능한 우주', emoji: '🌌', note: '약 930억 광년' }
+    { id: 'proton', exp: -15.0, name: '양성자', icon: '⚛', sizeTxt: '0.84 fm', desc: '원자핵을 이루는 입자로 세 개의 쿼크가 결합되어 있습니다.', angle: 0.0, dist: 0.0, shape: 'proton' },
+    { id: 'h-atom', exp: -10.0, name: '수소 원자', icon: '◎', sizeTxt: '0.1 nm', desc: '가장 단순한 원자로 전자 궤도가 크기의 대부분을 차지합니다.', angle: 0.2, dist: 0.0, shape: 'atom' },
+    { id: 'dna', exp: -8.7, name: 'DNA 이중나선', icon: '🧬', sizeTxt: '2.0 nm', desc: '유전 정보를 암호화한 이중나선 분자의 폭입니다.', angle: -0.6, dist: 0.55, shape: 'dna' },
+    { id: 'virus', exp: -7.0, name: '바이러스', icon: '✹', sizeTxt: '100 nm', desc: '단백질 껍질과 돌기를 지닌 나노 크기 입자입니다.', angle: 2.3, dist: 0.42, shape: 'virus' },
+    { id: 'rbc', exp: -5.1, name: '적혈구', icon: '◉', sizeTxt: '7.5 μm', desc: '가운데가 오목한 원반 모양으로 산소를 운반합니다.', angle: -2.4, dist: 0.35, shape: 'rbc' },
+    { id: 'hair', exp: -4.0, name: '머리카락 굵기', icon: '○', sizeTxt: '100 μm', desc: '사람 머리카락 한 올의 평균 단면 지름입니다.', angle: 0.7, dist: 0.38, shape: 'hair' },
+    { id: 'ant', exp: -2.5, name: '개미', icon: '🐜', sizeTxt: '3 mm', desc: '머리·가슴·배 세 부분으로 나뉜 작은 곤충입니다.', angle: -0.4, dist: 0.34, shape: 'ant' },
+    { id: 'sand', exp: -2.0, name: '모래알', icon: '◇', sizeTxt: '1 cm', desc: '해변과 암석에서 볼 수 있는 작은 광물 알갱이입니다.', angle: 2.7, dist: 0.48, shape: 'sand' },
+    { id: 'coin', exp: -1.62, name: '500원 동전', icon: '🪙', sizeTxt: '2.65 cm', desc: '일상에서 크기를 가늠하기 좋은 금속 원판입니다.', angle: 1.5, dist: 0.44, shape: 'coin' },
+    { id: 'hand', exp: -0.72, name: '손바닥', icon: '✋', sizeTxt: '19 cm', desc: '성인 손목부터 가운데손가락 끝까지의 길이입니다.', angle: -1.8, dist: 0.46, shape: 'hand' },
+    { id: 'human', exp: 0.23, name: '사람 키', icon: '🧍', sizeTxt: '1.7 m', desc: '일상 스케일의 기준이 되는 성인 평균 신장입니다.', angle: 0.0, dist: 0.0, shape: 'human' },
+    { id: 'bus', exp: 1.05, name: '시내버스', icon: '🚌', sizeTxt: '11 m', desc: '도심 대중교통을 책임지는 대형 버스 길이입니다.', angle: -0.45, dist: 0.5, shape: 'bus' },
+    { id: 'soccer', exp: 2.02, name: '축구 경기장', icon: '🏟', sizeTxt: '105 m', desc: '국제 규격 축구장의 긴 변(터치라인) 길이입니다.', angle: 2.65, dist: 0.34, shape: 'soccer' },
+    { id: 'eiffel', exp: 2.51, name: '에펠탑', icon: '🗼', sizeTxt: '330 m', desc: '프랑스 파리를 상징하는 철골 격자 탑의 높이입니다.', angle: -0.8, dist: 0.38, shape: 'eiffel' },
+    { id: 'hallasan', exp: 3.29, name: '한라산', icon: '⛰', sizeTxt: '1.95 km', desc: '정상에 백록담 화구호를 품은 대한민국 최고봉입니다.', angle: 1.9, dist: 0.36, shape: 'hallasan' },
+    { id: 'seoul', exp: 4.3, name: '서울 대도시', icon: '🏙', sizeTxt: '20 km', desc: '한강이 관통하는 대도시권의 대표 폭입니다.', angle: -2.2, dist: 0.32, shape: 'seoul' },
+    { id: 'jeju', exp: 4.86, name: '제주도', icon: '🏝', sizeTxt: '73 km', desc: '동서로 길게 뻗은 대한민국 대표 화산섬입니다.', angle: 0.45, dist: 0.4, shape: 'jeju' },
+    { id: 'korea', exp: 6.0, name: '한반도', icon: '🗺', sizeTxt: '1,000 km', desc: '북쪽 국경에서 남해안까지 이어지는 반도 길이입니다.', angle: -0.5, dist: 0.32, shape: 'korea' },
+    { id: 'moon', exp: 6.54, name: '달', icon: '🌕', sizeTxt: '3,474 km', desc: '지구의 유일한 자연 위성으로 충돌 구덩이가 많습니다.', angle: 2.5, dist: 0.42, shape: 'moon' },
+    { id: 'earth', exp: 7.1, name: '지구 지름', icon: '🌍', sizeTxt: '12,742 km', desc: '푸른 바다와 대기층이 감싼 우리의 행성입니다.', angle: 0.0, dist: 0.0, shape: 'earth' },
+    { id: 'jupiter', exp: 8.15, name: '목성', icon: '♃', sizeTxt: '142,984 km', desc: '태양계에서 가장 큰 가스 행성으로 대적점이 특징입니다.', angle: -0.35, dist: 0.56, shape: 'jupiter' },
+    { id: 'sun', exp: 9.14, name: '태양 지름', icon: '☀', sizeTxt: '139만 km', desc: '지구 지름의 약 109배에 달하는 태양계 중심 항성입니다.', angle: 0.0, dist: 0.0, shape: 'sun' },
+    { id: 'au', exp: 11.18, name: '지구-태양 (1 AU)', icon: '🪐', sizeTxt: '1.5억 km', desc: '천문단위 1 AU로 태양과 지구 사이의 평균 거리입니다.', angle: 0.0, dist: 0.0, shape: 'au' },
+    { id: 'solar', exp: 13.0, name: '태양계', icon: '✦', sizeTxt: '10¹³ m', desc: '여덟 행성과 외곽 궤도가 이루는 거대한 공전계입니다.', angle: 0.0, dist: 0.0, shape: 'solar' },
+    { id: 'ly', exp: 16.0, name: '1 광년 성운', icon: '★', sizeTxt: '9.46조 km', desc: '빛이 1년 동안 나아가는 거리의 성운 규모입니다.', angle: 0.0, dist: 0.0, shape: 'nebula' },
+    { id: 'milky', exp: 21.0, name: '우리은하', icon: '🌀', sizeTxt: '10만 광년', desc: '수천억 개의 별이 나선팔을 이루며 회전하는 은하입니다.', angle: 0.0, dist: 0.0, shape: 'galaxy' },
+    { id: 'universe', exp: 26.9, name: '관측 가능한 우주', icon: '🌌', sizeTxt: '930억 광년', desc: '우주 거대 구조가 펼쳐진 관측 가능 시공간 전체입니다.', angle: 0.0, dist: 0.0, shape: 'universe' }
   ];
 
   var SLIDES = [
     {
-      title: '로그 스케일이란?',
-      html: '<p style="font-size:0.86rem;line-height:1.6;">우주(<span class="lsv-tex" data-tex="10^{26}\\,\\text{m}"></span>)부터 수소 원자(<span class="lsv-tex" data-tex="10^{-10}\\,\\text{m}"></span>)까지 <span class="lsv-tex" data-tex="10^{36}"></span>배가 넘는 범위를 한눈에 다루기 위한 축척입니다.</p>' +
-        '<ul style="font-size:0.84rem;line-height:1.7;padding-left:18px;">' +
-        '<li><b>선형 눈금:</b> <span class="lsv-tex" data-tex="1, 2, 3, 4, \\dots"></span> (덧셈 증가)</li>' +
-        '<li><b>로그 눈금:</b> <span class="lsv-tex" data-tex="10^1, 10^2, 10^3, \\dots"></span> (한 칸마다 10배 증가)</li></ul>'
+      title: '연속 로그 스케일 확대·축소란?',
+      html: '<p style="font-size:0.86rem;line-height:1.6;">양성자(<span class="lsv-tex" data-tex="10^{-15}\\,\\text{m}"></span>)부터 우주 끝(<span class="lsv-tex" data-tex="10^{27}\\,\\text{m}"></span>)까지 <span class="lsv-tex" data-tex="10^{42}"></span>배의 차이를 마우스 휠로 부드럽게 오갑니다.</p>' +
+        '<p style="font-size:0.84rem;line-height:1.55;">화면 속 동심원 눈금이 한 단계 작아질 때마다 실제 크기는 <b>10배</b> 커지며, 모든 사물의 상대적 크기가 물리 비율 그대로 축소·확대됩니다.</p>'
     },
     {
       title: '상용로그의 정의',
-      html: '<p style="font-size:0.85rem;line-height:1.6;">10을 밑으로 하는 로그를 <b>상용로그</b>라 하며, 지수 <span class="lsv-tex" data-tex="k"></span> 와 다음과 같이 대응합니다.</p>' +
+      html: '<p style="font-size:0.85rem;line-height:1.6;">10을 밑으로 하는 로그를 <b>상용로그</b>라 하며, 지수 <span class="lsv-tex" data-tex="k"></span> 는 사물의 자릿수 척도를 나타냅니다.</p>' +
         '<div class="lsv-tex-box"><span class="lsv-tex" data-display="true" data-tex="x = 10^k \\iff \\log_{10} x = k"></span></div>'
     },
     {
       title: '로그의 차와 크기 비율',
       html: '<p style="font-size:0.85rem;line-height:1.6;">두 대상 <span class="lsv-tex" data-tex="A = 10^a"></span>, <span class="lsv-tex" data-tex="B = 10^b"></span> 의 크기 비율은 지수 차이로 계산합니다.</p>' +
-        '<div class="lsv-tex-box"><span class="lsv-tex" data-display="true" data-tex="\\log_{10}\\!\\left(\\frac{A}{B}\\right) = a - b"></span></div>' +
-        '<p style="font-size:0.84rem;">지수 차이가 <span class="lsv-tex" data-tex="3"></span> 이면 실제 크기는 <span class="lsv-tex" data-tex="10^3 = 1{,}000"></span>배입니다.</p>'
+        '<div class="lsv-tex-box"><span class="lsv-tex" data-display="true" data-tex="\\log_{10}\\!\\left(\\frac{A}{B}\\right) = a - b \\implies \\frac{A}{B} = 10^{a-b}"></span></div>'
     },
     {
-      title: '휠 스크롤 & 수집 도감',
-      html: '<p style="font-size:0.86rem;line-height:1.6;">관측 화면 위에서 마우스 휠을 굴리거나 하단 슬라이더를 이동하세요. 오른쪽 도감의 항목을 누르면 해당 스케일로 바로 이동합니다.</p>'
+      title: '조작 팁: 휠 · 클릭 · 자동 항해',
+      html: '<p style="font-size:0.85rem;line-height:1.6;">• <b>마우스 휠 / 두 손가락 핀치:</b> 연속 확대·축소<br>• <b>사물 클릭:</b> 상세 설명 카드 및 기준 대상 고정<br>• <b>도감 항목 클릭:</b> 중간 스케일을 지나며 부드럽게 비행 이동</p>'
     }
   ];
 
@@ -260,12 +296,25 @@
   ];
 
   var S = {
-    host: null, root: null,
-    activeTab: 'sim', exp: 0, found: {}, guidePage: 0,
-    wheelTimer: null, keyHandler: null
+    host: null, root: null, canvas: null, ctx: null,
+    activeTab: 'sim',
+    exp: 0.23, targetExp: 0.23,
+    autoCruise: 0,
+    baseId: 'human',
+    selectedId: null,
+    hoveredId: null,
+    found: { human: true },
+    guidePage: 0,
+    hitBoxes: [],
+    pointers: {},
+    lastPinchDist: null,
+    view: { W: 700, H: 440, cx: 350, cy: 220, basePx: 180 },
+    rafId: null, lastTs: 0, lastUiExp: 999, lastNearestId: '',
+    ro: null, keyHandler: null
   };
 
   function q(sel) { return S.root ? S.root.querySelector(sel) : null; }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
   function renderLatex(tex, el, displayMode) {
     if (!el) return;
@@ -284,13 +333,324 @@
     });
   }
 
+  function getObj(id) {
+    for (var i = 0; i < OBJECTS.length; i++) if (OBJECTS[i].id === id) return OBJECTS[i];
+    return OBJECTS[10];
+  }
+
   function nearestObj(expVal) {
-    var best = OBJECTS[0], minDiff = 999;
+    var best = OBJECTS[0], minD = 999;
     for (var i = 0; i < OBJECTS.length; i++) {
       var d = Math.abs(OBJECTS[i].exp - expVal);
-      if (d < minDiff) { minDiff = d; best = OBJECTS[i]; }
+      if (d < minD) { minD = d; best = OBJECTS[i]; }
     }
     return best;
+  }
+
+  function supText(n) {
+    var map = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+    return String(n).split('').map(function (c) { return map[c] || c; }).join('');
+  }
+
+  function formatPowerLabel(exp) {
+    return '10' + supText(exp) + ' m';
+  }
+
+  function formatRatioText(diff) {
+    var abs = Math.abs(diff);
+    if (abs < 0.05) return '약 1배 (비슷함)';
+    if (abs <= 3.2) {
+      var val = Math.pow(10, abs);
+      return '약 ' + (val >= 100 ? Math.round(val).toLocaleString() : val.toFixed(1)) + '배 ' + (diff >= 0 ? '큼' : '작음');
+    }
+    return '약 10' + supText(Math.round(abs)) + '배 ' + (diff >= 0 ? '큼' : '작음');
+  }
+
+  // ===== 27종 순수 Canvas 2D 벡터 일러스트 =====
+  function drawObjectVector(ctx, obj, x, y, size) {
+    var r = size * 0.5;
+    ctx.save();
+    ctx.translate(x, y);
+
+    switch (obj.shape) {
+      case 'proton': {
+        var pg = ctx.createRadialGradient(0, 0, r * 0.1, 0, 0, r);
+        pg.addColorStop(0, '#fca5a5'); pg.addColorStop(0.6, '#ef4444'); pg.addColorStop(1, 'rgba(239,68,68,0.12)');
+        ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+        var qColors = ['#f59e0b', '#3b82f6', '#10b981'];
+        for (var qi = 0; qi < 3; qi++) {
+          var qa = qi * 2.094 - 0.5;
+          ctx.fillStyle = qColors[qi];
+          ctx.beginPath(); ctx.arc(Math.cos(qa) * r * 0.34, Math.sin(qa) * r * 0.34, r * 0.22, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1, r * 0.04); ctx.stroke();
+        }
+        break;
+      }
+      case 'atom': {
+        ctx.strokeStyle = '#0284c7'; ctx.lineWidth = Math.max(1.2, r * 0.04);
+        ctx.save(); ctx.rotate(-0.4); ctx.beginPath(); ctx.ellipse(0, 0, r * 0.92, r * 0.38, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+        ctx.save(); ctx.rotate(0.65); ctx.beginPath(); ctx.ellipse(0, 0, r * 0.92, r * 0.38, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+        ctx.fillStyle = '#e11d48'; ctx.beginPath(); ctx.arc(0, 0, r * 0.16, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0ea5e9'; ctx.beginPath(); ctx.arc(r * 0.72, -r * 0.2, r * 0.08, 0, Math.PI * 2); ctx.fill();
+        break;
+      }
+      case 'dna': {
+        var h = r * 1.45, w = r * 0.45, segs = 12;
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = Math.max(1, r * 0.04);
+        for (var di = 0; di <= segs; di++) {
+          var t = di / segs, yy = -h * 0.5 + t * h, ph = t * Math.PI * 2.2;
+          ctx.beginPath(); ctx.moveTo(Math.sin(ph) * w, yy); ctx.lineTo(-Math.sin(ph) * w, yy); ctx.stroke();
+        }
+        ['#0284c7', '#7c3aed'].forEach(function (col, sIdx) {
+          ctx.strokeStyle = col; ctx.lineWidth = Math.max(1.6, r * 0.09); ctx.beginPath();
+          for (var j = 0; j <= 32; j++) {
+            var tt = j / 32, y2 = -h * 0.5 + tt * h, xx = (sIdx === 0 ? 1 : -1) * Math.sin(tt * Math.PI * 2.2) * w;
+            if (j === 0) ctx.moveTo(xx, y2); else ctx.lineTo(xx, y2);
+          }
+          ctx.stroke();
+        });
+        break;
+      }
+      case 'virus': {
+        ctx.strokeStyle = '#7c3aed'; ctx.lineWidth = Math.max(1.2, r * 0.07);
+        for (var vi = 0; vi < 12; vi++) {
+          var va = vi * Math.PI / 6;
+          ctx.beginPath(); ctx.moveTo(Math.cos(va) * r * 0.6, Math.sin(va) * r * 0.6); ctx.lineTo(Math.cos(va) * r * 0.9, Math.sin(va) * r * 0.9); ctx.stroke();
+          ctx.fillStyle = '#a78bfa'; ctx.beginPath(); ctx.arc(Math.cos(va) * r * 0.94, Math.sin(va) * r * 0.94, r * 0.08, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = '#8b5cf6'; ctx.beginPath(); ctx.arc(0, 0, r * 0.62, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#ede9fe'; ctx.lineWidth = Math.max(1, r * 0.04); ctx.stroke();
+        break;
+      }
+      case 'rbc': {
+        ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.ellipse(0, 0, r * 0.9, r * 0.72, 0, 0, Math.PI * 2); ctx.fill();
+        var rg = ctx.createRadialGradient(0, 0, r * 0.05, 0, 0, r * 0.55);
+        rg.addColorStop(0, '#991b1b'); rg.addColorStop(1, 'rgba(220,38,38,0)');
+        ctx.fillStyle = rg; ctx.beginPath(); ctx.ellipse(0, 0, r * 0.52, r * 0.36, 0, 0, Math.PI * 2); ctx.fill();
+        break;
+      }
+      case 'hair': {
+        ctx.fillStyle = '#78350f'; ctx.beginPath(); ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#d97706'; ctx.lineWidth = Math.max(1.5, r * 0.12); ctx.stroke();
+        ctx.fillStyle = '#451a03'; ctx.beginPath(); ctx.arc(0, 0, r * 0.25, 0, Math.PI * 2); ctx.fill();
+        break;
+      }
+      case 'ant': {
+        ctx.strokeStyle = '#334155'; ctx.lineWidth = Math.max(1.1, r * 0.06);
+        [-0.3, 0, 0.3].forEach(function (lx) {
+          ctx.beginPath(); ctx.moveTo(lx * r, 0); ctx.lineTo(lx * r + r * 0.18, -r * 0.48); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(lx * r, 0); ctx.lineTo(lx * r + r * 0.18, r * 0.48); ctx.stroke();
+        });
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath(); ctx.ellipse(-r * 0.48, 0, r * 0.28, r * 0.2, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(0, 0, r * 0.19, r * 0.14, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(r * 0.38, 0, r * 0.18, r * 0.16, 0, 0, Math.PI * 2); ctx.fill();
+        break;
+      }
+      case 'sand': {
+        ctx.fillStyle = '#f59e0b'; ctx.strokeStyle = '#b45309'; ctx.lineWidth = Math.max(1.2, r * 0.06);
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.55, -r * 0.2); ctx.lineTo(-r * 0.1, -r * 0.65); ctx.lineTo(r * 0.58, -r * 0.35);
+        ctx.lineTo(r * 0.65, r * 0.28); ctx.lineTo(r * 0.05, r * 0.62); ctx.lineTo(-r * 0.62, r * 0.32); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.45)';
+        ctx.beginPath(); ctx.moveTo(-r * 0.4, -r * 0.1); ctx.lineTo(-r * 0.08, -r * 0.52); ctx.lineTo(r * 0.22, -r * 0.1); ctx.closePath(); ctx.fill();
+        break;
+      }
+      case 'coin': {
+        ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = Math.max(1.5, r * 0.08);
+        ctx.beginPath(); ctx.arc(0, 0, r * 0.85, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = Math.max(1, r * 0.04);
+        ctx.beginPath(); ctx.arc(0, 0, r * 0.64, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#334155'; ctx.font = '900 ' + Math.max(8, Math.round(r * 0.48)) + 'px system-ui,sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('500', 0, 0);
+        break;
+      }
+      case 'hand': {
+        ctx.fillStyle = '#fdba74'; ctx.strokeStyle = '#c2410c'; ctx.lineWidth = Math.max(1.1, r * 0.05);
+        ctx.beginPath();
+        ctx.roundRect(-r * 0.38, -r * 0.05, r * 0.76, r * 0.72, r * 0.2); ctx.fill(); ctx.stroke();
+        [[-0.28, -0.58, 0.16, 0.58], [-0.09, -0.78, 0.17, 0.78], [0.11, -0.68, 0.17, 0.68], [0.3, -0.46, 0.15, 0.48]].forEach(function (f) {
+          ctx.beginPath(); ctx.roundRect(f[0] * r, f[1] * r, f[2] * r, f[3] * r, r * 0.08); ctx.fill(); ctx.stroke();
+        });
+        break;
+      }
+      case 'human': {
+        ctx.fillStyle = '#0284c7';
+        ctx.beginPath(); ctx.arc(0, -r * 0.62, r * 0.2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(-r * 0.24, -r * 0.36, r * 0.48, r * 0.62, r * 0.12); ctx.fill();
+        ctx.fillStyle = '#1e3a8a';
+        ctx.fillRect(-r * 0.18, r * 0.24, r * 0.14, r * 0.56);
+        ctx.fillRect(r * 0.04, r * 0.24, r * 0.14, r * 0.56);
+        ctx.strokeStyle = '#0284c7'; ctx.lineWidth = Math.max(1.4, r * 0.1); ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-r * 0.24, -r * 0.26); ctx.lineTo(-r * 0.42, r * 0.14);
+        ctx.moveTo(r * 0.24, -r * 0.26); ctx.lineTo(r * 0.42, r * 0.14); ctx.stroke();
+        break;
+      }
+      case 'bus': {
+        ctx.fillStyle = '#0ea5e9'; ctx.strokeStyle = '#0369a1'; ctx.lineWidth = Math.max(1.2, r * 0.05);
+        ctx.beginPath(); ctx.roundRect(-r * 0.9, -r * 0.36, r * 1.8, r * 0.66, r * 0.1); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#e0f2fe';
+        for (var bi = 0; bi < 4; bi++) ctx.fillRect(-r * 0.78 + bi * r * 0.4, -r * 0.24, r * 0.3, r * 0.26);
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(-r * 0.52, r * 0.32, r * 0.16, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(r * 0.52, r * 0.32, r * 0.16, 0, Math.PI * 2); ctx.fill();
+        break;
+      }
+      case 'soccer': {
+        ctx.fillStyle = '#16a34a'; ctx.strokeStyle = '#15803d'; ctx.lineWidth = Math.max(1.2, r * 0.05);
+        ctx.fillRect(-r * 0.92, -r * 0.58, r * 1.84, r * 1.16); ctx.strokeRect(-r * 0.92, -r * 0.58, r * 1.84, r * 1.16);
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1, r * 0.035);
+        ctx.strokeRect(-r * 0.84, -r * 0.5, r * 1.68, r * 1.0);
+        ctx.beginPath(); ctx.moveTo(0, -r * 0.5); ctx.lineTo(0, r * 0.5); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, r * 0.18, 0, Math.PI * 2); ctx.stroke();
+        break;
+      }
+      case 'eiffel': {
+        ctx.strokeStyle = '#475569'; ctx.lineWidth = Math.max(1.5, r * 0.08);
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 0.92); ctx.quadraticCurveTo(r * 0.16, r * 0.15, r * 0.52, r * 0.88);
+        ctx.moveTo(0, -r * 0.92); ctx.quadraticCurveTo(-r * 0.16, r * 0.15, -r * 0.52, r * 0.88);
+        ctx.moveTo(-r * 0.32, r * 0.32); ctx.lineTo(r * 0.32, r * 0.32);
+        ctx.moveTo(-r * 0.18, -r * 0.22); ctx.lineTo(r * 0.18, -r * 0.22);
+        ctx.stroke();
+        break;
+      }
+      case 'hallasan': {
+        ctx.fillStyle = '#059669';
+        ctx.beginPath(); ctx.moveTo(-r * 0.95, r * 0.55); ctx.quadraticCurveTo(0, -r * 0.85, r * 0.95, r * 0.55); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.moveTo(-r * 0.3, -r * 0.08); ctx.quadraticCurveTo(0, -r * 0.36, r * 0.3, -r * 0.08); ctx.lineTo(r * 0.15, r * 0.02); ctx.lineTo(-r * 0.15, r * 0.02); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#0284c7';
+        ctx.beginPath(); ctx.ellipse(0, -r * 0.2, r * 0.15, r * 0.05, 0, 0, Math.PI * 2); ctx.fill();
+        break;
+      }
+      case 'seoul': {
+        var bHs = [0.4, 0.72, 0.55, 0.92, 0.65, 0.48, 0.78];
+        bHs.forEach(function (bh, idx) {
+          ctx.fillStyle = idx === 3 ? '#0284c7' : '#64748b';
+          ctx.fillRect(-r * 0.84 + idx * r * 0.24, r * 0.42 - bh * r, r * 0.19, bh * r);
+        });
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = Math.max(2, r * 0.12);
+        ctx.beginPath(); ctx.moveTo(-r * 0.95, r * 0.56); ctx.quadraticCurveTo(0, r * 0.34, r * 0.95, r * 0.58); ctx.stroke();
+        break;
+      }
+      case 'jeju': {
+        ctx.fillStyle = '#34d399'; ctx.strokeStyle = '#059669'; ctx.lineWidth = Math.max(1.2, r * 0.05);
+        ctx.beginPath(); ctx.ellipse(0, 0, r * 0.88, r * 0.48, -0.18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#047857'; ctx.beginPath(); ctx.arc(0, -r * 0.04, r * 0.22, 0, Math.PI * 2); ctx.fill();
+        break;
+      }
+      case 'korea': {
+        ctx.fillStyle = '#10b981'; ctx.strokeStyle = '#047857'; ctx.lineWidth = Math.max(1.2, r * 0.05);
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.15, -r * 0.86); ctx.lineTo(r * 0.36, -r * 0.52); ctx.lineTo(r * 0.22, -r * 0.08);
+        ctx.lineTo(r * 0.38, r * 0.45); ctx.lineTo(-r * 0.05, r * 0.68); ctx.lineTo(-r * 0.34, r * 0.42);
+        ctx.lineTo(-r * 0.25, -r * 0.15); ctx.lineTo(-r * 0.46, -r * 0.45); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        break;
+      }
+      case 'moon': {
+        ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = Math.max(1.2, r * 0.05);
+        ctx.beginPath(); ctx.arc(0, 0, r * 0.84, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#cbd5e1';
+        [[-0.28, -0.22, 0.16], [0.25, 0.18, 0.22], [-0.12, 0.38, 0.12], [0.34, -0.32, 0.1]].forEach(function (c) {
+          ctx.beginPath(); ctx.arc(c[0] * r, c[1] * r, c[2] * r, 0, Math.PI * 2); ctx.fill();
+        });
+        break;
+      }
+      case 'earth': {
+        ctx.fillStyle = 'rgba(56,189,248,0.22)'; ctx.beginPath(); ctx.arc(0, 0, r * 0.96, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0284c7'; ctx.beginPath(); ctx.arc(0, 0, r * 0.84, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath(); ctx.ellipse(-r * 0.24, -r * 0.18, r * 0.32, r * 0.26, 0.4, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(r * 0.28, r * 0.22, r * 0.26, r * 0.32, -0.25, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(r * 0.18, -r * 0.48, r * 0.2, r * 0.12, 0.1, 0, Math.PI * 2); ctx.fill();
+        break;
+      }
+      case 'jupiter': {
+        ctx.fillStyle = '#fed7aa'; ctx.beginPath(); ctx.arc(0, 0, r * 0.85, 0, Math.PI * 2); ctx.fill();
+        ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r * 0.85, 0, Math.PI * 2); ctx.clip();
+        [['#c2410c', -0.45, 0.18], ['#fb923c', -0.1, 0.2], ['#9a3412', 0.26, 0.16], ['#fdba74', 0.56, 0.14]].forEach(function (b) {
+          ctx.fillStyle = b[0]; ctx.fillRect(-r, b[1] * r, r * 2, b[2] * r);
+        });
+        ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.ellipse(r * 0.22, r * 0.24, r * 0.22, r * 0.12, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        break;
+      }
+      case 'sun': {
+        var sg = ctx.createRadialGradient(0, 0, r * 0.2, 0, 0, r * 1.05);
+        sg.addColorStop(0, '#fef08a'); sg.addColorStop(0.55, '#f59e0b'); sg.addColorStop(1, 'rgba(245,158,11,0)');
+        ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(0, 0, r * 1.05, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2); ctx.fill();
+        break;
+      }
+      case 'au': {
+        ctx.strokeStyle = '#0284c7'; ctx.lineWidth = Math.max(1.2, r * 0.04); ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.arc(0, 0, r * 0.8, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(0, 0, r * 0.16, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0284c7'; ctx.beginPath(); ctx.arc(r * 0.8, 0, r * 0.1, 0, Math.PI * 2); ctx.fill();
+        break;
+      }
+      case 'solar': {
+        [0.24, 0.42, 0.62, 0.84].forEach(function (rr, idx) {
+          ctx.strokeStyle = 'rgba(2,132,199,0.45)'; ctx.lineWidth = Math.max(1, r * 0.025);
+          ctx.beginPath(); ctx.arc(0, 0, r * rr, 0, Math.PI * 2); ctx.stroke();
+          var pa = idx * 1.45 + 0.5;
+          ctx.fillStyle = ['#94a3b8', '#0284c7', '#f59e0b', '#6366f1'][idx];
+          ctx.beginPath(); ctx.arc(Math.cos(pa) * r * rr, Math.sin(pa) * r * rr, r * 0.06, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(0, 0, r * 0.1, 0, Math.PI * 2); ctx.fill();
+        break;
+      }
+      case 'nebula': {
+        [['#c084fc', -0.25, -0.1, 0.55], ['#38bdf8', 0.25, 0.15, 0.5], ['#fb7185', 0.0, -0.25, 0.42]].forEach(function (n) {
+          var ng = ctx.createRadialGradient(n[1] * r, n[2] * r, 0, n[1] * r, n[2] * r, n[3] * r);
+          ng.addColorStop(0, n[0]); ng.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.fillStyle = ng; ctx.beginPath(); ctx.arc(n[1] * r, n[2] * r, n[3] * r, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.fillStyle = '#ffffff';
+        [[-0.3, -0.2], [0.25, -0.15], [0.05, 0.3], [-0.12, 0.1]].forEach(function (s) {
+          ctx.beginPath(); ctx.arc(s[0] * r, s[1] * r, Math.max(1.5, r * 0.045), 0, Math.PI * 2); ctx.fill();
+        });
+        break;
+      }
+      case 'galaxy': {
+        ctx.strokeStyle = '#6366f1'; ctx.lineWidth = Math.max(2, r * 0.14); ctx.lineCap = 'round';
+        for (var arm = 0; arm < 2; arm++) {
+          ctx.beginPath();
+          for (var gi = 0; gi <= 36; gi++) {
+            var gt = gi / 36, ga = arm * Math.PI + gt * Math.PI * 2.1, gr = gt * r * 0.85;
+            var gx = Math.cos(ga) * gr, gy = Math.sin(ga) * gr * 0.62;
+            if (gi === 0) ctx.moveTo(gx, gy); else ctx.lineTo(gx, gy);
+          }
+          ctx.stroke();
+        }
+        var gg = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 0.35);
+        gg.addColorStop(0, '#fef08a'); gg.addColorStop(0.6, '#a78bfa'); gg.addColorStop(1, 'rgba(167,139,250,0)');
+        ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(0, 0, r * 0.35, 0, Math.PI * 2); ctx.fill();
+        break;
+      }
+      case 'universe': {
+        var ug = ctx.createRadialGradient(0, 0, r * 0.1, 0, 0, r * 0.92);
+        ug.addColorStop(0, '#e0e7ff'); ug.addColorStop(0.7, '#c7d2fe'); ug.addColorStop(1, 'rgba(99,102,241,0.12)');
+        ctx.fillStyle = ug; ctx.beginPath(); ctx.arc(0, 0, r * 0.92, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(79,70,229,0.5)'; ctx.lineWidth = Math.max(1, r * 0.03);
+        ctx.beginPath(); ctx.arc(0, 0, r * 0.92, 0, Math.PI * 2); ctx.stroke();
+        var pts = [[-0.4, -0.3], [0.2, -0.4], [0.5, 0.1], [-0.1, 0.45], [-0.55, 0.2], [0.0, 0.0]];
+        ctx.strokeStyle = 'rgba(79,70,229,0.35)';
+        for (var ui = 0; ui < pts.length; ui++) {
+          for (var uj = ui + 1; uj < pts.length; uj++) {
+            if ((ui + uj) % 2 === 0) {
+              ctx.beginPath(); ctx.moveTo(pts[ui][0] * r, pts[ui][1] * r); ctx.lineTo(pts[uj][0] * r, pts[uj][1] * r); ctx.stroke();
+            }
+          }
+          ctx.fillStyle = '#4f46e5'; ctx.beginPath(); ctx.arc(pts[ui][0] * r, pts[ui][1] * r, Math.max(1.5, r * 0.05), 0, Math.PI * 2); ctx.fill();
+        }
+        break;
+      }
+    }
+    ctx.restore();
   }
 
   function buildHTML() {
@@ -298,12 +658,12 @@
     h += '<div class="lsv-app" id="lsv-root">';
     h += '  <div class="lsv-header">';
     h += '    <div><h2 class="lsv-title">' + ICON + ' ' + APP_TITLE + '</h2>';
-    h += '    <div class="lsv-sub">미시세계부터 우주 끝까지 상용로그로 크기를 비교하고 수집하세요.</div></div>';
+    h += '    <div class="lsv-sub">마우스 휠로 양성자(10⁻¹⁵m)부터 우주(10²⁷m)까지 연속 확대·축소하세요.</div></div>';
     h += '    <button type="button" class="lsv-btn" id="lsv-guide-btn">📖 개념 안내</button>';
     h += '  </div>';
 
     h += '  <div class="lsv-tabs">';
-    h += '    <button type="button" class="lsv-tab active" data-tab="sim">시뮬레이터</button>';
+    h += '    <button type="button" class="lsv-tab active" data-tab="sim">우주 줌 실험실</button>';
     h += '    <button type="button" class="lsv-tab" data-tab="math">수식·퀴즈</button>';
     h += '    <button type="button" class="lsv-tab" data-tab="prob">실전 문제</button>';
     h += '  </div>';
@@ -313,33 +673,49 @@
     h += '    <div class="lsv-sim-grid">';
     h += '      <div class="lsv-left">';
     h += '        <div class="lsv-stage" id="lsv-stage">';
-    h += '          <div class="lsv-ring" style="width:170px;height:170px;"></div>';
-    h += '          <div class="lsv-ring" style="width:270px;height:270px;"></div>';
-    h += '          <div class="lsv-ring" style="width:370px;height:370px;"></div>';
-    h += '          <div class="lsv-emoji" id="lsv-emoji">🧍</div>';
-    h += '          <div class="lsv-name" id="lsv-name">사람 키</div>';
-    h += '          <div class="lsv-meta" id="lsv-meta"></div>';
-    h += '          <div class="lsv-pow" id="lsv-pow"></div>';
-    h += '          <div class="lsv-ruler"><div class="lsv-ruler-fill" id="lsv-fill"></div></div>';
-    h += '          <div class="lsv-hint">마우스 휠 스크롤 또는 아래 슬라이더로 스케일 이동</div>';
+    h += '          <canvas id="lsv-canvas"></canvas>';
+    h += '          <div class="lsv-hud-tl">';
+    h += '            <span class="lsv-hud-pill" id="lsv-scale-pill">10⁰ m</span>';
+    h += '            <button type="button" class="lsv-hud-btn" id="lsv-zoom-in">＋ 확대</button>';
+    h += '            <button type="button" class="lsv-hud-btn" id="lsv-zoom-out">－ 축소</button>';
+    h += '            <button type="button" class="lsv-hud-btn" id="lsv-cruise-btn">▶ 자동 항해</button>';
+    h += '          </div>';
+    h += '          <div class="lsv-hud-bl" id="lsv-ruler-lbl">기준 눈금: 10⁰ m</div>';
+    h += '          <div class="lsv-hud-br">휠 스크롤: 확대·축소 · 사물 클릭: 비교</div>';
+
+    h += '          <div class="lsv-inspect" id="lsv-inspect">';
+    h += '            <div class="lsv-insp-head"><span class="lsv-insp-name" id="lsv-insp-name"></span><button type="button" class="lsv-x-btn" id="lsv-insp-x" aria-label="닫기">✕</button></div>';
+    h += '            <div class="lsv-insp-size" id="lsv-insp-size"></div>';
+    h += '            <div class="lsv-insp-desc" id="lsv-insp-desc"></div>';
+    h += '            <div class="lsv-insp-ratio" id="lsv-insp-ratio"></div>';
+    h += '            <div class="lsv-insp-actions">';
+    h += '              <button type="button" class="lsv-btn p" id="lsv-insp-zoom">🎯 중심으로 줌</button>';
+    h += '              <button type="button" class="lsv-btn" id="lsv-insp-base">기준으로 고정</button>';
+    h += '            </div>';
+    h += '          </div>';
     h += '        </div>';
 
     h += '        <div class="lsv-slider-card">';
-    h += '          <div class="lsv-slider-top"><span>상용로그 지수 (k)</span><b id="lsv-exp-lbl"></b></div>';
-    h += '          <input type="range" id="lsv-exp" min="' + MIN_EXP + '" max="' + MAX_EXP + '" step="1" value="0">';
-    h += '          <div class="lsv-ticks"><span>10<sup>-10</sup>m</span><span>10<sup>-5</sup>m</span><span>10<sup>0</sup>m</span><span>10<sup>5</sup>m</span><span>10<sup>10</sup>m</span><span>10<sup>18</sup>m</span><span>10<sup>26</sup>m</span></div>';
+    h += '          <div class="lsv-slider-top"><span>상용로그 지수 (k = log₁₀ x)</span><b id="lsv-exp-lbl">k = +0.23</b></div>';
+    h += '          <input type="range" id="lsv-exp" min="' + MIN_EXP + '" max="' + MAX_EXP + '" step="0.05" value="0.23">';
+    h += '          <div class="lsv-ticks"><span>10<sup>-15</sup>m</span><span>10<sup>-10</sup>m</span><span>10<sup>-4</sup>m</span><span>10<sup>0</sup>m</span><span>10<sup>7</sup>m</span><span>10<sup>16</sup>m</span><span>10<sup>27</sup>m</span></div>';
     h += '        </div>';
 
     h += '        <div class="lsv-btn-row">';
-    h += '          <button type="button" class="lsv-btn p" id="lsv-reset-btn">🔄 1m 기준 복귀</button>';
-    h += '          <button type="button" class="lsv-btn g" id="lsv-rand-btn">🎲 무작위 점프</button>';
+    h += '          <button type="button" class="lsv-btn p" id="lsv-go-human">🔄 사람 키(1.7m)</button>';
+    h += '          <button type="button" class="lsv-btn" id="lsv-go-micro">⚛️ 미시 끝(10⁻¹⁵m)</button>';
+    h += '          <button type="button" class="lsv-btn g" id="lsv-go-cosmic">🌌 우주 끝(10²⁷m)</button>';
     h += '        </div>';
     h += '      </div>';
 
     h += '      <div class="lsv-right">';
-    h += '        <div class="lsv-dex-head"><span class="lsv-dex-title">📚 탐험 수집 도감</span><span class="lsv-dex-cnt" id="lsv-dex-cnt">0 / 22</span></div>';
+    h += '        <div class="lsv-comp-card">';
+    h += '          <div class="lsv-comp-title"><span>⚖️ 실시간 크기 비교</span><span id="lsv-base-lbl" style="color:#4f46e5;">기준: 사람 키</span></div>';
+    h += '          <div class="lsv-comp-body" id="lsv-comp-body"></div>';
+    h += '          <div class="lsv-comp-math"><span class="lsv-tex" id="lsv-comp-tex"></span></div>';
+    h += '        </div>';
+    h += '        <div class="lsv-dex-head"><span class="lsv-dex-title">📚 탐험 수집 도감 (클릭 시 비행)</span><span class="lsv-dex-cnt" id="lsv-dex-cnt">1 / 27</span></div>';
     h += '        <div class="lsv-dex" id="lsv-dex"></div>';
-    h += '        <div class="lsv-insight">💡 슬라이더 <b>1칸</b>은 실제 크기 <b>10배</b>, <b>3칸</b>은 <span class="lsv-tex" data-tex="10^3 = 1{,}000"></span>배 차이입니다. 항목을 누르면 바로 이동합니다.</div>';
     h += '      </div>';
     h += '    </div>';
     h += '  </div>';
@@ -383,63 +759,221 @@
     return h;
   }
 
-  function renderDex(activeExp) {
+  function resizeCanvas() {
+    var box = q('#lsv-stage');
+    if (!box || !S.canvas) return;
+    var rect = box.getBoundingClientRect();
+    var w = Math.max(240, Math.floor(rect.width));
+    var h = Math.max(200, Math.floor(rect.height));
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (S.canvas.width !== w * dpr || S.canvas.height !== h * dpr) {
+      S.canvas.width = w * dpr;
+      S.canvas.height = h * dpr;
+    }
+    S.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    S.view = { W: w, H: h, cx: w / 2, cy: h / 2, basePx: Math.min(w, h) * 0.42 };
+    drawScene();
+  }
+
+  function drawScene() {
+    if (!S.ctx) return;
+    var ctx = S.ctx, v = S.view;
+
+    // Bright Light Mode domain tint
+    var c1 = '#f0f9ff', c2 = '#ffffff';
+    if (S.exp < -5) { c1 = '#f5f3ff'; c2 = '#eef2ff'; }
+    else if (S.exp > 14) { c1 = '#eef2ff'; c2 = '#e0f2fe'; }
+    else if (S.exp > 5) { c1 = '#fffbeb'; c2 = '#f0f9ff'; }
+    var bg = ctx.createRadialGradient(v.cx, v.cy, 20, v.cx, v.cy, Math.max(v.W, v.H) * 0.72);
+    bg.addColorStop(0, c2); bg.addColorStop(1, c1);
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, v.W, v.H);
+
+    // Dynamic base-10 concentric reference rings
+    var intMin = Math.floor(S.exp) - 2, intMax = Math.ceil(S.exp) + 2;
+    for (var n = intMin; n <= intMax; n++) {
+      var r = (v.basePx * 0.5) * Math.pow(10, n - S.exp);
+      if (r < 8 || r > Math.max(v.W, v.H) * 1.25) continue;
+      var alpha = clamp(Math.min((r - 8) / 36, (Math.max(v.W, v.H) * 1.25 - r) / 140), 0, 0.42);
+      ctx.strokeStyle = 'rgba(2, 132, 199, ' + alpha.toFixed(2) + ')';
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath(); ctx.arc(v.cx, v.cy, r, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+      if (r > 28 && r < Math.min(v.W, v.H) * 0.56) {
+        ctx.fillStyle = 'rgba(3, 105, 161, ' + Math.min(0.75, alpha + 0.2).toFixed(2) + ')';
+        ctx.font = '700 10px system-ui, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+        ctx.fillText(formatPowerLabel(n), v.cx, v.cy - r - 3);
+      }
+    }
+
+    // Collect visible objects sorted back-to-front (largest behind)
+    var visible = [];
+    for (var i = 0; i < OBJECTS.length; i++) {
+      var obj = OBJECTS[i];
+      var rel = obj.exp - S.exp;
+      if (rel < -2.35 || rel > 1.85) continue;
+      var pxSize = v.basePx * Math.pow(10, rel);
+      var ox = v.cx + Math.cos(obj.angle) * obj.dist * pxSize;
+      var oy = v.cy + Math.sin(obj.angle) * obj.dist * pxSize;
+      var fadeIn = clamp((pxSize - 2) / 26, 0, 1);
+      var minDim = Math.min(v.W, v.H);
+      var fadeOut = pxSize > minDim * 0.92 ? clamp((minDim * 3.1 - pxSize) / (minDim * 2.18), 0, 1) : 1;
+      var a = fadeIn * fadeOut;
+      if (a <= 0.02) continue;
+      visible.push({ obj: obj, x: ox, y: oy, size: pxSize, alpha: a });
+    }
+    visible.sort(function (a, b) { return b.size - a.size; });
+
+    S.hitBoxes = [];
+    for (var vi = 0; vi < visible.length; vi++) {
+      var item = visible[vi];
+      ctx.save();
+      ctx.globalAlpha = item.alpha;
+      if (item.obj.id === S.selectedId || item.obj.id === S.hoveredId) {
+        ctx.strokeStyle = item.obj.id === S.selectedId ? '#0284c7' : '#38bdf8';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(item.x, item.y, item.size * 0.56, 0, Math.PI * 2); ctx.stroke();
+      }
+      drawObjectVector(ctx, item.obj, item.x, item.y, item.size);
+
+      // Pill label under well-sized objects
+      if (item.size >= 34 && item.size <= Math.min(v.W, v.H) * 1.15) {
+        var label = item.obj.name + ' · ' + item.obj.sizeTxt;
+        ctx.font = '800 11px system-ui, sans-serif';
+        var tw = ctx.measureText(label).width + 12;
+        var ly = item.y + item.size * 0.5 + 8;
+        if (ly > 20 && ly < v.H - 22) {
+          ctx.fillStyle = 'rgba(255,255,255,0.9)';
+          ctx.strokeStyle = item.obj.id === S.selectedId ? '#0284c7' : '#cbd5e1';
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.roundRect(item.x - tw / 2, ly, tw, 18, 9); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#0f172a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(label, item.x, ly + 9);
+        }
+      }
+      ctx.restore();
+      if (item.size >= 16 && item.size <= Math.min(v.W, v.H) * 1.5) {
+        S.hitBoxes.push({ obj: item.obj, x: item.x, y: item.y, r: Math.max(18, item.size * 0.52) });
+      }
+    }
+  }
+
+  function updateDex() {
     var box = q('#lsv-dex');
     if (!box) return;
-    var count = Object.keys(S.found).length;
-    q('#lsv-dex-cnt').textContent = count + ' / ' + OBJECTS.length;
+    var active = nearestObj(S.exp);
+    q('#lsv-dex-cnt').textContent = Object.keys(S.found).length + ' / ' + OBJECTS.length;
     box.innerHTML = OBJECTS.map(function (obj) {
-      var found = !!S.found[obj.exp];
-      var cls = 'lsv-dex-item' + (found ? ' found' : '') + (obj.exp === activeExp ? ' active' : '');
-      return '<button type="button" class="' + cls + '" data-exp="' + obj.exp + '">' + (found ? obj.emoji + ' ' : '🔒 ') + obj.name + '</button>';
+      var found = !!S.found[obj.id];
+      var cls = 'lsv-dex-item' + (found ? ' found' : '') + (obj.id === active.id ? ' active' : '');
+      return '<button type="button" class="' + cls + '" data-id="' + obj.id + '">' + (found ? obj.icon + ' ' : '🔒 ') + obj.name + '</button>';
     }).join('');
     box.querySelectorAll('.lsv-dex-item').forEach(function (btn) {
       btn.onclick = function () {
-        S.exp = parseInt(btn.getAttribute('data-exp'), 10);
-        var sl = q('#lsv-exp');
-        if (sl) sl.value = S.exp;
-        updateStage();
+        var obj = getObj(btn.getAttribute('data-id'));
+        S.autoCruise = 0; syncCruiseBtn();
+        S.targetExp = obj.exp;
+        S.found[obj.id] = true;
+        showInspect(obj);
       };
     });
   }
 
-  function updateStage() {
+  function updateComparator() {
+    var cur = S.selectedId ? getObj(S.selectedId) : nearestObj(S.exp);
+    var base = getObj(S.baseId);
+    var diff = cur.exp - base.exp;
+    q('#lsv-base-lbl').textContent = '기준: ' + base.name;
+    q('#lsv-comp-body').innerHTML = '<b>' + cur.name + '</b>(' + cur.sizeTxt + ')은(는) <b>' + base.name + '</b>보다 <b>' + formatRatioText(diff) + '</b>';
+    renderLatex('\\log_{10}\\!\\left(\\frac{A}{B}\\right) = ' + cur.exp.toFixed(1) + ' - (' + base.exp.toFixed(1) + ') = ' + diff.toFixed(1), q('#lsv-comp-tex'), false);
+  }
+
+  function showInspect(obj) {
+    S.selectedId = obj.id;
+    var card = q('#lsv-inspect');
+    if (!card) return;
+    var base = getObj(S.baseId);
+    var diff = obj.exp - base.exp;
+    q('#lsv-insp-name').textContent = obj.icon + ' ' + obj.name;
+    q('#lsv-insp-size').textContent = obj.sizeTxt + '  (log₁₀ x ≈ ' + obj.exp.toFixed(2) + ')';
+    q('#lsv-insp-desc').textContent = obj.desc;
+    q('#lsv-insp-ratio').innerHTML = 'vs <b>' + base.name + '</b>: ' + formatRatioText(diff);
+    card.classList.add('on');
+    updateComparator();
+  }
+
+  function hideInspect() {
+    S.selectedId = null;
+    var card = q('#lsv-inspect');
+    if (card) card.classList.remove('on');
+    updateComparator();
+  }
+
+  function syncCruiseBtn() {
+    var btn = q('#lsv-cruise-btn');
+    if (!btn) return;
+    btn.classList.toggle('on', S.autoCruise !== 0);
+    btn.textContent = S.autoCruise !== 0 ? '⏸ 일시 정지' : '▶ 자동 항해';
+  }
+
+  function syncUI(force) {
     if (!S.root) return;
-    var obj = nearestObj(S.exp);
-    S.found[obj.exp] = true;
+    var rounded = Math.round(S.exp);
+    var sign = S.exp >= 0 ? '+' : '';
+    q('#lsv-scale-pill').textContent = formatPowerLabel(rounded) + '  (' + sign + S.exp.toFixed(1) + ')';
+    q('#lsv-ruler-lbl').textContent = '동심원 눈금: ' + formatPowerLabel(rounded) + ' · 한 단계 = 10배';
+    q('#lsv-exp-lbl').textContent = 'k = ' + sign + S.exp.toFixed(2);
+    var sl = q('#lsv-exp');
+    if (sl && document.activeElement !== sl) sl.value = S.exp.toFixed(2);
 
-    var emojiEl = q('#lsv-emoji');
-    emojiEl.textContent = obj.emoji;
-    var sc = 1 + Math.max(0, 0.22 - Math.abs(obj.exp - S.exp) * 0.08);
-    emojiEl.style.transform = 'scale(' + sc.toFixed(2) + ')';
+    var near = nearestObj(S.exp);
+    var newlyFound = false;
+    for (var i = 0; i < OBJECTS.length; i++) {
+      if (!S.found[OBJECTS[i].id] && Math.abs(OBJECTS[i].exp - S.exp) < 0.45) {
+        S.found[OBJECTS[i].id] = true;
+        newlyFound = true;
+      }
+    }
+    if (force || newlyFound || near.id !== S.lastNearestId) {
+      S.lastNearestId = near.id;
+      updateDex();
+      updateComparator();
+    }
+    if (force || Math.abs(S.exp - S.lastUiExp) > 0.35) {
+      S.lastUiExp = S.exp;
+      pushRemote();
+    }
+  }
 
-    q('#lsv-name').textContent = obj.name;
-    var metaEl = q('#lsv-meta');
-    metaEl.innerHTML = '<span class="lsv-tex" data-tex="10^{' + obj.exp + '}\\,\\text{m}"></span> · ' + obj.note;
-    renderAllMath(metaEl);
+  function tick(ts) {
+    if (!S.root) return;
+    if (!S.lastTs) S.lastTs = ts;
+    var dt = Math.min(0.05, (ts - S.lastTs) / 1000);
+    S.lastTs = ts;
 
-    renderLatex('\\log_{10} x = ' + S.exp + '\\;\\;(x = 10^{' + S.exp + '}\\,\\text{m})', q('#lsv-pow'), false);
-    renderLatex('k = ' + (S.exp >= 0 ? '+' + S.exp : S.exp) + '\\;\\;(10^{' + S.exp + '}\\,\\text{m})', q('#lsv-exp-lbl'), false);
+    if (S.autoCruise !== 0) {
+      S.targetExp += S.autoCruise * dt * 1.15;
+      if (S.targetExp >= MAX_EXP) { S.targetExp = MAX_EXP; S.autoCruise = -1; }
+      else if (S.targetExp <= MIN_EXP) { S.targetExp = MIN_EXP; S.autoCruise = 1; }
+    }
 
-    var pct = ((S.exp - MIN_EXP) / (MAX_EXP - MIN_EXP)) * 100;
-    q('#lsv-fill').style.width = pct.toFixed(1) + '%';
-
-    renderDex(obj.exp);
-    pushRemote();
+    var diff = S.targetExp - S.exp;
+    if (Math.abs(diff) > 0.001) {
+      S.exp += diff * Math.min(1, dt * 8.5);
+      if (Math.abs(S.targetExp - S.exp) < 0.001) S.exp = S.targetExp;
+      if (S.activeTab === 'sim') { drawScene(); syncUI(false); }
+    }
+    S.rafId = window.requestAnimationFrame(tick);
   }
 
   function pushRemote() {
     if (!window.MathLabRemote || typeof window.MathLabRemote.pushState !== 'function') return;
     window.MathLabRemote.pushState({
-      appId: APP_ID,
-      title: APP_TITLE,
-      phase: S.activeTab,
-      exp: S.exp,
+      appId: APP_ID, title: APP_TITLE, phase: S.activeTab, exp: Number(S.exp.toFixed(2)),
       controller: {
         type: 'slider',
-        sliders: [
-          { id: 'exp', label: '상용로그 지수 k', min: MIN_EXP, max: MAX_EXP, step: 1, value: S.exp }
-        ]
+        sliders: [{ id: 'exp', label: '상용로그 지수 k', min: MIN_EXP, max: MAX_EXP, step: 0.5, value: Number(S.exp.toFixed(1)) }]
       }
     }, true);
   }
@@ -454,9 +988,7 @@
     if (!box) return;
     var pg = SLIDES[S.guidePage] || SLIDES[0];
     var isLast = S.guidePage >= SLIDES.length - 1;
-    var dots = SLIDES.map(function (_, i) {
-      return '<span class="lsv-dot' + (i === S.guidePage ? ' on' : '') + '"></span>';
-    }).join('');
+    var dots = SLIDES.map(function (_, i) { return '<span class="lsv-dot' + (i === S.guidePage ? ' on' : '') + '"></span>'; }).join('');
     box.innerHTML =
       '<div class="lsv-modal-head"><h3>' + pg.title + '</h3><button type="button" class="lsv-x-btn" id="lsv-mx" aria-label="닫기">✕</button></div>' +
       '<div style="font-size:0.75rem;font-weight:800;color:#0284c7;margin-bottom:6px;">슬라이드 ' + (S.guidePage + 1) + ' / ' + SLIDES.length + '</div>' +
@@ -472,6 +1004,14 @@
     box.querySelector('#lsv-mn').onclick = function () { if (isLast) closeModal(); else { S.guidePage++; renderSlide(); } };
   }
 
+  function hitTest(px, py) {
+    for (var i = S.hitBoxes.length - 1; i >= 0; i--) {
+      var hb = S.hitBoxes[i];
+      if (Math.hypot(px - hb.x, py - hb.y) <= hb.r) return hb.obj;
+    }
+    return null;
+  }
+
   function bindEvents() {
     S.root.querySelectorAll('.lsv-tab').forEach(function (btn) {
       btn.onclick = function () {
@@ -481,6 +1021,7 @@
         q('#lsv-panel-sim').classList.toggle('hidden', S.activeTab !== 'sim');
         q('#lsv-panel-math').classList.toggle('hidden', S.activeTab !== 'math');
         q('#lsv-panel-prob').classList.toggle('hidden', S.activeTab !== 'prob');
+        if (S.activeTab === 'sim') { resizeCanvas(); syncUI(true); }
         renderAllMath();
         pushRemote();
       };
@@ -488,28 +1029,88 @@
 
     var sl = q('#lsv-exp');
     sl.oninput = function () {
-      S.exp = parseInt(this.value, 10);
-      updateStage();
+      S.autoCruise = 0; syncCruiseBtn();
+      var val = parseFloat(this.value);
+      S.exp = val; S.targetExp = val;
+      drawScene(); syncUI(false);
     };
 
-    q('#lsv-stage').addEventListener('wheel', function (e) {
+    var cv = S.canvas;
+    cv.addEventListener('wheel', function (e) {
       e.preventDefault();
-      if (S.wheelTimer) return;
-      S.wheelTimer = setTimeout(function () { S.wheelTimer = null; }, 40);
-      var next = S.exp + (e.deltaY < 0 ? 1 : -1);
-      if (next >= MIN_EXP && next <= MAX_EXP) {
-        S.exp = next;
-        sl.value = S.exp;
-        updateStage();
-      }
+      S.autoCruise = 0; syncCruiseBtn();
+      var step = e.deltaY > 0 ? 0.42 : -0.42;
+      S.targetExp = clamp(S.targetExp + step, MIN_EXP, MAX_EXP);
     }, { passive: false });
 
-    q('#lsv-reset-btn').onclick = function () { S.exp = 0; sl.value = 0; updateStage(); };
-    q('#lsv-rand-btn').onclick = function () {
-      var pick = OBJECTS[Math.floor(Math.random() * OBJECTS.length)];
-      S.exp = pick.exp;
-      sl.value = S.exp;
-      updateStage();
+    cv.addEventListener('pointerdown', function (e) {
+      S.pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var ids = Object.keys(S.pointers);
+      if (ids.length === 2) {
+        var p1 = S.pointers[ids[0]], p2 = S.pointers[ids[1]];
+        S.lastPinchDist = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+      } else if (ids.length === 1) {
+        var rect = cv.getBoundingClientRect();
+        var hit = hitTest(e.clientX - rect.left, e.clientY - rect.top);
+        if (hit) { showInspect(hit); drawScene(); }
+        else { hideInspect(); drawScene(); }
+      }
+    });
+
+    cv.addEventListener('pointermove', function (e) {
+      if (S.pointers[e.pointerId]) {
+        S.pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+        var ids = Object.keys(S.pointers);
+        if (ids.length === 2 && S.lastPinchDist) {
+          var p1 = S.pointers[ids[0]], p2 = S.pointers[ids[1]];
+          var d = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+          if (d > 10) {
+            S.autoCruise = 0; syncCruiseBtn();
+            S.targetExp = clamp(S.targetExp + Math.log10(S.lastPinchDist / d) * 2.2, MIN_EXP, MAX_EXP);
+            S.lastPinchDist = d;
+          }
+          return;
+        }
+      }
+      var rect = cv.getBoundingClientRect();
+      var hit = hitTest(e.clientX - rect.left, e.clientY - rect.top);
+      var newHover = hit ? hit.id : null;
+      if (newHover !== S.hoveredId) {
+        S.hoveredId = newHover;
+        cv.style.cursor = newHover ? 'pointer' : 'ns-resize';
+        drawScene();
+      }
+    });
+
+    function clearPtr(e) {
+      delete S.pointers[e.pointerId];
+      if (Object.keys(S.pointers).length < 2) S.lastPinchDist = null;
+    }
+    cv.addEventListener('pointerup', clearPtr);
+    cv.addEventListener('pointercancel', clearPtr);
+
+    q('#lsv-zoom-in').onclick = function () { S.autoCruise = 0; syncCruiseBtn(); S.targetExp = clamp(S.targetExp - 1.0, MIN_EXP, MAX_EXP); };
+    q('#lsv-zoom-out').onclick = function () { S.autoCruise = 0; syncCruiseBtn(); S.targetExp = clamp(S.targetExp + 1.0, MIN_EXP, MAX_EXP); };
+    q('#lsv-cruise-btn').onclick = function () {
+      if (S.autoCruise !== 0) S.autoCruise = 0;
+      else S.autoCruise = S.exp >= MAX_EXP - 0.5 ? -1 : 1;
+      syncCruiseBtn();
+    };
+
+    q('#lsv-go-human').onclick = function () { S.autoCruise = 0; syncCruiseBtn(); S.targetExp = 0.23; };
+    q('#lsv-go-micro').onclick = function () { S.autoCruise = 0; syncCruiseBtn(); S.targetExp = -15.0; };
+    q('#lsv-go-cosmic').onclick = function () { S.autoCruise = 0; syncCruiseBtn(); S.targetExp = 26.9; };
+
+    q('#lsv-insp-x').onclick = function () { hideInspect(); drawScene(); };
+    q('#lsv-insp-zoom').onclick = function () {
+      if (!S.selectedId) return;
+      S.autoCruise = 0; syncCruiseBtn();
+      S.targetExp = getObj(S.selectedId).exp;
+    };
+    q('#lsv-insp-base').onclick = function () {
+      if (!S.selectedId) return;
+      S.baseId = S.selectedId;
+      showInspect(getObj(S.selectedId));
     };
 
     q('#lsv-quiz-btn').onclick = function () {
@@ -533,25 +1134,32 @@
       };
     });
 
-    q('#lsv-guide-btn').onclick = function () {
-      S.guidePage = 0;
-      renderSlide();
-      q('#lsv-modal').classList.add('show');
-    };
+    q('#lsv-guide-btn').onclick = function () { S.guidePage = 0; renderSlide(); q('#lsv-modal').classList.add('show'); };
     q('#lsv-modal').onclick = function (e) { if (e.target === this) closeModal(); };
 
     if (S.keyHandler) window.removeEventListener('keydown', S.keyHandler);
-    S.keyHandler = function (e) { if (e.key === 'Escape') closeModal(); };
+    S.keyHandler = function (e) {
+      if (e.key === 'Escape') {
+        closeModal();
+        hideInspect();
+        drawScene();
+      }
+    };
     window.addEventListener('keydown', S.keyHandler);
+
+    if (typeof ResizeObserver !== 'undefined') {
+      S.ro = new ResizeObserver(function () {
+        if (S.activeTab === 'sim') window.requestAnimationFrame(function () { resizeCanvas(); });
+      });
+      S.ro.observe(q('#lsv-stage'));
+    }
 
     if (window.MathLabRemote && typeof window.MathLabRemote.registerAdapter === 'function') {
       window.MathLabRemote.registerAdapter(APP_ID, {
         onAction: function (payload) {
           if (!payload || payload.type !== 'slider' || payload.id !== 'exp') return;
-          var val = Math.max(MIN_EXP, Math.min(MAX_EXP, Math.round(parseFloat(payload.value))));
-          S.exp = val;
-          sl.value = val;
-          updateStage();
+          S.autoCruise = 0; syncCruiseBtn();
+          S.targetExp = clamp(parseFloat(payload.value), MIN_EXP, MAX_EXP);
         }
       });
     }
@@ -578,16 +1186,23 @@
       S.host = host;
       host.innerHTML = buildHTML();
       S.root = host.querySelector('#lsv-root');
+      S.canvas = q('#lsv-canvas');
+      S.ctx = S.canvas ? S.canvas.getContext('2d') : null;
 
       bindEvents();
-      updateStage();
+      resizeCanvas();
+      syncUI(true);
       renderAllMath();
+      S.lastTs = 0;
+      if (S.rafId) window.cancelAnimationFrame(S.rafId);
+      S.rafId = window.requestAnimationFrame(tick);
     },
     destroy: function () {
-      if (S.wheelTimer) { clearTimeout(S.wheelTimer); S.wheelTimer = null; }
+      if (S.rafId) { window.cancelAnimationFrame(S.rafId); S.rafId = null; }
+      if (S.ro) { try { S.ro.disconnect(); } catch (e) {} S.ro = null; }
       if (S.keyHandler) { window.removeEventListener('keydown', S.keyHandler); S.keyHandler = null; }
       if (S.host) S.host.innerHTML = '';
-      S.host = null; S.root = null;
+      S.host = null; S.root = null; S.canvas = null; S.ctx = null;
     }
   };
 
@@ -602,14 +1217,10 @@
     try {
       if (window.MathLabGames.get && window.MathLabGames.get(APP_ID)) return;
       window.MathLabGames.register({
-        id: APP_ID,
-        title: APP_TITLE,
-        icon: ICON,
-        sourceType: 'new',
-        players: '1인',
-        isMultiplayer: false,
+        id: APP_ID, title: APP_TITLE, icon: ICON, sourceType: 'new',
+        players: '1인', isMultiplayer: false,
         mount: function (c) { App.mount(c); },
-        reset: function () { S.exp = 0; updateStage(); },
+        reset: function () { S.autoCruise = 0; syncCruiseBtn(); S.exp = 0.23; S.targetExp = 0.23; hideInspect(); drawScene(); syncUI(true); },
         destroy: function () { App.destroy(); },
         goHome: goHome
       });
@@ -621,7 +1232,7 @@
   setTimeout(reg, 100);
   setTimeout(reg, 400);
 
-  window.LogScaleVoyage = { mount: App.mount, resetGame: updateStage, destroy: App.destroy, goHome: goHome };
+  window.LogScaleVoyage = { mount: App.mount, resetGame: function () { S.targetExp = 0.23; }, destroy: App.destroy, goHome: goHome };
   window.initLogScaleVoyage = function () {
     reg();
     if (window.MathLabGames && window.MathLabGames.mount) { try { window.MathLabGames.mount(APP_ID); return; } catch (e) {} }

@@ -68,3 +68,4 @@
 - [x] Wave 3 Batch 3(`polyhedron-maze`·`rubiks-2d`·`topology-rings`·`chaos-game-gasket`) 4종 Gen-3.5 개편·실측 검증 완료(**Wave 3 10/10 완료**, 외부 효과음/CDN 제거·Web Audio 합성음·`alert/confirm` 제거·1/2인 멀티터치 위상 그래프·`topology-rings` 오기 설명 교정·0 콘솔 에러·Fit OFF/ON 무스크롤·모바일 0 오버플로·QR 허브 v2)
 - [x] Wave 4(고교 함수·미적분·대수 13개 앱) 2-에이전트 병렬 실측 감사 완료(`docs/AUDIT_REPORT.md`, 13/13 콘솔 에러 0건, A 1건·B 9건·C 3건, Batch 1~4 개편 순서 확정)
 - [x] Wave 4 Batch 1(`extrema-coaster`·`asymptote-escape`·`log-scale-voyage`) C등급 3종 Gen-3.5 개편·실측 검증 완료(외부 CDN 제거·1:1 좌표평면·라이트 관측 스테이지·원시 LaTeX 0건·`✕`/`Escape`·`runner.css` 모바일 제목 ellipsis·0 콘솔/네트워크 에러·Fit OFF/ON 무스크롤·모바일 0 오버플로·QR 허브 v2)
+- [x] `log-scale-voyage` 연속 지수 줌 우주 캔버스 고도화(`10⁻¹⁵m`~`10²⁷m`, 27종 자체 벡터 일러스트·`10ⁿ m` 동심원·마우스 휠/핀치/`▶ 자동 항해`·클릭 비교 카드·비행 도감·0 에러·모바일 0 오버플로) 검증 완료
