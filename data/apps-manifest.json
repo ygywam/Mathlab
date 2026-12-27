@@ -4355,7 +4355,8 @@
       ],
       "fileName": "games_lotto_simulator.html",
       "path": "apps/applications/games_lotto_simulator.html",
-      "order": 97
+      "order": 97,
+      "hideRanking": true
     },
     {
       "id": "lotto-network",
@@ -4386,7 +4387,8 @@
       "keywords": [],
       "fileName": "games_lotto_network.html",
       "path": "apps/applications/games_lotto_network.html",
-      "order": 98
+      "order": 98,
+      "hideRanking": true
     },
     {
       "id": "dijkstra-delivery",
@@ -5022,7 +5024,7 @@
       "curriculumSubject": "경제수학",
       "curriculumUnit": "금융수학",
       "gradeLevel": "중3~고3",
-      "summary": "이항 무작위 행보(Random Walk) 시뮬레이터와 KaTeX 수식으로 독립시행 및 수수료 마찰을 탐구하는 실생활 응용 앱",
+      "summary": "이항 무작위 행보 시뮬레이터와 수식으로 독립시행 및 수수료 마찰을 탐구하는 실생활 응용 앱",
       "description": "Canvas 주가 난수 시뮬레이션, 바이앤홀드(Buy & Hold) 벤치마크 비교, 도박사의 오류 수학적 증명 및 4가지 실전 확률 탐구 문제를 학습합니다.",
       "concepts": [
         "랜덤워크",
@@ -5057,7 +5059,8 @@
       ],
       "fileName": "games_random_walk_stock.html",
       "path": "apps/applications/games_random_walk_stock.html",
-      "order": 112
+      "order": 112,
+      "hideRanking": true
     },
     {
       "id": "matching-pennies",

@@ -1,424 +1,1227 @@
 <!--
-  수학 실험실 Gen-3 앱: 로또 번호 네트워크 (games_lotto_network.html) — 최종 버전
-  - id: lotto-network / 아이콘: 🔗 / 유형: 확률·통계 탐구 도구 (점수·명예의 전당 없음)
-  - 라이트(화이트) 테마 / 명확한 실행 버튼 / 최다 출현 TOP 10 패널 통합
-  - Force-directed 네트워크 + 번호 클릭 관계망 강조
+  수학 실험실 Gen-3.5 실생활 응용 앱: 로또 숫자 관계망 분석기 (games_lotto_network.html)
+  - id: lotto-network / 아이콘: 🔗
+  - 유형: 실생활 응용 (명예의 전당 미사용)
+  - HiDPI 2D 힘-방향 그래프 & 3D 구형 회전 네트워크 토글 + 번호 클릭 관계망 강조
 -->
 <style>
-.game-lotto-network, .game-lotto-network * { box-sizing: border-box; }
-.game-lotto-network { position: relative; z-index: 10; max-width: 1120px; margin: 0 auto; font-family: 'Pretendard', 'Noto Sans KR', sans-serif; background: #f8fafc; color: #0f172a; min-height: 60vh; padding: 18px 14px 28px; display: flex; flex-direction: column; gap: 12px; border-radius: 16px; }
-.game-lotto-network .gln-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
-.game-lotto-network .gln-title { font-size: 1.35rem; font-weight: 900; color: #0f172a; }
-.game-lotto-network .gln-desc { font-size: 0.84rem; color: #64748b; margin-top: 2px; font-weight: 600; }
-.game-lotto-network .gln-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.game-lotto-network .gln-btn { padding: 8px 14px; border: 1px solid #cbd5e1; background: #fff; color: #1e293b; border-radius: 10px; cursor: pointer; font-size: 0.88rem; font-weight: 700; transition: background 0.15s, transform 0.1s; }
-.game-lotto-network .gln-btn:hover { background: #f1f5f9; }
-.game-lotto-network .gln-btn:active { transform: scale(0.97); }
-.game-lotto-network .gln-btn-run { background: #7c3aed; border-color: #7c3aed; color: #fff; padding: 10px 22px; font-size: 0.98rem; }
-.game-lotto-network .gln-btn-run:hover { background: #6d28d9; }
-.game-lotto-network .gln-concept { background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 12px; padding: 11px 14px; font-size: 0.87rem; line-height: 1.6; color: #4c1d95; }
-.game-lotto-network .gln-concept strong { color: #7c3aed; }
-.game-lotto-network .gln-run-bar { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 14px; }
-.game-lotto-network .gln-run-hint { font-size: 0.8rem; color: #64748b; line-height: 1.5; }
-.game-lotto-network .gln-settings { display: flex; gap: 14px; flex-wrap: wrap; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 14px; align-items: center; font-size: 0.85rem; }
-.game-lotto-network .gln-field { display: flex; align-items: center; gap: 6px; }
-.game-lotto-network .gln-field label { color: #64748b; white-space: nowrap; font-weight: 700; }
-.game-lotto-network .gln-field input[type=range] { width: 110px; accent-color: #7c3aed; touch-action: none; user-select: none; }
-.game-lotto-network .gln-fval { color: #7c3aed; font-weight: 800; min-width: 24px; text-align: right; }
-.game-lotto-network .gln-canvas-wrap { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; padding: 6px; }
-.game-lotto-network .gln-canvas-wrap canvas { display: block; width: 100%; touch-action: manipulation; border-radius: 8px; }
-.game-lotto-network .gln-legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 0.78rem; }
-.game-lotto-network .gln-legend-item { display: flex; align-items: center; gap: 5px; color: #64748b; }
-.game-lotto-network .gln-legend-dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(15,23,42,0.15); }
-.game-lotto-network .gln-stats { display: flex; gap: 10px; flex-wrap: wrap; }
-.game-lotto-network .gln-stat { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 9px 12px; font-size: 0.82rem; flex: 1; min-width: 150px; }
-.game-lotto-network .gln-stat-label { color: #64748b; margin-bottom: 3px; font-weight: 700; }
-.game-lotto-network .gln-stat-val { color: #7c3aed; font-weight: 900; font-size: 1.02rem; }
-.game-lotto-network .gln-top10 { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; }
-.game-lotto-network .gln-top10-title { font-size: 0.9rem; font-weight: 800; color: #334155; margin-bottom: 10px; }
-.game-lotto-network .gln-top10-title small { color: #94a3b8; font-weight: 600; }
-.game-lotto-network .gln-top10-row { display: flex; gap: 8px; flex-wrap: wrap; }
-.game-lotto-network .gln-top10-item { display: flex; align-items: center; gap: 6px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 999px; padding: 4px 12px 4px 5px; cursor: pointer; transition: border-color 0.12s, background 0.12s; }
-.game-lotto-network .gln-top10-item:hover { border-color: #c4b5fd; background: #f5f3ff; }
-.game-lotto-network .gln-top10-item.selected { border-color: #7c3aed; background: #f5f3ff; }
-.game-lotto-network .gln-top10-rank { font-size: 0.74rem; font-weight: 800; color: #94a3b8; min-width: 26px; text-align: center; }
-.game-lotto-network .gln-top10-item.selected .gln-top10-rank { color: #7c3aed; }
-.game-lotto-network .gln-top10-count { font-size: 0.78rem; font-weight: 800; color: #475569; }
-.game-lotto-network .gln-top10-item .gln-ball { width: 30px; height: 30px; font-size: 0.76rem; cursor: inherit; }
-.game-lotto-network .gln-number-bar { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; }
-.game-lotto-network .gln-number-bar-title { font-size: 0.82rem; color: #64748b; margin-bottom: 8px; font-weight: 700; }
-.game-lotto-network .gln-number-row { display: flex; gap: 6px; flex-wrap: wrap; }
-.game-lotto-network .gln-ball { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.8rem; cursor: pointer; transition: transform 0.12s; border: 2px solid transparent; box-shadow: inset 0 -3px 0 rgba(0,0,0,0.08); }
-.game-lotto-network .gln-ball:hover { transform: scale(1.12); }
-.game-lotto-network .gln-ball.selected { border-color: #0f172a; transform: scale(1.12); }
-.game-lotto-network .gln-ball.b1-9 { background: #fbbf24; color: #78350f; }
-.game-lotto-network .gln-ball.b10-19 { background: #60a5fa; color: #1e3a8a; }
-.game-lotto-network .gln-ball.b20-29 { background: #f87171; color: #7f1d1d; }
-.game-lotto-network .gln-ball.b30-39 { background: #a3e635; color: #1a2e05; }
-.game-lotto-network .gln-ball.b40-45 { background: #a78bfa; color: #2e1065; }
+  .game-lotto-network, .game-lotto-network * { box-sizing: border-box; }
+  .game-lotto-network {
+    width: 100%;
+    max-width: 1360px;
+    margin: 0 auto;
+    height: calc(100vh - 14px);
+    max-height: calc(100vh - 14px);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 14px;
+    background: #f8fafc;
+    color: #0f172a;
+    font-family: 'Pretendard', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+  }
+  .game-lotto-network .gln-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 8px 14px;
+    flex-shrink: 0;
+  }
+  .game-lotto-network .gln-title {
+    margin: 0;
+    font-size: 1.18rem;
+    font-weight: 900;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+  }
+  .game-lotto-network .gln-desc {
+    margin: 2px 0 0;
+    font-size: 0.78rem;
+    color: #64748b;
+    font-weight: 600;
+  }
+  .game-lotto-network .gln-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .game-lotto-network .gln-btn {
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #1e293b;
+    font-weight: 800;
+    padding: 7px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    line-height: 1.2;
+    transition: background 0.14s, transform 0.1s, border-color 0.14s;
+    white-space: nowrap;
+  }
+  .game-lotto-network .gln-btn:hover { background: #f1f5f9; border-color: #94a3b8; }
+  .game-lotto-network .gln-btn:active { transform: scale(0.97); }
+  .game-lotto-network .gln-btn-primary {
+    background: #7c3aed;
+    border-color: #7c3aed;
+    color: #ffffff;
+  }
+  .game-lotto-network .gln-btn-primary:hover { background: #6d28d9; }
+  .game-lotto-network .gln-btn.active {
+    background: #ede9fe;
+    border-color: #7c3aed;
+    color: #5b21b6;
+  }
+
+  .game-lotto-network .gln-main {
+    display: grid;
+    grid-template-columns: 1.42fr 1fr;
+    gap: 10px;
+    flex: 1;
+    min-height: 0;
+  }
+  .game-lotto-network .gln-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 9px 12px;
+    min-width: 0;
+  }
+  .game-lotto-network .gln-canvas-card {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-height: 0;
+  }
+  .game-lotto-network .gln-canvas-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+  .game-lotto-network .gln-view-toggle {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+  }
+  .game-lotto-network .gln-canvas-box {
+    flex: 1;
+    min-height: 260px;
+    position: relative;
+  }
+  .game-lotto-network .gln-canvas-box canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    cursor: grab;
+    touch-action: none;
+  }
+  .game-lotto-network .gln-canvas-box canvas:active { cursor: grabbing; }
+  .game-lotto-network .gln-legend {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 0.72rem;
+    color: #64748b;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .game-lotto-network .gln-lg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .game-lotto-network .gln-lg-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1px solid rgba(15, 23, 42, 0.14);
+  }
+
+  .game-lotto-network .gln-right {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+    min-width: 0;
+  }
+  .game-lotto-network .gln-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .game-lotto-network .gln-stat {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 6px 10px;
+    min-width: 0;
+  }
+  .game-lotto-network .gln-stat-label {
+    font-size: 0.7rem;
+    color: #64748b;
+    font-weight: 700;
+  }
+  .game-lotto-network .gln-stat-val {
+    font-size: 0.94rem;
+    font-weight: 900;
+    color: #7c3aed;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .game-lotto-network .gln-ctrl-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .game-lotto-network .gln-sliders {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .game-lotto-network .gln-field {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 6px 9px;
+  }
+  .game-lotto-network .gln-field-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 3px;
+    gap: 4px;
+  }
+  .game-lotto-network .gln-field label {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #475569;
+    white-space: nowrap;
+  }
+  .game-lotto-network .gln-fval {
+    font-size: 0.76rem;
+    font-weight: 900;
+    color: #7c3aed;
+    white-space: nowrap;
+  }
+  .game-lotto-network .gln-field input[type='range'] {
+    width: 100%;
+    accent-color: #7c3aed;
+    margin: 0;
+    display: block;
+    cursor: pointer;
+    touch-action: none;
+  }
+  .game-lotto-network .gln-action-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .game-lotto-network .gln-chk {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #475569;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .game-lotto-network .gln-chk input { accent-color: #7c3aed; width: 15px; height: 15px; cursor: pointer; }
+
+  .game-lotto-network .gln-sel-bar {
+    background: #f5f3ff;
+    border: 1px solid #ddd6fe;
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #4c1d95;
+    flex-shrink: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .game-lotto-network .gln-sub-title {
+    margin: 0 0 6px;
+    font-size: 0.78rem;
+    font-weight: 900;
+    color: #334155;
+  }
+  .game-lotto-network .gln-top8-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+  }
+  .game-lotto-network .gln-chip {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 999px;
+    padding: 3px 7px 3px 4px;
+    cursor: pointer;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #334155;
+    transition: border-color 0.12s, background 0.12s;
+    min-width: 0;
+  }
+  .game-lotto-network .gln-chip:hover { border-color: #c4b5fd; background: #f5f3ff; }
+  .game-lotto-network .gln-chip.selected { border-color: #7c3aed; background: #ede9fe; color: #4c1d95; }
+  .game-lotto-network .gln-chip-ball {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.68rem;
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+
+  .game-lotto-network .gln-board-card {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .game-lotto-network .gln-board-grid {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    gap: 5px;
+  }
+  .game-lotto-network .gln-ball {
+    aspect-ratio: 1 / 1;
+    max-height: 36px;
+    width: 100%;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 0.76rem;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: transform 0.12s, border-color 0.12s;
+    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.1);
+  }
+  .game-lotto-network .gln-ball:hover { transform: scale(1.08); }
+  .game-lotto-network .gln-ball.selected { border-color: #0f172a; transform: scale(1.1); }
+  .game-lotto-network .b1-9 { background: #fde047; color: #713f12; }
+  .game-lotto-network .b10-19 { background: #60a5fa; color: #1e3a8a; }
+  .game-lotto-network .b20-29 { background: #f87171; color: #7f1d1d; }
+  .game-lotto-network .b30-39 { background: #a3e635; color: #1a2e05; }
+  .game-lotto-network .b40-45 { background: #a78bfa; color: #2e1065; }
+
+  .game-lotto-network .gln-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.48);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9400;
+    padding: 16px;
+    backdrop-filter: blur(3px);
+  }
+  .game-lotto-network .gln-modal {
+    background: #ffffff;
+    border-radius: 16px;
+    max-width: 560px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 20px 22px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+    color: #1e293b;
+    line-height: 1.6;
+  }
+  .game-lotto-network .gln-modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .game-lotto-network .gln-modal-head h3 { margin: 0; font-size: 1.05rem; font-weight: 900; }
+  .game-lotto-network .gln-math-box {
+    background: #f5f3ff;
+    border: 1px solid #ddd6fe;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin: 10px 0;
+    overflow-x: auto;
+    text-align: center;
+  }
+
+  @media (max-width: 900px) {
+    .game-lotto-network {
+      height: auto;
+      max-height: none;
+      overflow: visible;
+      overflow-x: hidden;
+      padding: 8px;
+      gap: 8px;
+    }
+    .game-lotto-network .gln-header { flex-wrap: wrap; }
+    .game-lotto-network .gln-main { grid-template-columns: 1fr; }
+    .game-lotto-network .gln-canvas-box { height: 320px; min-height: 300px; }
+    .game-lotto-network .gln-sliders { grid-template-columns: 1fr; }
+    .game-lotto-network .gln-top8-grid { grid-template-columns: repeat(2, 1fr); }
+    .game-lotto-network .gln-ball { max-height: 38px; }
+  }
 </style>
 
 <script>
 (function () {
-'use strict';
+  'use strict';
 
-const LottoNetwork = {
-  container: null, root: null, canvas: null, ctx: null,
-  state: {
-    rounds: 30, minEdgeWeight: 5, selectedNode: null,
-    nodes: [], edges: [], freq: {}, pairs: {},
-    rafId: null, physics: true
-  },
+  var APP_ID = 'lotto-network';
+  var APP_TITLE = '로또 숫자 관계망 분석기';
 
-  q(sel) { return this.root ? this.root.querySelector(sel) : null; },
-  setText(sel, v) { const el = this.q(sel); if (el) el.textContent = String(v); },
-  ballClass(n) { return n <= 9 ? 'b1-9' : n <= 19 ? 'b10-19' : n <= 29 ? 'b20-29' : n <= 39 ? 'b30-39' : 'b40-45'; },
-  ballColor(n) {
-    if (n <= 9) return '#fbbf24'; if (n <= 19) return '#60a5fa';
-    if (n <= 29) return '#f87171'; if (n <= 39) return '#a3e635'; return '#a78bfa';
-  },
-  ballTextColor(n) {
-    if (n <= 9) return '#78350f'; if (n <= 19) return '#1e3a8a';
-    if (n <= 29) return '#7f1d1d'; if (n <= 39) return '#1a2e05'; return '#2e1065';
-  },
+  var state = {
+    container: null,
+    root: null,
+    canvas: null,
+    ctx: null,
+    rounds: 150,
+    minEdgeWeight: 3,
+    selectedNode: null,
+    viewMode: '2d', // '2d' | '3d'
+    physics: true,
+    nodes: [],
+    edges: [],
+    freq: {},
+    pairs: {},
+    rafId: null,
+    iter: 0,
+    yaw: 0.4,
+    pitch: 0.25,
+    dragging: false,
+    dragMoved: false,
+    lastX: 0,
+    lastY: 0,
+    ro: null,
+    keyHandler: null,
+    projected: []
+  };
 
-  mount(container, context) {
-  const view = document.getElementById('mathlab-view');
-  const fbId = 'lotto-network-force-host';
-  let host = container || view; // ⭕ 모달(container)을 최우선 타깃으로 설정
-    if (!host || typeof host.innerHTML === 'undefined') {
-      host = document.getElementById(fbId);
-      if (!host) { host = document.createElement('div'); host.id = fbId; document.body.appendChild(host); }
-    }
-    if (host.style) { host.style.display = ''; host.style.minHeight = host.style.minHeight || '60vh'; }
-    this.container = host;
-    this.renderShell();
-    this.root = host.querySelector('.game-lotto-network');
-    if (!this.root) {
-      console.error('[LottoNetwork] .game-lotto-network 루트를 찾을 수 없습니다.', host);
-      return;
-    }
-    this.initCanvas();
-    this.bindEvents();
-    this.simulate();
-  },
+  function q(sel) { return state.root ? state.root.querySelector(sel) : null; }
+  function setText(sel, v) { var el = q(sel); if (el) el.textContent = String(v); }
+  function ballClass(n) { return n <= 9 ? 'b1-9' : n <= 19 ? 'b10-19' : n <= 29 ? 'b20-29' : n <= 39 ? 'b30-39' : 'b40-45'; }
+  function ballColor(n) {
+    if (n <= 9) return '#fde047';
+    if (n <= 19) return '#60a5fa';
+    if (n <= 29) return '#f87171';
+    if (n <= 39) return '#a3e635';
+    return '#a78bfa';
+  }
+  function ballTextColor(n) {
+    if (n <= 9) return '#713f12';
+    if (n <= 19) return '#1e3a8a';
+    if (n <= 29) return '#7f1d1d';
+    if (n <= 39) return '#1a2e05';
+    return '#2e1065';
+  }
 
-  renderShell() {
-    this.container.innerHTML = `<br>      <div class="game-lotto-network" id="gln-root"><br>        <div class="gln-header"><br>          <div><br>            <div class="gln-title">🔗 로또 숫자 관계망 분석기</div><br>            <div class="gln-desc">로또 번호 사이의 동시 출현 관계를 네트워크 그래프로 탐구합니다</div><br>          </div><br>          <div class="gln-controls"><br>            <button type="button" class="gln-btn" id="gln-home">🏠 홈으로</button><br>          </div><br>        </div><br>        <div class="gln-concept"><br>          <strong>📊 핵심 개념</strong>: 45개의 로또 번호를 <strong>노드(꼭짓점)</strong>로, 두 번호가 같은 회차에 함께 당첨된 횟수를 <strong>엣지(간선)의 굵기</strong>로 표현한 <strong>가중치 무방향 그래프</strong>입니다. 공(번호)을 클릭하면 그 번호와 연결된 관계망만 강조됩니다.<br>        </div><br>        <div class="gln-run-bar"><br>          <button type="button" class="gln-btn gln-btn-run" id="gln-run">▶ 시뮬레이션 실행</button><br>          <span class="gln-run-hint">누를 때마다 설정한 회차만큼 로또 추첨을 새로 시뮬레이션하고 네트워크를 다시 그립니다.</span><br>        </div><br>        <div class="gln-settings"><br>          <div class="gln-field"><br>            <label>시뮬레이션 회차:</label><br>            <input type="range" id="gln-rounds" min="10" max="200" step="10" value="30"><br>            <span class="gln-fval" id="gln-rounds-val">30</span>회<br>          </div><br>          <div class="gln-field"><br>            <label>최소 연결 횟수:</label><br>            <input type="range" id="gln-min-edge" min="1" max="20" step="1" value="5"><br>            <span class="gln-fval" id="gln-min-edge-val">5</span>회 이상<br>          </div><br>          <div class="gln-field"><br>            <label>물리 시뮬레이션:</label><br>            <input type="checkbox" id="gln-physics" checked style="accent-color:#7c3aed;width:16px;height:16px;cursor:pointer;"><br>          </div><br>        </div><br>        <div class="gln-canvas-wrap"><canvas id="gln-canvas"></canvas></div><br>        <div class="gln-legend"><br>          <div class="gln-legend-item"><div class="gln-legend-dot" style="background:#fbbf24"></div>1~9번</div><br>          <div class="gln-legend-item"><div class="gln-legend-dot" style="background:#60a5fa"></div>10~19번</div><br>          <div class="gln-legend-item"><div class="gln-legend-dot" style="background:#f87171"></div>20~29번</div><br>          <div class="gln-legend-item"><div class="gln-legend-dot" style="background:#a3e635"></div>30~39번</div><br>          <div class="gln-legend-item"><div class="gln-legend-dot" style="background:#a78bfa"></div>40~45번</div><br>          <div class="gln-legend-item" style="margin-left:auto">선 굵기 = 동시 출현 횟수 / 노드 크기 = 총 출현 빈도</div><br>        </div><br>        <div class="gln-stats"><br>          <div class="gln-stat"><div class="gln-stat-label">총 시뮬레이션 회차</div><div class="gln-stat-val" id="gln-s-rounds">-</div></div><br>          <div class="gln-stat"><div class="gln-stat-label">표시된 연결(엣지) 수</div><div class="gln-stat-val" id="gln-s-edges">-</div></div><br>          <div class="gln-stat"><div class="gln-stat-label">가장 많이 나온 번호</div><div class="gln-stat-val" id="gln-s-top">-</div></div><br>          <div class="gln-stat"><div class="gln-stat-label">가장 강한 연결 쌍</div><div class="gln-stat-val" id="gln-s-pair">-</div></div><br>        </div><br>        <div class="gln-top10"><br>          <div class="gln-top10-title">🏆 최다 출현 번호 TOP 10 <small>(클릭하면 네트워크에서 해당 번호 강조)</small></div><br>          <div class="gln-top10-row" id="gln-top10-row"></div><br>        </div><br>        <div class="gln-number-bar"><br>          <div class="gln-number-bar-title">전체 번호판 — 번호 클릭 → 해당 번호의 관계망만 강조 (다시 클릭하면 해제)</div><br>          <div class="gln-number-row" id="gln-number-row"></div><br>        </div><br>      </div>`;
-  },
+  function buildHTML() {
+    return '' +
+      '<div class="game-lotto-network" id="gln-root">' +
+        '<header class="gln-header">' +
+          '<div>' +
+            '<h2 class="gln-title">🔗 로또 숫자 관계망 분석기</h2>' +
+            '<p class="gln-desc">반복 추첨에서 두 번호가 함께 나온 횟수를 가중치 그래프로 탐색합니다.</p>' +
+          '</div>' +
+          '<div class="gln-header-actions">' +
+            '<button type="button" class="gln-btn" id="gln-theory-btn">📐 독립사건 원리</button>' +
+          '</div>' +
+        '</header>' +
 
-  initCanvas() {
-    this.canvas = this.q('#gln-canvas');
-    this.ctx = this.canvas ? this.canvas.getContext('2d') : null;
-    if (!this.canvas) return;
-    const wrap = this.canvas.parentElement;
-    const w = Math.min((wrap && wrap.clientWidth) || 600, 800);
-    const h = Math.round(w * 0.7);
-    this.canvas.width = w; this.canvas.height = h; this.canvas.style.height = h + 'px';
-    this.canvas.addEventListener('click', (e) => {
-      const rect = this.canvas.getBoundingClientRect();
-      const sx = this.canvas.width / rect.width, sy = this.canvas.height / rect.height;
-      this.handleCanvasClick((e.clientX - rect.left) * sx, (e.clientY - rect.top) * sy);
-    });
-    this.canvas.addEventListener('touchend', (e) => {
-      e.preventDefault();
-      const t = e.changedTouches[0];
-      const rect = this.canvas.getBoundingClientRect();
-      const sx = this.canvas.width / rect.width, sy = this.canvas.height / rect.height;
-      this.handleCanvasClick((t.clientX - rect.left) * sx, (t.clientY - rect.top) * sy);
-    }, { passive: false });
-  },
+        '<div class="gln-main">' +
+          '<section class="gln-card gln-canvas-card">' +
+            '<div class="gln-canvas-head">' +
+              '<div class="gln-view-toggle">' +
+                '<button type="button" class="gln-btn active" id="gln-mode-2d">2D 그래프</button>' +
+                '<button type="button" class="gln-btn" id="gln-mode-3d">3D 구형</button>' +
+              '</div>' +
+              '<span style="font-size:0.74rem;color:#64748b;font-weight:700;" id="gln-hint-text">노드를 클릭해 연결된 번호만 강조하세요</span>' +
+            '</div>' +
+            '<div class="gln-canvas-box"><canvas id="gln-canvas"></canvas></div>' +
+            '<div class="gln-legend">' +
+              '<span class="gln-lg-item"><i class="gln-lg-dot" style="background:#fde047;"></i>1~9</span>' +
+              '<span class="gln-lg-item"><i class="gln-lg-dot" style="background:#60a5fa;"></i>10~19</span>' +
+              '<span class="gln-lg-item"><i class="gln-lg-dot" style="background:#f87171;"></i>20~29</span>' +
+              '<span class="gln-lg-item"><i class="gln-lg-dot" style="background:#a3e635;"></i>30~39</span>' +
+              '<span class="gln-lg-item"><i class="gln-lg-dot" style="background:#a78bfa;"></i>40~45</span>' +
+              '<span style="margin-left:auto;">선 굵기 = 동반 출현 횟수</span>' +
+            '</div>' +
+          '</section>' +
 
-  handleCanvasClick(x, y) {
-    const S = this.state;
-    for (const node of S.nodes) {
-      if (Math.hypot(x - node.x, y - node.y) <= node.r + 4) { this.selectNumber(node.num); return; }
-    }
-    if (S.selectedNode !== null) {
-      S.selectedNode = null;
-      this.updateBallBar(); this.updateTop10(); this.drawGraph();
-    }
-  },
+          '<section class="gln-right">' +
+            '<div class="gln-card gln-stats-grid">' +
+              '<div class="gln-stat"><div class="gln-stat-label">시뮬레이션 회차</div><div class="gln-stat-val" id="gln-s-rounds">150회</div></div>' +
+              '<div class="gln-stat"><div class="gln-stat-label">표시된 연결 수</div><div class="gln-stat-val" id="gln-s-edges">0개</div></div>' +
+              '<div class="gln-stat"><div class="gln-stat-label">최다 출현 번호</div><div class="gln-stat-val" id="gln-s-top">-</div></div>' +
+              '<div class="gln-stat"><div class="gln-stat-label">최강 연결 쌍</div><div class="gln-stat-val" id="gln-s-pair">-</div></div>' +
+            '</div>' +
 
-  selectNumber(num) {
-    const S = this.state;
-    S.selectedNode = S.selectedNode === num ? null : num;
-    this.updateBallBar(); this.updateTop10(); this.drawGraph();
-  },
+            '<div class="gln-card gln-ctrl-card">' +
+              '<div class="gln-sliders">' +
+                '<div class="gln-field">' +
+                  '<div class="gln-field-top"><label for="gln-rounds">추첨 회차</label><span class="gln-fval" id="gln-rounds-val">150회</span></div>' +
+                  '<input type="range" id="gln-rounds" min="30" max="300" step="10" value="150">' +
+                '</div>' +
+                '<div class="gln-field">' +
+                  '<div class="gln-field-top"><label for="gln-min-edge">최소 동반 출현</label><span class="gln-fval" id="gln-min-edge-val">3회</span></div>' +
+                  '<input type="range" id="gln-min-edge" min="1" max="12" step="1" value="3">' +
+                '</div>' +
+              '</div>' +
+              '<div class="gln-action-row">' +
+                '<button type="button" class="gln-btn gln-btn-primary" id="gln-run" style="flex:1;">▶ 다시 추첨</button>' +
+                '<label class="gln-chk"><input type="checkbox" id="gln-physics" checked>물리 배치</label>' +
+              '</div>' +
+            '</div>' +
 
-  simulate() {
-    const S = this.state;
-    if (!this.root) return;
-    S.freq = {}; S.pairs = {};
-    for (let i = 1; i <= 45; i++) S.freq[i] = 0;
-    for (let r = 0; r < S.rounds; r++) {
-      const draw = this.drawLotto();
-      draw.forEach((n) => { S.freq[n]++; });
-      for (let a = 0; a < draw.length; a++) {
-        for (let b = a + 1; b < draw.length; b++) {
-          const key = draw[a] + '-' + draw[b];
-          S.pairs[key] = (S.pairs[key] || 0) + 1;
-        }
-      }
-    }
-    this.buildNodes(); this.buildEdges();
-    this.updateStats(); this.updateBallBar(); this.updateTop10();
-    this.startPhysics();
-  },
+            '<div class="gln-sel-bar" id="gln-sel-bar">번호를 선택하면 출현 빈도와 최다 동반 출현 짝을 표시합니다.</div>' +
 
-  drawLotto() {
-    const pool = Array.from({ length: 45 }, (_, i) => i + 1);
-    const picks = [];
-    for (let i = 0; i < 6; i++) {
-      const idx = Math.floor(Math.random() * pool.length);
+            '<div class="gln-card" style="flex-shrink:0;">' +
+              '<h3 class="gln-sub-title">최다 출현 TOP 8</h3>' +
+              '<div class="gln-top8-grid" id="gln-top8-grid"></div>' +
+            '</div>' +
+
+            '<div class="gln-card gln-board-card">' +
+              '<h3 class="gln-sub-title">전체 번호판 (1~45 클릭 강조)</h3>' +
+              '<div class="gln-board-grid" id="gln-number-row"></div>' +
+            '</div>' +
+          '</section>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function drawLotto() {
+    var pool = [];
+    for (var i = 1; i <= 45; i++) pool.push(i);
+    var picks = [];
+    for (var k = 0; k < 6; k++) {
+      var idx = Math.floor(Math.random() * pool.length);
       picks.push(pool[idx]);
       pool.splice(idx, 1);
     }
-    return picks.sort((a, b) => a - b);
-  },
+    return picks.sort(function (a, b) { return a - b; });
+  }
 
-  buildNodes() {
-    const S = this.state;
-    const W = this.canvas ? this.canvas.width : 600;
-    const H = this.canvas ? this.canvas.height : 420;
-    const CX = W / 2, CY = H / 2, R_LAYOUT = Math.min(W, H) * 0.38;
-    const freqValues = Object.values(S.freq);
-    const maxFreq = freqValues.length ? Math.max.apply(null, freqValues) : 1;
-    S.nodes = [];
-    for (let i = 1; i <= 45; i++) {
-      const angle = ((i - 1) / 45) * Math.PI * 2 - Math.PI / 2;
-      const freqRatio = (S.freq[i] || 0) / (maxFreq || 1);
-      S.nodes.push({
+  function getCanvasMetrics() {
+    if (!state.canvas || !state.canvas.parentElement) return { w: 620, h: 420, dpr: 1 };
+    var w = Math.max(260, state.canvas.parentElement.clientWidth);
+    var h = Math.max(240, state.canvas.parentElement.clientHeight);
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (state.canvas.width !== Math.round(w * dpr) || state.canvas.height !== Math.round(h * dpr)) {
+      state.canvas.width = Math.round(w * dpr);
+      state.canvas.height = Math.round(h * dpr);
+    }
+    return { w: w, h: h, dpr: dpr };
+  }
+
+  function buildNodes() {
+    var m = getCanvasMetrics();
+    var cx = m.w / 2, cy = m.h / 2;
+    var rLayout = Math.min(m.w, m.h) * 0.38;
+    var vals = Object.keys(state.freq).map(function (k) { return state.freq[k]; });
+    var maxFreq = vals.length ? Math.max.apply(null, vals) : 1;
+    var golden = Math.PI * (3 - Math.sqrt(5));
+
+    state.nodes = [];
+    for (var i = 1; i <= 45; i++) {
+      var angle = ((i - 1) / 45) * Math.PI * 2 - Math.PI / 2;
+      var ratio = (state.freq[i] || 0) / (maxFreq || 1);
+      // Fibonacci sphere coords for 3D mode
+      var sy = 1 - ((i - 1) / 44) * 2;
+      var sr = Math.sqrt(Math.max(0, 1 - sy * sy));
+      var theta = golden * (i - 1);
+
+      state.nodes.push({
         num: i,
-        x: CX + Math.cos(angle) * R_LAYOUT,
-        y: CY + Math.sin(angle) * R_LAYOUT,
-        vx: 0, vy: 0, fx: 0, fy: 0,
-        r: 9 + freqRatio * 10,
-        freq: S.freq[i] || 0,
-        color: this.ballColor(i)
+        x: cx + Math.cos(angle) * rLayout,
+        y: cy + Math.sin(angle) * rLayout,
+        sx: Math.cos(theta) * sr,
+        sy: sy,
+        sz: Math.sin(theta) * sr,
+        vx: 0,
+        vy: 0,
+        fx: 0,
+        fy: 0,
+        r: 9 + ratio * 9.5,
+        freq: state.freq[i] || 0,
+        color: ballColor(i),
+        textColor: ballTextColor(i)
       });
     }
-  },
+  }
 
-  buildEdges() {
-    const S = this.state;
-    S.edges = [];
-    const weights = Object.values(S.pairs).filter((v) => v >= S.minEdgeWeight);
-    const maxPairWeight = weights.length ? Math.max.apply(null, weights) : 1;
-    Object.entries(S.pairs).forEach(([key, weight]) => {
-      if (weight < S.minEdgeWeight) return;
-      const parts = key.split('-');
-      S.edges.push({ a: parseInt(parts[0], 10), b: parseInt(parts[1], 10), weight: weight, ratio: weight / maxPairWeight });
+  function buildEdges() {
+    state.edges = [];
+    var entries = Object.keys(state.pairs).map(function (k) {
+      return { key: k, weight: state.pairs[k] };
+    }).filter(function (e) { return e.weight >= state.minEdgeWeight; });
+    var maxW = entries.length ? Math.max.apply(null, entries.map(function (e) { return e.weight; })) : 1;
+    entries.forEach(function (e) {
+      var parts = e.key.split('-');
+      state.edges.push({
+        a: parseInt(parts[0], 10),
+        b: parseInt(parts[1], 10),
+        weight: e.weight,
+        ratio: e.weight / (maxW || 1)
+      });
     });
-  },
+  }
 
-  nodeByNum(num) { return this.state.nodes.find((n) => n.num === num); },
+  function nodeByNum(num) {
+    return state.nodes[num - 1] || null;
+  }
 
-  drawGraph() {
-    const S = this.state;
-    if (!this.ctx || !this.canvas) return;
-    const ctx = this.ctx;
-    const W = this.canvas.width, H = this.canvas.height;
-    ctx.clearRect(0, 0, W, H);
+  function isConnected(a, b) {
+    for (var i = 0; i < state.edges.length; i++) {
+      var e = state.edges[i];
+      if ((e.a === a && e.b === b) || (e.b === a && e.a === b)) return true;
+    }
+    return false;
+  }
+
+  function draw2D(ctx, m) {
+    var sel = state.selectedNode;
+    ctx.clearRect(0, 0, m.w, m.h);
     ctx.fillStyle = '#f8fafc';
-    ctx.fillRect(0, 0, W, H);
-    const sel = S.selectedNode;
-    for (const edge of S.edges) {
-      const na = this.nodeByNum(edge.a), nb = this.nodeByNum(edge.b);
+    ctx.fillRect(0, 0, m.w, m.h);
+
+    for (var i = 0; i < state.edges.length; i++) {
+      var edge = state.edges[i];
+      var na = nodeByNum(edge.a), nb = nodeByNum(edge.b);
       if (!na || !nb) continue;
-      const highlight = sel === null || sel === edge.a || sel === edge.b;
-      ctx.beginPath(); ctx.moveTo(na.x, na.y); ctx.lineTo(nb.x, nb.y);
-      ctx.strokeStyle = highlight ? 'rgba(124,58,237,' + (0.22 + edge.ratio * 0.6).toFixed(3) + ')' : 'rgba(148,163,184,0.12)';
-      ctx.lineWidth = highlight ? 0.6 + edge.ratio * 3.5 : 0.5;
+      var hi = sel === null || sel === edge.a || sel === edge.b;
+      ctx.beginPath();
+      ctx.moveTo(na.x, na.y);
+      ctx.lineTo(nb.x, nb.y);
+      ctx.strokeStyle = hi ? 'rgba(124,58,237,' + (0.2 + edge.ratio * 0.62).toFixed(3) + ')' : 'rgba(148,163,184,0.1)';
+      ctx.lineWidth = hi ? 0.8 + edge.ratio * 3.2 : 0.6;
       ctx.stroke();
     }
-    for (const node of S.nodes) {
-      const isSel = sel === node.num;
-      const connected = sel !== null && S.edges.some((e) => (e.a === sel && e.b === node.num) || (e.b === sel && e.a === node.num));
-      ctx.globalAlpha = sel === null || isSel || connected ? 1 : 0.25;
-      ctx.beginPath(); ctx.arc(node.x, node.y, node.r, 0, Math.PI * 2);
-      ctx.fillStyle = node.color; ctx.fill();
-      ctx.strokeStyle = isSel ? '#0f172a' : 'rgba(15,23,42,0.15)';
-      ctx.lineWidth = isSel ? 3 : 1;
+
+    state.projected = [];
+    for (var j = 0; j < state.nodes.length; j++) {
+      var node = state.nodes[j];
+      var isSel = sel === node.num;
+      var conn = sel !== null && isConnected(sel, node.num);
+      ctx.globalAlpha = (sel === null || isSel || conn) ? 1 : 0.24;
+
+      ctx.beginPath();
+      ctx.arc(node.x, node.y, node.r, 0, Math.PI * 2);
+      ctx.fillStyle = node.color;
+      ctx.fill();
+      ctx.strokeStyle = isSel ? '#0f172a' : 'rgba(15,23,42,0.18)';
+      ctx.lineWidth = isSel ? 2.8 : 1;
       ctx.stroke();
-      ctx.fillStyle = this.ballTextColor(node.num);
-      ctx.font = 'bold ' + Math.max(9, Math.round(node.r * 0.72)) + 'px sans-serif';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(node.num, node.x, node.y);
+
+      ctx.fillStyle = node.textColor;
+      ctx.font = '800 ' + Math.max(9, Math.round(node.r * 0.72)) + 'px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(node.num), node.x, node.y + 0.5);
+      ctx.globalAlpha = 1;
+
+      state.projected.push({ num: node.num, x: node.x, y: node.y, r: node.r, z: 0 });
+    }
+  }
+
+  function draw3D(ctx, m) {
+    var sel = state.selectedNode;
+    ctx.clearRect(0, 0, m.w, m.h);
+    var bg = ctx.createRadialGradient(m.w / 2, m.h / 2, 20, m.w / 2, m.h / 2, Math.max(m.w, m.h) * 0.65);
+    bg.addColorStop(0, '#ffffff');
+    bg.addColorStop(1, '#eef2ff');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, m.w, m.h);
+
+    var cx = m.w / 2, cy = m.h / 2;
+    var radius = Math.min(m.w, m.h) * 0.37;
+    var cosY = Math.cos(state.yaw), sinY = Math.sin(state.yaw);
+    var cosP = Math.cos(state.pitch), sinP = Math.sin(state.pitch);
+    var fov = 3.2;
+
+    // 3D 구 와이어 가이드
+    ctx.strokeStyle = 'rgba(124,58,237,0.1)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius * 1.03, 0, Math.PI * 2);
+    ctx.stroke();
+
+    var pMap = {};
+    var projList = [];
+    for (var i = 0; i < state.nodes.length; i++) {
+      var n = state.nodes[i];
+      var x1 = n.sx * cosY - n.sz * sinY;
+      var z1 = n.sx * sinY + n.sz * cosY;
+      var y2 = n.sy * cosP - z1 * sinP;
+      var z2 = n.sy * sinP + z1 * cosP;
+      var scale = fov / (fov - z2);
+      var p = {
+        node: n,
+        num: n.num,
+        x: cx + x1 * radius * scale,
+        y: cy + y2 * radius * scale,
+        z: z2,
+        scale: scale,
+        r: Math.max(7, (n.r * 0.78) * scale)
+      };
+      pMap[n.num] = p;
+      projList.push(p);
+    }
+
+    // 엣지
+    for (var eIdx = 0; eIdx < state.edges.length; eIdx++) {
+      var edge = state.edges[eIdx];
+      var pa = pMap[edge.a], pb = pMap[edge.b];
+      if (!pa || !pb) continue;
+      var hi = sel === null || sel === edge.a || sel === edge.b;
+      var depthAlpha = 0.28 + ((pa.z + pb.z) * 0.5 + 1) * 0.36;
+      ctx.beginPath();
+      ctx.moveTo(pa.x, pa.y);
+      ctx.lineTo(pb.x, pb.y);
+      ctx.strokeStyle = hi
+        ? 'rgba(124,58,237,' + ((0.18 + edge.ratio * 0.62) * depthAlpha).toFixed(3) + ')'
+        : 'rgba(148,163,184,0.08)';
+      ctx.lineWidth = hi ? (0.6 + edge.ratio * 2.8) * Math.min(1.2, (pa.scale + pb.scale) * 0.48) : 0.5;
+      ctx.stroke();
+    }
+
+    // 깊이 정렬 노드
+    projList.sort(function (a, b) { return a.z - b.z; });
+    state.projected = projList;
+
+    for (var j = 0; j < projList.length; j++) {
+      var pr = projList[j];
+      var isSel = sel === pr.num;
+      var conn = sel !== null && isConnected(sel, pr.num);
+      var alphaBase = 0.42 + (pr.z + 1) * 0.29;
+      ctx.globalAlpha = (sel === null || isSel || conn) ? Math.min(1, alphaBase + (isSel || conn ? 0.25 : 0)) : 0.16;
+
+      var grad = ctx.createRadialGradient(pr.x - pr.r * 0.32, pr.y - pr.r * 0.32, 1, pr.x, pr.y, pr.r);
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.28, pr.node.color);
+      grad.addColorStop(1, pr.node.color);
+
+      ctx.beginPath();
+      ctx.arc(pr.x, pr.y, pr.r, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.strokeStyle = isSel ? '#0f172a' : 'rgba(15,23,42,0.22)';
+      ctx.lineWidth = isSel ? 2.8 : 0.9;
+      ctx.stroke();
+
+      ctx.fillStyle = pr.node.textColor;
+      ctx.font = '900 ' + Math.max(8, Math.round(pr.r * 0.72)) + 'px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(pr.num), pr.x, pr.y + 0.5);
       ctx.globalAlpha = 1;
     }
-  },
+  }
 
-  startPhysics() {
-    const S = this.state;
-    if (S.rafId) cancelAnimationFrame(S.rafId);
-    if (!S.physics) { this.drawGraph(); return; }
-    const CX = this.canvas ? this.canvas.width / 2 : 300;
-    const CY = this.canvas ? this.canvas.height / 2 : 210;
-    let iter = 0;
-    const step = () => {
-      if (!this.root || !S.physics || iter > 300) { S.rafId = null; this.drawGraph(); return; }
-      iter++;
-      for (const node of S.nodes) { node.fx = 0; node.fy = 0; }
-      for (let i = 0; i < S.nodes.length; i++) {
-        for (let j = i + 1; j < S.nodes.length; j++) {
-          const a = S.nodes[i], b = S.nodes[j];
-          const dx = a.x - b.x, dy = a.y - b.y;
-          const dist = Math.max(Math.hypot(dx, dy), 1);
-          const force = 3000 / (dist * dist);
-          const fx = (dx / dist) * force, fy = (dy / dist) * force;
-          a.fx += fx; a.fy += fy; b.fx -= fx; b.fy -= fy;
-        }
-      }
-      for (const edge of S.edges) {
-        const na = this.nodeByNum(edge.a), nb = this.nodeByNum(edge.b);
-        if (!na || !nb) continue;
-        const dx = nb.x - na.x, dy = nb.y - na.y;
-        const dist = Math.max(Math.hypot(dx, dy), 1);
-        const restLen = 80 + (1 - edge.ratio) * 80;
-        const force = (dist - restLen) * 0.02 * edge.ratio;
-        const fx = (dx / dist) * force, fy = (dy / dist) * force;
-        na.fx += fx; na.fy += fy; nb.fx -= fx; nb.fy -= fy;
-      }
-      for (const node of S.nodes) {
-        node.fx += (CX - node.x) * 0.01;
-        node.fy += (CY - node.y) * 0.01;
-        node.vx = (node.vx + node.fx) * 0.85;
-        node.vy = (node.vy + node.fy) * 0.85;
-        node.x += node.vx; node.y += node.vy;
-        const pad = node.r + 4;
-        if (node.x < pad) { node.x = pad; node.vx = 0; }
-        if (node.y < pad) { node.y = pad; node.vy = 0; }
-        if (this.canvas && node.x > this.canvas.width - pad) { node.x = this.canvas.width - pad; node.vx = 0; }
-        if (this.canvas && node.y > this.canvas.height - pad) { node.y = this.canvas.height - pad; node.vy = 0; }
-      }
-      this.drawGraph();
-      S.rafId = requestAnimationFrame(step);
-    };
-    S.rafId = requestAnimationFrame(step);
-  },
+  function drawGraph() {
+    if (!state.canvas || !state.ctx) return;
+    var m = getCanvasMetrics();
+    state.ctx.setTransform(m.dpr, 0, 0, m.dpr, 0, 0);
+    if (state.viewMode === '3d') draw3D(state.ctx, m);
+    else draw2D(state.ctx, m);
+  }
 
-  updateStats() {
-    const S = this.state;
-    this.setText('#gln-s-rounds', S.rounds + '회');
-    this.setText('#gln-s-edges', S.edges.length + '개');
-    const topNum = Object.entries(S.freq).sort((a, b) => b[1] - a[1] || Number(a[0]) - Number(b[0]))[0];
-    if (topNum) this.setText('#gln-s-top', topNum[0] + '번 (' + topNum[1] + '회)');
-    const topPair = Object.entries(S.pairs).sort((a, b) => b[1] - a[1])[0];
-    if (topPair) this.setText('#gln-s-pair', topPair[0] + '번 (' + topPair[1] + '회)');
-  },
-
-  updateTop10() {
-    const S = this.state;
-    const row = this.q('#gln-top10-row');
-    if (!row) return;
-    row.innerHTML = '';
-    const top = Object.entries(S.freq)
-      .map(([n, c]) => [parseInt(n, 10), c])
-      .sort((a, b) => b[1] - a[1] || a[0] - b[0])
-      .slice(0, 10);
-    top.forEach(([num, cnt], i) => {
-      const item = document.createElement('div');
-      item.className = 'gln-top10-item' + (S.selectedNode === num ? ' selected' : '');
-      item.title = num + '번: ' + cnt + '회 출현';
-      item.innerHTML = '<span class="gln-top10-rank">' + (i + 1) + '위</span>' +
-        '<div class="gln-ball ' + this.ballClass(num) + '">' + num + '</div>' +
-        '<span class="gln-top10-count">' + cnt + '회</span>';
-      item.addEventListener('click', () => this.selectNumber(num));
-      row.appendChild(item);
-    });
-  },
-
-  updateBallBar() {
-    const S = this.state;
-    const row = this.q('#gln-number-row');
-    if (!row) return;
-    row.innerHTML = '';
-    for (let i = 1; i <= 45; i++) {
-      const btn = document.createElement('div');
-      btn.className = 'gln-ball ' + this.ballClass(i) + (S.selectedNode === i ? ' selected' : '');
-      btn.textContent = i;
-      btn.title = i + '번: ' + (S.freq[i] || 0) + '회 출현';
-      btn.addEventListener('click', () => this.selectNumber(i));
-      row.appendChild(btn);
+  function stepPhysics(m) {
+    var cx = m.w / 2, cy = m.h / 2;
+    for (var i = 0; i < state.nodes.length; i++) {
+      state.nodes[i].fx = 0;
+      state.nodes[i].fy = 0;
     }
-  },
+    for (var a = 0; a < state.nodes.length; a++) {
+      for (var b = a + 1; b < state.nodes.length; b++) {
+        var na = state.nodes[a], nb = state.nodes[b];
+        var dx = na.x - nb.x, dy = na.y - nb.y;
+        var dist = Math.max(Math.hypot(dx, dy), 1);
+        var rep = 2600 / (dist * dist);
+        var fx = (dx / dist) * rep, fy = (dy / dist) * rep;
+        na.fx += fx; na.fy += fy;
+        nb.fx -= fx; nb.fy -= fy;
+      }
+    }
+    for (var e = 0; e < state.edges.length; e++) {
+      var ed = state.edges[e];
+      var u = nodeByNum(ed.a), v = nodeByNum(ed.b);
+      if (!u || !v) continue;
+      var ex = v.x - u.x, ey = v.y - u.y;
+      var d = Math.max(Math.hypot(ex, ey), 1);
+      var rest = 72 + (1 - ed.ratio) * 90;
+      var f = (d - rest) * 0.022 * ed.ratio;
+      var efX = (ex / d) * f, efY = (ey / d) * f;
+      u.fx += efX; u.fy += efY;
+      v.fx -= efX; v.fy -= efY;
+    }
+    for (var k = 0; k < state.nodes.length; k++) {
+      var nd = state.nodes[k];
+      nd.fx += (cx - nd.x) * 0.012;
+      nd.fy += (cy - nd.y) * 0.012;
+      nd.vx = (nd.vx + nd.fx) * 0.84;
+      nd.vy = (nd.vy + nd.fy) * 0.84;
+      nd.x += nd.vx;
+      nd.y += nd.vy;
+      var pad = nd.r + 6;
+      if (nd.x < pad) { nd.x = pad; nd.vx = 0; }
+      if (nd.y < pad) { nd.y = pad; nd.vy = 0; }
+      if (nd.x > m.w - pad) { nd.x = m.w - pad; nd.vx = 0; }
+      if (nd.y > m.h - pad) { nd.y = m.h - pad; nd.vy = 0; }
+    }
+  }
 
-  bindEvents() {
-    const root = this.root;
-    if (!root) {
-      console.error('[LottoNetwork] .game-lotto-network 루트를 찾을 수 없습니다.', this.container);
+  function startLoop() {
+    if (state.rafId) cancelAnimationFrame(state.rafId);
+    state.iter = 0;
+    function tick() {
+      if (!state.root) return;
+      var m = getCanvasMetrics();
+      if (state.viewMode === '3d') {
+        if (!state.dragging) state.yaw += 0.0045;
+        drawGraph();
+        state.rafId = requestAnimationFrame(tick);
+      } else if (state.physics && state.iter < 220) {
+        state.iter++;
+        stepPhysics(m);
+        drawGraph();
+        state.rafId = requestAnimationFrame(tick);
+      } else {
+        drawGraph();
+        state.rafId = null;
+      }
+    }
+    state.rafId = requestAnimationFrame(tick);
+  }
+
+  function updateStats() {
+    setText('#gln-s-rounds', state.rounds + '회');
+    setText('#gln-s-edges', state.edges.length + '개');
+    var topNum = Object.keys(state.freq)
+      .map(function (k) { return [parseInt(k, 10), state.freq[k]]; })
+      .sort(function (a, b) { return b[1] - a[1] || a[0] - b[0]; })[0];
+    if (topNum) setText('#gln-s-top', topNum[0] + '번 (' + topNum[1] + '회)');
+    var topPair = Object.keys(state.pairs)
+      .map(function (k) { return [k, state.pairs[k]]; })
+      .sort(function (a, b) { return b[1] - a[1]; })[0];
+    if (topPair) setText('#gln-s-pair', topPair[0] + ' (' + topPair[1] + '회)');
+  }
+
+  function updateSelectionBar() {
+    var bar = q('#gln-sel-bar');
+    if (!bar) return;
+    var sel = state.selectedNode;
+    if (sel === null) {
+      bar.textContent = '번호를 선택하면 출현 빈도와 최다 동반 출현 짝을 표시합니다.';
       return;
     }
-    const runBtn = this.q('#gln-run');
-    if (runBtn) runBtn.addEventListener('click', () => { this.state.selectedNode = null; this.simulate(); });
-    const homeBtn = this.q('#gln-home');
-    if (homeBtn) homeBtn.addEventListener('click', () => {
-      this.destroy();
-      const mv = document.getElementById('mathlab-view');
-      const fh = document.getElementById('lotto-network-force-host');
-      if (mv) { mv.style.display = 'none'; mv.innerHTML = ''; }
-      if (fh) { fh.style.display = 'none'; fh.innerHTML = ''; }
-      const ag = document.querySelector('.app-grid');
-      const ds = document.getElementById('dashboard-screen');
-      if (ag) ag.style.display = '';
-      if (ds) ds.style.display = '';
-      if (typeof window.goHome === 'function') window.goHome();
-    });
-    const roundsSlider = this.q('#gln-rounds');
-    if (roundsSlider) {
-      roundsSlider.addEventListener('input', () => {
-        this.state.rounds = parseInt(roundsSlider.value, 10);
-        this.setText('#gln-rounds-val', this.state.rounds);
-      });
-      roundsSlider.addEventListener('change', () => { this.state.selectedNode = null; this.simulate(); });
-    }
-    const minEdgeSlider = this.q('#gln-min-edge');
-    if (minEdgeSlider) {
-      minEdgeSlider.addEventListener('input', () => {
-        this.state.minEdgeWeight = parseInt(minEdgeSlider.value, 10);
-        this.setText('#gln-min-edge-val', this.state.minEdgeWeight);
-      });
-      minEdgeSlider.addEventListener('change', () => { this.buildEdges(); this.updateStats(); this.drawGraph(); });
-    }
-    const physicsCheck = this.q('#gln-physics');
-    if (physicsCheck) physicsCheck.addEventListener('change', () => {
-      this.state.physics = physicsCheck.checked;
-      if (this.state.physics) this.startPhysics();
-      else {
-        if (this.state.rafId) { cancelAnimationFrame(this.state.rafId); this.state.rafId = null; }
-        this.drawGraph();
+    var cnt = state.freq[sel] || 0;
+    var bestPartner = null, bestW = 0;
+    var linked = 0;
+    state.edges.forEach(function (e) {
+      if (e.a === sel || e.b === sel) {
+        linked++;
+        var other = e.a === sel ? e.b : e.a;
+        if (e.weight > bestW) { bestW = e.weight; bestPartner = other; }
       }
     });
-  },
-
-  destroy() {
-    if (this.state.rafId) cancelAnimationFrame(this.state.rafId);
-    this.state.rafId = null;
-    this.state.selectedNode = null;
-    if (this.container) { try { this.container.innerHTML = ''; } catch (e) {} }
-    this.root = null; this.canvas = null; this.ctx = null;
+    bar.textContent = sel + '번: 총 ' + cnt + '회 출현 · 표시된 연결 ' + linked + '개' +
+      (bestPartner ? ' · 최다 동반 짝 ' + bestPartner + '번 (' + bestW + '회)' : '');
   }
-};
 
-function registerLottoNetwork() {
-  if (typeof window.MathLabGames === 'undefined' || typeof window.MathLabGames.register !== 'function') return;
-  try {
-    if (typeof window.MathLabGames.get === 'function' && window.MathLabGames.get('lotto-network')) return;
-    window.MathLabGames.register({
-      id: 'lotto-network',
-      title: '로또 숫자 관계망 분석기',
-      icon: '🔗',
-      sourceType: 'new',
-      mount(container, context) { LottoNetwork.mount(container, context); },
-      reset() { LottoNetwork.simulate(); },
-      destroy() { LottoNetwork.destroy(); }
+  function updateTop8() {
+    var grid = q('#gln-top8-grid');
+    if (!grid) return;
+    var top = Object.keys(state.freq)
+      .map(function (k) { return [parseInt(k, 10), state.freq[k]]; })
+      .sort(function (a, b) { return b[1] - a[1] || a[0] - b[0]; })
+      .slice(0, 8);
+    grid.innerHTML = '';
+    top.forEach(function (pair, i) {
+      var num = pair[0], cnt = pair[1];
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'gln-chip' + (state.selectedNode === num ? ' selected' : '');
+      btn.innerHTML = '<span style="color:#64748b;font-size:0.66rem;">' + (i + 1) + '</span>' +
+        '<span class="gln-chip-ball ' + ballClass(num) + '">' + num + '</span>' +
+        '<span>' + cnt + '회</span>';
+      btn.addEventListener('click', function () { selectNumber(num); });
+      grid.appendChild(btn);
     });
-  } catch (e) { console.warn('[LottoNetwork] register 방어:', e); }
-}
-registerLottoNetwork();
-window.addEventListener('DOMContentLoaded', registerLottoNetwork);
-setTimeout(registerLottoNetwork, 100);
-setTimeout(registerLottoNetwork, 500);
+  }
+
+  function updateBallBar() {
+    var row = q('#gln-number-row');
+    if (!row) return;
+    row.innerHTML = '';
+    for (var i = 1; i <= 45; i++) {
+      (function (num) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'gln-ball ' + ballClass(num) + (state.selectedNode === num ? ' selected' : '');
+        btn.textContent = String(num);
+        btn.title = num + '번 (' + (state.freq[num] || 0) + '회)';
+        btn.addEventListener('click', function () { selectNumber(num); });
+        row.appendChild(btn);
+      })(i);
+    }
+  }
+
+  function selectNumber(num) {
+    state.selectedNode = state.selectedNode === num ? null : num;
+    updateBallBar();
+    updateTop8();
+    updateSelectionBar();
+    drawGraph();
+  }
+
+  function simulate() {
+    state.freq = {};
+    state.pairs = {};
+    for (var i = 1; i <= 45; i++) state.freq[i] = 0;
+    for (var r = 0; r < state.rounds; r++) {
+      var draw = drawLotto();
+      draw.forEach(function (n) { state.freq[n]++; });
+      for (var a = 0; a < draw.length; a++) {
+        for (var b = a + 1; b < draw.length; b++) {
+          var key = draw[a] + '-' + draw[b];
+          state.pairs[key] = (state.pairs[key] || 0) + 1;
+        }
+      }
+    }
+    buildNodes();
+    buildEdges();
+    updateStats();
+    updateTop8();
+    updateBallBar();
+    updateSelectionBar();
+    startLoop();
+    pushRemoteState();
+  }
+
+  function setViewMode(mode) {
+    state.viewMode = mode;
+    var b2 = q('#gln-mode-2d'), b3 = q('#gln-mode-3d');
+    if (b2) b2.classList.toggle('active', mode === '2d');
+    if (b3) b3.classList.toggle('active', mode === '3d');
+    setText('#gln-hint-text', mode === '3d' ? '드래그로 구를 회전하고 번호를 클릭하세요' : '노드를 클릭해 연결된 번호만 강조하세요');
+    startLoop();
+    pushRemoteState();
+  }
+
+  function renderLatex(tex, el, displayMode) {
+    if (!el) return;
+    if (window.katex && typeof window.katex.render === 'function') {
+      try {
+        window.katex.render(tex, el, { throwOnError: false, displayMode: !!displayMode });
+        return;
+      } catch (e) {}
+    }
+    el.textContent = tex;
+  }
+
+  function closeModal() {
+    var o = document.getElementById('gln-modal-overlay');
+    if (o && o.parentNode) o.parentNode.removeChild(o);
+  }
+
+  function showTheoryModal() {
+    closeModal();
+    if (!state.root) return;
+    var o = document.createElement('div');
+    o.className = 'gln-modal-overlay';
+    o.id = 'gln-modal-overlay';
+    o.innerHTML =
+      '<div class="gln-modal">' +
+        '<div class="gln-modal-head">' +
+          '<h3>📐 동반 출현 확률과 독립사건</h3>' +
+          '<button type="button" class="gln-btn" id="gln-modal-x" aria-label="닫기">✕</button>' +
+        '</div>' +
+        '<p style="font-size:0.88rem;margin:0 0 8px;">한 회차에 6개 번호를 무작위로 뽑을 때, 특정 번호 하나가 뽑힐 확률과 서로 다른 두 번호가 <strong>함께</strong> 뽑힐 확률은 대칭성에 의해 모든 번호·쌍에서 동일합니다.</p>' +
+        '<div class="gln-math-box" id="gln-tex-1"></div>' +
+        '<p style="font-size:0.86rem;color:#475569;margin:8px 0;">따라서 ' + state.rounds + '회 추첨에서 특정 쌍이 동반 출현하는 기댓값은 약 <strong>' + (state.rounds / 66).toFixed(2) + '회</strong>입니다.</p>' +
+        '<div class="gln-math-box" id="gln-tex-2"></div>' +
+        '<p style="font-size:0.85rem;color:#475569;margin:8px 0 12px;">유한한 표본에서는 우연히 더 굵게 보이는 연결선이 나타나지만, 회차가 커질수록 모든 번호쌍의 출현 비율은 이론값 1/66 근처로 고르게 수렴합니다.</p>' +
+        '<button type="button" class="gln-btn gln-btn-primary" id="gln-modal-close" style="width:100%;padding:10px;">확인</button>' +
+      '</div>';
+    o.addEventListener('click', function (ev) { if (ev.target === o) closeModal(); });
+    state.root.appendChild(o);
+    renderLatex('P(A) = \\frac{6}{45} = \\frac{2}{15} \\approx 13.33\\%, \\quad P(A \\cap B) = \\frac{\\binom{43}{4}}{\\binom{45}{6}} = \\frac{1}{66}', o.querySelector('#gln-tex-1'), true);
+    renderLatex('\\mathbb{E}[\\text{동반 출현}] = n \\times \\frac{1}{66}', o.querySelector('#gln-tex-2'), true);
+    var xBtn = o.querySelector('#gln-modal-x'); if (xBtn) xBtn.addEventListener('click', closeModal);
+    var cBtn = o.querySelector('#gln-modal-close'); if (cBtn) cBtn.addEventListener('click', closeModal);
+  }
+
+  function registerRemote() {
+    if (!window.MathLabRemote || typeof window.MathLabRemote.registerAdapter !== 'function') return;
+    try {
+      window.MathLabRemote.registerAdapter({
+        appId: APP_ID,
+        title: APP_TITLE,
+        mode: 'slider',
+        getState: function () {
+          return {
+            prompt: '최소 동반 출현 기준을 조절해 관계망 밀도를 비교해 보세요.',
+            min: 1,
+            max: 12,
+            step: 1,
+            value: state.minEdgeWeight,
+            label: state.minEdgeWeight + '회 이상',
+            actions: [
+              { id: 'redraw', label: '▶ 다시 추첨' },
+              { id: 'view', label: state.viewMode === '2d' ? '3D 구형 보기' : '2D 그래프 보기' }
+            ],
+            status: '회차 ' + state.rounds + ' · 연결 ' + state.edges.length + '개'
+          };
+        },
+        onInput: function (payload) {
+          if (!payload) return;
+          if (payload.type === 'slider' || typeof payload.value === 'number') {
+            var v = Math.max(1, Math.min(12, Math.round(Number(payload.value))));
+            state.minEdgeWeight = v;
+            var sl = q('#gln-min-edge');
+            if (sl) sl.value = String(v);
+            setText('#gln-min-edge-val', v + '회');
+            buildEdges();
+            updateStats();
+            updateSelectionBar();
+            drawGraph();
+            pushRemoteState();
+          } else if (payload.action === 'redraw') {
+            state.selectedNode = null;
+            simulate();
+          } else if (payload.action === 'view') {
+            setViewMode(state.viewMode === '2d' ? '3d' : '2d');
+          }
+        }
+      });
+    } catch (e) {}
+  }
+
+  function pushRemoteState() {
+    if (window.MathLabRemote && typeof window.MathLabRemote.pushState === 'function') {
+      try {
+        window.MathLabRemote.pushState({
+          value: state.minEdgeWeight,
+          label: state.minEdgeWeight + '회 이상',
+          status: '회차 ' + state.rounds + ' · 연결 ' + state.edges.length + '개'
+        }, true);
+      } catch (e) {}
+    }
+  }
+
+  function handleCanvasPick(clientX, clientY) {
+    if (!state.canvas) return;
+    var rect = state.canvas.getBoundingClientRect();
+    var x = clientX - rect.left;
+    var y = clientY - rect.top;
+    // 앞쪽 노드부터 검사
+    for (var i = state.projected.length - 1; i >= 0; i--) {
+      var p = state.projected[i];
+      if (Math.hypot(x - p.x, y - p.y) <= p.r + 5) {
+        selectNumber(p.num);
+        return;
+      }
+    }
+    if (state.selectedNode !== null) {
+      state.selectedNode = null;
+      updateBallBar();
+      updateTop8();
+      updateSelectionBar();
+      drawGraph();
+    }
+  }
+
+  function bindEvents() {
+    var theoryBtn = q('#gln-theory-btn');
+    if (theoryBtn) theoryBtn.addEventListener('click', showTheoryModal);
+
+    var runBtn = q('#gln-run');
+    if (runBtn) runBtn.addEventListener('click', function () {
+      state.selectedNode = null;
+      simulate();
+    });
+
+    var b2 = q('#gln-mode-2d'), b3 = q('#gln-mode-3d');
+    if (b2) b2.addEventListener('click', function () { setViewMode('2d'); });
+    if (b3) b3.addEventListener('click', function () { setViewMode('3d'); });
+
+    var roundsSlider = q('#gln-rounds');
+    if (roundsSlider) {
+      roundsSlider.addEventListener('input', function () {
+        state.rounds = parseInt(this.value, 10);
+        setText('#gln-rounds-val', state.rounds + '회');
+      });
+      roundsSlider.addEventListener('change', function () {
+        state.selectedNode = null;
+        simulate();
+      });
+    }
+
+    var minEdgeSlider = q('#gln-min-edge');
+    if (minEdgeSlider) {
+      minEdgeSlider.addEventListener('input', function () {
+        state.minEdgeWeight = parseInt(this.value, 10);
+        setText('#gln-min-edge-val', state.minEdgeWeight + '회');
+        buildEdges();
+        updateStats();
+        updateSelectionBar();
+        drawGraph();
+        pushRemoteState();
+      });
+    }
+
+    var physicsChk = q('#gln-physics');
+    if (physicsChk) {
+      physicsChk.addEventListener('change', function () {
+        state.physics = physicsChk.checked;
+        startLoop();
+      });
+    }
+
+    if (state.canvas) {
+      state.canvas.addEventListener('pointerdown', function (e) {
+        state.dragging = true;
+        state.dragMoved = false;
+        state.lastX = e.clientX;
+        state.lastY = e.clientY;
+        try { state.canvas.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+      state.canvas.addEventListener('pointermove', function (e) {
+        if (!state.dragging) return;
+        var dx = e.clientX - state.lastX;
+        var dy = e.clientY - state.lastY;
+        if (Math.hypot(dx, dy) > 3) state.dragMoved = true;
+        state.lastX = e.clientX;
+        state.lastY = e.clientY;
+        if (state.viewMode === '3d') {
+          state.yaw += dx * 0.008;
+          state.pitch = Math.max(-1.2, Math.min(1.2, state.pitch + dy * 0.008));
+          drawGraph();
+        }
+      });
+      state.canvas.addEventListener('pointerup', function (e) {
+        var moved = state.dragMoved;
+        state.dragging = false;
+        state.dragMoved = false;
+        if (!moved) handleCanvasPick(e.clientX, e.clientY);
+      });
+      state.canvas.addEventListener('pointercancel', function () {
+        state.dragging = false;
+        state.dragMoved = false;
+      });
+    }
+
+    state.keyHandler = function (ev) {
+      if (ev.key === 'Escape') closeModal();
+    };
+    document.addEventListener('keydown', state.keyHandler);
+
+    if (typeof ResizeObserver !== 'undefined' && state.canvas && state.canvas.parentElement) {
+      state.ro = new ResizeObserver(function () {
+        drawGraph();
+      });
+      state.ro.observe(state.canvas.parentElement);
+    }
+  }
+
+  function mount(container) {
+    var host = container || document.getElementById('mathlab-view') || document.getElementById('new-root');
+    if (!host || typeof host.innerHTML === 'undefined') {
+      host = document.getElementById('lotto-network-force-host');
+      if (!host) { host = document.createElement('div'); host.id = 'lotto-network-force-host'; document.body.appendChild(host); }
+    }
+    host.style.display = '';
+    host.style.visibility = 'visible';
+    host.style.opacity = '1';
+    host.style.padding = '0';
+    host.style.maxWidth = '100%';
+
+    state.container = host;
+    state.rounds = 150;
+    state.minEdgeWeight = 3;
+    state.selectedNode = null;
+    state.viewMode = '2d';
+    state.physics = true;
+
+    host.innerHTML = buildHTML();
+    state.root = host.querySelector('#gln-root');
+    state.canvas = q('#gln-canvas');
+    state.ctx = state.canvas ? state.canvas.getContext('2d') : null;
+    bindEvents();
+    simulate();
+    registerRemote();
+    pushRemoteState();
+  }
+
+  function destroy() {
+    if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = null; }
+    if (state.ro) { try { state.ro.disconnect(); } catch (e) {} state.ro = null; }
+    if (state.keyHandler) { document.removeEventListener('keydown', state.keyHandler); state.keyHandler = null; }
+    closeModal();
+    if (state.container) { try { state.container.innerHTML = ''; } catch (e) {} }
+    state.container = null;
+    state.root = null;
+    state.canvas = null;
+    state.ctx = null;
+  }
+
+  var LottoNetwork = { mount: mount, simulate: simulate, destroy: destroy };
+
+  function registerApp() {
+    if (typeof window.MathLabGames === 'undefined' || typeof window.MathLabGames.register !== 'function') return;
+    try {
+      if (typeof window.MathLabGames.get === 'function' && window.MathLabGames.get(APP_ID)) return;
+      window.MathLabGames.register({
+        id: APP_ID,
+        title: APP_TITLE,
+        icon: '🔗',
+        sourceType: 'new',
+        players: '1인',
+        isMultiplayer: false,
+        mount: function (c, ctx) { LottoNetwork.mount(c, ctx); },
+        reset: function () { LottoNetwork.simulate(); },
+        destroy: function () { LottoNetwork.destroy(); }
+      });
+    } catch (e) {}
+  }
+
+  registerApp();
+  window.addEventListener('DOMContentLoaded', registerApp);
+  setTimeout(registerApp, 100);
+  setTimeout(registerApp, 500);
+
+  window.LottoNetwork = LottoNetwork;
 })();
 </script>

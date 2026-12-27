@@ -83,3 +83,10 @@
 | `large-numbers-betting` | 대수의 법칙 베팅 챌린지 | **Gen-3.5 완료** | 0건 | 라이트 테마, 중복 랭킹 제거, `1000회 45~55%` 배당 **`1.29배`**(순이익 보장), `0` 입력 버그 해소, Fit OFF/ON 무스크롤·모바일 PASS | `slider` |
 | `markov-weather-chain` | 마르코프 날씨 체인 도박 | **Gen-3.5 완료** | 0건 | 라이트 테마, 중복 랭킹 제거, `1~9P` 소프트락 해소, 확률 트리 SVG 라벨 겹침 0건, 장기 수렴 모달(`Escape`), Fit OFF/ON 무스크롤·모바일 PASS | `choice` |
 | `bayes-bag-detective` | 베이즈 정리와 조건부 확률 | **Gen-3.5 완료** | 0건 | 외부 CDN 0건, `hideRanking: true`, 슬라이드 1~4 상단 `✕`/`Escape` 닫기, Tab 1 KaTeX 분수 행 분리(겹침 0건), Fit OFF/ON 무스크롤·모바일 PASS | `choice` |
+
+### Wave 2 Batch 2 실생활 응용 3종 완료 (2026-12-27)
+| 앱 ID | 앱 이름 | 상태 | 콘솔 에러 | 핵심 개선 및 실측 검증 결과 | QR 허브 v2 |
+| --- | --- | --- | --- | --- | --- |
+| `lotto-simulator` | 인생 역전 로또 시뮬레이터 | **Gen-3.5 완료** | 0건 | 순수 Canvas 3D 음영 회전 추첨 드럼 + 최근 6+보너스 볼, 범위 적응형 y축(`3.7만원`~`111.8만원`, 중복 0), `+1,000장 즉시`, `hideRanking: true`, KaTeX 원리 모달(`Escape`), Fit OFF/ON 무스크롤·모바일 PASS | `slider` |
+| `lotto-network` | 로또 숫자 관계망 분석기 | **Gen-3.5 완료** | 0건 | 기본 `150회/최소 3회`로 **초기 연결 `395개`**, stray `<br>`·내부 홈 버튼 제거, **2D 그래프/3D 구형 회전 뷰 토글**, 노드 클릭 하이라이트, TOP 8·9×5 번호판, `hideRanking: true`, KaTeX 모달(`Escape`), Fit OFF/ON 무스크롤·모바일 PASS | `slider` |
+| `random-walk-stock` | 랜덤 워크 주식 시장 | **Gen-3.5 완료** | 0건 | 외부 Google Fonts·KaTeX CDN 0건, 라이트 HiDPI Canvas(`ResizeObserver`, Fit ON 비율 정상), 매수/매도 마커·B&H 비교·`+1틱`, Tab 2·Tab 3 KaTeX 정상, `hideRanking: true`, Fit OFF/ON 무스크롤(우측 압축 보정 후 재검증 PASS)·모바일 PASS | `choice` |

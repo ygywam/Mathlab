@@ -36,3 +36,4 @@
 - [x] 33단계: Wave 1 개편 4차(최종) — `kakuro`·`bridges`·`tractor-shengji` Gen-3.5 전면 개편 및 신규 한국어 수학 카드게임 `정수 수식 카드 대전`(`math-card-duel`) 추가(총 128개 앱·표준 가쿠로 6시드 검증·라이트 테마·QR 허브 v2)·GitHub 푸시·`H:` 동기화
 - [x] 34단계: 메인 화면 기본 전체 앱(128개)·최근 접속 앱 맨 앞 배치(`localStorage` 익명 ID 최대 12개·`최근` 배지) 구현·실측 검증 및 Wave 2(10개 앱) 2-에이전트 병렬 버튼 전수 감사(`docs/AUDIT_REPORT.md`)·GitHub 푸시·`H:` 동기화
 - [x] 35단계: 명예의 전당 `general` 공유 버그 차단(`resolveSafeId`, `?v=3.7`) + `math-card-duel` 공정 5장·상세 규칙 정비 + `birthday-paradox` 푸시-유어-럭 방 탈출 전면 재기획(KaTeX·`○월 ○일`·1,000회 분포) + Wave 2 Batch 1(`large-numbers-betting`·`markov-weather-chain`·`bayes-bag-detective`) Gen-3.5 개편·실측 검증·GitHub 푸시·`H:` 동기화
+- [x] 36단계: Wave 2 Batch 2 실생활 응용 3종(`lotto-simulator`·`lotto-network`·`random-walk-stock`) Gen-3.5 개편(3D 회전 추첨 드럼·y축 반올림 중복 제거·기본 연결 수 `395개`·2D/3D 구형 전환·외부 CDN 제거·라이트 HiDPI 차트·`hideRanking: true`·KaTeX 모달·QR 허브 v2·Fit OFF/ON 무스크롤)·실측 검증·GitHub 푸시·`H:` 동기화

@@ -1,122 +1,610 @@
 <!--
-  수학 실험실 Gen-3 실생활 응용 앱: 인생 역전 로또 시뮬레이터 (games_lotto_simulator.html)
+  수학 실험실 Gen-3.5 실생활 응용 앱: 인생 역전 로또 시뮬레이터 (games_lotto_simulator.html)
   - id: lotto-simulator / 아이콘: 🎰
-  - 유형: 실생활 응용 (data-category="life") — 명예의 전당 없음, 점수 없음
-  - 조합·확률·기댓값·큰 수의 법칙 자유 탐구 도구
-  - 라이트(화이트) 테마 · Gen-3 표준
+  - 유형: 실생활 응용 (명예의 전당 미사용)
+  - 조합·확률·기댓값·큰 수의 법칙 탐구 (3D 음영 회전 추첨 드럼 + HiDPI 누적 자산 곡선)
 -->
 <style>
-  .app-lotto-simulator { max-width: 1120px; margin: 0 auto; padding: 18px 14px 36px; color: #0f172a; font-family: 'Pretendard', 'Noto Sans KR', sans-serif; background: #f8fafc; border-radius: 18px; }
-  .app-lotto-simulator * { box-sizing: border-box; }
-  .app-lotto-simulator .als-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
-  .app-lotto-simulator .als-title { font-size: 1.45rem; font-weight: 900; color: #0f172a; margin: 0; }
-  .app-lotto-simulator .als-subtitle { font-size: 0.9rem; color: #64748b; margin: 2px 0 0; font-weight: 600; }
-  .app-lotto-simulator .als-btn { border: 1px solid #cbd5e1; background: #fff; color: #1e293b; font-weight: 700; padding: 8px 14px; border-radius: 10px; cursor: pointer; font-size: 0.92rem; transition: background 0.15s, transform 0.1s; }
-  .app-lotto-simulator .als-btn:hover { background: #f1f5f9; }
+  .app-lotto-simulator, .app-lotto-simulator * { box-sizing: border-box; }
+  .app-lotto-simulator {
+    width: 100%;
+    max-width: 1360px;
+    margin: 0 auto;
+    height: calc(100vh - 14px);
+    max-height: calc(100vh - 14px);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 14px;
+    background: #f8fafc;
+    color: #0f172a;
+    font-family: 'Pretendard', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+  }
+  .app-lotto-simulator .als-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 8px 14px;
+    flex-shrink: 0;
+  }
+  .app-lotto-simulator .als-title-wrap { min-width: 0; }
+  .app-lotto-simulator .als-title {
+    margin: 0;
+    font-size: 1.18rem;
+    font-weight: 900;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+  }
+  .app-lotto-simulator .als-subtitle {
+    margin: 2px 0 0;
+    font-size: 0.78rem;
+    color: #64748b;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .app-lotto-simulator .als-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .app-lotto-simulator .als-ev-badge {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    font-size: 0.78rem;
+    font-weight: 800;
+    padding: 5px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .app-lotto-simulator .als-btn {
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #1e293b;
+    font-weight: 800;
+    padding: 7px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    line-height: 1.2;
+    transition: background 0.14s, transform 0.1s, border-color 0.14s;
+    white-space: nowrap;
+  }
+  .app-lotto-simulator .als-btn:hover { background: #f1f5f9; border-color: #94a3b8; }
   .app-lotto-simulator .als-btn:active { transform: scale(0.97); }
-  .app-lotto-simulator .als-btn.als-start { background: #0284c7; border-color: #0284c7; color: #fff; min-width: 100px; }
+  .app-lotto-simulator .als-btn.als-start {
+    background: #0284c7;
+    border-color: #0284c7;
+    color: #ffffff;
+  }
   .app-lotto-simulator .als-btn.als-start:hover { background: #0369a1; }
-  .app-lotto-simulator .als-btn.als-pause { background: #d97706; border-color: #d97706; color: #fff; }
+  .app-lotto-simulator .als-btn.als-pause {
+    background: #d97706;
+    border-color: #d97706;
+    color: #ffffff;
+  }
   .app-lotto-simulator .als-btn.als-pause:hover { background: #b45309; }
-  .app-lotto-simulator .als-concept-bar { background: #fef3c7; border: 1px solid #fde68a; border-radius: 14px; padding: 12px 16px; margin-bottom: 14px; display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
-  .app-lotto-simulator .als-concept-bar .als-ci { font-size: 1.4rem; flex-shrink: 0; }
-  .app-lotto-simulator .als-concept-bar .als-ct { font-size: 0.92rem; color: #0f172a; line-height: 1.55; }
-  .app-lotto-simulator .als-concept-bar .als-ct strong { color: #b45309; }
-  .app-lotto-simulator .als-concept-bar .als-ct code { background: #fef9c3; border: 1px solid #fde68a; border-radius: 5px; padding: 1px 6px; font-size: 0.88em; color: #92400e; }
-  .app-lotto-simulator .als-settings { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
-  .app-lotto-simulator .als-settings h4 { margin: 0 0 12px; font-size: 0.95rem; color: #334155; font-weight: 800; }
-  .app-lotto-simulator .als-settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
-  .app-lotto-simulator .als-field label { display: block; font-size: 0.82rem; color: #64748b; font-weight: 700; margin-bottom: 5px; }
-  .app-lotto-simulator .als-field input[type='range'] { width: 100%; accent-color: #0284c7; display: block; touch-action: none; user-select: none; }
-  .app-lotto-simulator .als-field .als-fval { font-size: 0.95rem; font-weight: 900; color: #0284c7; margin-top: 3px; }
-  .app-lotto-simulator .als-ctrl { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
-  .app-lotto-simulator .als-ctrl .als-btn { padding: 10px 20px; font-size: 0.97rem; }
-  .app-lotto-simulator .als-tick-info { font-size: 0.85rem; color: #64748b; margin-left: 6px; }
-  .app-lotto-simulator .als-main { display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px; margin-bottom: 14px; }
-  @media (max-width: 860px) { .app-lotto-simulator .als-main { grid-template-columns: 1fr; } }
-  .app-lotto-simulator .als-canvas-wrap { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 10px; }
-  .app-lotto-simulator .als-canvas-wrap canvas { display: block; width: 100%; height: auto; border-radius: 10px; }
-  .app-lotto-simulator .als-legend { font-size: 0.79rem; color: #64748b; margin: 6px 2px 0; line-height: 1.55; }
-  .app-lotto-simulator .als-panel { display: flex; flex-direction: column; gap: 12px; }
-  .app-lotto-simulator .als-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; }
-  .app-lotto-simulator .als-box h4 { margin: 0 0 10px; font-size: 0.95rem; color: #334155; font-weight: 800; }
-  .app-lotto-simulator .als-stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .app-lotto-simulator .als-stat-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; }
-  .app-lotto-simulator .als-stat-card .als-sc-label { font-size: 0.77rem; color: #64748b; font-weight: 700; margin-bottom: 3px; }
-  .app-lotto-simulator .als-stat-card .als-sc-val { font-size: 1.05rem; font-weight: 900; color: #0f172a; }
-  .app-lotto-simulator .als-stat-card.als-loss .als-sc-val { color: #dc2626; }
-  .app-lotto-simulator .als-stat-card.als-gain .als-sc-val { color: #059669; }
-  .app-lotto-simulator .als-prize-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-  .app-lotto-simulator .als-prize-table th { background: #f1f5f9; padding: 6px 8px; color: #475569; font-weight: 800; text-align: center; border-bottom: 2px solid #e2e8f0; }
-  .app-lotto-simulator .als-prize-table td { padding: 6px 8px; border-bottom: 1px solid #f1f5f9; text-align: center; color: #0f172a; }
-  .app-lotto-simulator .als-prize-table tr.als-highlight td { background: #fef9c3; font-weight: 800; }
-  .app-lotto-simulator .als-ev-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-bottom: 10px; }
-  .app-lotto-simulator .als-ev-table th { background: #f1f5f9; padding: 6px 8px; color: #475569; font-weight: 800; text-align: center; }
-  .app-lotto-simulator .als-ev-table td { padding: 6px 8px; border-bottom: 1px solid #f1f5f9; text-align: center; color: #0f172a; }
-  .app-lotto-simulator .als-ev-total { background: #fef2f2; border: 1px solid #fecaca; border-radius: 10px; padding: 10px 14px; font-size: 0.92rem; color: #0f172a; }
-  .app-lotto-simulator .als-ev-total strong { color: #dc2626; }
-  .app-lotto-simulator .als-life-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
-  .app-lotto-simulator .als-life-card { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 10px 12px; text-align: center; }
-  .app-lotto-simulator .als-life-card .als-lc-icon { font-size: 1.3rem; }
-  .app-lotto-simulator .als-life-card .als-lc-name { font-size: 0.8rem; color: #166534; font-weight: 700; margin: 3px 0 1px; }
-  .app-lotto-simulator .als-life-card .als-lc-val { font-size: 0.88rem; font-weight: 900; color: #059669; }
-  .app-lotto-simulator .als-modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.45); display: flex; align-items: center; justify-content: center; z-index: 9000; padding: 16px; }
-  .app-lotto-simulator .als-modal { background: #fff; border-radius: 16px; max-width: 540px; width: 100%; max-height: 84vh; overflow-y: auto; padding: 22px 24px; box-shadow: 0 18px 50px rgba(15,23,42,0.25); color: #1e293b; line-height: 1.65; }
-  .app-lotto-simulator .als-modal code { background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 6px; padding: 1px 6px; font-size: 0.88em; color: #0369a1; }
-  .app-lotto-simulator .als-toast { position: fixed; top: 24px; left: 50%; transform: translateX(-50%) translateY(-16px); background: #0f172a; color: #f8fafc; padding: 11px 20px; border-radius: 12px; font-weight: 700; font-size: 0.95rem; z-index: 9500; opacity: 0; pointer-events: none; transition: opacity 0.25s, transform 0.25s; max-width: 90vw; text-align: center; }
+  .app-lotto-simulator .als-btn.als-burst {
+    background: #4f46e5;
+    border-color: #4f46e5;
+    color: #ffffff;
+  }
+  .app-lotto-simulator .als-btn.als-burst:hover { background: #4338ca; }
+
+  .app-lotto-simulator .als-main {
+    display: grid;
+    grid-template-columns: 1.38fr 1fr;
+    gap: 10px;
+    flex: 1;
+    min-height: 0;
+  }
+  .app-lotto-simulator .als-left {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+    min-width: 0;
+  }
+  .app-lotto-simulator .als-right {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+    min-width: 0;
+  }
+  .app-lotto-simulator .als-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 9px 12px;
+    min-width: 0;
+  }
+  .app-lotto-simulator .als-drum-card {
+    display: grid;
+    grid-template-columns: 168px 1fr;
+    gap: 10px;
+    align-items: center;
+    flex-shrink: 0;
+    padding: 8px 12px;
+  }
+  .app-lotto-simulator .als-drum-canvas {
+    width: 168px;
+    height: 118px;
+    display: block;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 100%);
+    border: 1px solid #dbeafe;
+  }
+  .app-lotto-simulator .als-draw-info {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+  }
+  .app-lotto-simulator .als-draw-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #334155;
+  }
+  .app-lotto-simulator .als-draw-sub {
+    font-size: 0.74rem;
+    color: #64748b;
+    font-weight: 700;
+  }
+  .app-lotto-simulator .als-balls-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .app-lotto-simulator .als-ball {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 0.86rem;
+    color: #ffffff;
+    box-shadow: inset -3px -4px 8px rgba(0, 0, 0, 0.24), inset 3px 3px 6px rgba(255, 255, 255, 0.45), 0 3px 6px rgba(15, 23, 42, 0.14);
+    transition: transform 0.18s;
+  }
+  .app-lotto-simulator .als-ball.pop { transform: scale(1.08); }
+  .app-lotto-simulator .als-plus {
+    font-weight: 900;
+    color: #94a3b8;
+    font-size: 0.9rem;
+    margin: 0 1px;
+  }
+  .app-lotto-simulator .als-ball-y { background: radial-gradient(circle at 32% 30%, #fde047, #d97706); color: #451a03; }
+  .app-lotto-simulator .als-ball-b { background: radial-gradient(circle at 32% 30%, #60a5fa, #1d4ed8); }
+  .app-lotto-simulator .als-ball-r { background: radial-gradient(circle at 32% 30%, #f87171, #b91c1c); }
+  .app-lotto-simulator .als-ball-g { background: radial-gradient(circle at 32% 30%, #94a3b8, #334155); }
+  .app-lotto-simulator .als-ball-p { background: radial-gradient(circle at 32% 30%, #4ade80, #15803d); }
+
+  .app-lotto-simulator .als-chart-card {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .app-lotto-simulator .als-chart-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .app-lotto-simulator .als-card-title {
+    margin: 0;
+    font-size: 0.84rem;
+    font-weight: 900;
+    color: #1e293b;
+  }
+  .app-lotto-simulator .als-legend {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 0.72rem;
+    color: #64748b;
+    font-weight: 700;
+  }
+  .app-lotto-simulator .als-lg-dot {
+    display: inline-block;
+    width: 10px;
+    height: 3px;
+    border-radius: 2px;
+    vertical-align: middle;
+    margin-right: 4px;
+  }
+  .app-lotto-simulator .als-chart-box {
+    flex: 1;
+    min-height: 180px;
+    position: relative;
+  }
+  .app-lotto-simulator .als-chart-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border-radius: 10px;
+    background: #fcfdff;
+    border: 1px solid #eef2f7;
+  }
+
+  .app-lotto-simulator .als-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .app-lotto-simulator .als-kpi {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 6px 8px;
+    min-width: 0;
+  }
+  .app-lotto-simulator .als-kpi-label {
+    font-size: 0.7rem;
+    color: #64748b;
+    font-weight: 700;
+    margin-bottom: 1px;
+    white-space: nowrap;
+  }
+  .app-lotto-simulator .als-kpi-val {
+    font-size: 0.92rem;
+    font-weight: 900;
+    color: #0f172a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .app-lotto-simulator .als-ctrl-card {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    flex-shrink: 0;
+  }
+  .app-lotto-simulator .als-sliders {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .app-lotto-simulator .als-field {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 6px 8px;
+    min-width: 0;
+  }
+  .app-lotto-simulator .als-field-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 3px;
+  }
+  .app-lotto-simulator .als-field label {
+    font-size: 0.7rem;
+    color: #475569;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .app-lotto-simulator .als-fval {
+    font-size: 0.74rem;
+    font-weight: 900;
+    color: #0284c7;
+    white-space: nowrap;
+  }
+  .app-lotto-simulator .als-field input[type='range'] {
+    width: 100%;
+    accent-color: #0284c7;
+    display: block;
+    margin: 0;
+    cursor: pointer;
+    touch-action: none;
+  }
+  .app-lotto-simulator .als-btn-row {
+    display: flex;
+    gap: 6px;
+  }
+  .app-lotto-simulator .als-btn-row .als-btn {
+    flex: 1;
+    padding: 8px 10px;
+    font-size: 0.82rem;
+  }
+
+  .app-lotto-simulator .als-table-card {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .app-lotto-simulator .als-prize-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.76rem;
+  }
+  .app-lotto-simulator .als-prize-table th {
+    background: #f1f5f9;
+    color: #475569;
+    font-weight: 800;
+    padding: 5px 4px;
+    text-align: center;
+    border-bottom: 1px solid #cbd5e1;
+    white-space: nowrap;
+  }
+  .app-lotto-simulator .als-prize-table td {
+    padding: 4px 4px;
+    border-bottom: 1px solid #f1f5f9;
+    text-align: center;
+    color: #0f172a;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .app-lotto-simulator .als-prize-table tr.hit td { background: #fef9c3; }
+  .app-lotto-simulator .als-note-line {
+    font-size: 0.71rem;
+    color: #64748b;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .app-lotto-simulator .als-life-card { flex-shrink: 0; padding: 7px 10px; }
+  .app-lotto-simulator .als-life-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 5px;
+    margin-top: 5px;
+  }
+  .app-lotto-simulator .als-life-item {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 9px;
+    padding: 4px 3px;
+    text-align: center;
+    min-width: 0;
+  }
+  .app-lotto-simulator .als-lc-icon { font-size: 0.96rem; line-height: 1.1; }
+  .app-lotto-simulator .als-lc-name { font-size: 0.64rem; color: #166534; font-weight: 700; white-space: nowrap; }
+  .app-lotto-simulator .als-lc-val { font-size: 0.72rem; font-weight: 900; color: #059669; white-space: nowrap; }
+
+  .app-lotto-simulator .als-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.48);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9400;
+    padding: 16px;
+    backdrop-filter: blur(3px);
+  }
+  .app-lotto-simulator .als-modal {
+    background: #ffffff;
+    border-radius: 16px;
+    max-width: 560px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 20px 22px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+    color: #1e293b;
+    line-height: 1.6;
+  }
+  .app-lotto-simulator .als-modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .app-lotto-simulator .als-modal-head h3 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 900;
+    color: #0f172a;
+  }
+  .app-lotto-simulator .als-math-box {
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin: 10px 0;
+    overflow-x: auto;
+    text-align: center;
+  }
+  .app-lotto-simulator .als-toast {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-14px);
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 9px 18px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 0.86rem;
+    z-index: 9600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+  }
   .app-lotto-simulator .als-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-  .app-lotto-simulator .als-toast.success { background: #059669; }
+
+  @media (max-width: 900px) {
+    .app-lotto-simulator {
+      height: auto;
+      max-height: none;
+      overflow: visible;
+      overflow-x: hidden;
+      padding: 8px;
+      gap: 8px;
+    }
+    .app-lotto-simulator .als-header { flex-wrap: wrap; padding: 10px 12px; }
+    .app-lotto-simulator .als-header-actions { width: 100%; justify-content: space-between; }
+    .app-lotto-simulator .als-main { grid-template-columns: 1fr; }
+    .app-lotto-simulator .als-drum-card { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+    .app-lotto-simulator .als-balls-row { justify-content: center; }
+    .app-lotto-simulator .als-chart-box { min-height: 220px; height: 220px; }
+    .app-lotto-simulator .als-sliders { grid-template-columns: 1fr; }
+    .app-lotto-simulator .als-life-grid { grid-template-columns: repeat(3, 1fr); }
+    .app-lotto-simulator .als-btn-row { flex-wrap: wrap; }
+  }
 </style>
+
 <script>
 (function () {
   'use strict';
 
   var APP_ID = 'lotto-simulator';
   var APP_TITLE = '인생 역전 로또 시뮬레이터';
-  var CV_W = 700; var CV_H = 380;
-
-  // 로또 6/45 확률 (정확한 조합 계산값)
-  // C(45,6) = 8,145,060
-  var TOTAL_CASES = 8145060;
+  var TOTAL_CASES = 8145060; // C(45,6)
   var TICKET_PRICE = 1000;
 
   var PRIZES = [
-    { rank: 1, name: '1등', desc: '6개 일치', count: 1,      denom: TOTAL_CASES, prize: 2000000000, color: '#dc2626' },
-    { rank: 2, name: '2등', desc: '5+보너스', count: 6,      denom: TOTAL_CASES, prize: 60000000,  color: '#d97706' },
-    { rank: 3, name: '3등', desc: '5개 일치', count: 228,    denom: TOTAL_CASES, prize: 1500000,   color: '#ca8a04' },
-    { rank: 4, name: '4등', desc: '4개 일치', count: 11115,  denom: TOTAL_CASES, prize: 50000,     color: '#16a34a' },
-    { rank: 5, name: '5등', desc: '3개 일치', count: 182780, denom: TOTAL_CASES, prize: 5000,      color: '#0284c7' }
+    { rank: 1, name: '1등', desc: '6개 일치', count: 1, denom: TOTAL_CASES, prize: 2000000000, color: '#dc2626' },
+    { rank: 2, name: '2등', desc: '5개+보너스', count: 6, denom: TOTAL_CASES, prize: 60000000, color: '#d97706' },
+    { rank: 3, name: '3등', desc: '5개 일치', count: 228, denom: TOTAL_CASES, prize: 1500000, color: '#ca8a04' },
+    { rank: 4, name: '4등', desc: '4개 일치', count: 11115, denom: TOTAL_CASES, prize: 50000, color: '#16a34a' },
+    { rank: 5, name: '5등', desc: '3개 일치', count: 182780, denom: TOTAL_CASES, prize: 5000, color: '#0284c7' }
   ];
 
-  function calcEV() {
-    var ev = 0;
-    PRIZES.forEach(function(p) { ev += (p.count / p.denom) * p.prize; });
-    return ev - TICKET_PRICE;
-  }
-  var EV_PER_TICKET = Math.round(calcEV()); // 약 -489원
+  var EXPECTED_RETURN = PRIZES.reduce(function (s, p) {
+    return s + (p.count / p.denom) * p.prize;
+  }, 0);
+  var EV_PER_TICKET = Math.round(EXPECTED_RETURN - TICKET_PRICE); // 약 -489원
+
+  var INIT_ASSET_MAP = [100000, 500000, 1000000, 5000000, 10000000, 30000000, 50000000, 100000000, 500000000, 1000000000];
+  var INIT_ASSET_LABELS = ['10만원', '50만원', '100만원', '500만원', '1천만원', '3천만원', '5천만원', '1억원', '5억원', '10억원'];
+  var PER_SEC_MAP = [10, 50, 100, 500, 1000];
+  var PER_SEC_LABELS = ['10매/초', '50매/초', '100매/초', '500매/초', '1,000매/초'];
+  var SPEED_MAP = [1, 2, 5, 10, 50];
+  var SPEED_LABELS = ['1×', '2×', '5×', '10×', '50×'];
+
+  var LIFE_ITEMS = [
+    { key: 'coffee', icon: '☕', name: '커피', price: 5000 },
+    { key: 'pizza', icon: '🍕', name: '피자', price: 20000 },
+    { key: 'book', icon: '📚', name: '책', price: 15000 },
+    { key: 'movie', icon: '🎬', name: '영화', price: 13000 },
+    { key: 'bus', icon: '🚌', name: '버스', price: 1400 },
+    { key: 'burger', icon: '🍔', name: '버거', price: 8000 }
+  ];
 
   var state = {
-    mounted: false, host: null, running: false, rafId: null,
-    initAsset: 1000000, perSec: 100, speed: 1,
-    asset: 1000000, totalBought: 0, totalSpent: 0, totalWon: 0,
-    wonByRank: [0,0,0,0,0], history: [], lastTick: 0, pendingTimeouts: []
+    mounted: false,
+    host: null,
+    root: null,
+    running: false,
+    rafId: null,
+    drumAngle: 0,
+    initAsset: 1000000,
+    perSec: 100,
+    speed: 1,
+    asset: 1000000,
+    totalBought: 0,
+    totalSpent: 0,
+    totalWon: 0,
+    wonByRank: [0, 0, 0, 0, 0],
+    lastHitMask: [false, false, false, false, false],
+    history: [],
+    lastDraw: [3, 12, 21, 29, 36, 44],
+    lastBonus: 7,
+    lastTick: 0,
+    drumBalls: [],
+    ro: null,
+    keyHandler: null,
+    toastTid: null
   };
+
+  function byId(id) { return document.getElementById(id); }
+  function setText(id, v) { var el = byId(id); if (el) el.textContent = String(v); }
+  function fmtNum(v) { return Math.round(v).toLocaleString(); }
+
+  function ballColorClass(n) {
+    if (n <= 10) return 'als-ball-y';
+    if (n <= 20) return 'als-ball-b';
+    if (n <= 30) return 'als-ball-r';
+    if (n <= 40) return 'als-ball-g';
+    return 'als-ball-p';
+  }
+
+  function ballHex(n) {
+    if (n <= 10) return ['#fde047', '#d97706', '#451a03'];
+    if (n <= 20) return ['#60a5fa', '#1d4ed8', '#ffffff'];
+    if (n <= 30) return ['#f87171', '#b91c1c', '#ffffff'];
+    if (n <= 40) return ['#94a3b8', '#334155', '#ffffff'];
+    return ['#4ade80', '#15803d', '#ffffff'];
+  }
+
+  function initDrumBalls() {
+    state.drumBalls = [];
+    for (var i = 0; i < 18; i++) {
+      var a = Math.random() * Math.PI * 2;
+      var rad = Math.random() * 0.68;
+      state.drumBalls.push({
+        num: ((i * 7 + 3) % 45) + 1,
+        x: Math.cos(a) * rad,
+        y: Math.sin(a) * rad,
+        vx: (Math.random() - 0.5) * 0.04,
+        vy: (Math.random() - 0.5) * 0.04,
+        z: Math.random()
+      });
+    }
+  }
+
+  function drawRandomNumbers() {
+    var pool = [];
+    for (var i = 1; i <= 45; i++) pool.push(i);
+    var picks = [];
+    for (var k = 0; k < 7; k++) {
+      var idx = Math.floor(Math.random() * pool.length);
+      picks.push(pool[idx]);
+      pool.splice(idx, 1);
+    }
+    state.lastBonus = picks.pop();
+    state.lastDraw = picks.sort(function (a, b) { return a - b; });
+    renderDrawBalls(true);
+  }
+
+  function renderDrawBalls(pop) {
+    var row = byId('als-balls-row');
+    if (!row) return;
+    var html = state.lastDraw.map(function (n) {
+      return '<span class="als-ball ' + ballColorClass(n) + (pop ? ' pop' : '') + '">' + n + '</span>';
+    }).join('');
+    html += '<span class="als-plus">+</span>';
+    html += '<span class="als-ball ' + ballColorClass(state.lastBonus) + (pop ? ' pop' : '') + '" title="보너스 번호">' + state.lastBonus + '</span>';
+    row.innerHTML = html;
+    if (pop) {
+      setTimeout(function () {
+        if (!row) return;
+        row.querySelectorAll('.als-ball.pop').forEach(function (el) { el.classList.remove('pop'); });
+      }, 160);
+    }
+  }
 
   function theoryAsset(n) { return state.initAsset + n * EV_PER_TICKET; }
 
-  function poissonSample(lambda) {
-    if (lambda <= 0) return 0;
-    if (lambda > 30) return Math.round(lambda + Math.sqrt(lambda) * randn());
-    var L = Math.exp(-lambda); var k = 0; var p = 1;
-    do { k++; p *= Math.random(); } while (p > L);
-    return k - 1;
-  }
-  function binomSample(n, p) {
-    if (p <= 0 || n <= 0) return 0;
-    if (n * p < 30) return poissonSample(n * p);
-    var mu = n * p; var sigma = Math.sqrt(n * p * (1 - p));
-    return Math.max(0, Math.min(n, Math.round(mu + sigma * randn())));
-  }
   function randn() {
     var u = 0, v = 0;
     while (u === 0) u = Math.random();
@@ -124,307 +612,768 @@
     return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
   }
 
+  function poissonSample(lambda) {
+    if (lambda <= 0) return 0;
+    if (lambda > 30) return Math.max(0, Math.round(lambda + Math.sqrt(lambda) * randn()));
+    var L = Math.exp(-lambda), k = 0, p = 1;
+    do { k++; p *= Math.random(); } while (p > L);
+    return k - 1;
+  }
+
+  function binomSample(n, p) {
+    if (p <= 0 || n <= 0) return 0;
+    if (n * p < 30) return poissonSample(n * p);
+    var mu = n * p, sigma = Math.sqrt(n * p * (1 - p));
+    return Math.max(0, Math.min(n, Math.round(mu + sigma * randn())));
+  }
+
   function simulateTick(n) {
     var won = 0;
-    PRIZES.forEach(function(p, i) {
+    var hitMask = [false, false, false, false, false];
+    PRIZES.forEach(function (p, i) {
       var hits = binomSample(n, p.count / p.denom);
+      if (hits > 0) hitMask[i] = true;
       state.wonByRank[i] += hits;
       won += hits * p.prize;
     });
-    state.totalBought += n; state.totalSpent += n * TICKET_PRICE; state.totalWon += won;
+    state.lastHitMask = hitMask;
+    state.totalBought += n;
+    state.totalSpent += n * TICKET_PRICE;
+    state.totalWon += won;
     state.asset = state.initAsset - state.totalSpent + state.totalWon;
     state.history.push({ bought: state.totalBought, asset: state.asset, theory: theoryAsset(state.totalBought) });
-    if (state.history.length > 600) state.history = state.history.slice(-500);
+    if (state.history.length > 500) state.history = state.history.slice(-420);
   }
 
   function fmtMoney(v) {
-    var abs = Math.abs(Math.round(v)); var sign = v < 0 ? '-' : '';
+    var abs = Math.abs(Math.round(v));
+    var sign = v < 0 ? '-' : '';
     if (abs >= 100000000) return sign + (abs / 100000000).toFixed(1) + '억원';
-    if (abs >= 10000) return sign + Math.round(abs / 10000) + '만원';
+    if (abs >= 10000) return sign + Math.round(abs / 10000).toLocaleString() + '만원';
     return sign + abs.toLocaleString() + '원';
   }
-  function fmtNum(v) { return Math.round(v).toLocaleString(); }
+
+  function fmtAxisMoney(v, span) {
+    var abs = Math.abs(v);
+    var sign = v < 0 ? '-' : '';
+    if (span < 100000) {
+      return sign + Math.round(abs).toLocaleString() + '원';
+    }
+    if (span < 2000000) {
+      return sign + (abs / 10000).toFixed(1) + '만원';
+    }
+    if (abs >= 100000000) {
+      return sign + (abs / 100000000).toFixed(abs >= 1000000000 ? 1 : 2) + '억원';
+    }
+    return sign + Math.round(abs / 10000).toLocaleString() + '만원';
+  }
+
   function fmtPct(v) {
     var p = v * 100;
     if (Math.abs(p) >= 1) return (p >= 0 ? '+' : '') + p.toFixed(1) + '%';
-    return (p >= 0 ? '+' : '') + p.toFixed(3) + '%';
+    return (p >= 0 ? '+' : '') + p.toFixed(2) + '%';
   }
 
-  var PAD_L = 58, PAD_R = 20, PAD_T = 20, PAD_B = 36;
-  function render() {
-    var cv = byId('als-canvas'); if (!cv) return;
-    var ctx = cv.getContext('2d'); if (!ctx) return;
-    ctx.clearRect(0, 0, CV_W, CV_H);
+  function fmtProb(count, denom) {
+    var p = count / denom;
+    if (p < 0.0001) return '1/' + Math.round(denom / count).toLocaleString();
+    return (p * 100).toFixed(3) + '%';
+  }
+
+  function renderDrum(dt) {
+    var cv = byId('als-drum-canvas');
+    if (!cv) return;
+    var ctx = cv.getContext('2d');
+    if (!ctx) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = 168, h = 118;
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+      cv.width = Math.round(w * dpr);
+      cv.height = Math.round(h * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    var cx = w / 2, cy = h / 2 - 2, R = 48;
+    var spin = state.running ? Math.min(12, 2.2 + state.speed * 0.25) : 0.35;
+    state.drumAngle += dt * spin;
+
+    // 받침대 그림자
+    ctx.fillStyle = 'rgba(15,23,42,0.12)';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + R + 7, 34, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 금속 스탠드
+    ctx.fillStyle = '#64748b';
+    ctx.fillRect(cx - 24, cy + R - 2, 48, 8);
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillRect(cx - 18, cy + R + 4, 36, 4);
+
+    // 드럼 내부 배경
+    var bgGrad = ctx.createRadialGradient(cx - 16, cy - 16, 6, cx, cy, R);
+    bgGrad.addColorStop(0, '#ffffff');
+    bgGrad.addColorStop(0.65, '#e0f2fe');
+    bgGrad.addColorStop(1, '#bfdbfe');
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fillStyle = bgGrad;
+    ctx.fill();
+
+    // 내부 3D 링
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, R - 2, 0, Math.PI * 2);
+    ctx.clip();
+
+    ctx.strokeStyle = 'rgba(2,132,199,0.22)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, R * 0.92, Math.abs(Math.sin(state.drumAngle)) * R * 0.8 + 4, state.drumAngle * 0.5, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // 공 물리 갱신
+    var energy = state.running ? Math.min(2.6, 0.9 + Math.log10(state.speed + 1)) : 0.12;
+    state.drumBalls.forEach(function (b) {
+      b.vy += 0.0028 * (state.running ? 0.5 : 1);
+      b.x += b.vx * energy * dt * 55;
+      b.y += b.vy * energy * dt * 55;
+      if (state.running) {
+        b.vx += (Math.random() - 0.5) * 0.012;
+        b.vy += (Math.random() - 0.5) * 0.015;
+      }
+      var d = Math.hypot(b.x, b.y);
+      var maxR = 0.78;
+      if (d > maxR) {
+        var nx = b.x / d, ny = b.y / d;
+        b.x = nx * maxR;
+        b.y = ny * maxR;
+        var dot = b.vx * nx + b.vy * ny;
+        b.vx = (b.vx - 2 * dot * nx) * 0.82 - ny * (state.running ? 0.02 : 0);
+        b.vy = (b.vy - 2 * dot * ny) * 0.82 + nx * (state.running ? 0.02 : 0);
+      }
+    });
+
+    // z 정렬 후 그리기
+    var sorted = state.drumBalls.slice().sort(function (a, b) { return a.z - b.z; });
+    sorted.forEach(function (b) {
+      var bx = cx + b.x * R;
+      var by = cy + b.y * R;
+      var br = 7.2 + b.z * 2.4;
+      var cols = ballHex(b.num);
+      var g = ctx.createRadialGradient(bx - br * 0.35, by - br * 0.35, 1, bx, by, br);
+      g.addColorStop(0, cols[0]);
+      g.addColorStop(1, cols[1]);
+      ctx.beginPath();
+      ctx.arc(bx, by, br, 0, Math.PI * 2);
+      ctx.fillStyle = g;
+      ctx.fill();
+      ctx.fillStyle = cols[2];
+      ctx.font = '900 7.5px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(b.num), bx, by + 0.5);
+    });
+
+    // 유리 반사 하이라이트
+    var shine = ctx.createRadialGradient(cx - 18, cy - 20, 2, cx - 14, cy - 16, 26);
+    shine.addColorStop(0, 'rgba(255,255,255,0.75)');
+    shine.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = shine;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // 외곽 유리 테두리
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // 중앙 회전 축
+    ctx.beginPath();
+    ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+    ctx.fillStyle = '#0284c7';
+    ctx.fill();
+  }
+
+  function renderChart() {
+    var cv = byId('als-canvas');
+    if (!cv) return;
+    var box = cv.parentElement;
+    var W = Math.max(260, box ? box.clientWidth : 640);
+    var H = Math.max(180, box ? box.clientHeight : 320);
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
+      cv.width = Math.round(W * dpr);
+      cv.height = Math.round(H * dpr);
+    }
+    var ctx = cv.getContext('2d');
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#fcfdff';
+    ctx.fillRect(0, 0, W, H);
+
     var hist = state.history;
     if (hist.length < 2) {
-      ctx.fillStyle = '#94a3b8'; ctx.font = '14px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('시뮬레이션을 시작하면 자산 곡선이 그려집니다.', CV_W / 2, CV_H / 2);
+      ctx.fillStyle = '#64748b';
+      ctx.font = '700 13px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('▶ 시작 또는 +1,000장 즉시 버튼을 누르면 누적 자산 곡선이 그려집니다.', W / 2, H / 2);
       return;
     }
+
+    var PAD_L = 72, PAD_R = 16, PAD_T = 16, PAD_B = 34;
     var xMax = hist[hist.length - 1].bought;
-    var allY = hist.map(function(h){return h.asset;}).concat(hist.map(function(h){return h.theory;}));
-    allY.push(state.initAsset);
-    var yMin = Math.min.apply(null,allY), yMax = Math.max.apply(null,allY);
-    var yPad = (yMax-yMin)*0.12 || state.initAsset*0.1;
-    yMin -= yPad; yMax += yPad;
-    function px(x){return PAD_L + x/(xMax||1)*(CV_W-PAD_L-PAD_R);}
-    function py(y){return CV_H-PAD_B-(y-yMin)/(yMax-yMin||1)*(CV_H-PAD_T-PAD_B);}
-    ctx.strokeStyle='#eef2f7'; ctx.lineWidth=1;
-    for(var yi=0;yi<=5;yi++){
-      var yv=yMin+yi*(yMax-yMin)/5, yvPx=py(yv);
-      ctx.beginPath(); ctx.moveTo(PAD_L,yvPx); ctx.lineTo(CV_W-PAD_R,yvPx); ctx.stroke();
-      ctx.fillStyle='#94a3b8'; ctx.font='11px sans-serif'; ctx.textAlign='right';
-      ctx.fillText(fmtMoney(yv),PAD_L-4,yvPx+4);
+    var allY = [state.initAsset];
+    hist.forEach(function (h) { allY.push(h.asset, h.theory); });
+    var yMin = Math.min.apply(null, allY);
+    var yMax = Math.max.apply(null, allY);
+    var rawSpan = yMax - yMin;
+    var yPad = rawSpan * 0.14 || Math.max(20000, state.initAsset * 0.04);
+    yMin -= yPad;
+    yMax += yPad;
+    var span = Math.max(1, yMax - yMin);
+
+    function px(x) { return PAD_L + (x / (xMax || 1)) * (W - PAD_L - PAD_R); }
+    function py(y) { return H - PAD_B - ((y - yMin) / span) * (H - PAD_T - PAD_B); }
+
+    // y축 눈금 (중복 라벨 방지)
+    ctx.strokeStyle = '#e8edf5';
+    ctx.lineWidth = 1;
+    var lastLabel = '';
+    for (var yi = 0; yi <= 4; yi++) {
+      var yv = yMin + (yi / 4) * span;
+      var yPx = py(yv);
+      ctx.beginPath();
+      ctx.moveTo(PAD_L, yPx);
+      ctx.lineTo(W - PAD_R, yPx);
+      ctx.stroke();
+
+      var lbl = fmtAxisMoney(yv, span);
+      if (lbl !== lastLabel) {
+        ctx.fillStyle = '#64748b';
+        ctx.font = '700 11px sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(lbl, PAD_L - 8, yPx);
+        lastLabel = lbl;
+      }
     }
-    ctx.strokeStyle='#cbd5e1'; ctx.lineWidth=1; ctx.setLineDash([4,4]);
-    ctx.beginPath(); ctx.moveTo(PAD_L,py(state.initAsset)); ctx.lineTo(CV_W-PAD_R,py(state.initAsset)); ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle='#94a3b8'; ctx.font='10px sans-serif'; ctx.textAlign='left';
-    ctx.fillText('시작 자산',PAD_L+4,py(state.initAsset)-4);
-    ctx.strokeStyle='#f97316'; ctx.lineWidth=2; ctx.setLineDash([6,4]);
+
+    // 시작 자산 기준선
+    var basePy = py(state.initAsset);
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([4, 4]);
     ctx.beginPath();
-    hist.forEach(function(h,i){if(i===0)ctx.moveTo(px(h.bought),py(h.theory));else ctx.lineTo(px(h.bought),py(h.theory));});
-    ctx.stroke(); ctx.setLineDash([]);
-    ctx.strokeStyle='#0284c7'; ctx.lineWidth=2;
-    ctx.beginPath();
-    hist.forEach(function(h,i){if(i===0)ctx.moveTo(px(h.bought),py(h.asset));else ctx.lineTo(px(h.bought),py(h.asset));});
+    ctx.moveTo(PAD_L, basePy);
+    ctx.lineTo(W - PAD_R, basePy);
     ctx.stroke();
-    ctx.fillStyle='#64748b'; ctx.font='11px sans-serif'; ctx.textAlign='center';
-    ctx.fillText('구매 매수: '+fmtNum(xMax)+'장',PAD_L+(CV_W-PAD_L-PAD_R)/2,CV_H-PAD_B+18);
+    ctx.setLineDash([]);
+
+    // 영역 음영 (실제 자산)
+    ctx.beginPath();
+    hist.forEach(function (h, i) {
+      if (i === 0) ctx.moveTo(px(h.bought), py(h.asset));
+      else ctx.lineTo(px(h.bought), py(h.asset));
+    });
+    ctx.lineTo(px(hist[hist.length - 1].bought), H - PAD_B);
+    ctx.lineTo(px(hist[0].bought), H - PAD_B);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(2, 132, 199, 0.08)';
+    ctx.fill();
+
+    // 이론선 (주황 점선)
+    ctx.strokeStyle = '#f97316';
+    ctx.lineWidth = 2.2;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    hist.forEach(function (h, i) {
+      if (i === 0) ctx.moveTo(px(h.bought), py(h.theory));
+      else ctx.lineTo(px(h.bought), py(h.theory));
+    });
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 실제 자산선 (파랑 실선)
+    ctx.strokeStyle = '#0284c7';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    hist.forEach(function (h, i) {
+      if (i === 0) ctx.moveTo(px(h.bought), py(h.asset));
+      else ctx.lineTo(px(h.bought), py(h.asset));
+    });
+    ctx.stroke();
+
+    // 끝점 마커
+    var last = hist[hist.length - 1];
+    ctx.beginPath();
+    ctx.arc(px(last.bought), py(last.asset), 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#0284c7';
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // x축 라벨
+    ctx.fillStyle = '#475569';
+    ctx.font = '700 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillText('누적 구매 매수: ' + fmtNum(xMax) + '장', PAD_L + (W - PAD_L - PAD_R) / 2, H - PAD_B + 10);
   }
 
   function updateStats() {
     setText('als-asset', fmtMoney(state.asset));
     var assetEl = byId('als-asset');
     if (assetEl) assetEl.style.color = state.asset >= state.initAsset ? '#059669' : '#dc2626';
-    setText('als-total-bought', fmtNum(state.totalBought)+'장');
+    setText('als-total-bought', fmtNum(state.totalBought) + '장');
     setText('als-total-spent', fmtMoney(state.totalSpent));
     setText('als-total-won', fmtMoney(state.totalWon));
-    var roi = state.totalSpent > 0 ? (state.totalWon-state.totalSpent)/state.totalSpent : 0;
+    var roi = state.totalSpent > 0 ? (state.totalWon - state.totalSpent) / state.totalSpent : 0;
     var roiEl = byId('als-roi');
-    if (roiEl) { roiEl.textContent=fmtPct(roi); roiEl.style.color=roi>=0?'#059669':'#dc2626'; }
+    if (roiEl) {
+      roiEl.textContent = fmtPct(roi);
+      roiEl.style.color = roi >= 0 ? '#059669' : '#dc2626';
+    }
     setText('als-theory-asset', fmtMoney(theoryAsset(state.totalBought)));
-    PRIZES.forEach(function(p,i){
-      var el=byId('als-rank-'+(i+1)); if(el) el.textContent=fmtNum(state.wonByRank[i])+'회';
+    PRIZES.forEach(function (p, i) {
+      setText('als-rank-' + (i + 1), fmtNum(state.wonByRank[i]) + '회');
+      var row = byId('als-prow-' + (i + 1));
+      if (row) row.className = state.lastHitMask[i] ? 'hit' : '';
     });
-    var spent=state.totalSpent;
-    [{icon:'☕',price:5000},{icon:'🍕',price:20000},{icon:'📚',price:15000},
-     {icon:'🎬',price:13000},{icon:'🚌',price:1400},{icon:'🍔',price:8000}].forEach(function(item){
-      var el=byId('als-life-'+item.icon.codePointAt(0)); if(el) el.textContent=fmtNum(Math.floor(spent/item.price))+'개';
+    LIFE_ITEMS.forEach(function (item) {
+      setText('als-life-' + item.key, fmtNum(Math.floor(state.totalSpent / item.price)) + '개');
     });
   }
 
+  function updateBtn() {
+    var btn = byId('als-start-btn');
+    if (!btn) return;
+    if (state.running) {
+      btn.textContent = '⏸ 일시정지';
+      btn.className = 'als-btn als-pause';
+    } else {
+      btn.textContent = '▶ 시작';
+      btn.className = 'als-btn als-start';
+    }
+  }
+
+  var _drawAccum = 0;
   function loop(now) {
-    if (!state.running||!state.mounted) return;
-    var elapsed=state.lastTick?(now-state.lastTick)/1000:0.016;
-    state.lastTick=now;
-    var n=Math.round(state.perSec*state.speed*Math.min(elapsed,0.1));
-    if(n>0){simulateTick(n);updateStats();render();}
-    state.rafId=requestAnimationFrame(loop);
-  }
+    if (!state.mounted) return;
+    var dt = state.lastTick ? Math.min(0.08, (now - state.lastTick) / 1000) : 0.016;
+    state.lastTick = now;
 
-  function startSim(){if(state.running)return;state.running=true;state.lastTick=0;state.rafId=requestAnimationFrame(loop);updateBtn();}
-  function pauseSim(){state.running=false;if(state.rafId){cancelAnimationFrame(state.rafId);state.rafId=null;}updateBtn();}
-  function resetSim(){
-    pauseSim();
-    state.asset=state.initAsset;state.totalBought=0;state.totalSpent=0;state.totalWon=0;
-    state.wonByRank=[0,0,0,0,0];state.history=[];
-    updateStats();render();updateBtn();
-  }
-  function updateBtn(){
-    var btn=byId('als-start-btn');if(!btn)return;
-    if(state.running){btn.textContent='⏸ 일시정지';btn.className='als-btn als-pause';}
-    else{btn.textContent='▶ 시뮬레이션 시작';btn.className='als-btn als-start';}
-  }
-
-  function fmtProb(count,denom){
-    var p=count/denom;
-    if(p<0.0001)return '1/'+Math.round(denom/count).toLocaleString();
-    return (p*100).toFixed(4)+'%';
-  }
-
-  var LIFE_ITEMS=[
-    {icon:'☕',name:'커피(5천원)',price:5000},{icon:'🍕',name:'피자(2만원)',price:20000},
-    {icon:'📚',name:'책(1만5천원)',price:15000},{icon:'🎬',name:'영화(1만3천원)',price:13000},
-    {icon:'🚌',name:'버스요금(1400원)',price:1400},{icon:'🍔',name:'햄버거세트(8천원)',price:8000}
-  ];
-
-  function buildHTML(){
-    var prizeRows=PRIZES.map(function(p,i){
-      return '<tr><td style="color:'+p.color+';font-weight:800;">'+p.name+'</td><td>'+p.desc+'</td><td>'+fmtProb(p.count,p.denom)+'</td><td>'+fmtMoney(p.prize)+'</td><td id="als-rank-'+(i+1)+'">0회</td></tr>';
-    }).join('');
-    var evRows=PRIZES.map(function(p){
-      var ev=Math.round(p.count/p.denom*p.prize);
-      return '<tr><td style="color:'+p.color+';font-weight:800;">'+p.name+'</td><td>'+fmtProb(p.count,p.denom)+'</td><td>'+fmtMoney(p.prize)+'</td><td style="font-weight:800;color:#0369a1;">+'+fmtNum(ev)+'원</td></tr>';
-    }).join('');
-    var lifeCards=LIFE_ITEMS.map(function(item){
-      return '<div class="als-life-card"><div class="als-lc-icon">'+item.icon+'</div><div class="als-lc-name">'+item.name+'</div><div class="als-lc-val" id="als-life-'+item.icon.codePointAt(0)+'">0개</div></div>';
-    }).join('');
-    return '<div class="app-lotto-simulator" id="als-root">'+
-      '<div class="als-header"><div><h2 class="als-title">🎰 인생 역전 로또 시뮬레이터</h2>'+
-      '<p class="als-subtitle">조합·확률·기댓값·큰 수의 법칙 탐구 도구 · 실생활 응용</p></div>'+
-      '<div style="display:flex;gap:8px;"><button type="button" class="als-btn" id="als-guide-btn">📖 사용법</button>'+
-      '<button type="button" class="als-btn" id="als-home-btn">🏠 홈으로</button></div></div>'+
-      '<div class="als-concept-bar"><div class="als-ci">📊</div><div class="als-ct">'+
-      '<strong>핵심 개념</strong>: 로또 1장(1,000원)의 <strong>기댓값 = '+fmtMoney(EV_PER_TICKET+TICKET_PRICE)+' - 1,000원 = <span style="color:#dc2626;">'+fmtMoney(EV_PER_TICKET)+'</span></strong> — 구매할수록 평균적으로 손실이 쌓입니다. <code>기댓값 = Σ(확률 × 상금) - 구매가격</code><br>주황 점선: 기댓값 기반 이론 자산선 / 파랑 실선: 실제 자산 (큰 수의 법칙으로 점점 가까워집니다)</div></div>'+
-      '<div class="als-settings"><h4>⚙️ 시뮬레이션 설정</h4><div class="als-settings-grid">'+
-      '<div class="als-field"><label>시작 자산</label><input type="range" id="als-init-slider" min="1" max="10" step="1" value="1"><div class="als-fval" id="als-init-val">100만원</div></div>'+
-      '<div class="als-field"><label>매초 구매 매수</label><input type="range" id="als-per-sec-slider" min="1" max="5" step="1" value="3"><div class="als-fval" id="als-per-sec-val">100매/초</div></div>'+
-      '<div class="als-field"><label>시뮬레이션 배속</label><input type="range" id="als-speed-slider" min="1" max="5" step="1" value="1"><div class="als-fval" id="als-speed-val">1×</div></div>'+
-      '</div></div>'+
-      '<div class="als-ctrl"><button type="button" class="als-btn als-start" id="als-start-btn">▶ 시뮬레이션 시작</button>'+
-      '<button type="button" class="als-btn" id="als-reset-btn">🔄 초기화</button>'+
-      '<span class="als-tick-info" id="als-tick-info"></span></div>'+
-      '<div class="als-main"><div><div class="als-canvas-wrap">'+
-      '<canvas id="als-canvas" width="700" height="380"></canvas>'+
-      '<p class="als-legend">🔵 파랑 실선: 실제 자산 / 🟠 주황 점선: 기댓값 이론선 / 회색 점선: 시작 자산 기준</p></div></div>'+
-      '<div class="als-panel"><div class="als-box"><h4>💰 현재 시뮬레이션 결과</h4><div class="als-stat-grid">'+
-      '<div class="als-stat-card"><div class="als-sc-label">현재 자산</div><div class="als-sc-val" id="als-asset">'+fmtMoney(state.initAsset)+'</div></div>'+
-      '<div class="als-stat-card"><div class="als-sc-label">총 구매 매수</div><div class="als-sc-val" id="als-total-bought">0장</div></div>'+
-      '<div class="als-stat-card"><div class="als-sc-label">총 지출</div><div class="als-sc-val" id="als-total-spent">0원</div></div>'+
-      '<div class="als-stat-card"><div class="als-sc-label">총 당첨금</div><div class="als-sc-val" id="als-total-won">0원</div></div>'+
-      '<div class="als-stat-card als-loss"><div class="als-sc-label">실제 수익률</div><div class="als-sc-val" id="als-roi">0.000%</div></div>'+
-      '<div class="als-stat-card"><div class="als-sc-label">이론 자산(기댓값)</div><div class="als-sc-val" id="als-theory-asset">'+fmtMoney(state.initAsset)+'</div></div>'+
-      '</div></div><div class="als-box"><h4>🎯 등수별 당첨 현황</h4>'+
-      '<table class="als-prize-table"><thead><tr><th>등수</th><th>조건</th><th>확률</th><th>상금(교육용)</th><th>실측 당첨</th></tr></thead><tbody>'+
-      prizeRows+'</tbody></table></div></div></div>'+
-      '<div class="als-box" style="margin-bottom:14px;"><h4>📐 기댓값 계산 분해 (1장 1,000원 기준)</h4>'+
-      '<table class="als-ev-table"><thead><tr><th>등수</th><th>당첨 확률</th><th>상금</th><th>기댓값 기여</th></tr></thead><tbody>'+
-      evRows+'</tbody></table>'+
-      '<div class="als-ev-total">합계 기댓값 = '+fmtMoney(EV_PER_TICKET+TICKET_PRICE)+' &nbsp;—&nbsp; 구매가격 1,000원 = <strong>기대 손실 '+fmtMoney(Math.abs(EV_PER_TICKET))+'/장</strong><br>'+
-      '1,000장(100만원) 구매 시 기대 손실: <strong>'+fmtMoney(Math.abs(EV_PER_TICKET)*1000)+'</strong></div></div>'+
-      '<div class="als-box"><h4>🌱 같은 돈으로 살 수 있는 것 (총 지출 기준)</h4>'+
-      '<div class="als-life-grid">'+lifeCards+'</div></div>'+
-      '<div class="als-toast" id="als-toast"></div></div>';
-  }
-
-  var INIT_ASSET_MAP=[100000,500000,1000000,5000000,10000000,30000000,50000000,100000000,500000000,1000000000];
-  var INIT_ASSET_LABELS=['10만원','50만원','100만원','500만원','1천만원','3천만원','5천만원','1억원','5억원','10억원'];
-  var PER_SEC_MAP=[10,50,100,500,1000];
-  var PER_SEC_LABELS=['10매/초','50매/초','100매/초','500매/초','1,000매/초'];
-  var SPEED_MAP=[1,2,5,10,50];
-  var SPEED_LABELS=['1×','2×','5×','10×','50×'];
-
-  function bindEvents(){
-    var guideBtn=byId('als-guide-btn'); if(guideBtn) guideBtn.addEventListener('click',showGuide);
-    var homeBtn=byId('als-home-btn'); if(homeBtn) homeBtn.addEventListener('click',goHomeSafe);
-    var startBtn=byId('als-start-btn'); if(startBtn) startBtn.addEventListener('click',function(){if(state.running)pauseSim();else startSim();});
-    var resetBtn=byId('als-reset-btn'); if(resetBtn) resetBtn.addEventListener('click',function(){resetSim();showToast('초기화되었습니다.','');});
-    var initSlider=byId('als-init-slider');
-    if(initSlider) initSlider.addEventListener('input',function(){var idx=parseInt(this.value,10)-1;state.initAsset=INIT_ASSET_MAP[idx];setText('als-init-val',INIT_ASSET_LABELS[idx]);resetSim();});
-    var perSecSlider=byId('als-per-sec-slider');
-    if(perSecSlider) perSecSlider.addEventListener('input',function(){var idx=parseInt(this.value,10)-1;state.perSec=PER_SEC_MAP[idx];setText('als-per-sec-val',PER_SEC_LABELS[idx]);});
-    var speedSlider=byId('als-speed-slider');
-    if(speedSlider) speedSlider.addEventListener('input',function(){var idx=parseInt(this.value,10)-1;state.speed=SPEED_MAP[idx];setText('als-speed-val',SPEED_LABELS[idx]);});
-  }
-
-  function showGuide(){
-    openModal('<h3 style="margin:0 0 12px;">📖 사용법 - 인생 역전 로또 시뮬레이터</h3>'+
-      '<p><strong>로또를 대량 자동 구매하며 조합·확률·기댓값·큰 수의 법칙을 직접 관찰하는 탐구 도구입니다.</strong></p>'+
-      '<ul><li><strong>시작 자산</strong>: 가상 출발 자산 설정 (10만원~10억원)</li>'+
-      '<li><strong>매초 구매 매수</strong>: 1초에 몇 장씩 구매할지 설정</li>'+
-      '<li><strong>시뮬레이션 배속</strong>: 빠르게 돌릴수록 큰 수의 법칙을 빨리 확인</li>'+
-      '<li><strong>파랑 실선</strong>: 실제 시뮬레이션 자산</li>'+
-      '<li><strong>주황 점선</strong>: 기댓값 이론선 (구매가 쌓일수록 실제 자산이 수렴)</li></ul>'+
-      '<p style="background:#fef3c7;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;">'+
-      '📌 <strong>핵심 관찰</strong>: 구매 매수가 충분히 많아지면(큰 수의 법칙) 실제 자산선이 주황 이론선에 가까워집니다. 이론선은 계속 우하향합니다.</p>'+
-      '<p>⚠️ 1등 상금(20억원)은 교육용 고정값입니다. 실제 로또 1등 상금은 판매량·당첨자 수에 따라 달라집니다.</p>'+
-      '<button type="button" class="als-btn als-start" id="als-guide-close" style="width:100%;margin-top:8px;">이해했어요!</button>');
-    var btn=byId('als-guide-close'); if(btn) btn.addEventListener('click',closeModal);
-  }
-
-  function closeModal(){var o=byId('als-modal-overlay');if(o&&o.parentNode)o.parentNode.removeChild(o);}
-  function openModal(html){
-    closeModal(); if(!state.host) return;
-    var root=state.host.querySelector('.app-lotto-simulator'); if(!root) return;
-    var o=document.createElement('div');
-    o.className='als-modal-overlay'; o.id='als-modal-overlay';
-    o.innerHTML='<div class="als-modal">'+html+'</div>';
-    o.addEventListener('click',function(ev){if(ev.target===o)closeModal();});
-    root.appendChild(o);
-  }
-  var _toastTid=null;
-  function showToast(msg,type){
-    var el=byId('als-toast'); if(!el) return;
-    el.textContent=msg; el.className='als-toast show'+(type?' '+type:'');
-    if(_toastTid) clearTimeout(_toastTid);
-    _toastTid=setTimeout(function(){el.className='als-toast';},2400);
-  }
-
-  function byId(id){return document.getElementById(id);}
-  function setText(id,v){var el=byId(id);if(el)el.textContent=String(v);}
-  function clearPending(){state.pendingTimeouts.forEach(function(t){clearTimeout(t);});state.pendingTimeouts=[];}
-
-  function mount(container,context){
-    var host=null;
-    if(typeof container==='string'){try{host=document.querySelector(container);}catch(e){host=null;}}
-    else if(container instanceof HTMLElement) host=container;
-    if(!host&&window.MathLabUtils&&typeof window.MathLabUtils.getMountContainer==='function'){
-      try{host=window.MathLabUtils.getMountContainer(container);}catch(e){host=null;}
+    if (state.running) {
+      var n = Math.max(1, Math.round(state.perSec * state.speed * dt));
+      simulateTick(n);
+      _drawAccum += dt;
+      if (_drawAccum >= 0.22) {
+        _drawAccum = 0;
+        drawRandomNumbers();
+      }
+      updateStats();
+      renderChart();
     }
-    if(!host||!(host instanceof HTMLElement)) host=document.getElementById('mathlab-view')||document.getElementById('new-root')||document.getElementById('game-container');
-    if(!host||!(host instanceof HTMLElement)||host===document.body){
-      var ch=document.getElementById('lotto-simulator-force-host');
-      if(!ch){ch=document.createElement('div');ch.id='lotto-simulator-force-host';document.body.appendChild(ch);}
-      host=ch;
+    renderDrum(dt);
+    state.rafId = requestAnimationFrame(loop);
+  }
+
+  function startSim() {
+    if (state.running) return;
+    state.running = true;
+    updateBtn();
+    pushRemoteState();
+  }
+
+  function pauseSim() {
+    state.running = false;
+    updateBtn();
+    pushRemoteState();
+  }
+
+  function burstDraw(count) {
+    var steps = 20;
+    var per = Math.max(1, Math.round(count / steps));
+    for (var i = 0; i < steps; i++) simulateTick(per);
+    drawRandomNumbers();
+    updateStats();
+    renderChart();
+    showToast('+' + fmtNum(per * steps) + '장 즉시 추첨 완료');
+    pushRemoteState();
+  }
+
+  function resetSim() {
+    state.running = false;
+    state.asset = state.initAsset;
+    state.totalBought = 0;
+    state.totalSpent = 0;
+    state.totalWon = 0;
+    state.wonByRank = [0, 0, 0, 0, 0];
+    state.lastHitMask = [false, false, false, false, false];
+    state.history = [{ bought: 0, asset: state.initAsset, theory: state.initAsset }];
+    updateStats();
+    updateBtn();
+    renderChart();
+    renderDrawBalls(false);
+    pushRemoteState();
+  }
+
+  function renderLatex(tex, el, displayMode) {
+    if (!el) return;
+    if (window.katex && typeof window.katex.render === 'function') {
+      try {
+        window.katex.render(tex, el, { throwOnError: false, displayMode: !!displayMode });
+        return;
+      } catch (e) {}
     }
-    host.style.display=''; host.style.visibility='visible'; host.style.opacity='1';
-    state.host=host; state.mounted=true;
-    host.innerHTML=buildHTML();
-    bindEvents(); resetSim(); render();
+    el.textContent = tex;
   }
 
-  function destroy(){
-    pauseSim(); clearPending(); closeModal(); state.mounted=false;
-    if(state.host){try{state.host.innerHTML='';}catch(e){}} state.host=null;
+  function closeModal() {
+    var o = byId('als-modal-overlay');
+    if (o && o.parentNode) o.parentNode.removeChild(o);
   }
 
-  function goHomeSafe(){
-    pauseSim(); clearPending(); closeModal(); destroy();
-    try{}catch(e){}
-    var forced=document.getElementById('lotto-simulator-force-host');
-    if(forced){forced.style.display='none';forced.innerHTML='';}
-    if(typeof window.goHome==='function'){try{window.goHome();}catch(e){}} 
+  function showTheoryModal() {
+    closeModal();
+    if (!state.root) return;
+    var o = document.createElement('div');
+    o.className = 'als-modal-overlay';
+    o.id = 'als-modal-overlay';
+    o.innerHTML =
+      '<div class="als-modal">' +
+        '<div class="als-modal-head">' +
+          '<h3>📐 로또 확률과 기댓값 원리</h3>' +
+          '<button type="button" class="als-btn" id="als-modal-x" aria-label="닫기">✕</button>' +
+        '</div>' +
+        '<p style="font-size:0.88rem;margin:0 0 8px;">45개 번호 중 순서와 관계없이 6개를 고르는 전체 경우의 수는 다음과 같습니다.</p>' +
+        '<div class="als-math-box" id="als-tex-comb"></div>' +
+        '<p style="font-size:0.88rem;margin:8px 0;">1장(1,000원) 구매 시 순이익의 기댓값은 각 등수 확률과 상금을 곱해 합한 뒤 구매 금액을 뺍니다.</p>' +
+        '<div class="als-math-box" id="als-tex-ev"></div>' +
+        '<p style="font-size:0.86rem;color:#475569;margin:8px 0 12px;">큰 수의 법칙에 따라 구매 매수가 늘어날수록 실제 자산 곡선은 <strong>기댓값 이론선(주황 점선)</strong> 근처로 수렴합니다. 1등 상금(20억원) 등은 교육용 고정 기준값입니다.</p>' +
+        '<button type="button" class="als-btn als-start" id="als-modal-close" style="width:100%;padding:10px;">확인</button>' +
+      '</div>';
+    o.addEventListener('click', function (ev) { if (ev.target === o) closeModal(); });
+    state.root.appendChild(o);
+    renderLatex('{}_{45}C_6 = \\frac{45!}{6!\\,39!} = 8{,}145{,}060', byId('als-tex-comb'), true);
+    renderLatex('\\mathbb{E}[X] = \\sum_{k=1}^{5} p_k x_k - 1000 \\approx ' + Math.round(EXPECTED_RETURN).toLocaleString() + ' - 1000 = ' + EV_PER_TICKET + '\\text{원}', byId('als-tex-ev'), true);
+    var xBtn = byId('als-modal-x'); if (xBtn) xBtn.addEventListener('click', closeModal);
+    var cBtn = byId('als-modal-close'); if (cBtn) cBtn.addEventListener('click', closeModal);
   }
 
-  var LottoSimulator={mount:mount,resetGame:resetSim,destroy:destroy,goHome:goHomeSafe};
+  function showToast(msg) {
+    var el = byId('als-toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = 'als-toast show';
+    if (state.toastTid) clearTimeout(state.toastTid);
+    state.toastTid = setTimeout(function () { el.className = 'als-toast'; }, 1800);
+  }
 
-  function registerApp(){
-    if(typeof window.MathLabGames!=='undefined'&&typeof window.MathLabGames.register==='function'){
-      var exists=false;
-      try{exists=typeof window.MathLabGames.get==='function'&&!!window.MathLabGames.get(APP_ID);}catch(e){exists=false;}
-      if(!exists){
-        try{
-          window.MathLabGames.register({
-            id:APP_ID, title:APP_TITLE, icon:'🎰',
-            sourceType:'new', players:'1인', isMultiplayer:false,
-            mount:function(c,ctx){LottoSimulator.mount(c,ctx);},
-            reset:function(){LottoSimulator.resetGame();},
-            destroy:function(){LottoSimulator.destroy();},
-            goHome:function(){LottoSimulator.goHome();}
-          });
-        }catch(e){console.warn('lotto-simulator 등록 방어:',e);}
+  function buildHTML() {
+    var prizeRows = PRIZES.map(function (p, i) {
+      return '<tr id="als-prow-' + (i + 1) + '">' +
+        '<td style="color:' + p.color + ';font-weight:900;">' + p.name + '</td>' +
+        '<td>' + p.desc + '</td>' +
+        '<td>' + fmtProb(p.count, p.denom) + '</td>' +
+        '<td>' + fmtMoney(p.prize) + '</td>' +
+        '<td id="als-rank-' + (i + 1) + '" style="font-weight:900;">0회</td>' +
+      '</tr>';
+    }).join('');
+
+    var lifeCards = LIFE_ITEMS.map(function (item) {
+      return '<div class="als-life-item">' +
+        '<div class="als-lc-icon">' + item.icon + '</div>' +
+        '<div class="als-lc-name">' + item.name + '</div>' +
+        '<div class="als-lc-val" id="als-life-' + item.key + '">0개</div>' +
+      '</div>';
+    }).join('');
+
+    return '' +
+      '<div class="app-lotto-simulator" id="als-root">' +
+        '<header class="als-header">' +
+          '<div class="als-title-wrap">' +
+            '<h2 class="als-title">🎰 인생 역전 로또 시뮬레이터</h2>' +
+            '<p class="als-subtitle">대량 자동 구매로 조합·확률·기댓값·큰 수의 법칙을 관찰합니다.</p>' +
+          '</div>' +
+          '<div class="als-header-actions">' +
+            '<span class="als-ev-badge">1장 기댓값 ' + fmtMoney(EV_PER_TICKET) + '</span>' +
+            '<button type="button" class="als-btn" id="als-theory-btn">📐 기댓값 원리</button>' +
+          '</div>' +
+        '</header>' +
+
+        '<div class="als-main">' +
+          '<section class="als-left">' +
+            '<div class="als-card als-drum-card">' +
+              '<canvas class="als-drum-canvas" id="als-drum-canvas"></canvas>' +
+              '<div class="als-draw-info">' +
+                '<div class="als-draw-head">' +
+                  '<span>최근 추첨 번호 (6 + 보너스)</span>' +
+                  '<span class="als-draw-sub">경우의 수 8,145,060</span>' +
+                '</div>' +
+                '<div class="als-balls-row" id="als-balls-row"></div>' +
+                '<div class="als-note-line">매 추첨은 독립 시행이며 1,000장 구매 시 기대 손실은 약 <strong>' + fmtMoney(Math.abs(EV_PER_TICKET) * 1000) + '</strong>입니다.</div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="als-card als-chart-card">' +
+              '<div class="als-chart-head">' +
+                '<h3 class="als-card-title">누적 자산 vs 기댓값 이론선</h3>' +
+                '<div class="als-legend">' +
+                  '<span><i class="als-lg-dot" style="background:#0284c7;"></i>실제 자산</span>' +
+                  '<span><i class="als-lg-dot" style="background:#f97316;"></i>이론선</span>' +
+                  '<span><i class="als-lg-dot" style="background:#94a3b8;"></i>시작 자산</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="als-chart-box"><canvas class="als-chart-canvas" id="als-canvas"></canvas></div>' +
+            '</div>' +
+          '</section>' +
+
+          '<section class="als-right">' +
+            '<div class="als-card als-kpi-grid">' +
+              '<div class="als-kpi"><div class="als-kpi-label">현재 자산</div><div class="als-kpi-val" id="als-asset">' + fmtMoney(state.initAsset) + '</div></div>' +
+              '<div class="als-kpi"><div class="als-kpi-label">구매 매수</div><div class="als-kpi-val" id="als-total-bought">0장</div></div>' +
+              '<div class="als-kpi"><div class="als-kpi-label">총 지출</div><div class="als-kpi-val" id="als-total-spent">0원</div></div>' +
+              '<div class="als-kpi"><div class="als-kpi-label">총 당첨금</div><div class="als-kpi-val" id="als-total-won">0원</div></div>' +
+              '<div class="als-kpi"><div class="als-kpi-label">수익률</div><div class="als-kpi-val" id="als-roi">+0.00%</div></div>' +
+              '<div class="als-kpi"><div class="als-kpi-label">이론 자산</div><div class="als-kpi-val" id="als-theory-asset">' + fmtMoney(state.initAsset) + '</div></div>' +
+            '</div>' +
+
+            '<div class="als-card als-ctrl-card">' +
+              '<div class="als-sliders">' +
+                '<div class="als-field">' +
+                  '<div class="als-field-top"><label for="als-init-slider">초기 자산</label><span class="als-fval" id="als-init-val">100만원</span></div>' +
+                  '<input type="range" id="als-init-slider" min="1" max="10" step="1" value="3">' +
+                '</div>' +
+                '<div class="als-field">' +
+                  '<div class="als-field-top"><label for="als-per-sec-slider">초당 구매</label><span class="als-fval" id="als-per-sec-val">100매/초</span></div>' +
+                  '<input type="range" id="als-per-sec-slider" min="1" max="5" step="1" value="3">' +
+                '</div>' +
+                '<div class="als-field">' +
+                  '<div class="als-field-top"><label for="als-speed-slider">배속</label><span class="als-fval" id="als-speed-val">1×</span></div>' +
+                  '<input type="range" id="als-speed-slider" min="1" max="5" step="1" value="1">' +
+                '</div>' +
+              '</div>' +
+              '<div class="als-btn-row">' +
+                '<button type="button" class="als-btn als-start" id="als-start-btn">▶ 시작</button>' +
+                '<button type="button" class="als-btn als-burst" id="als-burst-btn">⚡ +1,000장 즉시</button>' +
+                '<button type="button" class="als-btn" id="als-reset-btn">↺ 초기화</button>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="als-card als-table-card">' +
+              '<h3 class="als-card-title">등수별 당첨 현황 (1장 1,000원 기준)</h3>' +
+              '<table class="als-prize-table">' +
+                '<thead><tr><th>등수</th><th>조건</th><th>확률</th><th>상금(예시)</th><th>당첨</th></tr></thead>' +
+                '<tbody>' + prizeRows + '</tbody>' +
+              '</table>' +
+              '<div class="als-note-line">* 상금은 교육용 고정 예시값입니다. 실제 로또 1~3등 상금은 회차별 변동됩니다.</div>' +
+            '</div>' +
+
+            '<div class="als-card als-life-card">' +
+              '<h3 class="als-card-title">같은 지출 금액으로 가능한 소비</h3>' +
+              '<div class="als-life-grid">' + lifeCards + '</div>' +
+            '</div>' +
+          '</section>' +
+        '</div>' +
+        '<div class="als-toast" id="als-toast"></div>' +
+      '</div>';
+  }
+
+  function registerRemote() {
+    if (!window.MathLabRemote || typeof window.MathLabRemote.registerAdapter !== 'function') return;
+    try {
+      window.MathLabRemote.registerAdapter({
+        appId: APP_ID,
+        title: APP_TITLE,
+        mode: 'slider',
+        getState: function () {
+          return {
+            prompt: '구매 배속을 조절하고 +1,000장 추첨을 실행해 보세요.',
+            min: 1,
+            max: 5,
+            step: 1,
+            value: SPEED_MAP.indexOf(state.speed) + 1 || 1,
+            label: SPEED_LABELS[SPEED_MAP.indexOf(state.speed)] || '1×',
+            actions: [
+              { id: 'burst', label: '⚡ +1,000장' },
+              { id: 'toggle', label: state.running ? '⏸ 일시정지' : '▶ 시작' }
+            ],
+            status: '구매 ' + fmtNum(state.totalBought) + '장 · 현재 ' + fmtMoney(state.asset)
+          };
+        },
+        onInput: function (payload) {
+          if (!payload) return;
+          if (payload.type === 'slider' || typeof payload.value === 'number') {
+            var idx = Math.max(0, Math.min(4, Math.round(Number(payload.value)) - 1));
+            state.speed = SPEED_MAP[idx];
+            var sl = byId('als-speed-slider');
+            if (sl) sl.value = String(idx + 1);
+            setText('als-speed-val', SPEED_LABELS[idx]);
+            pushRemoteState();
+          } else if (payload.action === 'burst') {
+            burstDraw(1000);
+          } else if (payload.action === 'toggle') {
+            if (state.running) pauseSim(); else startSim();
+          }
+        }
+      });
+    } catch (e) {}
+  }
+
+  function pushRemoteState() {
+    if (window.MathLabRemote && typeof window.MathLabRemote.pushState === 'function') {
+      try {
+        window.MathLabRemote.pushState({
+          value: SPEED_MAP.indexOf(state.speed) + 1 || 1,
+          label: SPEED_LABELS[SPEED_MAP.indexOf(state.speed)] || '1×',
+          status: '구매 ' + fmtNum(state.totalBought) + '장 · 현재 ' + fmtMoney(state.asset)
+        }, true);
+      } catch (e) {}
+    }
+  }
+
+  function bindEvents() {
+    var theoryBtn = byId('als-theory-btn');
+    if (theoryBtn) theoryBtn.addEventListener('click', showTheoryModal);
+
+    var startBtn = byId('als-start-btn');
+    if (startBtn) startBtn.addEventListener('click', function () { if (state.running) pauseSim(); else startSim(); });
+
+    var burstBtn = byId('als-burst-btn');
+    if (burstBtn) burstBtn.addEventListener('click', function () { burstDraw(1000); });
+
+    var resetBtn = byId('als-reset-btn');
+    if (resetBtn) resetBtn.addEventListener('click', function () { resetSim(); showToast('초기화되었습니다.'); });
+
+    var initSlider = byId('als-init-slider');
+    if (initSlider) initSlider.addEventListener('input', function () {
+      var idx = Math.max(0, Math.min(9, parseInt(this.value, 10) - 1));
+      state.initAsset = INIT_ASSET_MAP[idx];
+      setText('als-init-val', INIT_ASSET_LABELS[idx]);
+      resetSim();
+    });
+
+    var perSecSlider = byId('als-per-sec-slider');
+    if (perSecSlider) perSecSlider.addEventListener('input', function () {
+      var idx = Math.max(0, Math.min(4, parseInt(this.value, 10) - 1));
+      state.perSec = PER_SEC_MAP[idx];
+      setText('als-per-sec-val', PER_SEC_LABELS[idx]);
+    });
+
+    var speedSlider = byId('als-speed-slider');
+    if (speedSlider) speedSlider.addEventListener('input', function () {
+      var idx = Math.max(0, Math.min(4, parseInt(this.value, 10) - 1));
+      state.speed = SPEED_MAP[idx];
+      setText('als-speed-val', SPEED_LABELS[idx]);
+      pushRemoteState();
+    });
+
+    state.keyHandler = function (ev) {
+      if (ev.key === 'Escape') closeModal();
+    };
+    document.addEventListener('keydown', state.keyHandler);
+
+    if (typeof ResizeObserver !== 'undefined') {
+      var cv = byId('als-canvas');
+      if (cv && cv.parentElement) {
+        state.ro = new ResizeObserver(function () { renderChart(); });
+        state.ro.observe(cv.parentElement);
       }
     }
   }
 
-  registerApp();
-  window.addEventListener('DOMContentLoaded',registerApp);
-  setTimeout(registerApp,100); setTimeout(registerApp,500);
+  function mount(container) {
+    var host = null;
+    if (typeof container === 'string') { try { host = document.querySelector(container); } catch (e) {} }
+    else if (container instanceof HTMLElement) host = container;
+    if (!host && window.MathLabUtils && typeof window.MathLabUtils.getMountContainer === 'function') {
+      try { host = window.MathLabUtils.getMountContainer(container); } catch (e) {}
+    }
+    if (!host || !(host instanceof HTMLElement)) {
+      host = document.getElementById('mathlab-view') || document.getElementById('new-root');
+    }
+    if (!host || !(host instanceof HTMLElement) || host === document.body) {
+      host = document.getElementById('lotto-simulator-force-host');
+      if (!host) { host = document.createElement('div'); host.id = 'lotto-simulator-force-host'; document.body.appendChild(host); }
+    }
+    host.style.display = '';
+    host.style.visibility = 'visible';
+    host.style.opacity = '1';
+    host.style.padding = '0';
+    host.style.maxWidth = '100%';
 
-  window.LottoSimulator=LottoSimulator;
-  window.initLottoSimulatorApp=function(){
+    state.host = host;
+    state.mounted = true;
+    state.initAsset = INIT_ASSET_MAP[2];
+    state.perSec = PER_SEC_MAP[2];
+    state.speed = SPEED_MAP[0];
+    initDrumBalls();
+    host.innerHTML = buildHTML();
+    state.root = host.querySelector('#als-root');
+    bindEvents();
+    resetSim();
+    registerRemote();
+    pushRemoteState();
+    state.lastTick = 0;
+    if (state.rafId) cancelAnimationFrame(state.rafId);
+    state.rafId = requestAnimationFrame(loop);
+  }
+
+  function destroy() {
+    state.mounted = false;
+    state.running = false;
+    if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = null; }
+    if (state.ro) { try { state.ro.disconnect(); } catch (e) {} state.ro = null; }
+    if (state.keyHandler) { document.removeEventListener('keydown', state.keyHandler); state.keyHandler = null; }
+    if (state.toastTid) { clearTimeout(state.toastTid); state.toastTid = null; }
+    closeModal();
+    if (state.host) { try { state.host.innerHTML = ''; } catch (e) {} }
+    state.host = null;
+    state.root = null;
+  }
+
+  var LottoSimulator = { mount: mount, resetGame: resetSim, destroy: destroy };
+
+  function registerApp() {
+    if (typeof window.MathLabGames !== 'undefined' && typeof window.MathLabGames.register === 'function') {
+      try {
+        if (typeof window.MathLabGames.get === 'function' && window.MathLabGames.get(APP_ID)) return;
+        window.MathLabGames.register({
+          id: APP_ID,
+          title: APP_TITLE,
+          icon: '🎰',
+          sourceType: 'new',
+          players: '1인',
+          isMultiplayer: false,
+          mount: function (c, ctx) { LottoSimulator.mount(c, ctx); },
+          reset: function () { LottoSimulator.resetGame(); },
+          destroy: function () { LottoSimulator.destroy(); }
+        });
+      } catch (e) {}
+    }
+  }
+
+  registerApp();
+  window.addEventListener('DOMContentLoaded', registerApp);
+  setTimeout(registerApp, 100);
+  setTimeout(registerApp, 500);
+
+  window.LottoSimulator = LottoSimulator;
+  window.initLottoSimulatorApp = function () {
     registerApp();
-    if(window.LegacyBridge&&typeof window.LegacyBridge.hideAllLegacySections==='function'){
-      window.LegacyBridge.hideAllLegacySections();
-      if(typeof window.LegacyBridge.showNewRoot==='function') window.LegacyBridge.showNewRoot();
+    if (window.MathLabGames && typeof window.MathLabGames.mount === 'function') {
+      try { window.MathLabGames.mount(APP_ID); return; } catch (e) {}
     }
-    if(typeof window.MathLabGames!=='undefined'&&typeof window.MathLabGames.mount==='function'){
-      try{window.MathLabGames.mount(APP_ID);return;}catch(e){}
-    }
-    var t=document.getElementById('mathlab-view')||document.getElementById('new-root');
-    LottoSimulator.mount(t);
+    LottoSimulator.mount(document.getElementById('mathlab-view'));
   };
-  window.launchLottoSimulatorApp=function(){window.initLottoSimulatorApp();};
+  window.launchLottoSimulatorApp = window.initLottoSimulatorApp;
 })();
 </script>
