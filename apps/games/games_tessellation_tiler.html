@@ -1,120 +1,238 @@
-<!-- 테셀레이션 타일러 (Tessellation Tiler) 홈 버튼 & 랭킹 시트 연동 완결판 -->
+<!--
+  수학 실험실 Gen-3.5 수학 게임: 테셀레이션 타일러 (games_tessellation_tiler.html)
+  - id: tessellation-tiler / 아이콘: 🧩
+  - 유형: 수학 게임 (명예의 전당 연동: APP_ID 격리 + setRunnerScore)
+  - 원시 LaTeX 제거(직접 KaTeX 렌더) · 중복 사이드바 랭킹/리셋 제거 · 360° 각도기 스냅 SVG · QR 허브 v2(choice)
+-->
 <style>
+  .game-tessellation-tiler, .game-tessellation-tiler * { box-sizing: border-box; }
   .game-tessellation-tiler {
     width: 100%;
-    min-height: 100%;
-    padding: 24px;
-    box-sizing: border-box;
-    color: #1f2937;
-    background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
-    border-radius: 24px;
-    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
-    user-select: none;
-    -webkit-user-select: none;
+    max-width: 1360px;
+    margin: 0 auto;
+    height: calc(100vh - 14px);
+    max-height: calc(100vh - 14px);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 12px;
+    background: #f8fafc;
+    color: #0f172a;
+    font-family: 'Pretendard', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
   }
+  .tt-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 6px 12px;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+  .tt-title { margin: 0; font-size: 1.12rem; font-weight: 900; color: #0f172a; white-space: nowrap; }
+  .tt-stats { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .tt-stat {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 4px 8px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #64748b;
+    white-space: nowrap;
+  }
+  .tt-stat b { color: #4f46e5; font-weight: 900; }
 
-  .game-tessellation-tiler * { box-sizing: border-box; }
-  
-  .game-tessellation-tiler .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
-  .game-tessellation-tiler .title-area h2 { margin: 0 0 8px; font-size: clamp(1.6rem, 3vw, 2.2rem); color: #1e3a8a; font-weight: 900; }
-  .game-tessellation-tiler .title-area p { margin: 0; color: #4b5563; font-size: 1.05rem; font-weight: 600; }
-  .game-tessellation-tiler .stats { display: flex; gap: 16px; font-weight: 800; font-size: 1.1rem; flex-wrap: wrap; }
-  
-  .game-tessellation-tiler .main-layout { display: flex; gap: 24px; flex-wrap: wrap; }
-  
-  .game-tessellation-tiler .game-area { flex: 1; min-width: 320px; display: flex; flex-direction: column; gap: 20px; }
-  .game-tessellation-tiler .card { background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); border: 1px solid #e2e8f0; }
-  
-  .game-tessellation-tiler .room-info { text-align: center; font-size: 1.4rem; font-weight: 900; color: #4338ca; margin-bottom: 8px; }
-  
-  .game-tessellation-tiler .canvas-container { 
-    width: 100%; 
-    height: 300px; 
-    background: #f8fafc; 
-    border: 2px dashed #cbd5e1; 
-    border-radius: 12px; 
-    display: flex; 
-    justify-content: center; 
-    align-items: center; 
+  .tt-btn {
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #1e293b;
+    border-radius: 9px;
+    padding: 7px 12px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    cursor: pointer;
+    line-height: 1.2;
+    transition: background 0.14s, transform 0.1s;
+    white-space: nowrap;
+  }
+  .tt-btn:hover:not(:disabled) { background: #f1f5f9; }
+  .tt-btn:active { transform: scale(0.97); }
+  .tt-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .tt-btn.p { background: #4f46e5; border-color: #4f46e5; color: #ffffff; }
+  .tt-btn.p:hover:not(:disabled) { background: #4338ca; }
+  .tt-btn.g { background: #059669; border-color: #059669; color: #ffffff; }
+  .tt-btn.g:hover:not(:disabled) { background: #047857; }
+
+  .tt-main {
+    display: grid;
+    grid-template-columns: 1.38fr 1fr;
+    gap: 8px;
+    flex: 1;
+    min-height: 0;
+  }
+  .tt-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 9px 11px;
+    min-width: 0;
+  }
+  .tt-left { display: flex; flex-direction: column; gap: 7px; min-height: 0; }
+  .tt-canvas-box {
+    flex: 1;
+    min-height: 240px;
+    background: #fcfdff;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     position: relative;
     overflow: hidden;
   }
-  
-  .game-tessellation-tiler .svg-layer {
+  .tt-canvas-box svg { width: 100%; height: 100%; max-height: 440px; display: block; }
+  .tt-gauge-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .tt-gauge-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.84rem;
+    font-weight: 900;
+    color: #1e293b;
+  }
+  .tt-gauge-top.over { color: #dc2626; }
+  .tt-gauge-top.perfect { color: #059669; }
+  .tt-track { width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .tt-fill { height: 100%; background: #4f46e5; transition: width 0.2s, background 0.2s; }
+
+  .tt-right { display: flex; flex-direction: column; gap: 7px; min-height: 0; overflow: hidden; }
+  .tt-mission {
+    background: #eef2ff;
+    border: 1px solid #c7d2fe;
+    border-left: 4px solid #4f46e5;
+    border-radius: 10px;
+    padding: 8px 11px;
+    flex-shrink: 0;
+  }
+  .tt-mission-title { font-size: 0.94rem; font-weight: 900; color: #312e81; margin-bottom: 2px; }
+  .tt-mission-desc { font-size: 0.8rem; font-weight: 700; color: #4338ca; line-height: 1.4; }
+
+  .tt-tiles {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .tt-tile-btn {
+    border: 2px solid #e2e8f0;
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 8px 6px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-weight: 800;
+    color: #1e293b;
+    font-size: 0.8rem;
+    transition: transform 0.12s, border-color 0.12s, background 0.12s;
+  }
+  .tt-tile-btn:hover:not(:disabled) { transform: translateY(-2px); border-color: #4f46e5; background: #eef2ff; }
+  .tt-tile-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .tt-swatch { width: 18px; height: 18px; border-radius: 5px; border: 1px solid rgba(15, 23, 42, 0.2); }
+
+  .tt-action-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; flex-shrink: 0; }
+  .tt-feedback {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    line-height: 1.45;
+    color: #334155;
+    min-height: 52px;
+    flex-shrink: 0;
+  }
+  .tt-feedback.ok { background: #ecfdf5; border-color: #86efac; color: #065f46; }
+  .tt-feedback.err { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+
+  /* Fixed-height hint box so toggling KaTeX never shifts buttons */
+  .tt-hint-box {
+    flex: 1;
+    min-height: 92px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 10px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    overflow: hidden;
+  }
+  .tt-tex-wrap { text-align: center; overflow-x: auto; }
+
+  .tt-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.48);
+    z-index: 9400;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    backdrop-filter: blur(3px);
+  }
+  .tt-modal.show { display: flex; }
+  .tt-modal-box {
+    background: #ffffff;
+    border-radius: 16px;
+    max-width: 540px;
     width: 100%;
-    height: 100%;
-    position: absolute;
-    top: 0; left: 0;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 20px 22px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
   }
-  
-  .game-tessellation-tiler .poly-path {
-    stroke: #334155;
-    stroke-width: 2;
-    fill-opacity: 0.8;
-    transition: all 0.3s;
-    animation: dropIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  }
-  
-  @keyframes dropIn { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .tt-modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .tt-modal-head h3 { margin: 0; font-size: 1.05rem; font-weight: 900; color: #0f172a; }
+  .tt-tex-box { background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 9px; padding: 8px 10px; text-align: center; margin: 8px 0; overflow-x: auto; }
 
-  .game-tessellation-tiler .angle-text {
-    font-weight: bold; font-size: 12px; fill: #1e293b;
+  @media (max-width: 900px) {
+    .game-tessellation-tiler {
+      height: auto;
+      max-height: none;
+      overflow: visible;
+      overflow-x: hidden;
+      padding: 8px;
+      gap: 8px;
+    }
+    .tt-main { grid-template-columns: 1fr; }
+    .tt-canvas-box { height: 260px; min-height: 240px; }
+    .tt-tiles { grid-template-columns: repeat(3, 1fr); }
   }
-  
-  .game-tessellation-tiler .controls-area { display: flex; flex-direction: column; gap: 16px; margin-top: 20px; }
-  .game-tessellation-tiler .tile-buttons { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
-  
-  .game-tessellation-tiler .btn-tile {
-    display: flex; flex-direction: column; align-items: center; gap: 4px;
-    background: #fff; border: 2px solid #e2e8f0; border-radius: 12px; padding: 12px; cursor: pointer;
-    transition: all 0.2s; min-width: 80px; box-shadow: 0 2px 4px rgba(0,0,0,0.03);
-  }
-  .game-tessellation-tiler .btn-tile:hover:not(:disabled) { border-color: #6366f1; background: #eef2ff; transform: translateY(-2px); }
-  .game-tessellation-tiler .btn-tile:disabled { opacity: 0.5; cursor: not-allowed; }
-  .game-tessellation-tiler .btn-tile.poly-3 { border-bottom: 4px solid #fca5a5; }
-  .game-tessellation-tiler .btn-tile.poly-4 { border-bottom: 4px solid #60a5fa; }
-  .game-tessellation-tiler .btn-tile.poly-5 { border-bottom: 4px solid #fcd34d; }
-  .game-tessellation-tiler .btn-tile.poly-6 { border-bottom: 4px solid #34d399; }
-  .game-tessellation-tiler .btn-tile.poly-8 { border-bottom: 4px solid #a78bfa; }
-  .game-tessellation-tiler .btn-tile.poly-12 { border-bottom: 4px solid #f472b6; }
-  
-  .game-tessellation-tiler .sum-display { text-align: center; font-size: 1.5rem; font-weight: 900; color: #1e293b; }
-  .game-tessellation-tiler .sum-display.over { color: #dc2626; }
-  .game-tessellation-tiler .sum-display.perfect { color: #16a34a; }
-  
-  .game-tessellation-tiler .action-buttons { display: flex; gap: 12px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
-  .game-tessellation-tiler .btn-primary { background: #4f46e5; color: white; border: none; padding: 12px 24px; font-size: 1.1rem; border-radius: 12px; cursor: pointer; font-weight: 800; transition: background 0.2s; box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3); }
-  .game-tessellation-tiler .btn-primary:hover:not(:disabled) { background: #4338ca; transform: translateY(-1px); }
-  .game-tessellation-tiler .btn-primary:disabled { background: #a5b4fc; cursor: not-allowed; box-shadow: none; }
-  
-  .game-tessellation-tiler .btn-secondary { background: #e5e7eb; color: #374151; border: none; padding: 12px 20px; font-size: 1rem; border-radius: 12px; cursor: pointer; font-weight: 700; transition: all 0.15s; }
-  .game-tessellation-tiler .btn-secondary:hover:not(:disabled) { background: #d1d5db; }
-
-  .game-tessellation-tiler .result-area { text-align: center; margin-top: 20px; padding: 16px; border-radius: 12px; display: none; font-weight: 700; }
-  .game-tessellation-tiler .result-area.show { display: block; animation: fadeIn 0.4s; }
-  .game-tessellation-tiler .result-area.success { background: #dcfce7; border: 1px solid #bbf7d0; color: #166534; }
-  .game-tessellation-tiler .result-area.error { background: #fee2e2; border: 1px solid #fecaca; color: #991b1b; }
-  
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
-
-  .game-tessellation-tiler .hint-box { background: #fffbeb; border: 1px solid #fde68a; padding: 20px; border-radius: 12px; margin-top: 16px; display: none; }
-  .game-tessellation-tiler .latex-wrap { text-align: center; font-size: 1.1rem; margin: 12px 0; overflow-x: auto; }
-  
-  .game-tessellation-tiler .sidebar { width: 320px; display: flex; flex-direction: column; gap: 16px; flex-shrink: 0; }
-  @media (max-width: 768px) { .game-tessellation-tiler .sidebar { width: 100%; } }
-
-  .game-tessellation-tiler .rank-item {
-    display: flex; justify-content: space-between; align-items: center;
-    background: #f8fafc; border: 1px solid #cbd5e1;
-    padding: 8px 14px; border-radius: 10px; margin-bottom: 6px;
-    font-size: 0.95rem; color: #334155; font-weight: 700;
-  }
-  .game-tessellation-tiler .rank-num { color: #4f46e5; font-weight: 900; margin-right: 8px; }
-  .game-tessellation-tiler .rank-score { color: #1e3a8a; font-weight: 900; }
 </style>
+
 <script>
-(function() {
-  const POLYGONS = {
+(function () {
+  'use strict';
+
+  var APP_ID = 'tessellation-tiler';
+  var APP_TITLE = '테셀레이션 타일러';
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+
+  var POLYGONS = {
     3: { name: '정삼각형', angle: 60, color: '#fca5a5' },
     4: { name: '정사각형', angle: 90, color: '#60a5fa' },
     5: { name: '정오각형', angle: 108, color: '#fcd34d' },
@@ -123,525 +241,445 @@
     12: { name: '정십이각형', angle: 150, color: '#f472b6' }
   };
 
-  const ROUNDS = [
-    { title: '라운드 1: 기본 채우기', available: [3, 4], desc: '정삼각형과 정사각형만을 사용해 360도를 만들어 보세요.' },
-    { title: '라운드 2: 육각형의 등장', available: [3, 6], desc: '정삼각형과 정육각형으로 빈틈없이 채워 보세요.' },
-    { title: '라운드 3: 팔각형 믹스', available: [4, 8], desc: '정사각형과 정팔각형의 조합을 찾아보세요.' },
-    { title: '라운드 4: 십이각형 퍼즐', available: [3, 4, 12], desc: '십이각형 주변을 정삼각형, 정사각형으로 채워보세요.' },
-    { title: '라운드 5: 자유 조합 (오답 주의!)', available: [3, 4, 5, 6, 8, 12], desc: '모든 도형을 자유롭게 조합하여 360도를 맞추세요. (정오각형 함정에 주의!)' }
+  var ROUNDS = [
+    { title: '라운드 1: 기본 채우기', available: [3, 4], desc: '정삼각형(60°)과 정사각형(90°)으로 360°를 맞춰 보세요.' },
+    { title: '라운드 2: 육각형 조합', available: [3, 6], desc: '정삼각형(60°)과 정육각형(120°)으로 빈틈없이 채우세요.' },
+    { title: '라운드 3: 팔각형 믹스', available: [4, 8], desc: '정사각형(90°)과 정팔각형(135°)의 조합을 찾으세요.' },
+    { title: '라운드 4: 십이각형 퍼즐', available: [3, 4, 12], desc: '정십이각형(150°) 주변을 빈틈없이 둘러 보세요.' },
+    { title: '라운드 5: 자유 조합', available: [3, 4, 5, 6, 8, 12], desc: '모든 정다각형을 조합해 360°를 완성하세요. (정오각형 108° 주의)' }
   ];
 
-  function getPolygonSVGPath(n, startAngle, sideLength) {
-    let path = 'M 0 0 ';
-    let currentAngle = startAngle;
-    let currentX = 0;
-    let currentY = 0;
-    const extAngle = 180 - ((n - 2) * 180 / n);
-    
-    for (let i = 0; i < n; i++) {
-        currentX += sideLength * Math.cos(currentAngle * Math.PI / 180);
-        currentY += sideLength * Math.sin(currentAngle * Math.PI / 180);
-        path += `L ${currentX} ${currentY} `;
-        currentAngle += extAngle;
-    }
-    path += 'Z';
-    return path;
-  }
-  
-  function getMidpoint(n, startAngle, sideLength) {
-    const intAngle = (n - 2) * 180 / n;
-    const bisect = startAngle + (intAngle / 2);
-    const dist = sideLength * 0.4; 
-    return {
-      x: dist * Math.cos(bisect * Math.PI / 180),
-      y: dist * Math.sin(bisect * Math.PI / 180)
-    };
-  }
-
-  const TessellationTilerGame = {
-    id: 'tessellation-tiler',
-    container: null,
-    state: {
-      roomIdx: 0,
-      score: 0,
-      combo: 0,
-      hintUsed: false,
-      selectedPolys: [],
-      roomFinished: false,
-      isGameOver: false,
-      triesInRoom: 0
-    },
-    timers: [],
-
-    mount(container, context) {
-      let target = null;
-      if (typeof container === 'string') target = document.querySelector(container);
-      else if (container instanceof HTMLElement) target = container;
-      if (!target) target = document.getElementById('mathlab-view') || document.getElementById('new-root') || document.getElementById('game-container');
-
-      // 💡 [자가 복구 엔진] 컨테이너가 없거나 가려져 있다면, 100% 보이는 전용 도화지 생성!
-      if (!target || target === document.body) {
-        let host = document.getElementById('tessellation-tiler-force-host');
-        if (!host) {
-          host = document.createElement('div'); host.id = 'tessellation-tiler-force-host';
-          host.style.cssText = 'width:100%; max-width:960px; margin:0 auto; padding:20px 10px; box-sizing:border-box; z-index:999; position:relative; background:#ffffff; min-height:650px; display:block; border-radius:24px;';
-          const header = document.querySelector('header, .navbar, #app-header, .top-bar');
-          if (header && header.parentNode) header.parentNode.insertBefore(host, header.nextSibling);
-          else document.body.appendChild(host);
-        }
-        target = host;
-      }
-
-      this.container = target;
-      this.container.style.display = 'block'; this.container.style.visibility = 'visible'; this.container.style.opacity = '1'; this.container.style.minHeight = '650px';
-
-      let parent = this.container.parentElement;
-      while (parent && parent !== document.body && parent !== document.documentElement) {
-        if (parent.style && parent.style.display === 'none') parent.style.display = 'block';
-        if (parent.style && parent.style.visibility === 'hidden') parent.style.visibility = 'visible';
-        parent = parent.parentElement;
-      }
-
-      this.restoreGlobalNavigation();
-      this.reset();
-    },
-
-    restoreGlobalNavigation() {
-      const navElements = document.querySelectorAll('header, .navbar, #app-header, .top-bar, #floating-home-btn, .floating-home, [id*="home"], [class*="floating"]');
-      navElements.forEach(el => { if (el && el.style && el.style.display === 'none') el.style.display = ''; });
-    },
-
-    reset() {
-      if (window.MathLabCleanup && typeof window.MathLabCleanup.clearTimers === 'function') {
-        window.MathLabCleanup.clearTimers(this.timers);
-      }
-      this.timers.forEach(clearTimeout);
-      this.timers = [];
-      
-      this.state = {
-        roomIdx: 0,
-        score: 0,
-        combo: 0,
-        hintUsed: false,
-        selectedPolys: [],
-        roomFinished: false,
-        isGameOver: false,
-        triesInRoom: 0
-      };
-      this.render();
-    },
-    
-    addPoly(n) {
-      if (this.state.roomFinished) return;
-      const currentSum = this.state.selectedPolys.reduce((sum, p) => sum + POLYGONS[p].angle, 0);
-      if (currentSum >= 360) return;
-      this.state.selectedPolys.push(n);
-      this.render();
-    },
-    
-    undoPoly() {
-      if (this.state.roomFinished || this.state.selectedPolys.length === 0) return;
-      this.state.selectedPolys.pop();
-      this.render();
-    },
-    
-    clearPolys() {
-      if (this.state.roomFinished) return;
-      this.state.selectedPolys = [];
-      this.render();
-    },
-
-    checkAnswer() {
-      if (this.state.roomFinished) return;
-      const sum = this.state.selectedPolys.reduce((s, p) => s + POLYGONS[p].angle, 0);
-      this.state.triesInRoom++;
-      
-      if (sum === 360) {
-        this.handleSuccess();
-      } else {
-        this.handleFail(sum);
-      }
-    },
-    
-    handleSuccess() {
-      this.state.roomFinished = true;
-      let pts = 100;
-      if (this.state.hintUsed) pts = Math.min(pts, 70);
-      if (this.state.triesInRoom === 1) pts += 50;
-      
-      this.state.combo++;
-      if (this.state.combo >= 3) {
-        pts += 50;
-        this.state.combo = 0;
-      }
-      
-      this.state.score += pts;
-      this.render();
-    },
-    
-    handleFail(sum) {
-      this.state.combo = 0;
-      this.state.score = Math.max(0, this.state.score - 20);
-      
-      const root = this.container.querySelector('.game-tessellation-tiler');
-      const resArea = root.querySelector('.result-area');
-      resArea.className = 'result-area show error';
-      
-      if (sum < 360) {
-        resArea.innerHTML = `<strong>❌ 실패!</strong> 합이 ${sum}° 입니다. 360°가 되려면 ${360 - sum}°가 더 필요합니다. (빈틈 발생)`;
-      } else {
-        resArea.innerHTML = `<strong>❌ 실패!</strong> 합이 ${sum}° 입니다. 360°를 ${sum - 360}° 초과했습니다. (도형 겹침)`;
-      }
-      
-      const sumDisplay = root.querySelector('.sum-display');
-      sumDisplay.classList.add('over');
-      this.timers.push(setTimeout(() => sumDisplay.classList.remove('over'), 1000));
-      
-      root.querySelector('.score-val').textContent = '점수: ' + this.state.score + '점';
-      root.querySelector('.combo-val').textContent = '콤보: ' + this.state.combo + '연속';
-    },
-
-    nextRoom() {
-      if (this.state.roomIdx >= ROUNDS.length - 1) {
-        if (!this.state.isGameOver) {
-          this.state.roomIdx++;
-          this.gameOver(true);
-        }
-        return;
-      }
-      this.state.roomIdx++;
-      this.state.hintUsed = false;
-      this.state.selectedPolys = [];
-      this.state.roomFinished = false;
-      this.state.triesInRoom = 0;
-      this.render();
-    },
-    
-    gameOver(cleared) {
-      if (cleared && !this.state.isGameOver) {
-        this.state.score += 100;
-      }
-      this.state.isGameOver = true;
-      this.render();
-      
-      const nextBtn = this.container.querySelector('#tt-btn-next');
-      if (nextBtn) {
-         nextBtn.disabled = true;
-         nextBtn.style.display = 'none';
-      }
-      
-      if (this.state.score > 0) {
-        this.timers.push(setTimeout(() => {
-          this.showInlineRankingModal('tt-leaderboard-container', this.state.score, { cleared: cleared });
-        }, 500));
-      }
-    },
-
-    showInlineRankingModal(boardId, score, metadata) {
-      document.getElementById('mathlab-inline-ranking-modal')?.remove();
-      const gameName = window.MathLabGames?.get('tessellation-tiler')?.title || '테셀레이션 타일러';
-      const modalHtml = `
-        <div id="mathlab-inline-ranking-modal" style="position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(15,23,42,0.75); backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center; z-index:999999; padding:20px; box-sizing:border-box; font-family:'Pretendard',sans-serif;">
-          <div style="background:#ffffff; border-radius:24px; padding:28px 24px; max-width:400px; width:100%; box-shadow:0 20px 40px rgba(0,0,0,0.3); text-align:center; border:3px solid #4f46e5;">
-            <div style="font-size:42px; margin-bottom:10px;">🧩🏆</div>
-            <h2 style="margin:0 0 8px; font-size:24px; font-weight:900; color:#1e293b;">명예의 전당 등록</h2>
-            <p style="margin:0 0 20px; font-size:14px; color:#64748b;">테셀레이션 타일러 도전을 마쳤습니다!<br>이름을 남겨 Top 5 랭킹에 도전하세요!</p>
-            <div style="background:#eef2ff; border:1px solid #c7d2fe; border-radius:16px; padding:14px; margin-bottom:20px;">
-              <div style="font-size:13px; color:#4338ca; font-weight:800; margin-bottom:4px;">🏆 최종 달성 점수</div>
-              <div style="font-size:32px; font-weight:900; color:#4f46e5;">${score} <span style="font-size:18px;">점</span></div>
-            </div>
-            <input type="text" id="inline-rank-nickname" placeholder="우승자 닉네임 입력 (예: 도형마스터)" maxlength="10" style="width:100%; padding:14px 16px; font-size:16px; font-weight:700; border:2px solid #cbd5e1; border-radius:14px; outline:none; text-align:center; margin-bottom:20px; box-sizing:border-box;">
-            <div style="display:flex; gap:10px;">
-              <button id="inline-rank-cancel" style="flex:1; padding:14px; border-radius:14px; font-size:15px; font-weight:800; background:#e2e8f0; color:#475569; border:none; cursor:pointer;">건너뛰기</button>
-              <button id="inline-rank-submit" style="flex:2; padding:14px; border-radius:14px; font-size:15px; font-weight:800; background:#4f46e5; color:#ffffff; border:none; cursor:pointer;">🚀 등록하기</button>
-            </div>
-          </div>
-        </div>
-      `;
-      document.body.insertAdjacentHTML('beforeend', modalHtml);
-      const inputEl = document.getElementById('inline-rank-nickname'); if (inputEl) inputEl.focus();
-      const closeAndClean = () => document.getElementById('mathlab-inline-ranking-modal')?.remove();
-      document.getElementById('inline-rank-cancel')?.addEventListener('click', closeAndClean);
-      const doSubmit = () => {
-        let nickname = (inputEl?.value.trim() || '도형마스터');
-        
-        // 🚨 [패치 완료] 1. 공식 구글 시트 저장 함수 호출 (ID 일치: tt-leaderboard-container)
-        if (typeof window.submitRanking === 'function') {
-          try { window.submitRanking(gameName, score, true, nickname, boardId); } catch(e){}
-        } else if (typeof google !== 'undefined' && google.script && google.script.run && typeof google.script.run.saveGameScore === 'function') {
-          try {
-            const sheetId = (typeof getLeaderboardSheetId === 'function') ? getLeaderboardSheetId() : '';
-            const meta = (typeof getLeaderboardMeta === 'function') ? getLeaderboardMeta() : {};
-            google.script.run.withSuccessHandler(() => { this.loadLeaderboard(); }).saveGameScore(sheetId, gameName, nickname, score, true, meta);
-          } catch(e){}
-        }
-
-        // 🚨 [패치 완료] 2. 로컬스토리지 즉시 반영
-        let ranks = JSON.parse(localStorage.getItem(`rank_${boardId}`) || '[]');
-        ranks.push({ ...(metadata || {}), nickname: nickname, score: score, date: new Date().toISOString() });
-        ranks.sort((a, b) => (b.score || 0) - (a.score || 0));
-        localStorage.setItem(`rank_${boardId}`, JSON.stringify(ranks.slice(0, 50)));
-        closeAndClean(); this.loadLeaderboard();
-      };
-      document.getElementById('inline-rank-submit')?.addEventListener('click', doSubmit);
-      inputEl?.addEventListener('keydown', (e) => { if (e.key === 'Enter') doSubmit(); });
-    },
-
-    renderSVG() {
-      const polys = this.state.selectedPolys;
-      let startAngle = 0;
-      const sideLength = 65;
-      
-      let svgHtml = `<svg viewBox="-120 -120 240 240" class="svg-layer">`;
-      svgHtml += `<circle cx="0" cy="0" r="3" fill="#1e293b" />`;
-      
-      polys.forEach((n, idx) => {
-        const polyDef = POLYGONS[n];
-        const path = getPolygonSVGPath(n, startAngle, sideLength);
-        const mid = getMidpoint(n, startAngle, sideLength);
-        
-        svgHtml += `<path class="poly-path" d="${path}" fill="${polyDef.color}" style="animation-delay: ${idx * 0.05}s" />`;
-        svgHtml += `<text x="${mid.x}" y="${mid.y}" text-anchor="middle" dominant-baseline="middle" class="angle-text">${polyDef.angle}°</text>`;
-        
-        startAngle += polyDef.angle;
-      });
-      
-      svgHtml += `</svg>`;
-      return svgHtml;
-    },
-
-    render() {
-      const isCleared = this.state.roomIdx >= ROUNDS.length;
-      if (isCleared) return;
-
-      const round = ROUNDS[this.state.roomIdx];
-      const sum = this.state.selectedPolys.reduce((s, p) => s + POLYGONS[p].angle, 0);
-      const isOver = sum > 360;
-      const isPerfect = sum === 360;
-
-      const html = `
-        <div class="game-tessellation-tiler">
-          <div class="header">
-            <div class="title-area">
-              <h2>🧩 테셀레이션 타일러</h2>
-              <p>도형의 각도를 합쳐 360도를 맞추고 평면을 채워보세요!</p>
-            </div>
-            <div class="stats">
-              <div>라운드: ${this.state.roomIdx + 1}/${ROUNDS.length}</div>
-              <div class="score-val">점수: ${this.state.score}점</div>
-              <div style="color:#d97706;" class="combo-val">콤보: ${this.state.combo}연속</div>
-            </div>
-          </div>
-          
-          <div style="background:#fff7ed; color:#c2410c; padding:12px 16px; border-radius:12px; font-size:0.95rem; margin-bottom:20px; text-align:center; border:1px solid #ffedd5; font-weight:700;">
-            💡 <strong>모든 라운드</strong>를 클리어하면 최종 점수가 <strong>명예의 전당에 기록</strong>됩니다!
-          </div>
-          
-          <div class="main-layout">
-            <div class="game-area">
-              <div class="card">
-                <div class="room-info">${round.title}</div>
-                <p style="text-align:center; color:#4b5563; margin-top:0;">${round.desc}</p>
-                
-                <div class="canvas-container">
-                  ${this.state.selectedPolys.length > 0 ? this.renderSVG() : '<p style="color:#94a3b8; font-size:1.1rem; font-weight:700;">아래에서 타일을 선택해 배치하세요.</p>'}
-                </div>
-                
-                <div class="controls-area">
-                  <div class="sum-display ${isOver ? 'over' : ''} ${isPerfect ? 'perfect' : ''}">
-                    현재 각의 합: ${sum}° / 360°
-                  </div>
-                  
-                  <div class="tile-buttons">
-                    ${round.available.map(n => {
-                      const def = POLYGONS[n];
-                      return `
-                        <button class="btn-tile poly-${n}" data-poly="${n}" ${this.state.roomFinished || sum >= 360 ? 'disabled' : ''}>
-                          <div style="font-weight:900; font-size:1.1rem; color:#1e293b;">${def.name}</div>
-                          <div style="font-size:0.9rem; color:#64748b; font-weight:800;">${def.angle}°</div>
-                        </button>
-                      `;
-                    }).join('')}
-                  </div>
-                  
-                  <div class="action-buttons" style="display: ${this.state.roomFinished ? 'none' : 'flex'};">
-                    <button class="btn-secondary" id="tt-btn-undo" ${this.state.selectedPolys.length === 0 ? 'disabled' : ''}>↩ 실행 취소</button>
-                    <button class="btn-secondary" id="tt-btn-clear" ${this.state.selectedPolys.length === 0 ? 'disabled' : ''}>🗑️ 모두 지우기</button>
-                    <button class="btn-primary" id="tt-btn-check" ${this.state.selectedPolys.length === 0 ? 'disabled' : ''}>✅ 각도 판정하기</button>
-                  </div>
-                </div>
-                
-                <div class="result-area ${this.state.roomFinished ? 'show success' : ''}">
-                  ${this.state.roomFinished ? `
-                    <h3 style="margin-top:0; font-size:1.3rem;">🎉 완벽합니다! (합이 360°)</h3>
-                    <p>정다각형들이 한 꼭짓점에서 빈틈없이 맞물려 테셀레이션 패턴을 만들 수 있습니다!</p>
-                  ` : ''}
-                </div>
-              </div>
-              
-              <div class="hint-box" style="display: ${this.state.hintUsed ? 'block' : 'none'};">
-                <h4 style="margin-top:0; color:#b45309; font-size:1.1rem;">💡 기하 힌트 (최대 70점 제한)</h4>
-                <p>어떤 정다각형이든 한 내각의 크기는 다음 공식으로 구할 수 있습니다. 이를 바탕으로 360도를 만들어 보세요!</p>
-                <div class="latex-wrap math-target">
-                  $ \\text{한 내각} = \\frac{(n-2) \\times 180^\\circ}{n} $
-                </div>
-              </div>
-              
-              <div class="controls" style="display:flex; gap:10px; align-items:center;">
-                <button class="btn-secondary" id="tt-btn-hint" ${this.state.roomFinished ? 'disabled' : ''}>💡 힌트 보기 (-페널티)</button>
-                <button class="btn-primary" id="tt-btn-next" style="display: ${this.state.roomFinished ? 'inline-block' : 'none'}; margin-left:auto;">
-                  ${this.state.roomIdx === ROUNDS.length - 1 ? '🏆 게임 완료 및 명예의 전당 ➔' : '다음 라운드 ➔'}
-                </button>
-              </div>
-            </div>
-            
-            <div class="sidebar">
-              <div class="card" style="padding:16px;">
-                <h3 style="margin-top:0; font-size:1.1rem; border-bottom:1px solid #e5e7eb; padding-bottom:12px; color:#1f2937; text-align:center;">🏆 명예의 전당 (Top 5)</h3>
-                <div id="tt-leaderboard-container">
-                  <p style="color:#6b7280; font-size:0.95rem; text-align:center; margin:16px 0;">로딩 중...</p>
-                </div>
-              </div>
-              
-              <div class="card" style="padding:16px;">
-                <button class="btn-secondary" style="width:100%; margin-bottom:12px; padding:12px;" id="tt-btn-reset">🔄 다시 시작</button>
-                <!-- 🚨 [패치 완료] 홈으로 버튼 안전 연동 -->
-                <button class="btn-secondary" style="width:100%; padding:12px; background:#4f46e5; color:#ffffff;" id="tt-btn-home">🏠 홈으로</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-      this.container.innerHTML = html;
-      this.bindEvents();
-      this.loadLeaderboard();
-      
-      if (this.state.hintUsed && typeof window.renderMathInElement === 'function') {
-        const hintEl = this.container.querySelector('.math-target');
-        if (hintEl && (hintEl.textContent || '').includes('$')) {
-          window.renderMathInElement(hintEl, false);
-        }
-      }
-    },
-
-    bindEvents() {
-      const root = this.container.querySelector('.game-tessellation-tiler');
-      if (!root) return;
-      
-      root.querySelectorAll('.btn-tile').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const poly = parseInt(btn.getAttribute('data-poly'), 10);
-          this.addPoly(poly);
-        });
-      });
-      
-      const btnUndo = root.querySelector('#tt-btn-undo');
-      if (btnUndo) btnUndo.addEventListener('click', () => this.undoPoly());
-      
-      const btnClear = root.querySelector('#tt-btn-clear');
-      if (btnClear) btnClear.addEventListener('click', () => this.clearPolys());
-      
-      const btnCheck = root.querySelector('#tt-btn-check');
-      if (btnCheck) btnCheck.addEventListener('click', () => this.checkAnswer());
-      
-      const btnNext = root.querySelector('#tt-btn-next');
-      if (btnNext) btnNext.addEventListener('click', () => this.nextRoom());
-      
-      const btnHint = root.querySelector('#tt-btn-hint');
-      if (btnHint) btnHint.addEventListener('click', () => {
-        this.state.hintUsed = true;
-        this.render();
-      });
-      
-      const btnReset = root.querySelector('#tt-btn-reset');
-      if (btnReset) btnReset.addEventListener('click', () => this.reset());
-
-      const btnHome = root.querySelector('#tt-btn-home');
-      if (btnHome) {
-        btnHome.addEventListener('click', (e) => {
-          e.preventDefault();
-          const topBottomHome = document.getElementById('mathlab-floating-home') || document.querySelector('#legacy-back-home-btn') || document.querySelector('.floating-home');
-          if (topBottomHome) topBottomHome.click();
-          else if (typeof window.MathLabRenderHome === 'function') window.MathLabRenderHome();
-          else if (typeof window.goHome === 'function') window.goHome();
-          else location.reload();
-        });
-      }
-    },
-    
-    loadLeaderboard() {
-      try {
-        if (typeof window.loadGameLeaderboard === 'function') {
-          const gameTitle = window.MathLabGames?.get('tessellation-tiler')?.title || '테셀레이션 타일러';
-          window.loadGameLeaderboard(gameTitle, true, 'tt-leaderboard-container');
-        } else {
-          const localRanks = JSON.parse(localStorage.getItem('rank_tt-leaderboard-container') || '[]');
-          this.renderRankList(localRanks.slice(0, 5));
-        }
-      } catch (e) {
-        console.error('[TessellationTiler] 명예의 전당 로드 오류:', e);
-        const localRanks = JSON.parse(localStorage.getItem('rank_tt-leaderboard-container') || '[]');
-        this.renderRankList(localRanks.slice(0, 5));
-      }
-    },
-
-    renderRankList(ranks) {
-      const el = this.container?.querySelector('#tt-leaderboard-container');
-      if (!el) return;
-
-      if (!ranks || ranks.length === 0) {
-        el.innerHTML = '<div style="text-align:center; color:#94a3b8; padding: 12px 0;">아직 등록된 랭킹이 없습니다. 첫 주인공이 되어보세요!</div>';
-        return;
-      }
-
-      const esc = (str) => (typeof window.escapeHTML === 'function') ? window.escapeHTML(str) : String(str||'').replace(/[&<>'"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c] || c));
-
-      el.innerHTML = ranks.map((r, i) => `
-        <div class="rank-item">
-          <div><span class="rank-num">${i + 1}위</span> ${esc(r.nickname || '익명')}</div>
-          <div class="rank-score">${r.score || 0}점</div>
-        </div>
-      `).join('');
-    },
-
-    destroy() {
-      if (window.MathLabCleanup && typeof window.MathLabCleanup.clearTimers === 'function') {
-        window.MathLabCleanup.clearTimers(this.timers);
-      }
-      this.timers.forEach(clearTimeout);
-      this.timers = [];
-      document.getElementById('mathlab-inline-ranking-modal')?.remove();
-      const host = document.getElementById('tessellation-tiler-force-host'); if (host) host.remove();
-      if (this.container) this.container.innerHTML = '';
-      this.container = null;
-    }
+  var state = {
+    host: null,
+    root: null,
+    roomIdx: 0,
+    score: 0,
+    combo: 0,
+    hintUsed: false,
+    selectedPolys: [],
+    roomFinished: false,
+    triesInRoom: 0,
+    keyHandler: null
   };
 
-  if (!window.MathLabGames) {
-    window.MathLabGames = {
-      registry: {},
-      register(app) { this.registry[app.id] = app; },
-      mount(id, container, context) {
-        if (this.registry[id]) this.registry[id].mount(container, context);
-      }
-    };
+  function q(sel) { return state.root ? state.root.querySelector(sel) : null; }
+  function currentSum() {
+    return state.selectedPolys.reduce(function (s, n) { return s + POLYGONS[n].angle; }, 0);
   }
-  
-  if (typeof window.MathLabGames.register === 'function') {
-      window.MathLabGames.register(TessellationTilerGame);
+  function renderLatex(tex, el, displayMode) {
+    if (!el) return;
+    if (window.katex && typeof window.katex.render === 'function') {
+      try {
+        window.katex.render(tex, el, { throwOnError: false, displayMode: !!displayMode });
+        return;
+      } catch (e) {}
+    }
+    el.textContent = tex;
+  }
+  function syncRunnerScore(val) {
+    if (typeof window.setRunnerScore === 'function') {
+      try { window.setRunnerScore(Math.max(0, Math.round(val))); } catch (e) {}
+    }
   }
 
-  window.launchTessellationTilerGame = function() {
-    if (typeof window.MathLabGames !== 'undefined' && typeof window.MathLabGames.mount === 'function') {
-      try {
-        window.MathLabGames.mount('tessellation-tiler');
-        return;
-      } catch(e) {
-        console.warn('MathLabGames mount 실패, 직접 마운트 시도:', e);
-      }
+  function polyPath(n, startDeg, sideLen) {
+    var d = 'M 0 0 ', ang = startDeg, x = 0, y = 0;
+    var ext = 180 - ((n - 2) * 180 / n);
+    for (var i = 0; i < n; i++) {
+      x += sideLen * Math.cos(ang * Math.PI / 180);
+      y += sideLen * Math.sin(ang * Math.PI / 180);
+      d += 'L ' + x.toFixed(2) + ' ' + y.toFixed(2) + ' ';
+      ang += ext;
     }
-    const target = document.getElementById('mathlab-view') || document.getElementById('new-root') || document.body;
-    TessellationTilerGame.mount(target);
-  };
+    return d + 'Z';
+  }
+
+  function buildHTML() {
+    return '' +
+      '<div class="game-tessellation-tiler" id="tt-root">' +
+        '<header class="tt-header">' +
+          '<h2 class="tt-title">🧩 테셀레이션 타일러</h2>' +
+          '<div class="tt-stats">' +
+            '<span class="tt-stat">라운드 <b id="tt-round">1/5</b></span>' +
+            '<span class="tt-stat">점수 <b id="tt-score">0</b></span>' +
+            '<span class="tt-stat">콤보 <b id="tt-combo">0</b></span>' +
+          '</div>' +
+          '<button type="button" class="tt-btn" id="tt-guide-btn">📖 테셀레이션 원리</button>' +
+        '</header>' +
+
+        '<div class="tt-main">' +
+          '<section class="tt-card tt-left">' +
+            '<div class="tt-canvas-box"><svg id="tt-svg" viewBox="-145 -145 290 290"></svg></div>' +
+            '<div class="tt-gauge-bar">' +
+              '<div class="tt-gauge-top" id="tt-gauge-top">' +
+                '<span id="tt-sum-text">현재 각의 합: 0° / 360°</span>' +
+                '<span id="tt-rem-text">남은 각도: 360°</span>' +
+              '</div>' +
+              '<div class="tt-track"><div class="tt-fill" id="tt-fill" style="width:0%;"></div></div>' +
+            '</div>' +
+          '</section>' +
+
+          '<section class="tt-card tt-right">' +
+            '<div class="tt-mission">' +
+              '<div class="tt-mission-title" id="tt-mission-title"></div>' +
+              '<div class="tt-mission-desc" id="tt-mission-desc"></div>' +
+            '</div>' +
+
+            '<div class="tt-tiles" id="tt-tiles"></div>' +
+
+            '<div class="tt-action-grid">' +
+              '<button type="button" class="tt-btn" id="tt-undo">↩ 실행 취소</button>' +
+              '<button type="button" class="tt-btn" id="tt-clear">🗑 비우기</button>' +
+              '<button type="button" class="tt-btn" id="tt-hint-btn">💡 내각 힌트 (−30P 상한)</button>' +
+              '<button type="button" class="tt-btn g" id="tt-judge-btn">✅ 각도 판정</button>' +
+              '<button type="button" class="tt-btn p" id="tt-next-btn" disabled style="grid-column:span 2;padding:9px;">다음 라운드 ▶</button>' +
+            '</div>' +
+
+            '<div class="tt-feedback" id="tt-feedback">타일을 클릭해 꼭짓점 주위를 빈틈없이 채워 360°를 만드세요.</div>' +
+
+            '<div class="tt-hint-box" id="tt-hint-box">' +
+              '<div style="font-size:0.76rem;font-weight:900;color:#92400e;" id="tt-hint-head">정다각형 한 내각 공식</div>' +
+              '<div class="tt-tex-wrap" id="tt-hint-tex"></div>' +
+            '</div>' +
+          '</section>' +
+        '</div>' +
+
+        '<div class="tt-modal" id="tt-guide-modal">' +
+          '<div class="tt-modal-box">' +
+            '<div class="tt-modal-head">' +
+              '<h3>📖 테셀레이션과 정다각형 내각의 합</h3>' +
+              '<button type="button" class="tt-btn" id="tt-guide-x" aria-label="닫기">✕</button>' +
+            '</div>' +
+            '<div class="tt-tex-box" id="tt-tex-modal"></div>' +
+            '<ul style="font-size:0.86rem;color:#334155;padding-left:18px;margin:8px 0 12px;line-height:1.65;">' +
+              '<li>한 꼭짓점에 모인 정다각형 내각의 합이 정확히 <strong>360°</strong>일 때 빈틈이나 겹침 없이 평면을 채웁니다.</li>' +
+              '<li>정오각형의 한 내각은 <strong>108°</strong>로 360°의 약수가 아니므로 정오각형만으로는 평면 채우기가 불가능합니다.</li>' +
+              '<li>모든 5라운드를 클리어하면 보너스(+100P)가 더해져 명예의 전당에 기록됩니다.</li>' +
+            '</ul>' +
+            '<button type="button" class="tt-btn p" id="tt-guide-close" style="width:100%;padding:9px;">확인</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderSVG() {
+    var svg = q('#tt-svg');
+    if (!svg) return;
+    svg.innerHTML = '';
+
+    // 360° protractor ring
+    var ring = document.createElementNS(SVG_NS, 'circle');
+    ring.setAttribute('cx', '0'); ring.setAttribute('cy', '0'); ring.setAttribute('r', '128');
+    ring.setAttribute('fill', 'none'); ring.setAttribute('stroke', '#e2e8f0'); ring.setAttribute('stroke-dasharray', '4 4'); ring.setAttribute('stroke-width', '1.4');
+    svg.appendChild(ring);
+
+    for (var deg = 0; deg < 360; deg += 30) {
+      var rad = deg * Math.PI / 180;
+      var tick = document.createElementNS(SVG_NS, 'line');
+      tick.setAttribute('x1', (Math.cos(rad) * 122).toFixed(1));
+      tick.setAttribute('y1', (Math.sin(rad) * 122).toFixed(1));
+      tick.setAttribute('x2', (Math.cos(rad) * 128).toFixed(1));
+      tick.setAttribute('y2', (Math.sin(rad) * 128).toFixed(1));
+      tick.setAttribute('stroke', '#cbd5e1');
+      tick.setAttribute('stroke-width', '1.2');
+      svg.appendChild(tick);
+    }
+
+    var startAngle = -90;
+    var sideLen = state.selectedPolys.some(function (n) { return n >= 12; }) ? 34 : (state.selectedPolys.some(function (n) { return n >= 8; }) ? 44 : 58);
+
+    state.selectedPolys.forEach(function (n) {
+      var def = POLYGONS[n];
+      var path = document.createElementNS(SVG_NS, 'path');
+      path.setAttribute('d', polyPath(n, startAngle, sideLen));
+      path.setAttribute('fill', def.color);
+      path.setAttribute('fill-opacity', '0.84');
+      path.setAttribute('stroke', '#334155');
+      path.setAttribute('stroke-width', '1.8');
+      path.setAttribute('stroke-linejoin', 'round');
+      svg.appendChild(path);
+
+      var midAng = (startAngle + def.angle / 2) * Math.PI / 180;
+      var dist = sideLen * 0.46;
+      var txt = document.createElementNS(SVG_NS, 'text');
+      txt.setAttribute('x', (dist * Math.cos(midAng)).toFixed(1));
+      txt.setAttribute('y', (dist * Math.sin(midAng)).toFixed(1));
+      txt.setAttribute('text-anchor', 'middle');
+      txt.setAttribute('dominant-baseline', 'middle');
+      txt.setAttribute('font-size', '11');
+      txt.setAttribute('font-weight', '900');
+      txt.setAttribute('fill', '#0f172a');
+      txt.textContent = def.angle + '°';
+      svg.appendChild(txt);
+
+      startAngle += def.angle;
+    });
+
+    var dot = document.createElementNS(SVG_NS, 'circle');
+    dot.setAttribute('cx', '0'); dot.setAttribute('cy', '0'); dot.setAttribute('r', '4');
+    dot.setAttribute('fill', '#0f172a');
+    svg.appendChild(dot);
+
+    if (!state.selectedPolys.length) {
+      var empty = document.createElementNS(SVG_NS, 'text');
+      empty.setAttribute('x', '0'); empty.setAttribute('y', '24');
+      empty.setAttribute('text-anchor', 'middle');
+      empty.setAttribute('font-size', '12');
+      empty.setAttribute('font-weight', '700');
+      empty.setAttribute('fill', '#94a3b8');
+      empty.textContent = '우측 타일을 선택해 배치하세요';
+      svg.appendChild(empty);
+    }
+  }
+
+  function renderUI() {
+    var r = ROUNDS[state.roomIdx];
+    var sum = currentSum();
+    var rem = 360 - sum;
+
+    q('#tt-round').textContent = (state.roomIdx + 1) + '/' + ROUNDS.length;
+    q('#tt-score').textContent = String(state.score);
+    q('#tt-combo').textContent = String(state.combo);
+    q('#tt-mission-title').textContent = r.title;
+    q('#tt-mission-desc').textContent = r.desc;
+
+    var gt = q('#tt-gauge-top');
+    gt.className = 'tt-gauge-top' + (sum > 360 ? ' over' : (sum === 360 ? ' perfect' : ''));
+    q('#tt-sum-text').textContent = '현재 각의 합: ' + sum + '° / 360°';
+    q('#tt-rem-text').textContent = sum <= 360 ? '남은 각도: ' + rem + '°' : '초과: +' + (sum - 360) + '°';
+
+    var fill = q('#tt-fill');
+    fill.style.width = Math.min(100, (sum / 360) * 100).toFixed(1) + '%';
+    fill.style.background = sum > 360 ? '#dc2626' : (sum === 360 ? '#059669' : '#4f46e5');
+
+    var tilesBox = q('#tt-tiles');
+    tilesBox.innerHTML = '';
+    r.available.forEach(function (n) {
+      var def = POLYGONS[n];
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tt-tile-btn';
+      btn.disabled = state.roomFinished || sum >= 360;
+      btn.innerHTML = '<span class="tt-swatch" style="background:' + def.color + ';"></span><span>' + def.name + '</span><span style="color:#4f46e5;font-size:0.74rem;">' + def.angle + '°</span>';
+      btn.addEventListener('click', function () { addPoly(n); });
+      tilesBox.appendChild(btn);
+    });
+
+    q('#tt-undo').disabled = state.roomFinished || !state.selectedPolys.length;
+    q('#tt-clear').disabled = state.roomFinished || !state.selectedPolys.length;
+    q('#tt-judge-btn').disabled = state.roomFinished || !state.selectedPolys.length;
+    q('#tt-next-btn').disabled = !state.roomFinished;
+    q('#tt-next-btn').textContent = state.roomIdx >= ROUNDS.length - 1 ? '🏁 최종 결과 등록' : '다음 라운드 ▶';
+    q('#tt-hint-btn').disabled = state.hintUsed;
+
+    renderSVG();
+    syncRunnerScore(state.score);
+    pushRemoteState();
+  }
+
+  function addPoly(n) {
+    if (state.roomFinished || currentSum() >= 360) return;
+    state.selectedPolys.push(n);
+    renderUI();
+  }
+
+  function judge() {
+    if (state.roomFinished || !state.selectedPolys.length) return;
+    var sum = currentSum();
+    state.triesInRoom++;
+    var fb = q('#tt-feedback');
+    if (sum === 360) {
+      state.roomFinished = true;
+      var pts = 100;
+      if (state.hintUsed) pts = 70;
+      if (state.triesInRoom === 1) pts += 50;
+      state.combo++;
+      if (state.combo >= 3) { pts += 50; state.combo = 0; }
+      state.score += pts;
+      fb.className = 'tt-feedback ok';
+      fb.textContent = '🎉 완벽한 360° 테셀레이션! (+' + pts + '점) 빈틈과 겹침이 없습니다.';
+    } else {
+      state.combo = 0;
+      state.score = Math.max(0, state.score - 20);
+      fb.className = 'tt-feedback err';
+      fb.textContent = sum < 360
+        ? '합이 ' + sum + '°입니다. ' + (360 - sum) + '°가 더 필요합니다 (빈틈 발생, −20점).'
+        : '합이 ' + sum + '°입니다. ' + (sum - 360) + '°를 초과했습니다 (도형 겹침, −20점).';
+    }
+    renderUI();
+  }
+
+  function showHint() {
+    state.hintUsed = true;
+    q('#tt-hint-head').textContent = '💡 정다각형 한 내각 공식 (사용됨)';
+    var tex = '\\text{한 내각} = \\frac{(n-2) \\times 180^\\circ}{n}, \\quad \\sum \\theta_i = 360^\\circ';
+    renderLatex(tex, q('#tt-hint-tex'), true);
+    renderUI();
+  }
+
+  function nextRoom() {
+    if (!state.roomFinished) return;
+    if (state.roomIdx >= ROUNDS.length - 1) {
+      var finalScore = state.score + 100;
+      syncRunnerScore(finalScore);
+      if (typeof window.showRankingModal === 'function') {
+        try {
+          window.showRankingModal(APP_ID, finalScore, { title: '🏆 ' + APP_TITLE + ' · 명예의 전당' });
+        } catch (e) {}
+      }
+      resetGame();
+      return;
+    }
+    state.roomIdx++;
+    state.hintUsed = false;
+    state.selectedPolys = [];
+    state.roomFinished = false;
+    state.triesInRoom = 0;
+    var fb = q('#tt-feedback');
+    fb.className = 'tt-feedback';
+    fb.textContent = '타일을 클릭해 꼭짓점 주위를 빈틈없이 채워 360°를 만드세요.';
+    q('#tt-hint-head').textContent = '정다각형 한 내각 공식';
+    renderLatex('\\text{한 내각} = \\frac{(n-2) \\times 180^\\circ}{n}', q('#tt-hint-tex'), true);
+    renderUI();
+  }
+
+  function resetGame() {
+    state.roomIdx = 0;
+    state.score = 0;
+    state.combo = 0;
+    state.hintUsed = false;
+    state.selectedPolys = [];
+    state.roomFinished = false;
+    state.triesInRoom = 0;
+    var fb = q('#tt-feedback');
+    if (fb) {
+      fb.className = 'tt-feedback';
+      fb.textContent = '타일을 클릭해 꼭짓점 주위를 빈틈없이 채워 360°를 만드세요.';
+    }
+    if (q('#tt-hint-head')) q('#tt-hint-head').textContent = '정다각형 한 내각 공식';
+    renderLatex('\\text{한 내각} = \\frac{(n-2) \\times 180^\\circ}{n}', q('#tt-hint-tex'), true);
+    renderUI();
+  }
+
+  function closeModal() {
+    q('#tt-guide-modal').classList.remove('show');
+  }
+
+  function registerRemote() {
+    if (!window.MathLabRemote || typeof window.MathLabRemote.registerAdapter !== 'function') return;
+    try {
+      window.MathLabRemote.registerAdapter({
+        appId: APP_ID,
+        title: APP_TITLE,
+        mode: 'choice',
+        getState: function () {
+          var r = ROUNDS[state.roomIdx];
+          return {
+            prompt: '추가할 정다각형 타일을 고르세요. (현재 ' + currentSum() + '° / 360°)',
+            options: r.available.map(function (n) {
+              return { id: String(n), label: POLYGONS[n].name + ' (' + POLYGONS[n].angle + '°)' };
+            }),
+            actions: [
+              { id: 'judge', label: '✅ 판정' },
+              { id: 'undo', label: '↩ 취소' }
+            ],
+            status: 'R' + (state.roomIdx + 1) + '/' + ROUNDS.length + ' · ' + currentSum() + '°'
+          };
+        },
+        onInput: function (payload) {
+          if (!payload) return;
+          if (payload.action === 'judge') judge();
+          else if (payload.action === 'undo') { state.selectedPolys.pop(); renderUI(); }
+          else {
+            var n = parseInt(payload.value || payload.choice || payload.id, 10);
+            if (POLYGONS[n] && ROUNDS[state.roomIdx].available.indexOf(n) >= 0) addPoly(n);
+          }
+        }
+      });
+    } catch (e) {}
+  }
+  function pushRemoteState() {
+    if (window.MathLabRemote && typeof window.MathLabRemote.pushState === 'function') {
+      try {
+        window.MathLabRemote.pushState({
+          status: 'R' + (state.roomIdx + 1) + '/' + ROUNDS.length + ' · ' + currentSum() + '°'
+        }, true);
+      } catch (e) {}
+    }
+  }
+
+  function bindEvents() {
+    q('#tt-undo').addEventListener('click', function () { state.selectedPolys.pop(); renderUI(); });
+    q('#tt-clear').addEventListener('click', function () { state.selectedPolys = []; renderUI(); });
+    q('#tt-hint-btn').addEventListener('click', showHint);
+    q('#tt-judge-btn').addEventListener('click', judge);
+    q('#tt-next-btn').addEventListener('click', nextRoom);
+
+    q('#tt-guide-btn').addEventListener('click', function () {
+      renderLatex('\\text{한 내각} = \\frac{(n-2) \\times 180^\\circ}{n}, \\quad \\sum \\theta_i = 360^\\circ', q('#tt-tex-modal'), true);
+      q('#tt-guide-modal').classList.add('show');
+    });
+    q('#tt-guide-x').addEventListener('click', closeModal);
+    q('#tt-guide-close').addEventListener('click', closeModal);
+    q('#tt-guide-modal').addEventListener('click', function (e) { if (e.target === this) closeModal(); });
+
+    state.keyHandler = function (ev) { if (ev.key === 'Escape') closeModal(); };
+    document.addEventListener('keydown', state.keyHandler);
+  }
+
+  function mount(container) {
+    var host = container || document.getElementById('mathlab-view') || document.getElementById('new-root');
+    if (!host || !(host instanceof HTMLElement)) {
+      host = document.getElementById('tessellation-tiler-force-host');
+      if (!host) { host = document.createElement('div'); host.id = 'tessellation-tiler-force-host'; document.body.appendChild(host); }
+    }
+    host.style.display = '';
+    host.style.visibility = 'visible';
+    host.style.opacity = '1';
+    host.style.padding = '0';
+    host.style.maxWidth = '100%';
+
+    state.host = host;
+    host.innerHTML = buildHTML();
+    state.root = host.querySelector('#tt-root');
+    bindEvents();
+    resetGame();
+    registerRemote();
+  }
+
+  function destroy() {
+    if (state.keyHandler) { document.removeEventListener('keydown', state.keyHandler); state.keyHandler = null; }
+    closeModal();
+    if (state.host) { try { state.host.innerHTML = ''; } catch (e) {} }
+    state.host = null;
+    state.root = null;
+  }
+
+  var TessellationTiler = { mount: mount, resetGame: resetGame, destroy: destroy };
+
+  function registerApp() {
+    if (typeof window.MathLabGames === 'undefined' || typeof window.MathLabGames.register !== 'function') return;
+    try {
+      if (typeof window.MathLabGames.get === 'function' && window.MathLabGames.get(APP_ID)) return;
+      window.MathLabGames.register({
+        id: APP_ID,
+        title: APP_TITLE,
+        icon: '🧩',
+        sourceType: 'new',
+        players: '1인',
+        isMultiplayer: false,
+        mount: function (c) { TessellationTiler.mount(c); },
+        reset: function () { TessellationTiler.resetGame(); },
+        destroy: function () { TessellationTiler.destroy(); }
+      });
+    } catch (e) {}
+  }
+
+  registerApp();
+  window.addEventListener('DOMContentLoaded', registerApp);
+  setTimeout(registerApp, 100);
+  setTimeout(registerApp, 500);
+
+  window.TessellationTiler = TessellationTiler;
 })();
 </script>

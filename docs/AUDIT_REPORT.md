@@ -121,3 +121,10 @@
   1. **Wave 3 Batch 1 (논리·미렌더·모바일 넘침 C등급 우선 3종)**: `net-master`, `similarity-scaler`, `tessellation-tiler`
   2. **Wave 3 Batch 2 (C등급 2종 + 핵심 3D 1종)**: `fractal-tree`, `trig-detective`, `polyhedron-net`
   3. **Wave 3 Batch 3 (B등급 4종 마무리)**: `polyhedron-maze`, `rubiks-2d`, `topology-rings`, `chaos-game-gasket`
+
+### Wave 3 Batch 1 C등급 3종 완료 (2026-12-27)
+| 앱 ID | 앱 이름 | 상태 | 콘솔 에러 | 핵심 개선 및 실측 검증 결과 | QR 허브 v2 |
+| --- | --- | --- | --- | --- | --- |
+| `net-master` | 입체 전개도 마스터 | **Gen-3.5 완료** | 0건 | **OX 스포일러 제거**, **주사위 `1~6` 중복 차단(`4,2,3,1,5`)**, 3D 회전 큐브 미리보기, 우측 고정 해설 카드, `11종 사전`·KaTeX 모달(`Escape`), `setRunnerScore`/`showRankingModal(APP_ID)` 격리, Fit OFF/ON 무스크롤·모바일 PASS | `choice` |
+| `similarity-scaler` | 닮음비 크기 조정기 | **Gen-3.5 완료** | 0건 | **변 길이 동적 계산(`144.2/120.0/80.0` 정확)**, 초기 버튼 `"길이 수치 숨기기"`, `k/k²/k³` 실시간 스트립, `hideRanking: true`, KaTeX 힌트·모달(`Escape`), Fit OFF/ON 무스크롤·모바일 `390px` 0 오버플로 PASS | `slider` |
+| `tessellation-tiler` | 테셀레이션 타일러 | **Gen-3.5 완료** | 0건 | **원시 LaTeX 제거(직접 KaTeX·레이아웃 고정)**, 중복 사이드바 랭킹/리셋 제거, 360° 각도기 SVG·게이지, `setRunnerScore`/`showRankingModal(APP_ID)` 격리, KaTeX 모달(`Escape`), Fit OFF/ON 무스크롤·모바일 PASS | `choice` |

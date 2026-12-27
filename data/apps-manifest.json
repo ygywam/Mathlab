@@ -1438,7 +1438,7 @@
       "curriculumSubject": "수학1",
       "curriculumUnit": "평면도형",
       "gradeLevel": "중학교",
-      "summary": "",
+      "summary": "정다각형 타일로 한 꼭짓점 주위 360°를 빈틈없이 채우며 내각의 합을 탐구하는 게임",
       "description": "정다각형 타일로 평면을 빈틈없이 채우며 각의 합과 대칭을 탐구하는 게임",
       "concepts": [
         "평면 채우기",
@@ -2401,7 +2401,8 @@
       ],
       "fileName": "games_similarity_scaler.html",
       "path": "apps/concepts/games_similarity_scaler.html",
-      "order": 56
+      "order": 56,
+      "hideRanking": true
     },
     {
       "id": "coordinate-treasure",

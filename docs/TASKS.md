@@ -39,3 +39,4 @@
 - [x] 36단계: Wave 2 Batch 2 실생활 응용 3종(`lotto-simulator`·`lotto-network`·`random-walk-stock`) Gen-3.5 개편(3D 회전 추첨 드럼·y축 반올림 중복 제거·기본 연결 수 `395개`·2D/3D 구형 전환·외부 CDN 제거·라이트 HiDPI 차트·`hideRanking: true`·KaTeX 모달·QR 허브 v2·Fit OFF/ON 무스크롤)·실측 검증·GitHub 푸시·`H:` 동기화
 - [x] 37단계: Wave 2 Batch 3 최종 3종(`stats-concept-lab`·`data-center-spy`·`z-score-survival`) Gen-3.5 개편(**Wave 2 10/10 완료**, 5탭 HiDPI·평균-중앙값 시소·외부 CDN 제거·수치 허용 퀴즈·고정 높이 z표 카드·`APP_ID` 랭킹 격리·QR 허브 v2·Fit OFF/ON 무스크롤)·실측 검증·GitHub 푸시·`H:` 동기화
 - [x] 38단계: Wave 3(3D 기하·공간도형 10개 앱) 2-에이전트 병렬 버튼 전수 실측 감사 완료(`docs/AUDIT_REPORT.md`, 10/10 콘솔 에러 0건, B 5건·C 5건) 및 개편 배치(Batch 1~3) 확정·GitHub 푸시·`H:` 동기화
+- [x] 39단계: Wave 3 Batch 1 C등급 3종(`net-master`·`similarity-scaler`·`tessellation-tiler`) Gen-3.5 개편(OX 스포일러 제거·주사위 1~6 중복 차단·3D 큐브·동적 변 길이·원시 LaTeX 제거·중복 랭킹 제거·`APP_ID` 격리·QR 허브 v2·Fit OFF/ON 무스크롤·모바일 0 오버플로)·실측 검증·GitHub 푸시·`H:` 동기화

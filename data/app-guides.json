@@ -1002,5 +1002,83 @@
       "body": "도전 모드에는 두 대피소의 z값을 비교하는 문제가 출제됩니다. 완주 시 남은 생명 보너스를 더해 순위에 등록됩니다.",
       "noteColor": "peach"
     }
+  ],
+  "net-master": [
+    {
+      "selector": ".nm-mode-bar",
+      "title": "📦 1. 3단계 전개도 난이도",
+      "body": "쉬움(유효성 OX), 보통(마주보는 평행 면 찾기), 도전(주사위 눈 합 7) 모드를 전환해 공간지각력을 훈련하세요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": "#nm-svg",
+      "title": "✂️ 2. 전개도와 3D 정육면체 참고",
+      "body": "전개도를 머릿속으로 접어 보며 겹치는 면이 없는지, 마주보는 면이 무엇인지 확인하세요. 우측 3D 큐브로 입체감을 참고할 수 있습니다.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": "#nm-dict-btn",
+      "title": "📘 3. 정육면체 11종 전개도 사전",
+      "body": "올바른 정육면체 전개도 11종과 불가능한 오류 전개도 5종을 언제든 비교할 수 있습니다.",
+      "noteColor": "mint"
+    },
+    {
+      "selector": "#nm-guide-btn",
+      "title": "🏆 4. 학습 원리 & 명예의 전당",
+      "body": "2×2 금지 규칙과 오일러 지표 공식을 확인하고, 10문항 완주 후 명예의 전당에 기록을 남기세요.",
+      "noteColor": "peach"
+    }
+  ],
+  "similarity-scaler": [
+    {
+      "selector": "#ss-svg-ref",
+      "title": "📏 1. 기준 도형과 조정 도형 비교",
+      "body": "모든 변의 길이는 실제 좌표에서 동적으로 계산됩니다. 좌측 기준 도형과 우측 조정 도형의 대응변을 비교해 보세요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": "#ss-scale-slider",
+      "title": "🎚️ 2. 배율(k) 조절 & 미세 조정",
+      "body": "슬라이더와 ±0.01 / ±0.05 버튼으로 목표 닮음비나 넓이비(k²)에 맞게 배율을 맞춘 뒤 [✅ 정답 확정]을 누르세요.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": ".ss-ratio-strip",
+      "title": "📐 3. 길이비 · 넓이비 · 부피비",
+      "body": "배율 k가 변할 때 닮음비(k), 넓이비(k²), 입체 부피비(k³)가 동시에 어떻게 커지는지 관찰할 수 있습니다.",
+      "noteColor": "mint"
+    },
+    {
+      "selector": "#ss-howto-btn",
+      "title": "💡 4. 비례식 힌트 & 탐구 안내",
+      "body": "비례식이 헷갈릴 때는 [💡 비례식 힌트]로 수식 풀이를 확인하고 [📖 탐구 안내]에서 공식 원리를 복습하세요.",
+      "noteColor": "peach"
+    }
+  ],
+  "tessellation-tiler": [
+    {
+      "selector": "#tt-svg",
+      "title": "🧩 1. 꼭짓점 360° 각도기 캔버스",
+      "body": "정다각형 타일을 배치해 중앙 꼭짓점 주위를 빈틈이나 겹침 없이 360°로 채우는 과정을 시각적으로 확인합니다.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": "#tt-tiles",
+      "title": "🔷 2. 정다각형 타일 선택",
+      "body": "라운드별 사용 가능한 정다각형(60°·90°·108°·120°·135°·150°)을 클릭해 배치하고 실행 취소나 비우기로 수정하세요.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": "#tt-hint-box",
+      "title": "📐 3. 정다각형 내각 공식",
+      "body": "한 내각 공식과 [💡 내각 힌트]를 활용해 어떤 조합의 합이 360°가 되는지 계산해 보세요.",
+      "noteColor": "mint"
+    },
+    {
+      "selector": "#tt-judge-btn",
+      "title": "🏆 4. 각도 판정 & 5라운드 완주",
+      "body": "[✅ 각도 판정]으로 360°를 통과해 5라운드를 완주하면 보너스 점수와 함께 명예의 전당에 등록됩니다.",
+      "noteColor": "peach"
+    }
   ]
 }
