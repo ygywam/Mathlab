@@ -143,3 +143,35 @@
 | `rubiks-2d` | 2D 루빅스 펼치기 | **Gen-3.5 완료** | 0건 | 라이트 테마, `alert`/`confirm` 제거, `3×3`/`4×4` 토러스 화살표·목표 미니판·힌트/되돌리기·섞기, 군론 KaTeX 모달(`Escape`), `setRunnerScore`/`showRankingModal(APP_ID)` 격리, `summary` 보완, Fit OFF/ON 무스크롤·모바일 `390px` 0 오버플로 PASS | `choice` |
 | `topology-rings` | 위상 링 풀기 | **Gen-3.5 완료** | 0건 | 라이트 테마, `1인`·`2인` 멀티터치 VS 아레나, 평면 그래프 생성·실시간 교차 카운트·얽힌 중심 힌트, 오일러 부등식 KaTeX 모달(`Escape`), 매니페스트 오기 설명(나이트 투어) 교정 & `hideRanking: true`, Fit OFF/ON 무스크롤·모바일 `390px` 0 오버플로 PASS | `choice` |
 | `chaos-game-gasket` | 카오스 게임과 프랙탈 구조 | **Gen-3.5 완료** | 0건 | 외부 중복 KaTeX CDN 제거, 라이트 HiDPI Canvas 3탭, `⚡ +5,000점` 시에르핀스키 생성, 4슬라이드 모달(`✕`/`Escape`), 차원 퀴즈(`1.585`)·응용 Q1~Q4 KaTeX 토글, `hideRanking: true`, Fit OFF/ON 무스크롤·모바일 `390px` 0 오버플로 PASS | `slider` |
+
+---
+
+## Wave 4 실측 감사 결과 (고교 함수·미적분·대수 13개 앱, 2026-12-27)
+
+2-에이전트 병렬 라이브 감사(`http://127.0.0.1:4188/frame/app-runner.html?app=<id>`, 데스크톱 `1280×800` Fit OFF/ON·모바일 `390×844`·1:1 좌표평면·KaTeX·모달 `✕`/`Escape`·버튼 동작)를 완료했습니다.
+
+| 앱 ID | 앱 이름 | 콘솔/네트워크 에러 | 주요 발견 결함 (실측) | 등급 | 권장 QR / 개편 방향 |
+| --- | --- | --- | --- | --- | --- |
+| `extrema-coaster` | 다항함수의 극대·극소와 롤러코스터 곡률 해부학 | `0` / `0` | **모달 갇힘(`✕`/`닫기`/`Escape` 없음)**, **모바일 `390px` 가로 넘침·탭 6줄 줄바꿈**, **비-1:1 좌표평면**, Fit ON 수직 스크롤, 라벨 겹침(`카트 x0`/`극소`), `hideRanking` 미설정 | **C** | `slider` · 1:1 좌표평면, 모달 `✕`/`Escape`, 모바일 유동 그리드 |
+| `asymptote-escape` | 유리함수 점근선 탐구 해부학 | `0` / `0` | **모달 갇힘(`✕`/`닫기`/`Escape` 없음)**, **모바일 `390px` 가로 넘침·탭 5줄 줄바꿈**, **비-1:1 좌표평면**, Fit ON 수직 스크롤, `hideRanking` 미설정 | **C** | `slider` · 1:1 점근선 대칭축, 모달 `✕`/`Escape`, 모바일 유동 그리드 |
+| `log-scale-voyage` | 로그 스케일과 상용로그 항해 | `0` / `1` (`Pretendard` 400) | **원시 LaTeX 미렌더(`10^{0}`, `$10^{26}$`, `\dots`)**, 외부 폰트 오류, 다크 캔버스, **모바일 `390px` 가로 넘침**, Fit ON 수직 스크롤, 모달 `✕`/`Escape` 없음, `hideRanking` 미설정 | **C** | `slider` · 외부 CDN 제거, 라이트 톤, 직접 KaTeX·무스크롤 |
+| `taylor-series` | 테일러 급수와 다항 근사 해부학 | `0` / `0` | **원시 LaTeX(`$P_N(x)$`)**, **비-1:1 오토스케일**, **모바일 `390px` 가로 넘침**, Fit ON 수직 스크롤, 모달 `✕`/`Escape` 없음, `hideRanking` 미설정 | **B** | `slider` · 격자/눈금 보강, 직접 KaTeX, 무스크롤 |
+| `intersection-sniper` | 두 그래프의 교점과 실근 해부학 | `0` / `0` | **원시 LaTeX(`$x$`)**, 오탈자(`연립방정식 방정식`), **비-1:1 좌표평면**, **모바일 `390px` 가로 넘침**, Fit ON 수직 스크롤, 모달 `✕`/`Escape` 없음, `hideRanking` 미설정 | **B** | `slider` · 1:1 좌표평면, 오탈자 수정, 직접 KaTeX |
+| `sine-surfing` | 사인파 서핑과 삼각함수의 그래프 | `0` / `1` (`Pretendard` 400) | 외부 폰트 오류, 다크 파도 캔버스, **모바일 `390px` 가로 넘침**, Fit ON 수직 스크롤, 모달 `✕`/`Escape` 없음, `hideRanking` 미설정 | **B** | `slider` · 외부 CDN 제거, 라이트 톤, 무스크롤 |
+| `synthetic-division` | 다항식의 조립제법과 인수분해 | `0` / `1` (`Pretendard` 400) | 외부 폰트 오류, 오탈자(`피젯식`→`피제식`), **모바일 `390px` 가로 넘침**, 모달 `✕`/`Escape` 없음, `hideRanking` 미설정 | **B** | `keypad` · 외부 CDN 제거, 반응형 표, 무스크롤 |
+| `newton-raphson` | 뉴턴-랩슨 루트 파인더 | `0` / `0` | **비-1:1 좌표평면**, `다음 x ≈` 라벨 겹침, 모달 `✕`/`Escape` 없음, `hideRanking` 미설정 (Fit OFF/ON 무스크롤·모바일 PASS) | **B** | `slider` · 1:1 좌표평면, 라벨 충돌 회피, `Escape` |
+| `formula-roots` | 근의 공식 실험실 | `0` / `0` | 부제목에 개발 명세 문구 노출(`슬라이더를 움직이는 동안...`), Fit OFF 수직 스크롤, 불릿 정렬 불균형, `hideRanking` 미설정 | **B** | `keypad` · 교과 문구 정제, Fit OFF/ON 무스크롤 |
+| `angle-transform` | 각변환 마법사 | `0` / `0` | 3단계 확장 시 Fit ON 수직 스크롤, Step 2 문구 어색함, `명예의 전당` `Escape` 미지원, `hideRanking` 미설정 (1:1 단위원 양호) | **B** | `choice` · 3단계 높이 고정 무스크롤, `hideRanking: true` |
+| `integral-tetris` | 적분 면적 탐구 | `0` / `0` | 2D 전용(3D 후보), **비-1:1 좌표평면**, 원시 `lim_{n→∞}` 텍스트, Fit ON 수직 스크롤, 모달 `✕`/`Escape` 없음, `hideRanking` 미설정 | **B** | `slider` · 라이트 3D 리만 직육면체/아이소메트릭 보강, 직접 KaTeX |
+| `function-mbti` | 나와 닮은 함수는 | `0` / `0` | **QR 워드클라우드 정상(`ML-3672`)**, Fit ON+QR 배지 시 배너 2줄 래핑(`95px`), `alert()` 폴백 1건, 모달 `Escape` 미지원, `hideRanking` 미설정 | **B** | `crowd-poll` · **워드클라우드 보존**, 토스트 대체, 배너 높이 대응 |
+| `func-limit-continuity` | 함수의 극한·연속·미분 시각화 | `0` / `0` | Fit ON 수직 스크롤(판정 대시보드 하단), 모달 `Escape` 미지원, `hideRanking` 미설정 (**1:1 격자·모바일 양호**) | **A** | `slider` · 2열 압축 무스크롤, `Escape`, `hideRanking: true` |
+
+### Wave 4 요약 통계 및 개편 순서
+- **실측 완료**: 13개 앱 — **콘솔 에러 0건 (13/13)**, 외부 폰트 네트워크 오류 3건(`synthetic-division`·`log-scale-voyage`·`sine-surfing`)
+- **등급 분포**: `A` 1건 / `B` 9건 / `C` 3건 / `D` 0건
+- **공통 결함**: 13/13 개념 앱에 `hideRanking: true` 누락, 12/13 모달 `Escape` 미지원(2종은 `✕`/`닫기`도 없음), 7/13 모바일 iframe 가로 넘침, 6/13 비-1:1 좌표평면
+- **개편 배치**:
+  1. **Wave 4 Batch 1 (C등급 우선 3종)**: `extrema-coaster`, `asymptote-escape`, `log-scale-voyage`
+  2. **Wave 4 Batch 2 (원시 LaTeX·외부 CDN·모바일 넘침 3종)**: `taylor-series`, `intersection-sniper`, `sine-surfing`
+  3. **Wave 4 Batch 3 (비-1:1·외부 폰트·문구 정제 3종)**: `synthetic-division`, `newton-raphson`, `formula-roots`
+  4. **Wave 4 Batch 4 (핵심 마무리 4종 — 3D 후보 & QR 워드클라우드 보존)**: `angle-transform`, `integral-tetris`, `func-limit-continuity`, `function-mbti`

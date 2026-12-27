@@ -66,3 +66,4 @@
 - [x] Wave 3(3D 기하·공간도형 10개 앱) 실측 감사 완료 + Wave 3 Batch 1(`net-master`·`similarity-scaler`·`tessellation-tiler`) C등급 3종 Gen-3.5 개편·실측 검증 완료(OX 스포일러 제거·주사위 중복 차단·직각삼각형 변 라벨 `144.2/120.0/80.0` 동적 계산·원시 LaTeX 제거·0 콘솔 에러·Fit OFF/ON 무스크롤·모바일 0 오버플로·QR 허브 v2)
 - [x] Wave 3 Batch 2(`fractal-tree`·`trig-detective`·`polyhedron-net`) 3종 Gen-3.5 개편·실측 검증 완료(라이트 HiDPI 프랙탈·주간 측량 SVG·8종 입체 라이트 3D 스튜디오+자동 펼치기·0 콘솔 에러·Fit OFF/ON 무스크롤·모바일 0 오버플로·QR 허브 v2)
 - [x] Wave 3 Batch 3(`polyhedron-maze`·`rubiks-2d`·`topology-rings`·`chaos-game-gasket`) 4종 Gen-3.5 개편·실측 검증 완료(**Wave 3 10/10 완료**, 외부 효과음/CDN 제거·Web Audio 합성음·`alert/confirm` 제거·1/2인 멀티터치 위상 그래프·`topology-rings` 오기 설명 교정·0 콘솔 에러·Fit OFF/ON 무스크롤·모바일 0 오버플로·QR 허브 v2)
+- [x] Wave 4(고교 함수·미적분·대수 13개 앱) 2-에이전트 병렬 실측 감사 완료(`docs/AUDIT_REPORT.md`, 13/13 콘솔 에러 0건, A 1건·B 9건·C 3건, Batch 1~4 개편 순서 확정)
