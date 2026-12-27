@@ -175,3 +175,10 @@
   2. **Wave 4 Batch 2 (원시 LaTeX·외부 CDN·모바일 넘침 3종)**: `taylor-series`, `intersection-sniper`, `sine-surfing`
   3. **Wave 4 Batch 3 (비-1:1·외부 폰트·문구 정제 3종)**: `synthetic-division`, `newton-raphson`, `formula-roots`
   4. **Wave 4 Batch 4 (핵심 마무리 4종 — 3D 후보 & QR 워드클라우드 보존)**: `angle-transform`, `integral-tetris`, `func-limit-continuity`, `function-mbti`
+
+### Wave 4 Batch 1 C등급 3종 완료 (2026-12-28)
+| 앱 ID | 앱 이름 | 상태 | 콘솔/네트워크 에러 | 핵심 개선 및 실측 검증 결과 | QR 허브 v2 |
+| --- | --- | --- | --- | --- | --- |
+| `extrema-coaster` | 다항함수의 극대·극소와 롤러코스터 곡률 해부학 | **Gen-3.5 완료** | `0` / `0` | 외부 CDN 제거, **1:1 정사각 좌표평면 HiDPI Canvas**, 카트 배지 분리(라벨 겹침 해소), `4차 더블 룹` 코스 동기화, `✕`/`Escape` 3슬라이드, `공식·퀴즈`(`극대` 통과)·Q1 KaTeX, `hideRanking: true`, Fit OFF/ON 무스크롤·모바일 `390px` 0 오버플로(외곽 `runner.css` 긴 제목 ellipsis 전역 보정) PASS | `slider` |
+| `asymptote-escape` | 유리함수 점근선 탐구 해부학 | **Gen-3.5 완료** | `0` / `0` | 외부 CDN 제거, **1:1 정사각 좌표평면 & 정확한 ±45° 대칭축**, 일반형↔표준형 실시간 대수 변환(`d=k-ab`), Q2 `**` 마크다운 제거, `✕`/`Escape` 3슬라이드, `이론·퀴즈`(`2` 통과), `ResizeObserver` `rAF` 래핑(0 에러), `useCases[0]` `공통수학2` 교정·`hideRanking: true`, Fit OFF/ON 무스크롤·모바일 `390px` 0 오버플로 PASS | `slider` |
+| `log-scale-voyage` | 로그 스케일과 상용로그 항해 | **Gen-3.5 완료** | `0` / `0` | 외부 폰트/KaTeX CDN 제거(`Pretendard` 400 오류 해소), **라이트 관측 스테이지**, **원시 `10^{0}`·`$...$` 0건(전 수식 직접 KaTeX)**, 클릭 점프 수집 도감(22개), `✕`/`Escape` 4슬라이드, `수식·퀴즈`(`9` 통과)·Q1 KaTeX, `hideRanking: true`, Fit OFF/ON 무스크롤·모바일 `390px` 0 오버플로 PASS | `slider` |

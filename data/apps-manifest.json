@@ -284,7 +284,8 @@
       ],
       "fileName": "games_extrema_coaster.html",
       "path": "apps/concepts/games_extrema_coaster.html",
-      "order": 7
+      "order": 7,
+      "hideRanking": true
     },
     {
       "id": "trig-dj",
@@ -410,7 +411,7 @@
         "대칭축"
       ],
       "useCases": [
-        "공통수학1 유리함수 단원 수업",
+        "공통수학2 유리함수 단원 수업",
         "점근선과 대칭성 탐구",
         "전자칠판 시뮬레이션"
       ],
@@ -432,7 +433,8 @@
       ],
       "fileName": "games_asymptote_escape.html",
       "path": "apps/concepts/games_asymptote_escape.html",
-      "order": 10
+      "order": 10,
+      "hideRanking": true
     },
     {
       "id": "exp-log-rollercoaster",
@@ -5367,7 +5369,8 @@
       ],
       "fileName": "games_log_scale_voyage.html",
       "path": "apps/concepts/games_log_scale_voyage.html",
-      "order": 118
+      "order": 118,
+      "hideRanking": true
     },
     {
       "id": "exponential-zombies",

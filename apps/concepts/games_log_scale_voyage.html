@@ -1,836 +1,632 @@
+<!--
+  수학 실험실 Gen-3.5 교과 개념 앱: 로그 스케일과 상용로그 항해 (games_log_scale_voyage.html)
+  - id: log-scale-voyage / 아이콘: 🚀
+  - 유형: 교과 개념 (명예의 전당 미사용)
+  - 외부 CDN 제거 · 라이트 관측 스테이지 · 원시 LaTeX 0건(직접 KaTeX) · 도감 클릭 점프 · 4슬라이드(✕/Escape) · QR 허브 v2(slider)
+-->
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;700;800;900&display=swap');
-@import url('https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css');
+  .lsv-app, .lsv-app * { box-sizing: border-box; }
+  .lsv-app {
+    width: 100%;
+    max-width: 1360px;
+    margin: 0 auto;
+    height: calc(100vh - 14px);
+    max-height: calc(100vh - 14px);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 12px;
+    background: #f8fafc;
+    color: #0f172a;
+    font-family: 'Pretendard', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+  }
+  .lsv-header {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 6px 12px; flex-shrink: 0;
+  }
+  .lsv-title { margin: 0; font-size: 1.08rem; font-weight: 900; color: #0284c7; word-break: keep-all; }
+  .lsv-sub { margin: 1px 0 0; font-size: 0.74rem; color: #64748b; font-weight: 600; }
 
-.lsv-app, .lsv-app * { box-sizing: border-box; }
-.lsv-app {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 20px 22px 28px;
-  font-family: 'Pretendard', system-ui, sans-serif;
-  background: #f8fafc;
-  color: #0f172a;
-  border-radius: 20px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.04);
-}
+  .lsv-tabs {
+    display: flex; gap: 5px; background: #ffffff; border: 1px solid #e2e8f0;
+    border-radius: 11px; padding: 4px; flex-shrink: 0;
+  }
+  .lsv-tab {
+    flex: 1; border: none; background: transparent; color: #64748b; border-radius: 8px;
+    padding: 6px 8px; font-size: 0.82rem; font-weight: 800; cursor: pointer;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .lsv-tab.active { background: #0284c7; color: #ffffff; box-shadow: 0 2px 6px rgba(2, 132, 199, 0.24); }
 
-/* Header */
-.lsv-app .h {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  background: #ffffff;
-  padding: 16px 22px;
-  border-radius: 16px;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.02);
-  margin-bottom: 16px;
-}
-.lsv-app .t {
-  font-size: 1.35rem;
-  font-weight: 900;
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #0284c7;
-}
-.lsv-app .sub-title {
-  font-size: 0.88rem;
-  color: #64748b;
-  font-weight: 700;
-}
+  .lsv-btn {
+    border: 1px solid #cbd5e1; background: #ffffff; color: #1e293b; border-radius: 9px;
+    padding: 7px 12px; font-size: 0.8rem; font-weight: 800; cursor: pointer;
+    line-height: 1.2; white-space: nowrap;
+  }
+  .lsv-btn:hover { background: #f1f5f9; }
+  .lsv-btn.p { background: #0284c7; border-color: #0284c7; color: #ffffff; }
+  .lsv-btn.p:hover { background: #0369a1; }
+  .lsv-btn.g { background: #059669; border-color: #059669; color: #ffffff; }
+  .lsv-btn.g:hover { background: #047857; }
+  .lsv-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-/* Nav Tabs */
-.lsv-app .nav-tabs {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 16px;
-  background: #ffffff;
-  padding: 6px;
-  border-radius: 14px;
-  border: 1px solid #e2e8f0;
-}
-.lsv-app .tab-btn {
-  flex: 1;
-  padding: 12px 14px;
-  border: none;
-  border-radius: 10px;
-  font-size: 0.98rem;
-  font-weight: 800;
-  cursor: pointer;
-  background: transparent;
-  color: #64748b;
-  transition: all 0.2s;
-  text-align: center;
-}
-.lsv-app .tab-btn.active {
-  background: #0ea5e9;
-  color: #ffffff;
-  box-shadow: 0 4px 12px rgba(14,165,233,0.25);
-}
+  .lsv-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+  .lsv-panel.hidden { display: none; }
 
-/* Responsive Grid Layout for Desktop & Mobile */
-.lsv-app .card {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 16px;
-  padding: 20px;
-  margin-bottom: 16px;
-}
-.lsv-app .card-title {
-  font-size: 1.15rem;
-  font-weight: 900;
-  color: #0f172a;
-  margin-top: 0;
-  margin-bottom: 14px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  border-bottom: 2px solid #f1f5f9;
-  padding-bottom: 10px;
-}
+  .lsv-sim-grid { display: grid; grid-template-columns: 1.38fr 1fr; gap: 8px; flex: 1; min-height: 0; }
+  .lsv-left { display: flex; flex-direction: column; gap: 6px; min-height: 0; min-width: 0; }
 
-.lsv-app .grid-2 {
-  display: grid;
-  grid-template-columns: 1.4fr 1fr;
-  gap: 16px;
-}
-@media(max-width: 860px) {
-  .lsv-app .grid-2 { grid-template-columns: 1fr; }
-}
+  /* Light Observatory Stage */
+  .lsv-stage {
+    flex: 1; min-height: 220px; border-radius: 14px;
+    background: linear-gradient(145deg, #f0f9ff 0%, #e0f2fe 55%, #eef2ff 100%);
+    border: 1px solid #bae6fd;
+    position: relative; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 16px; text-align: center; cursor: ns-resize; user-select: none;
+  }
+  .lsv-ring {
+    position: absolute; border-radius: 50%; border: 1px dashed rgba(2, 132, 199, 0.25); pointer-events: none;
+  }
+  .lsv-emoji { font-size: 4.4rem; line-height: 1; transition: transform 0.2s ease; margin-bottom: 8px; position: relative; z-index: 1; }
+  .lsv-name { font-size: 1.4rem; font-weight: 900; color: #0f172a; position: relative; z-index: 1; }
+  .lsv-meta { font-size: 0.9rem; font-weight: 800; color: #0369a1; margin-top: 4px; position: relative; z-index: 1; }
+  .lsv-pow {
+    margin-top: 8px; padding: 5px 14px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92); border: 1px solid #c7d2fe;
+    color: #4f46e5; font-size: 0.9rem; font-weight: 800; position: relative; z-index: 1;
+  }
+  .lsv-ruler {
+    width: 82%; max-width: 440px; height: 6px; background: rgba(255, 255, 255, 0.85);
+    border-radius: 999px; margin-top: 12px; overflow: hidden; position: relative; z-index: 1;
+    border: 1px solid #bae6fd;
+  }
+  .lsv-ruler-fill { height: 100%; background: linear-gradient(90deg, #0284c7, #6366f1); width: 28%; transition: width 0.15s ease; }
+  .lsv-hint { font-size: 0.74rem; color: #475569; font-weight: 700; margin-top: 6px; position: relative; z-index: 1; }
 
-/* Large Stage Simulator Box */
-.lsv-app .stage-viewport {
-  min-height: 380px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
-  border-radius: 18px;
-  color: #f8fafc;
-  padding: 24px;
-  text-align: center;
-  position: relative;
-  overflow: hidden;
-  box-shadow: inset 0 2px 10px rgba(0,0,0,0.6);
-  user-select: none;
-  cursor: ns-resize; /* Indicating mouse scrollable */
-  border: 2px solid #334155;
-  transition: border-color 0.2s;
-}
-.lsv-app .stage-viewport:hover {
-  border-color: #0284c7;
-}
+  .lsv-slider-card {
+    background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 9px 12px; flex-shrink: 0;
+  }
+  .lsv-slider-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.84rem; font-weight: 800; margin-bottom: 4px; }
+  .lsv-slider-top b { color: #0284c7; }
+  .lsv-slider-card input[type='range'] { width: 100%; accent-color: #0284c7; display: block; margin: 0; cursor: pointer; touch-action: none; }
+  .lsv-ticks { display: flex; justify-content: space-between; font-size: 0.7rem; font-weight: 700; color: #64748b; margin-top: 4px; }
+  .lsv-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex-shrink: 0; }
 
-.lsv-app .stage-emoji {
-  font-size: 5.5rem;
-  line-height: 1;
-  filter: drop-shadow(0 10px 25px rgba(0,0,0,0.5));
-  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  margin-bottom: 12px;
-}
-.lsv-app .stage-name {
-  font-size: 1.6rem;
-  font-weight: 900;
-  color: #ffffff;
-  margin-top: 6px;
-}
-.lsv-app .stage-meta {
-  font-size: 1.05rem;
-  color: #38bdf8;
-  font-weight: 800;
-  margin-top: 6px;
-}
-.lsv-app .stage-pow {
-  font-family: ui-monospace, monospace;
-  font-weight: 900;
-  color: #a78bfa;
-  margin-top: 10px;
-  font-size: 1.15rem;
-  background: rgba(15,23,42,0.7);
-  padding: 6px 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(167, 139, 250, 0.3);
-}
+  .lsv-right {
+    display: flex; flex-direction: column; gap: 8px; min-height: 0; min-width: 0;
+    background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; overflow: hidden;
+  }
+  .lsv-dex-head { display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
+  .lsv-dex-title { font-size: 0.88rem; font-weight: 900; color: #0f172a; }
+  .lsv-dex-cnt { font-size: 0.8rem; font-weight: 800; color: #0284c7; }
+  .lsv-dex {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px;
+    flex: 1; min-height: 0; overflow-y: auto; align-content: start; padding-right: 2px;
+  }
+  .lsv-dex-item {
+    border: 1px solid #cbd5e1; background: #f8fafc; color: #64748b; border-radius: 8px;
+    padding: 5px 7px; font-size: 0.74rem; font-weight: 800; cursor: pointer;
+    text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .lsv-dex-item:hover { border-color: #0284c7; }
+  .lsv-dex-item.found { background: #ecfdf5; border-color: #6ee7b7; color: #047857; }
+  .lsv-dex-item.active { outline: 2px solid #0284c7; outline-offset: -1px; }
 
-/* Log Scale Slider Styling */
-.lsv-app .slider-container {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
-  padding: 16px;
-  margin-top: 12px;
-}
-.lsv-app .slider-label {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-weight: 900;
-  color: #0f172a;
-  font-size: 1.05rem;
-  margin-bottom: 8px;
-}
-.lsv-app .slider {
-  width: 100%;
-  accent-color: #0284c7;
-  height: 10px;
-  border-radius: 5px;
-  cursor: pointer;
-}
-.lsv-app .ticks {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.78rem;
-  font-weight: 800;
-  color: #64748b;
-  margin-top: 6px;
-  font-family: ui-monospace, monospace;
-}
+  .lsv-insight {
+    background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 10px;
+    padding: 8px 10px; font-size: 0.78rem; line-height: 1.5; color: #0f172a; flex-shrink: 0;
+  }
 
-/* Dex (도감) Items */
-.lsv-app .dex-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 10px;
-}
-.lsv-app .dex-item {
-  background: #f1f5f9;
-  border: 1px solid #cbd5e1;
-  border-radius: 10px;
-  padding: 6px 10px;
-  font-size: 0.85rem;
-  font-weight: 800;
-  color: #64748b;
-  transition: all 0.2s;
-}
-.lsv-app .dex-item.discovered {
-  background: #ecfdf5;
-  border-color: #6ee7b7;
-  color: #047857;
-  box-shadow: 0 2px 6px rgba(5,150,105,0.15);
-}
+  .lsv-math-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 10px; flex: 1; min-height: 0; }
+  .lsv-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; min-width: 0; overflow-y: auto; }
+  .lsv-tex-box {
+    background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 9px;
+    padding: 8px 10px; text-align: center; margin: 6px 0; overflow-x: auto;
+  }
+  .lsv-inp {
+    width: 100%; padding: 9px 11px; border: 2px solid #cbd5e1; border-radius: 9px;
+    font-size: 0.94rem; font-weight: 800; outline: none; background: #ffffff;
+  }
+  .lsv-inp:focus { border-color: #0284c7; }
 
-/* Equal 50%:50% Grid Buttons Container */
-.lsv-app .btn-grid-50 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  width: 100%;
-  margin-top: 12px;
-}
+  .lsv-prob-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; flex: 1; min-height: 0; }
+  .lsv-prob-card {
+    background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px;
+    display: flex; flex-direction: column; gap: 6px; overflow-y: auto; min-width: 0;
+  }
+  .lsv-sol {
+    display: none; background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 9px;
+    padding: 8px 10px; font-size: 0.8rem; line-height: 1.55; color: #0f172a;
+  }
+  .lsv-sol.on { display: block; }
 
-/* Buttons & Inputs */
-.lsv-app .btn {
-  border: 1px solid #cbd5e1;
-  background: #ffffff;
-  color: #1e293b;
-  border-radius: 12px;
-  padding: 12px 14px;
-  font-weight: 800;
-  cursor: pointer;
-  font-size: 0.95rem;
-  transition: all 0.15s;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  white-space: nowrap;
-}
-.lsv-app .btn:hover { background: #f1f5f9; }
-.lsv-app .btn.p { background: #0284c7; border-color: #0284c7; color: #ffffff; box-shadow: 0 3px 0 #0369a1; }
-.lsv-app .btn.g { background: #059669; border-color: #059669; color: #ffffff; box-shadow: 0 3px 0 #047857; }
+  .lsv-modal {
+    display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.48);
+    z-index: 9400; align-items: center; justify-content: center; padding: 16px; backdrop-filter: blur(3px);
+  }
+  .lsv-modal.show { display: flex; }
+  .lsv-modal-box {
+    background: #ffffff; border-radius: 16px; max-width: 540px; width: 100%;
+    max-height: 85vh; overflow-y: auto; padding: 18px 20px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+  }
+  .lsv-modal-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .lsv-modal-head h3 { margin: 0; font-size: 1.02rem; font-weight: 900; color: #0f172a; }
+  .lsv-x-btn {
+    border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; width: 30px; height: 30px;
+    border-radius: 8px; font-size: 0.95rem; font-weight: 900; cursor: pointer; flex-shrink: 0;
+  }
+  .lsv-x-btn:hover { background: #e2e8f0; }
+  .lsv-dots { display: flex; gap: 6px; justify-content: center; margin: 12px 0 8px; }
+  .lsv-dot { width: 8px; height: 8px; border-radius: 50%; background: #cbd5e1; }
+  .lsv-dot.on { width: 22px; border-radius: 10px; background: #0284c7; }
 
-.lsv-app .inp {
-  width: 100%;
-  display: block;
-  padding: 12px 14px;
-  border: 2px solid #cbd5e1;
-  border-radius: 10px;
-  font-size: 1rem;
-  font-weight: 800;
-  outline: none;
-  background: #ffffff;
-  margin-bottom: 10px;
-}
-
-/* Math Display Box */
-.lsv-app .math-block {
-  background: #ffffff;
-  padding: 12px 18px;
-  border-radius: 12px;
-  display: block;
-  border: 1px solid #bae6fd;
-  margin: 10px 0;
-  font-size: 1.05rem;
-  overflow-x: auto;
-}
-
-/* Slide Modal */
-.lsv-app .modal { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: none; align-items: center; justify-content: center; z-index: 9400; padding: 14px; backdrop-filter: blur(4px); }
-.lsv-app .modal.on { display: flex; }
-.lsv-app .modal .mbox { background: #fff; border-radius: 18px; max-width: 600px; width: 100%; padding: 24px; max-height: 88vh; overflow: auto; box-shadow: 0 20px 50px rgba(15,23,42,0.3); }
-.lsv-app .dots { display: flex; gap: 6px; justify-content: center; margin: 16px 0 8px; }
-.lsv-app .dot { width: 8px; height: 8px; border-radius: 50%; background: #cbd5e1; transition: all 0.2s; }
-.lsv-app .dot.on { background: #0284c7; width: 22px; border-radius: 10px; }
+  @media (max-width: 900px) {
+    .lsv-app { height: auto; max-height: none; overflow: visible; overflow-x: hidden; padding: 8px; gap: 8px; }
+    .lsv-header { flex-wrap: wrap; }
+    .lsv-title { font-size: 0.95rem; }
+    .lsv-tab { font-size: 0.76rem; padding: 6px 4px; }
+    .lsv-sim-grid, .lsv-math-grid, .lsv-prob-grid { grid-template-columns: 1fr; }
+    .lsv-stage { min-height: 240px; }
+    .lsv-dex { max-height: 220px; }
+    .lsv-ticks { font-size: 0.64rem; }
+  }
 </style>
 
-<!-- KaTeX Script -->
-<script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
-
 <script>
-(function(){
-'use strict';
-var APP_ID = 'log-scale-voyage';
-var APP_TITLE = '로그 스케일과 상용로그 항해';
-var ICON = '🚀';
-var FORCE = 'log-scale-voyage-force-host';
+(function () {
+  'use strict';
 
-var MIN_EXP = -10;
-var MAX_EXP = 26;
+  var APP_ID = 'log-scale-voyage';
+  var APP_TITLE = '로그 스케일과 상용로그 항해';
+  var ICON = '🚀';
+  var FORCE = 'log-scale-voyage-force-host';
+  var MIN_EXP = -10;
+  var MAX_EXP = 26;
 
-// Log Scale Objects Database
-var OBJECTS = [
-  { exp: -10, name: '수소 원자 지름', emoji: '⚛️', m: '10⁻¹⁰ m (0.1 nm)', note: '원자 스케일 미시세계' },
-  { exp: -9, name: 'DNA 이중선풍 폭', emoji: '🧬', m: '10⁻⁹ m (2 nm)', note: '유전 정보 분자' },
-  { exp: -8, name: '바이러스 크기', emoji: '🦠', m: '10⁻⁸ m (100 nm)', note: '나노 미생물' },
-  { exp: -6, name: '적혈구 세포', emoji: '🩸', m: '10⁻⁶ m (10 μm)', note: '인체 혈액 세포' },
-  { exp: -4, name: '머리카락 굵기', emoji: '💇', m: '10⁻⁴ m (100 μm)', note: '사람 머리카락 단면' },
-  { exp: -3, name: '개미', emoji: '🐜', m: '10⁻³ m (1 mm)', note: '작은 곤충 크기' },
-  { exp: -2, name: '모래알', emoji: '🟡', m: '10⁻² m (1 cm)', note: '해변 알갱이' },
-  { exp: -1, name: '손가락 한 뼘', emoji: '✋', m: '10⁻¹ m (10 cm)', note: '신체 일부분' },
-  { exp: 0, name: '사람 키', emoji: '🧍', m: '1 m (10⁰ m)', note: '일상 성인 인간' },
-  { exp: 1, name: '시내버스 길이', emoji: '🚌', m: '10¹ m (10 m)', note: '대형 교통수단' },
-  { exp: 2, name: '축구 경기장', emoji: '🏟️', m: '10² m (100 m)', note: '스포츠 규격 경기장' },
-  { exp: 3, name: '한라산 높이', emoji: '⛰️', m: '10³ m (1 km)', note: '높은 산 지형' },
-  { exp: 4, name: '대도시 폭', emoji: '🏙️', m: '10⁴ m (10 km)', note: '특별시 권역' },
-  { exp: 5, name: '제주도 길이', emoji: '🏝️', m: '10⁵ m (100 km)', note: '섬 지형 규모' },
-  { exp: 6, name: '한반도 전체 길이', emoji: '🗺️', m: '10⁶ m (1,000 km)', note: '국가 지리 규모' },
-  { exp: 7, name: '지구 지름', emoji: '🌍', m: '10⁷ m (12,742 km)', note: '행성 지구' },
-  { exp: 9, name: '태양 지름', emoji: '☀️', m: '10⁹ m (1.39×10⁶ km)', note: '항성 태양' },
-  { exp: 11, name: '지구-태양 거리 (1 AU)', emoji: '🪐', m: '10¹¹ m (1.5×10⁸ km)', note: '천문단위 1 AU' },
-  { exp: 13, name: '태양계 궤도 반경', emoji: '🌌', m: '10¹³ m', note: '외곽 행성 궤도' },
-  { exp: 16, name: '가장 가까운 항성 (1 광년)', emoji: '⭐', m: '10¹⁶ m (9.46×10¹⁵ m)', note: '광년 단위 우주' },
-  { exp: 21, name: '우리은하 지름', emoji: '🌀', m: '10²¹ m (10만 광년)', note: '은하계 우주' },
-  { exp: 26, name: '관측 가능한 우주 지름', emoji: '🌌', m: '10²⁶ m (930억 광년)', note: '우주론적 시공간 끝' }
-];
+  var OBJECTS = [
+    { exp: -10, name: '수소 원자 지름', emoji: '⚛️', note: '원자 스케일 미시세계 (0.1 nm)' },
+    { exp: -9, name: 'DNA 이중나선 폭', emoji: '🧬', note: '유전 정보 분자 (2 nm)' },
+    { exp: -8, name: '바이러스 크기', emoji: '🦠', note: '나노 미생물 (100 nm)' },
+    { exp: -6, name: '적혈구 세포', emoji: '🩸', note: '인체 혈액 세포 (10 μm)' },
+    { exp: -4, name: '머리카락 굵기', emoji: '💇', note: '사람 머리카락 단면 (100 μm)' },
+    { exp: -3, name: '개미', emoji: '🐜', note: '작은 곤충 (1 mm)' },
+    { exp: -2, name: '모래알', emoji: '🟡', note: '해변 알갱이 (1 cm)' },
+    { exp: -1, name: '손가락 한 뼘', emoji: '✋', note: '일상 길이 단위 (10 cm)' },
+    { exp: 0, name: '사람 키', emoji: '🧍', note: '성인 평균 신장 (1 m)' },
+    { exp: 1, name: '시내버스 길이', emoji: '🚌', note: '대형 교통수단 (10 m)' },
+    { exp: 2, name: '축구 경기장', emoji: '🏟️', note: '규격 경기장 (100 m)' },
+    { exp: 3, name: '한라산 높이', emoji: '⛰️', note: '높은 산 지형 (1 km)' },
+    { exp: 4, name: '대도시 폭', emoji: '🏙️', note: '광역시 권역 (10 km)' },
+    { exp: 5, name: '제주도 길이', emoji: '🏝️', note: '섬 지형 규모 (100 km)' },
+    { exp: 6, name: '한반도 길이', emoji: '🗺️', note: '국가 지리 규모 (1,000 km)' },
+    { exp: 7, name: '지구 지름', emoji: '🌍', note: '행성 지구 (12,742 km)' },
+    { exp: 9, name: '태양 지름', emoji: '☀️', note: '항성 태양' },
+    { exp: 11, name: '지구-태양 거리', emoji: '🪐', note: '천문단위 1 AU' },
+    { exp: 13, name: '태양계 궤도 반경', emoji: '🌠', note: '외곽 행성 궤도' },
+    { exp: 16, name: '광년 스케일', emoji: '⭐', note: '가장 가까운 항성 거리' },
+    { exp: 21, name: '우리은하 지름', emoji: '🌀', note: '약 10만 광년' },
+    { exp: 26, name: '관측 가능한 우주', emoji: '🌌', note: '약 930억 광년' }
+  ];
 
-// Slide Guide Content
-var SLIDE_GUIDE = [
-  {
-    title: '🚀 로그 스케일(Logarithmic Scale)이란?',
-    html: '<p>우주 전체의 거대한 스케일($10^{26}$ m)부터 미시세계의 수소 원자($10^{-10}$ m)까지 <b>$10^{36}$배가 넘는 극단적인 범위</b>를 한 눈에 파악하기 위해 사용하는 축척 방법입니다.</p>' +
-          '<ul>' +
-          '  <li><b>선형 눈금:</b> $1, 2, 3, 4, \\dots$ (덧셈 방식) ➔ 거대한 우주 스케일 수용 불가능</li>' +
-          '  <li><b>로그 눈금:</b> $10^1, 10^2, 10^3, \\dots$ (곱셈 방식) ➔ 한 칸 이동할 때마다 <b>10배(1 자릿수)씩 증가</b></li>' +
-          '</ul>'
-  },
-  {
-    title: '📐 상용로그(Common Logarithm)의 정의',
-    html: '<p>10을 밑으로 하는 로그를 <b>상용로그</b>라고 하며, 지수 $k$와 상용로그의 관계는 다음과 같습니다:</p>' +
-          '<div style="background:#f0f9ff; padding:12px; border-radius:10px; text-align:center;"><span class="math-tex" data-display="true" data-tex="x = 10^k \\iff \\log_{10} x = k"></span></div>' +
-          '<p>즉, 상용로그 값 $k$는 해당 수치가 10의 몇 승인지(자릿수 또는 크기의 척도)를 나타냅니다.</p>'
-  },
-  {
-    title: '⚖️ 로그의 차와 크기 비율 (Ratio)',
-    html: '<p>두 사물 $A = 10^a$ 와 $B = 10^b$ 의 크기 비율은 상용로그의 뺄셈 성질로 계산됩니다:</p>' +
-          '<div style="background:#f0f9ff; padding:12px; border-radius:10px; text-align:center;"><span class="math-tex" data-display="true" data-tex="\\log_{10} \\left( \\frac{A}{B} \\right) = \\log_{10} A - \\log_{10} B = a - b"></span></div>' +
-          '<p>지수의 차이가 $3$이라면 두 사물의 실제 크기 차이는 $10^3 = 1,000$배 차이납니다.</p>'
-  },
-  {
-    title: '🧩 마우스 휠 스크롤 조작 및 도감 탐구',
-    html: '<p>• <b>마우스 휠 스크롤:</b> 스테이지 화면 위에서 마우스 휠을 위/아래로 굴리면 상용로그 지수 $k$가 실시간 변경됩니다.</p>' +
-          '<p>• <b>미시에서 우주까지:</b> $10^{-10}$ m 수소 원자부터 $10^{26}$ m 우주 지름까지 22개 주요 사물을 모두 수집해 보세요!</p>'
+  var SLIDES = [
+    {
+      title: '로그 스케일이란?',
+      html: '<p style="font-size:0.86rem;line-height:1.6;">우주(<span class="lsv-tex" data-tex="10^{26}\\,\\text{m}"></span>)부터 수소 원자(<span class="lsv-tex" data-tex="10^{-10}\\,\\text{m}"></span>)까지 <span class="lsv-tex" data-tex="10^{36}"></span>배가 넘는 범위를 한눈에 다루기 위한 축척입니다.</p>' +
+        '<ul style="font-size:0.84rem;line-height:1.7;padding-left:18px;">' +
+        '<li><b>선형 눈금:</b> <span class="lsv-tex" data-tex="1, 2, 3, 4, \\dots"></span> (덧셈 증가)</li>' +
+        '<li><b>로그 눈금:</b> <span class="lsv-tex" data-tex="10^1, 10^2, 10^3, \\dots"></span> (한 칸마다 10배 증가)</li></ul>'
+    },
+    {
+      title: '상용로그의 정의',
+      html: '<p style="font-size:0.85rem;line-height:1.6;">10을 밑으로 하는 로그를 <b>상용로그</b>라 하며, 지수 <span class="lsv-tex" data-tex="k"></span> 와 다음과 같이 대응합니다.</p>' +
+        '<div class="lsv-tex-box"><span class="lsv-tex" data-display="true" data-tex="x = 10^k \\iff \\log_{10} x = k"></span></div>'
+    },
+    {
+      title: '로그의 차와 크기 비율',
+      html: '<p style="font-size:0.85rem;line-height:1.6;">두 대상 <span class="lsv-tex" data-tex="A = 10^a"></span>, <span class="lsv-tex" data-tex="B = 10^b"></span> 의 크기 비율은 지수 차이로 계산합니다.</p>' +
+        '<div class="lsv-tex-box"><span class="lsv-tex" data-display="true" data-tex="\\log_{10}\\!\\left(\\frac{A}{B}\\right) = a - b"></span></div>' +
+        '<p style="font-size:0.84rem;">지수 차이가 <span class="lsv-tex" data-tex="3"></span> 이면 실제 크기는 <span class="lsv-tex" data-tex="10^3 = 1{,}000"></span>배입니다.</p>'
+    },
+    {
+      title: '휠 스크롤 & 수집 도감',
+      html: '<p style="font-size:0.86rem;line-height:1.6;">관측 화면 위에서 마우스 휠을 굴리거나 하단 슬라이더를 이동하세요. 오른쪽 도감의 항목을 누르면 해당 스케일로 바로 이동합니다.</p>'
+    }
+  ];
+
+  var PROBS = [
+    {
+      title: 'Q1. 리히터 지진 규모',
+      q: '규모 7 지진은 규모 5 지진보다 에너지가 몇 배 강한가요? (규모 1당 <span class="lsv-tex" data-tex="10^{1.5}"></span>배)',
+      sol: '<b>[계산]</b><br>• <span class="lsv-tex" data-tex="\\Delta M = 7 - 5 = 2"></span><br>• 에너지 비: <span class="lsv-tex" data-tex="10^{1.5 \\times 2} = 10^3 = 1{,}000"></span>배'
+    },
+    {
+      title: 'Q2. 소음 데시벨(dB)',
+      q: '<span class="lsv-tex" data-tex="\\text{dB} = 10\\log_{10}(I/I_0)"></span> 일 때, 60 dB는 30 dB보다 소리의 세기가 몇 배 큰가요?',
+      sol: '<b>[계산]</b><br>• <span class="lsv-tex" data-tex="10\\log_{10}(I_1/I_2) = 30 \\implies I_1/I_2 = 10^3 = 1{,}000"></span>배'
+    },
+    {
+      title: 'Q3. 수소 이온 농도(pH)',
+      q: '<span class="lsv-tex" data-tex="\\text{pH} = -\\log_{10}[\\text{H}^+]"></span> 일 때, pH 3은 pH 6보다 농도가 몇 배 높은가요?',
+      sol: '<b>[계산]</b><br>• <span class="lsv-tex" data-tex="6 - 3 = 3 \\implies 10^3 = 1{,}000"></span>배'
+    },
+    {
+      title: 'Q4. 별의 등급과 밝기',
+      q: '1등급 차이는 <span class="lsv-tex" data-tex="10^{0.4}"></span>배 밝기 차이입니다. 1등성과 6등성의 밝기 차이는?',
+      sol: '<b>[계산]</b><br>• <span class="lsv-tex" data-tex="6 - 1 = 5 \\implies 10^{0.4 \\times 5} = 10^2 = 100"></span>배'
+    }
+  ];
+
+  var S = {
+    host: null, root: null,
+    activeTab: 'sim', exp: 0, found: {}, guidePage: 0,
+    wheelTimer: null, keyHandler: null
+  };
+
+  function q(sel) { return S.root ? S.root.querySelector(sel) : null; }
+
+  function renderLatex(tex, el, displayMode) {
+    if (!el) return;
+    if (window.katex && typeof window.katex.render === 'function') {
+      try { window.katex.render(tex, el, { throwOnError: false, displayMode: !!displayMode }); return; } catch (e) {}
+    }
+    el.textContent = tex;
   }
-];
 
-var S = {
-  host: null,
-  activeTab: 'sim',
-  exp: 0, // Current Log10 exponent (-10 ~ 26)
-  found: {},
-  guidePage: 0,
-  wheelThrottleTimer: null
-};
-
-function $(id) { return document.getElementById(id); }
-
-function renderMath(latex, container, displayMode) {
-  if (typeof katex !== 'undefined' && container) {
-    try {
-      katex.render(latex, container, { throwOnError: false, displayMode: !!displayMode });
-      return;
-    } catch(e){}
-  }
-  if (container) container.textContent = latex;
-}
-
-function updateMathElements() {
-  document.querySelectorAll('.math-tex').forEach(function(el) {
-    var tex = el.getAttribute('data-tex');
-    var isDisplay = el.getAttribute('data-display') === 'true';
-    if (tex) renderMath(tex, el, isDisplay);
-  });
-}
-
-function getNearestObject(expVal) {
-  var best = OBJECTS[0];
-  var minDiff = 999;
-  for (var i = 0; i < OBJECTS.length; i++) {
-    var diff = Math.abs(OBJECTS[i].exp - expVal);
-    if (diff < minDiff) {
-      minDiff = diff;
-      best = OBJECTS[i];
-    }
-  }
-  return best;
-}
-
-var LogScaleVoyageApp = {
-  mount: function(container) {
-    var host = null;
-    if (typeof container === 'string') { try { host = document.querySelector(container); } catch(e){} }
-    else if (container instanceof HTMLElement) host = container;
-    if (!host && window.MathLabUtils && window.MathLabUtils.getMountContainer) {
-      try { host = window.MathLabUtils.getMountContainer(container); } catch(e){}
-    }
-    if (!host || !(host instanceof HTMLElement)) host = document.getElementById('mathlab-view') || document.getElementById('new-root');
-    
-    if (!host || !(host instanceof HTMLElement) || host === document.body) {
-      host = document.getElementById(FORCE);
-      if (!host) { host = document.createElement('div'); host.id = FORCE; document.body.appendChild(host); }
-    }
-    
-    var footerEl = document.querySelector('footer,#footer,.app-footer');
-    if (footerEl && host && typeof host.compareDocumentPosition === 'function' && (footerEl.compareDocumentPosition(host) & Node.DOCUMENT_POSITION_PRECEDING)) {
-      try { footerEl.parentNode.insertBefore(host, footerEl); } catch(e){}
-    }
-    
-    host.style.display = ''; host.style.visibility = 'visible'; host.style.opacity = '1';
-    S.host = host;
-    host.innerHTML = this.renderChrome();
-    this.bindEvents();
-    this.updateStage();
-    updateMathElements();
-  },
-
-  renderChrome: function() {
-    var h = '';
-    h += '<div class="lsv-app" id="lsv-app-root">';
-    
-    /* Header */
-    h += '  <div class="h">';
-    h += '    <div>';
-    h += '      <h2 class="t">' + ICON + ' ' + APP_TITLE + '</h2>';
-    h += '      <div class="sub-title">지수 폭발과 상용로그(log₁₀ x)의 스케일 탐구 모듈</div>';
-    h += '    </div>';
-    h += '    <button type="button" class="btn" id="btn-open-guide">📖 슬라이드 탐구 개요</button>';
-    h += '  </div>';
-
-    /* Navigation Tabs */
-    h += '  <div class="nav-tabs">';
-    h += '    <button type="button" class="tab-btn active" data-tab="sim">1. 🔬 로그 스케일 우주 시뮬레이터</button>';
-    h += '    <button type="button" class="tab-btn" data-tab="math">2. 📐 상용로그 수식 & 지수 차이 연산</button>';
-    h += '    <button type="button" class="tab-btn" data-tab="prob">3. 🧩 실전 로그 탐구 문제 (4선)</button>';
-    h += '  </div>';
-
-    /* TAB 1: Simulator */
-    h += '  <div id="tab-sec-sim">';
-    h += '    <div class="card">';
-    h += '      <div class="card-title">🚀 미시세계(10⁻¹⁰m)부터 우주 끝(10²⁶m)까지 상용로그 항해</div>';
-
-    h += '      <div class="grid-2">';
-    h += '        <div>';
-    
-    /* Enlarged Responsive Stage Viewport */
-    h += '          <div class="stage-viewport" id="stage-viewport-box">';
-    h += '            <div class="stage-emoji" id="lbl-stage-emoji">🧍</div>';
-    h += '            <div class="stage-name" id="lbl-stage-name">사람 키</div>';
-    h += '            <div class="stage-meta" id="lbl-stage-meta">1 m (10⁰ m) · 일상 성인 인간</div>';
-    h += '            <div class="stage-pow" id="lbl-stage-pow">상용로그 값 log₁₀ x = 0 (10⁰ m)</div>';
-    h += '            <div style="font-size:0.8rem; color:#94a3b8; margin-top:8px;">💡 마우스 휠을 위/아래로 스크롤하면 스케일이 부드럽게 변경됩니다!</div>';
-    h += '          </div>';
-
-    /* Log Scale Slider & Controls Container */
-    h += '          <div class="slider-container">';
-    h += '            <div class="slider-label">';
-    h += '              <span>상용로그 지수 (k):</span>';
-    h += '              <span style="color:#0284c7; font-size:1.2rem;" id="lbl-exp-val">k = 0 (10⁰ m)</span>';
-    h += '            </div>';
-    h += '            <input type="range" id="rng-log-scale" class="slider" min="' + MIN_EXP + '" max="' + MAX_EXP + '" step="1" value="0">';
-    h += '            <div class="ticks">';
-    h += '              <span>10⁻¹⁰m</span>';
-    h += '              <span>10⁻⁵m</span>';
-    h += '              <span>10⁰m</span>';
-    h += '              <span>10⁵m</span>';
-    h += '              <span>10¹⁰m</span>';
-    h += '              <span>10²⁰m</span>';
-    h += '              <span>10²⁶m</span>';
-    h += '            </div>';
-    h += '          </div>';
-
-    /* Equal 50%:50% Grid Buttons Container */
-    h += '          <div class="btn-grid-50">';
-    h += '            <button type="button" class="btn p" id="btn-reset-exp">🔄 10⁰m (사람 키)로 복귀</button>';
-    h += '            <button type="button" class="btn g" id="btn-random-voyage">🎲 무작위 스케일 점프</button>';
-    h += '          </div>';
-    h += '        </div>';
-
-    /* Side Stats & Log Dex Container */
-    h += '        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:16px;">';
-    h += '          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">';
-    h += '            <div style="font-weight:900; font-size:1.05rem; color:#0f172a;">📚 탐험 수집 도감</div>';
-    h += '            <div style="font-weight:800; color:#0284c7; font-size:0.95rem;" id="lbl-dex-count">0 / 22 수집</div>';
-    h += '          </div>';
-
-    h += '          <div class="dex-grid" id="dex-grid-box"></div>';
-
-    h += '          <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:12px; padding:12px; margin-top:14px; font-size:0.88rem; line-height:1.6; color:#475569;">';
-    h += '            💡 <b>로그의 직관적 원리:</b><br>';
-    h += '            슬라이더가 오른쪽으로 <b>1칸</b> 이동할 때마다 실체 사물 크기는 <b>10배</b> 커지며, <b>3칸</b> 이동하면 $10^3 = 1,000$배 거대해집니다.';
-    h += '          </div>';
-    h += '        </div>';
-    h += '      </div>';
-
-    h += '    </div>';
-    h += '  </div>';
-
-    /* TAB 2: Math Model & Clean LaTeX */
-    h += '  <div id="tab-sec-math" style="display:none;">';
-    h += '    <div class="card">';
-    h += '      <div class="card-title">📐 상용로그 수식과 지수 차이 연산</div>';
-
-    h += '      <div style="line-height:1.7; color:#334155; margin-bottom:16px;">';
-    h += '        상용로그(Common Logarithm)는 10을 밑으로 하여 거대한 수치들의 자릿수를 일차선형 수치로 정돈하는 강력한 수학적 도구입니다.';
-    h += '      </div>';
-
-    h += '      <div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:14px; padding:16px; margin-bottom:14px; line-height:1.7;">';
-    h += '        <div style="font-weight:900; font-size:1.05rem; color:#0369a1; margin-bottom:6px;">1. 상용로그의 기본 변환 수식</div>';
-    h += '        <div class="math-block"><span class="math-tex" data-display="true" data-tex="y = \\log_{10} x \\iff x = 10^y"></span></div>';
-    h += '        <p>예를 들어 지구 지름 $10^7$ m 의 상용로그 값은 $\\log_{10}(10^7) = 7$ 입니다.</p>';
-    h += '      </div>';
-
-    h += '      <div style="background:#fefce8; border:1px solid #fde047; border-radius:14px; padding:16px; margin-bottom:14px; line-height:1.7;">';
-    h += '        <div style="font-weight:900; font-size:1.05rem; color:#854d0e; margin-bottom:6px;">2. 상용로그 뺄셈 성질과 비율 연산</div>';
-    h += '        <p>지구 지름($10^7$ m)과 사람 키($10^0$ m)의 크기 비율 연산:</p>';
-    h += '        <div class="math-block"><span class="math-tex" data-display="true" data-tex="\\log_{10} \\left( \\frac{10^7}{10^0} \\right) = \\log_{10}(10^7) - \\log_{10}(10^0) = 7 - 0 = 7"></span></div>';
-    h += '        <p>따라서 지구의 지름은 사람 키의 $10^7 = 10,000,000$배 (천만 배)임을 알 수 있습니다.</p>';
-    h += '      </div>';
-
-    /* Non-squished Quiz Controls */
-    h += '      <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:14px; padding:18px; margin-top:16px;">';
-    h += '        <div style="font-weight:900; color:#0284c7; margin-bottom:8px; font-size:1.05rem;">🧠 개념 확인 퀴즈</div>';
-    h += '        <div style="font-size:0.95rem; font-weight:800; color:#0f172a; margin-bottom:12px;">Q. 태양 지름($10^9$ m)은 사람 키($10^0$ m)의 몇 배일까요? 지수 수치를 입력하세요. ($10^k$ 배의 $k$값)</div>';
-    h += '        <input type="text" id="inp-quiz-ans" class="inp" placeholder="예: 9 키보드로 입력">';
-    h += '        <button type="button" class="btn p" id="btn-submit-quiz" style="width:100%; padding:12px; font-size:1rem;">퀴즈 제출</button>';
-    h += '        <div id="lbl-quiz-msg" style="margin-top:10px; font-weight:800; font-size:0.92rem;"></div>';
-    h += '      </div>';
-
-    h += '    </div>';
-    h += '  </div>';
-
-    /* TAB 3: Problem Solving */
-    h += '  <div id="tab-sec-prob" style="display:none;">';
-    h += '    <div class="card">';
-    h += '      <div class="card-title">🧩 실전 로그 스케일 및 상용로그 탐구 문제 (4선)</div>';
-
-    var probs = [
-      {
-        title: "Q1. 리히터 지진 규모와 지수 스케일",
-        q: "지진의 규모 M은 로그 스케일로 정해집니다. 리히터 규모 7의 지진은 리히터 규모 5의 지진보다 에너지가 몇 배 강력할까요? (규모 1 증가 당 약 31.6배 $\\approx 10^{1.5}$ 배)",
-        sol: "<b>[수학적 계산]</b><br>• 규모 차이: <span class=\"math-tex\" data-tex=\"\\Delta M = 7 - 5 = 2\"></span><br>• 에너지 차이: <span class=\"math-tex\" data-tex=\"10^{1.5 \\times 2} = 10^3 = 1,000\\text{배}\"></span><br>• 따라서 규모 7의 지진은 규모 5보다 약 1,000배 강한 에너지를 방출합니다."
-      },
-      {
-        title: "Q2. 소음 데시벨(dB) 단위와 상용로그",
-        q: "소음 측정 단위 dB는 <span class=\"math-tex\" data-tex=\"dB = 10 \\log_{10} (I / I_0)\"></span> 수식을 따릅니다. 60 dB 소음은 30 dB 소음보다 세기가 몇 배 강할까요?",
-        sol: "<b>[수학적 증명]</b><br>• 데시벨 차이: <span class=\"math-tex\" data-tex=\"60 - 30 = 30\\text{ dB}\"></span><br>• 세기 비율: <span class=\"math-tex\" data-tex=\"10 \\log_{10}(I_1 / I_2) = 30 \\implies \\log_{10}(I_1 / I_2) = 3 \\implies 10^3 = 1,000\\text{배}\"></span>"
-      },
-      {
-        title: "Q3. 수소 이온 농도(pH) 수식",
-        q: "pH는 <span class=\"math-tex\" data-tex=\"\\text{pH} = -\\log_{10} [H^+]\"></span> 로 정의됩니다. pH 3 산성 용액은 pH 6 용액보다 수소 이온 농도가 몇 배 높은가요?",
-        sol: "<b>[수학적 분석]</b><br>• pH 차이: <span class=\"math-tex\" data-tex=\"6 - 3 = 3\"></span><br>• 농도 비율: <span class=\"math-tex\" data-tex=\"10^3 = 1,000\\text{배}\"></span><br>• pH 수치가 3 낮으면 수소 이온 농도는 1,000배 높습니다."
-      },
-      {
-        title: "Q4. 별의 등급과 겉보기 밝기",
-        q: "별의 1등급 차이는 약 2.512배 밝기 차이($10^{0.4}$ 배)입니다. 1등성과 6등성의 밝기 차이는 몇 배인가요?",
-        sol: "<b>[정답: 100배]</b><br>• 등급 차이: <span class=\"math-tex\" data-tex=\"6 - 1 = 5\\text{등급}\"></span><br>• 밝기 비율: <span class=\"math-tex\" data-tex=\"10^{0.4 \\times 5} = 10^2 = 100\\text{배}\"></span>"
-      }
-    ];
-
-    probs.forEach(function(item, idx) {
-      h += '<div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:16px; margin-bottom:14px;">';
-      h += '  <div style="font-weight:900; font-size:1.05rem; color:#0284c7; margin-bottom:6px;">' + item.title + '</div>';
-      h += '  <div style="line-height:1.6; color:#334155; margin-bottom:10px;">' + item.q + '</div>';
-      h += '  <button type="button" class="btn p btn-show-sol" data-idx="' + idx + '">💡 수학적 해설 보기</button>';
-      h += '  <div id="sol-' + idx + '" style="display:none; background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; padding:14px; margin-top:10px; font-size:0.92rem; line-height:1.65;">' + item.sol + '</div>';
-      h += '</div>';
+  function renderAllMath(scope) {
+    var target = scope || S.root;
+    if (!target) return;
+    target.querySelectorAll('.lsv-tex').forEach(function (el) {
+      var tex = el.getAttribute('data-tex');
+      if (tex) renderLatex(tex, el, el.getAttribute('data-display') === 'true');
     });
+  }
 
+  function nearestObj(expVal) {
+    var best = OBJECTS[0], minDiff = 999;
+    for (var i = 0; i < OBJECTS.length; i++) {
+      var d = Math.abs(OBJECTS[i].exp - expVal);
+      if (d < minDiff) { minDiff = d; best = OBJECTS[i]; }
+    }
+    return best;
+  }
+
+  function buildHTML() {
+    var h = '';
+    h += '<div class="lsv-app" id="lsv-root">';
+    h += '  <div class="lsv-header">';
+    h += '    <div><h2 class="lsv-title">' + ICON + ' ' + APP_TITLE + '</h2>';
+    h += '    <div class="lsv-sub">미시세계부터 우주 끝까지 상용로그로 크기를 비교하고 수집하세요.</div></div>';
+    h += '    <button type="button" class="lsv-btn" id="lsv-guide-btn">📖 개념 안내</button>';
     h += '  </div>';
+
+    h += '  <div class="lsv-tabs">';
+    h += '    <button type="button" class="lsv-tab active" data-tab="sim">시뮬레이터</button>';
+    h += '    <button type="button" class="lsv-tab" data-tab="math">수식·퀴즈</button>';
+    h += '    <button type="button" class="lsv-tab" data-tab="prob">실전 문제</button>';
     h += '  </div>';
 
-    /* Slide Modal */
-    h += '<div class="modal" id="lsv-modal">';
-    h += '  <div class="mbox" id="lsv-modal-box"></div>';
-    h += '</div>';
+    /* TAB 1 */
+    h += '  <div class="lsv-panel" id="lsv-panel-sim">';
+    h += '    <div class="lsv-sim-grid">';
+    h += '      <div class="lsv-left">';
+    h += '        <div class="lsv-stage" id="lsv-stage">';
+    h += '          <div class="lsv-ring" style="width:170px;height:170px;"></div>';
+    h += '          <div class="lsv-ring" style="width:270px;height:270px;"></div>';
+    h += '          <div class="lsv-ring" style="width:370px;height:370px;"></div>';
+    h += '          <div class="lsv-emoji" id="lsv-emoji">🧍</div>';
+    h += '          <div class="lsv-name" id="lsv-name">사람 키</div>';
+    h += '          <div class="lsv-meta" id="lsv-meta"></div>';
+    h += '          <div class="lsv-pow" id="lsv-pow"></div>';
+    h += '          <div class="lsv-ruler"><div class="lsv-ruler-fill" id="lsv-fill"></div></div>';
+    h += '          <div class="lsv-hint">마우스 휠 스크롤 또는 아래 슬라이더로 스케일 이동</div>';
+    h += '        </div>';
 
+    h += '        <div class="lsv-slider-card">';
+    h += '          <div class="lsv-slider-top"><span>상용로그 지수 (k)</span><b id="lsv-exp-lbl"></b></div>';
+    h += '          <input type="range" id="lsv-exp" min="' + MIN_EXP + '" max="' + MAX_EXP + '" step="1" value="0">';
+    h += '          <div class="lsv-ticks"><span>10<sup>-10</sup>m</span><span>10<sup>-5</sup>m</span><span>10<sup>0</sup>m</span><span>10<sup>5</sup>m</span><span>10<sup>10</sup>m</span><span>10<sup>18</sup>m</span><span>10<sup>26</sup>m</span></div>';
+    h += '        </div>';
+
+    h += '        <div class="lsv-btn-row">';
+    h += '          <button type="button" class="lsv-btn p" id="lsv-reset-btn">🔄 1m 기준 복귀</button>';
+    h += '          <button type="button" class="lsv-btn g" id="lsv-rand-btn">🎲 무작위 점프</button>';
+    h += '        </div>';
+    h += '      </div>';
+
+    h += '      <div class="lsv-right">';
+    h += '        <div class="lsv-dex-head"><span class="lsv-dex-title">📚 탐험 수집 도감</span><span class="lsv-dex-cnt" id="lsv-dex-cnt">0 / 22</span></div>';
+    h += '        <div class="lsv-dex" id="lsv-dex"></div>';
+    h += '        <div class="lsv-insight">💡 슬라이더 <b>1칸</b>은 실제 크기 <b>10배</b>, <b>3칸</b>은 <span class="lsv-tex" data-tex="10^3 = 1{,}000"></span>배 차이입니다. 항목을 누르면 바로 이동합니다.</div>';
+    h += '      </div>';
+    h += '    </div>';
+    h += '  </div>';
+
+    /* TAB 2 */
+    h += '  <div class="lsv-panel hidden" id="lsv-panel-math">';
+    h += '    <div class="lsv-math-grid">';
+    h += '      <div class="lsv-card">';
+    h += '        <div style="font-size:0.9rem;font-weight:900;color:#0f172a;margin-bottom:8px;">📐 상용로그 기본 변환과 비율 계산</div>';
+    h += '        <div class="lsv-tex-box"><span class="lsv-tex" data-display="true" data-tex="y = \\log_{10} x \\iff x = 10^y"></span></div>';
+    h += '        <div style="font-size:0.84rem;color:#334155;line-height:1.65;">지구 지름 <span class="lsv-tex" data-tex="10^7\\,\\text{m}"></span> 의 상용로그 값은 <span class="lsv-tex" data-tex="\\log_{10}(10^7) = 7"></span> 입니다.</div>';
+    h += '        <div class="lsv-tex-box" style="margin-top:8px;"><span class="lsv-tex" data-display="true" data-tex="\\log_{10}\\!\\left(\\frac{10^7}{10^0}\\right) = 7 - 0 = 7"></span></div>';
+    h += '        <div style="font-size:0.84rem;color:#334155;line-height:1.65;">따라서 지구 지름은 사람 키의 <span class="lsv-tex" data-tex="10^7"></span>배(천만 배)입니다.</div>';
+    h += '      </div>';
+    h += '      <div class="lsv-card" style="display:flex;flex-direction:column;gap:10px;">';
+    h += '        <div style="font-size:0.9rem;font-weight:900;color:#0f172a;">🧠 개념 확인 퀴즈</div>';
+    h += '        <div style="font-size:0.88rem;font-weight:700;color:#1e293b;line-height:1.6;">Q. 태양 지름(<span class="lsv-tex" data-tex="10^9\\,\\text{m}"></span>)은 사람 키(<span class="lsv-tex" data-tex="10^0\\,\\text{m}"></span>)의 <span class="lsv-tex" data-tex="10^k"></span>배입니다. <span class="lsv-tex" data-tex="k"></span> 값은?</div>';
+    h += '        <input type="text" class="lsv-inp" id="lsv-quiz-inp" placeholder="숫자만 입력 (예: 9)">';
+    h += '        <button type="button" class="lsv-btn p" id="lsv-quiz-btn">정답 확인</button>';
+    h += '        <div id="lsv-quiz-msg" style="font-size:0.84rem;font-weight:800;line-height:1.5;"></div>';
+    h += '      </div>';
+    h += '    </div>';
+    h += '  </div>';
+
+    /* TAB 3 */
+    h += '  <div class="lsv-panel hidden" id="lsv-panel-prob">';
+    h += '    <div class="lsv-prob-grid">';
+    PROBS.forEach(function (it, idx) {
+      h += '      <div class="lsv-prob-card">';
+      h += '        <div style="font-weight:900;font-size:0.9rem;color:#0284c7;">' + it.title + '</div>';
+      h += '        <div style="font-size:0.84rem;line-height:1.55;color:#334155;">' + it.q + '</div>';
+      h += '        <button type="button" class="lsv-btn p lsv-sol-btn" data-idx="' + idx + '" style="align-self:flex-start;">💡 해설 보기</button>';
+      h += '        <div class="lsv-sol" id="lsv-sol-' + idx + '">' + it.sol + '</div>';
+      h += '      </div>';
+    });
+    h += '    </div>';
+    h += '  </div>';
+
+    h += '  <div class="lsv-modal" id="lsv-modal"><div class="lsv-modal-box" id="lsv-modal-box"></div></div>';
     h += '</div>';
     return h;
-  },
+  }
 
-  bindEvents: function() {
-    var _this = this;
-    var root = S.host.querySelector('#lsv-app-root');
+  function renderDex(activeExp) {
+    var box = q('#lsv-dex');
+    if (!box) return;
+    var count = Object.keys(S.found).length;
+    q('#lsv-dex-cnt').textContent = count + ' / ' + OBJECTS.length;
+    box.innerHTML = OBJECTS.map(function (obj) {
+      var found = !!S.found[obj.exp];
+      var cls = 'lsv-dex-item' + (found ? ' found' : '') + (obj.exp === activeExp ? ' active' : '');
+      return '<button type="button" class="' + cls + '" data-exp="' + obj.exp + '">' + (found ? obj.emoji + ' ' : '🔒 ') + obj.name + '</button>';
+    }).join('');
+    box.querySelectorAll('.lsv-dex-item').forEach(function (btn) {
+      btn.onclick = function () {
+        S.exp = parseInt(btn.getAttribute('data-exp'), 10);
+        var sl = q('#lsv-exp');
+        if (sl) sl.value = S.exp;
+        updateStage();
+      };
+    });
+  }
 
-    /* Tabs */
-    root.querySelectorAll('.tab-btn').forEach(function(btn) {
-      btn.onclick = function() {
-        root.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.remove('active'); });
-        this.classList.add('active');
-        S.activeTab = this.getAttribute('data-tab');
+  function updateStage() {
+    if (!S.root) return;
+    var obj = nearestObj(S.exp);
+    S.found[obj.exp] = true;
 
-        root.querySelector('#tab-sec-sim').style.display = (S.activeTab === 'sim') ? 'block' : 'none';
-        root.querySelector('#tab-sec-math').style.display = (S.activeTab === 'math') ? 'block' : 'none';
-        root.querySelector('#tab-sec-prob').style.display = (S.activeTab === 'prob') ? 'block' : 'none';
+    var emojiEl = q('#lsv-emoji');
+    emojiEl.textContent = obj.emoji;
+    var sc = 1 + Math.max(0, 0.22 - Math.abs(obj.exp - S.exp) * 0.08);
+    emojiEl.style.transform = 'scale(' + sc.toFixed(2) + ')';
 
-        updateMathElements();
+    q('#lsv-name').textContent = obj.name;
+    var metaEl = q('#lsv-meta');
+    metaEl.innerHTML = '<span class="lsv-tex" data-tex="10^{' + obj.exp + '}\\,\\text{m}"></span> · ' + obj.note;
+    renderAllMath(metaEl);
+
+    renderLatex('\\log_{10} x = ' + S.exp + '\\;\\;(x = 10^{' + S.exp + '}\\,\\text{m})', q('#lsv-pow'), false);
+    renderLatex('k = ' + (S.exp >= 0 ? '+' + S.exp : S.exp) + '\\;\\;(10^{' + S.exp + '}\\,\\text{m})', q('#lsv-exp-lbl'), false);
+
+    var pct = ((S.exp - MIN_EXP) / (MAX_EXP - MIN_EXP)) * 100;
+    q('#lsv-fill').style.width = pct.toFixed(1) + '%';
+
+    renderDex(obj.exp);
+    pushRemote();
+  }
+
+  function pushRemote() {
+    if (!window.MathLabRemote || typeof window.MathLabRemote.pushState !== 'function') return;
+    window.MathLabRemote.pushState({
+      appId: APP_ID,
+      title: APP_TITLE,
+      phase: S.activeTab,
+      exp: S.exp,
+      controller: {
+        type: 'slider',
+        sliders: [
+          { id: 'exp', label: '상용로그 지수 k', min: MIN_EXP, max: MAX_EXP, step: 1, value: S.exp }
+        ]
+      }
+    }, true);
+  }
+
+  function closeModal() {
+    var m = q('#lsv-modal');
+    if (m) m.classList.remove('show');
+  }
+
+  function renderSlide() {
+    var box = q('#lsv-modal-box');
+    if (!box) return;
+    var pg = SLIDES[S.guidePage] || SLIDES[0];
+    var isLast = S.guidePage >= SLIDES.length - 1;
+    var dots = SLIDES.map(function (_, i) {
+      return '<span class="lsv-dot' + (i === S.guidePage ? ' on' : '') + '"></span>';
+    }).join('');
+    box.innerHTML =
+      '<div class="lsv-modal-head"><h3>' + pg.title + '</h3><button type="button" class="lsv-x-btn" id="lsv-mx" aria-label="닫기">✕</button></div>' +
+      '<div style="font-size:0.75rem;font-weight:800;color:#0284c7;margin-bottom:6px;">슬라이드 ' + (S.guidePage + 1) + ' / ' + SLIDES.length + '</div>' +
+      '<div>' + pg.html + '</div>' +
+      '<div class="lsv-dots">' + dots + '</div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">' +
+      '  <button type="button" class="lsv-btn" id="lsv-mp"' + (S.guidePage === 0 ? ' disabled' : '') + '>← 이전</button>' +
+      '  <button type="button" class="lsv-btn p" id="lsv-mn">' + (isLast ? '닫기' : '다음 →') + '</button>' +
+      '</div>';
+    renderAllMath(box);
+    box.querySelector('#lsv-mx').onclick = closeModal;
+    box.querySelector('#lsv-mp').onclick = function () { if (S.guidePage > 0) { S.guidePage--; renderSlide(); } };
+    box.querySelector('#lsv-mn').onclick = function () { if (isLast) closeModal(); else { S.guidePage++; renderSlide(); } };
+  }
+
+  function bindEvents() {
+    S.root.querySelectorAll('.lsv-tab').forEach(function (btn) {
+      btn.onclick = function () {
+        S.root.querySelectorAll('.lsv-tab').forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        S.activeTab = btn.getAttribute('data-tab');
+        q('#lsv-panel-sim').classList.toggle('hidden', S.activeTab !== 'sim');
+        q('#lsv-panel-math').classList.toggle('hidden', S.activeTab !== 'math');
+        q('#lsv-panel-prob').classList.toggle('hidden', S.activeTab !== 'prob');
+        renderAllMath();
+        pushRemote();
       };
     });
 
-    /* Slider Input Event */
-    var slider = root.querySelector('#rng-log-scale');
-    slider.oninput = function() {
+    var sl = q('#lsv-exp');
+    sl.oninput = function () {
       S.exp = parseInt(this.value, 10);
-      _this.updateStage();
+      updateStage();
     };
 
-    /* Mouse Wheel Scroll Event on Viewport Box */
-    var stageViewport = root.querySelector('#stage-viewport-box');
-    stageViewport.addEventListener('wheel', function(e) {
-      e.preventDefault(); // Prevent full page scrolling when navigating scale
-      
-      if (S.wheelThrottleTimer) return;
-      S.wheelThrottleTimer = setTimeout(function() { S.wheelThrottleTimer = null; }, 40);
-
-      if (e.deltaY < 0) {
-        // Scroll Up -> Increase Exponent
-        if (S.exp < MAX_EXP) {
-          S.exp++;
-          slider.value = S.exp;
-          _this.updateStage();
-        }
-      } else if (e.deltaY > 0) {
-        // Scroll Down -> Decrease Exponent
-        if (S.exp > MIN_EXP) {
-          S.exp--;
-          slider.value = S.exp;
-          _this.updateStage();
-        }
+    q('#lsv-stage').addEventListener('wheel', function (e) {
+      e.preventDefault();
+      if (S.wheelTimer) return;
+      S.wheelTimer = setTimeout(function () { S.wheelTimer = null; }, 40);
+      var next = S.exp + (e.deltaY < 0 ? 1 : -1);
+      if (next >= MIN_EXP && next <= MAX_EXP) {
+        S.exp = next;
+        sl.value = S.exp;
+        updateStage();
       }
     }, { passive: false });
 
-    /* Buttons */
-    root.querySelector('#btn-reset-exp').onclick = function() {
-      S.exp = 0;
-      slider.value = 0;
-      _this.updateStage();
+    q('#lsv-reset-btn').onclick = function () { S.exp = 0; sl.value = 0; updateStage(); };
+    q('#lsv-rand-btn').onclick = function () {
+      var pick = OBJECTS[Math.floor(Math.random() * OBJECTS.length)];
+      S.exp = pick.exp;
+      sl.value = S.exp;
+      updateStage();
     };
 
-    root.querySelector('#btn-random-voyage').onclick = function() {
-      var rObj = OBJECTS[Math.floor(Math.random() * OBJECTS.length)];
-      S.exp = rObj.exp;
-      slider.value = S.exp;
-      _this.updateStage();
-    };
-
-    /* Quiz */
-    root.querySelector('#btn-submit-quiz').onclick = function() {
-      var val = (root.querySelector('#inp-quiz-ans').value || '').trim();
-      var msgEl = root.querySelector('#lbl-quiz-msg');
-      if (val === '9') {
-        msgEl.innerHTML = '✅ <b>정답입니다!</b> log₁₀(10⁹ / 10⁰) = 9 - 0 = 9 지수 차이가 나므로 10⁹배 (10억 배) 거대합니다.';
-        msgEl.style.color = '#059669';
+    q('#lsv-quiz-btn').onclick = function () {
+      var ans = (q('#lsv-quiz-inp').value || '').trim();
+      var msg = q('#lsv-quiz-msg');
+      if (ans === '9') {
+        msg.style.color = '#059669';
+        msg.textContent = '✅ 정답입니다! 지수 차이 9 - 0 = 9이므로 10⁹배(10억 배)입니다.';
       } else {
-        msgEl.innerHTML = '❌ 오답입니다. (힌트: 10⁹ m / 10⁰ m 의 지수 차이 9 입니다)';
-        msgEl.style.color = '#ef4444';
+        msg.style.color = '#dc2626';
+        msg.textContent = '❌ 다시 확인해 보세요. 두 지수의 차이를 계산하세요.';
       }
     };
 
-    /* Solutions Toggle */
-    root.querySelectorAll('.btn-show-sol').forEach(function(btn) {
-      btn.onclick = function() {
-        var idx = this.getAttribute('data-idx');
-        var solEl = root.querySelector('#sol-' + idx);
-        if (solEl) {
-          var isShown = solEl.style.display === 'block';
-          solEl.style.display = isShown ? 'none' : 'block';
-          this.textContent = isShown ? '💡 수학적 해설 보기' : '🙈 해설 닫기';
-          updateMathElements();
-        }
+    S.root.querySelectorAll('.lsv-sol-btn').forEach(function (btn) {
+      btn.onclick = function () {
+        var sol = q('#lsv-sol-' + btn.getAttribute('data-idx'));
+        var open = sol.classList.toggle('on');
+        btn.textContent = open ? '해설 닫기' : '💡 해설 보기';
+        if (open) renderAllMath(sol);
       };
     });
 
-    /* Modal Open & Render Slide */
-    root.querySelector('#btn-open-guide').onclick = function() {
+    q('#lsv-guide-btn').onclick = function () {
       S.guidePage = 0;
-      _this.renderSlideGuide();
-      root.querySelector('#lsv-modal').classList.add('on');
+      renderSlide();
+      q('#lsv-modal').classList.add('show');
     };
-  },
+    q('#lsv-modal').onclick = function (e) { if (e.target === this) closeModal(); };
 
-  updateStage: function() {
-    var root = S.host.querySelector('#lsv-app-root');
-    if (!root) return;
+    if (S.keyHandler) window.removeEventListener('keydown', S.keyHandler);
+    S.keyHandler = function (e) { if (e.key === 'Escape') closeModal(); };
+    window.addEventListener('keydown', S.keyHandler);
 
-    var obj = getNearestObject(S.exp);
-    S.found[obj.exp] = true; // Mark as collected in Dex
-
-    root.querySelector('#lbl-exp-val').textContent = 'k = ' + (S.exp >= 0 ? '+' + S.exp : S.exp) + ' (10^{' + S.exp + '} m)';
-    root.querySelector('#lbl-stage-emoji').textContent = obj.emoji;
-    
-    // Smooth Scale Animation based on distance
-    var scaleFactor = 1 + Math.max(0, 0.25 - Math.abs(obj.exp - S.exp) * 0.08);
-    root.querySelector('#lbl-stage-emoji').style.transform = 'scale(' + scaleFactor.toFixed(2) + ')';
-    
-    root.querySelector('#lbl-stage-name').textContent = obj.name;
-    root.querySelector('#lbl-stage-meta').textContent = obj.m + ' · ' + obj.note;
-    root.querySelector('#lbl-stage-pow').textContent = '상용로그 값 log₁₀ x = ' + S.exp + '  (가장 가까운 표준 사물: 10^{' + obj.exp + '} m)';
-
-    this.renderDex();
-    updateMathElements();
-  },
-
-  renderDex: function() {
-    var root = S.host.querySelector('#lsv-app-root');
-    if (!root) return;
-
-    var dexGrid = root.querySelector('#dex-grid-box');
-    var collectedCount = Object.keys(S.found).length;
-    root.querySelector('#lbl-dex-count').textContent = collectedCount + ' / ' + OBJECTS.length + ' 수집 완료';
-
-    dexGrid.innerHTML = OBJECTS.map(function(obj) {
-      var isFound = S.found[obj.exp];
-      var cls = 'dex-item' + (isFound ? ' discovered' : '');
-      return '<div class="' + cls + '">' + (isFound ? obj.emoji + ' ' : '🔒 ') + obj.name + '</div>';
-    }).join('');
-  },
-
-  renderSlideGuide: function() {
-    var _this = this;
-    var root = S.host.querySelector('#lsv-app-root');
-    var mBox = root.querySelector('#lsv-modal-box');
-    if (!mBox) return;
-
-    var pg = SLIDE_GUIDE[S.guidePage] || SLIDE_GUIDE[0];
-    var dots = SLIDE_GUIDE.map(function(_, i) {
-      return '<span class="dot' + (i === S.guidePage ? ' on' : '') + '"></span>';
-    }).join('');
-    var isLast = S.guidePage >= SLIDE_GUIDE.length - 1;
-
-    var h = '';
-    h += '<div style="font-size:.8rem; font-weight:800; color:#0284c7; margin-bottom:4px;">온보딩 슬라이드 탐구 ' + (S.guidePage + 1) + ' / ' + SLIDE_GUIDE.length + '</div>';
-    h += '<h3 style="margin:0 0 12px; color:#0f172a; font-weight:900;">' + pg.title + '</h3>';
-    h += '<div style="line-height:1.65; color:#334155; font-size:0.95rem;">' + pg.html + '</div>';
-    h += '<div class="dots">' + dots + '</div>';
-
-    h += '<div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px;">';
-    h += '  <button type="button" class="btn" id="btn-slide-prev"' + (S.guidePage === 0 ? ' disabled' : '') + '>← 이전</button>';
-    h += '  <button type="button" class="btn p" id="btn-slide-next">' + (isLast ? '탐구 시작하기 🚀' : '다음 →') + '</button>';
-    h += '</div>';
-
-    mBox.innerHTML = h;
-    updateMathElements();
-
-    var prevBtn = mBox.querySelector('#btn-slide-prev');
-    var nextBtn = mBox.querySelector('#btn-slide-next');
-
-    if (prevBtn) {
-      prevBtn.onclick = function() {
-        if (S.guidePage > 0) {
-          S.guidePage--;
-          _this.renderSlideGuide();
+    if (window.MathLabRemote && typeof window.MathLabRemote.registerAdapter === 'function') {
+      window.MathLabRemote.registerAdapter(APP_ID, {
+        onAction: function (payload) {
+          if (!payload || payload.type !== 'slider' || payload.id !== 'exp') return;
+          var val = Math.max(MIN_EXP, Math.min(MAX_EXP, Math.round(parseFloat(payload.value))));
+          S.exp = val;
+          sl.value = val;
+          updateStage();
         }
-      };
+      });
     }
-    if (nextBtn) {
-      nextBtn.onclick = function() {
-        if (isLast) {
-          root.querySelector('#lsv-modal').classList.remove('on');
-        } else {
-          S.guidePage++;
-          _this.renderSlideGuide();
-        }
-      };
+  }
+
+  var App = {
+    mount: function (container) {
+      var host = null;
+      if (typeof container === 'string') { try { host = document.querySelector(container); } catch (e) {} }
+      else if (container instanceof HTMLElement) host = container;
+      if (!host && window.MathLabUtils && window.MathLabUtils.getMountContainer) {
+        try { host = window.MathLabUtils.getMountContainer(container); } catch (e) {}
+      }
+      if (!host || !(host instanceof HTMLElement) || host === document.body) {
+        host = document.getElementById('mathlab-view') || document.getElementById('new-root') || document.getElementById(FORCE);
+        if (!host) { host = document.createElement('div'); host.id = FORCE; document.body.appendChild(host); }
+      }
+      host.style.display = '';
+      host.style.visibility = 'visible';
+      host.style.opacity = '1';
+      host.style.padding = '0';
+      host.style.maxWidth = '100%';
+
+      S.host = host;
+      host.innerHTML = buildHTML();
+      S.root = host.querySelector('#lsv-root');
+
+      bindEvents();
+      updateStage();
+      renderAllMath();
+    },
+    destroy: function () {
+      if (S.wheelTimer) { clearTimeout(S.wheelTimer); S.wheelTimer = null; }
+      if (S.keyHandler) { window.removeEventListener('keydown', S.keyHandler); S.keyHandler = null; }
+      if (S.host) S.host.innerHTML = '';
+      S.host = null; S.root = null;
     }
-  },
+  };
 
-  destroy: function() {
-    if (S.host) S.host.innerHTML = '';
-    S.host = null;
+  function goHome() {
+    App.destroy();
+    if (window.LegacyBridge && typeof window.LegacyBridge.backHome === 'function') window.LegacyBridge.backHome();
+    else if (window.MathLabGames && window.MathLabGames.goHome) window.MathLabGames.goHome();
   }
-};
 
-function goHome() {
-  if (S.host) S.host.innerHTML = '';
-  if (typeof window.LegacyBridge !== 'undefined' && typeof window.LegacyBridge.backHome === 'function') {
-    window.LegacyBridge.backHome();
-  } else if (typeof window.MathLabGames !== 'undefined' && window.MathLabGames.goHome) {
-    window.MathLabGames.goHome();
-  } else {
-    window.location.reload();
+  function reg() {
+    if (!window.MathLabGames || typeof window.MathLabGames.register !== 'function') return;
+    try {
+      if (window.MathLabGames.get && window.MathLabGames.get(APP_ID)) return;
+      window.MathLabGames.register({
+        id: APP_ID,
+        title: APP_TITLE,
+        icon: ICON,
+        sourceType: 'new',
+        players: '1인',
+        isMultiplayer: false,
+        mount: function (c) { App.mount(c); },
+        reset: function () { S.exp = 0; updateStage(); },
+        destroy: function () { App.destroy(); },
+        goHome: goHome
+      });
+    } catch (e) {}
   }
-}
 
-function reg() {
-  if (typeof window.MathLabGames === 'undefined' || typeof window.MathLabGames.register !== 'function') return;
-  try {
-    if (window.MathLabGames.get && window.MathLabGames.get(APP_ID)) return;
-    window.MathLabGames.register({
-      id: APP_ID,
-      title: APP_TITLE,
-      icon: ICON,
-      sourceType: 'new',
-      players: '1인',
-      isMultiplayer: false,
-      mount: function(c, x) { LogScaleVoyageApp.mount(c, x); },
-      reset: function() { LogScaleVoyageApp.updateStage(); },
-      destroy: function() { LogScaleVoyageApp.destroy(); },
-      goHome: function() { goHome(); }
-    });
-  } catch (e) {
-    console.warn(APP_ID + ' reg', e);
-  }
-}
-
-reg();
-window.addEventListener('DOMContentLoaded', reg);
-setTimeout(reg, 100);
-setTimeout(reg, 500);
-
-window.LogScaleVoyage = {
-  mount: function(c) { LogScaleVoyageApp.mount(c); },
-  resetGame: function() { LogScaleVoyageApp.updateStage(); },
-  destroy: function() { LogScaleVoyageApp.destroy(); },
-  goHome: goHome
-};
-
-window.initLogScaleVoyage = function() {
   reg();
-  try {
-    if (window.LegacyBridge) {
-      window.LegacyBridge.hideAllLegacySections();
-      if (window.LegacyBridge.showNewRoot) window.LegacyBridge.showNewRoot();
-    }
-  } catch (e) {}
-  if (window.MathLabGames && window.MathLabGames.mount) {
-    try { window.MathLabGames.mount(APP_ID); return; } catch (e) {}
-  }
-  LogScaleVoyageApp.mount(document.getElementById('mathlab-view'));
-};
+  window.addEventListener('DOMContentLoaded', reg);
+  setTimeout(reg, 100);
+  setTimeout(reg, 400);
 
-window.launchLogScaleVoyage = window.initLogScaleVoyage;
+  window.LogScaleVoyage = { mount: App.mount, resetGame: updateStage, destroy: App.destroy, goHome: goHome };
+  window.initLogScaleVoyage = function () {
+    reg();
+    if (window.MathLabGames && window.MathLabGames.mount) { try { window.MathLabGames.mount(APP_ID); return; } catch (e) {} }
+    App.mount(document.getElementById('mathlab-view'));
+  };
+  window.launchLogScaleVoyage = window.initLogScaleVoyage;
 })();
 </script>

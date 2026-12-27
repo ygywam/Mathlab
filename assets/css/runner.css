@@ -38,6 +38,8 @@ html, body {
   align-items: center;
   gap: 10px;
   min-width: 0;
+  max-width: 100%;
+  flex: 1 1 auto;
 }
 
 .runner-home-btn {
@@ -87,6 +89,9 @@ html, body {
   font-weight: 900;
   color: #0f172a;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 
 .runner-badge {
@@ -204,16 +209,26 @@ html, body {
 
 @media (max-width: 640px) {
   .runner-topbar {
-    padding: 8px 12px;
+    padding: 8px 10px;
+  }
+  .runner-left {
+    width: 100%;
+  }
+  .runner-title-wrap {
+    flex: 1 1 0;
+    min-width: 0;
+    flex-wrap: nowrap;
   }
   .runner-app-title {
-    font-size: 0.96rem;
+    font-size: 0.92rem;
+    flex: 1 1 0;
+    min-width: 0;
   }
   .runner-badge {
     display: none;
   }
   .runner-btn {
-    padding: 6px 10px;
-    font-size: 0.8rem;
+    padding: 6px 9px;
+    font-size: 0.78rem;
   }
 }
