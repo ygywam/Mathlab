@@ -128,3 +128,10 @@
 | `net-master` | 입체 전개도 마스터 | **Gen-3.5 완료** | 0건 | **OX 스포일러 제거**, **주사위 `1~6` 중복 차단(`4,2,3,1,5`)**, 3D 회전 큐브 미리보기, 우측 고정 해설 카드, `11종 사전`·KaTeX 모달(`Escape`), `setRunnerScore`/`showRankingModal(APP_ID)` 격리, Fit OFF/ON 무스크롤·모바일 PASS | `choice` |
 | `similarity-scaler` | 닮음비 크기 조정기 | **Gen-3.5 완료** | 0건 | **변 길이 동적 계산(`144.2/120.0/80.0` 정확)**, 초기 버튼 `"길이 수치 숨기기"`, `k/k²/k³` 실시간 스트립, `hideRanking: true`, KaTeX 힌트·모달(`Escape`), Fit OFF/ON 무스크롤·모바일 `390px` 0 오버플로 PASS | `slider` |
 | `tessellation-tiler` | 테셀레이션 타일러 | **Gen-3.5 완료** | 0건 | **원시 LaTeX 제거(직접 KaTeX·레이아웃 고정)**, 중복 사이드바 랭킹/리셋 제거, 360° 각도기 SVG·게이지, `setRunnerScore`/`showRankingModal(APP_ID)` 격리, KaTeX 모달(`Escape`), Fit OFF/ON 무스크롤·모바일 PASS | `choice` |
+
+### Wave 3 Batch 2 3종 완료 (2026-12-27)
+| 앱 ID | 앱 이름 | 상태 | 콘솔 에러 | 핵심 개선 및 실측 검증 결과 | QR 허브 v2 |
+| --- | --- | --- | --- | --- | --- |
+| `fractal-tree` | 프랙탈 트리 키우기 | **Gen-3.5 완료** | 0건 | 라이트 테마, HiDPI Canvas(`ResizeObserver` 경계 클립), 트리/시어핀스키/자유 샌드박스(4테마), `hideRanking: true`, `분기 규칙 표`·KaTeX 모달(`Escape`), Fit OFF/ON 무스크롤·모바일 `390px` 0 오버플로 PASS | `slider` |
+| `trig-detective` | 삼각비 높이 탐정 | **Gen-3.5 완료** | 0건 | 라이트 주간 측량 SVG, 중복 하단 랭킹/내부 모달 제거 + `setRunnerScore`/`showRankingModal(APP_ID)` 격리, `삼각비 표` 하이라이트·KaTeX 모달(`Escape`), 단일행 `다음 사건 ▶`, Fit OFF/ON 무스크롤·모바일 `390px` 0 오버플로 PASS | `keypad` |
+| `polyhedron-net` | 3D 도형 공작소 | **Gen-3.5 완료** | 0건 | `poly-net-concept` 등록 유지, 8종 입체 힌지 전개 엔진 보존 + **라이트 HiDPI 3D 스튜디오(드래그 회전·자동 펼치기)**, 오일러 지표 스트립·KaTeX 모달(`Escape`), `hideRanking: true`, Fit OFF/ON 무스크롤·모바일 `390px` 0 오버플로 PASS | `slider` |

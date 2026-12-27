@@ -1,345 +1,756 @@
+<!--
+  수학 실험실 Gen-3.5 교과 개념 앱: 3D 도형 공작소 (concept_poly_net_logic.html)
+  - id: poly-net-concept (manifest launchId 일치) / 아이콘: 📦
+  - 유형: 교과 개념 (명예의 전당 미사용)
+  - 정다면체 5종 + 준정다면체 3종 · 라이트 HiDPI 3D 스튜디오 · 드래그 오빗 회전 · 자동 펼치기 · KaTeX · QR 허브 v2(slider)
+-->
+<style>
+  .poly-net-app, .poly-net-app * { box-sizing: border-box; }
+  .poly-net-app {
+    width: 100%;
+    max-width: 1360px;
+    margin: 0 auto;
+    height: calc(100vh - 14px);
+    max-height: calc(100vh - 14px);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 12px;
+    background: #f8fafc;
+    color: #0f172a;
+    font-family: 'Pretendard', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+  }
+  .pn-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 6px 12px;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+  .pn-title { margin: 0; font-size: 1.12rem; font-weight: 900; color: #0f172a; white-space: nowrap; }
+  .pn-sub { margin: 1px 0 0; font-size: 0.75rem; color: #64748b; font-weight: 600; }
+
+  .pn-btn {
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #1e293b;
+    border-radius: 9px;
+    padding: 6px 11px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    cursor: pointer;
+    line-height: 1.2;
+    transition: background 0.14s, transform 0.1s;
+    word-break: keep-all;
+  }
+  .pn-btn:hover { background: #f1f5f9; }
+  .pn-btn:active { transform: scale(0.97); }
+  .pn-btn.p { background: #ea580c; border-color: #ea580c; color: #ffffff; }
+  .pn-btn.p:hover { background: #c2410c; }
+  .pn-btn.active { background: #fff7ed; border-color: #ea580c; color: #c2410c; }
+
+  .pn-main {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 8px;
+    flex: 1;
+    min-height: 0;
+  }
+  .pn-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 9px 11px;
+    min-width: 0;
+  }
+  .pn-left { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+  .pn-canvas-box {
+    flex: 1;
+    min-height: 260px;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    background: radial-gradient(circle at 50% 35%, #ffffff 0%, #eef2ff 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  .pn-canvas-box canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+    touch-action: none;
+  }
+  .pn-canvas-box canvas:active { cursor: grabbing; }
+  .pn-euler-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .pn-euler-chip {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    padding: 5px 8px;
+    text-align: center;
+  }
+  .pn-ec-lbl { font-size: 0.68rem; font-weight: 700; color: #64748b; }
+  .pn-ec-val { font-size: 0.94rem; font-weight: 900; color: #c2410c; }
+
+  .pn-right { display: flex; flex-direction: column; gap: 7px; min-height: 0; overflow: hidden; }
+  .pn-sec-title { margin: 0 0 5px; font-size: 0.78rem; font-weight: 900; color: #334155; }
+  .pn-grid-5 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .pn-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .pn-grid-5 .pn-btn, .pn-grid-3 .pn-btn { padding: 7px 6px; font-size: 0.78rem; text-align: center; }
+
+  .pn-field {
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    border-radius: 10px;
+    padding: 8px 10px;
+    flex-shrink: 0;
+  }
+  .pn-field-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; font-size: 0.8rem; font-weight: 800; color: #9a3412; }
+  .pn-field input[type='range'] { width: 100%; accent-color: #ea580c; display: block; margin: 0; cursor: pointer; touch-action: none; }
+  .pn-field-sub { display: flex; justify-content: space-between; font-size: 0.7rem; font-weight: 700; color: #9a3412; margin-top: 3px; }
+  .pn-action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex-shrink: 0; }
+
+  .pn-info-card {
+    flex: 1;
+    min-height: 0;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 9px 11px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    overflow-y: auto;
+  }
+  .pn-info-title { font-size: 0.96rem; font-weight: 900; color: #ea580c; }
+  .pn-info-desc { font-size: 0.82rem; color: #334155; line-height: 1.5; }
+
+  .pn-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.48);
+    z-index: 9400;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    backdrop-filter: blur(3px);
+  }
+  .pn-modal.show { display: flex; }
+  .pn-modal-box {
+    background: #ffffff;
+    border-radius: 16px;
+    max-width: 520px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 20px 22px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+  }
+  .pn-modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .pn-modal-head h3 { margin: 0; font-size: 1.04rem; font-weight: 900; color: #0f172a; }
+  .pn-tex-box { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 9px; padding: 8px 10px; text-align: center; margin: 8px 0; }
+
+  @media (max-width: 900px) {
+    .poly-net-app {
+      height: auto;
+      max-height: none;
+      overflow: visible;
+      overflow-x: hidden;
+      padding: 8px;
+      gap: 8px;
+    }
+    .pn-main { grid-template-columns: 1fr; }
+    .pn-canvas-box { height: 290px; min-height: 270px; }
+    .pn-grid-5, .pn-grid-3 { grid-template-columns: repeat(2, 1fr); }
+    .pn-euler-strip { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+
 <script>
-(function() {
+(function () {
   'use strict';
 
-  // IIFE 내부에 고속 수학 연산 함수들을 배치하여 전역 오염 방지 및 성능 유지
-  const vSub = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]]; 
-  const vAdd = (a, b) => [a[0]+b[0], a[1]+b[1], a[2]+b[2]]; 
-  const vCross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]]; 
-  const vDot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2]; 
-  const vMag = a => Math.sqrt(vDot(a,a)); 
-  const vNorm = a => { let m = vMag(a); return m===0 ? [0,0,0] : [a[0]/m, a[1]/m, a[2]/m]; };
-  
-  function getRotationMatrix(axisPt, axisDir, angle) { 
-    let u = axisDir[0], v = axisDir[1], w = axisDir[2]; 
-    let c = Math.cos(angle), s = Math.sin(angle); 
-    let m = [ 
-      u*u*(1-c)+c, u*v*(1-c)-w*s, u*w*(1-c)+v*s, 0, 
-      u*v*(1-c)+w*s, v*v*(1-c)+c, v*w*(1-c)-u*s, 0, 
-      u*w*(1-c)-v*s, v*w*(1-c)+u*s, w*w*(1-c)+c, 0, 
-      0, 0, 0, 1 
-    ]; 
-    let tx = axisPt[0] - (m[0]*axisPt[0] + m[1]*axisPt[1] + m[2]*axisPt[2]); 
-    let ty = axisPt[1] - (m[4]*axisPt[0] + m[5]*axisPt[1] + m[6]*axisPt[2]); 
-    let tz = axisPt[2] - (m[8]*axisPt[0] + m[9]*axisPt[1] + m[10]*axisPt[2]); 
-    m[3] = tx; m[7] = ty; m[11] = tz; 
-    return m; 
-  }
-  
-  const mMult = (a, b) => { 
-    let c = Array(16).fill(0); 
-    for(let i=0; i<4; i++) 
-      for(let j=0; j<4; j++) 
-        for(let k=0; k<4; k++) 
-          c[i*4+j] += a[i*4+k]*b[k*4+j]; 
-    return c; 
-  }; 
-  
-  const mApply = (m, v) => [ 
-    m[0]*v[0] + m[1]*v[1] + m[2]*v[2] + m[3], 
-    m[4]*v[0] + m[5]*v[1] + m[6]*v[2] + m[7], 
-    m[8]*v[0] + m[9]*v[1] + m[10]*v[2] + m[11] 
-  ];
+  var vSub = function (a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; };
+  var vAdd = function (a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; };
+  var vCross = function (a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; };
+  var vDot = function (a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; };
+  var vMag = function (a) { return Math.sqrt(vDot(a, a)); };
+  var vNorm = function (a) { var m = vMag(a); return m === 0 ? [0, 0, 0] : [a[0] / m, a[1] / m, a[2] / m]; };
 
-  const PolyNetConceptApp = {
+  function getRotationMatrix(axisPt, axisDir, angle) {
+    var u = axisDir[0], v = axisDir[1], w = axisDir[2];
+    var c = Math.cos(angle), s = Math.sin(angle);
+    var m = [
+      u * u * (1 - c) + c, u * v * (1 - c) - w * s, u * w * (1 - c) + v * s, 0,
+      u * v * (1 - c) + w * s, v * v * (1 - c) + c, v * w * (1 - c) - u * s, 0,
+      u * w * (1 - c) - v * s, v * w * (1 - c) + u * s, w * w * (1 - c) + c, 0,
+      0, 0, 0, 1
+    ];
+    m[3] = axisPt[0] - (m[0] * axisPt[0] + m[1] * axisPt[1] + m[2] * axisPt[2]);
+    m[7] = axisPt[1] - (m[4] * axisPt[0] + m[5] * axisPt[1] + m[6] * axisPt[2]);
+    m[11] = axisPt[2] - (m[8] * axisPt[0] + m[9] * axisPt[1] + m[10] * axisPt[2]);
+    return m;
+  }
+  function mMult(a, b) {
+    var c = new Array(16).fill(0);
+    for (var i = 0; i < 4; i++)
+      for (var j = 0; j < 4; j++)
+        for (var k = 0; k < 4; k++)
+          c[i * 4 + j] += a[i * 4 + k] * b[k * 4 + j];
+    return c;
+  }
+  function mApply(m, v) {
+    return [
+      m[0] * v[0] + m[1] * v[1] + m[2] * v[2] + m[3],
+      m[4] * v[0] + m[5] * v[1] + m[6] * v[2] + m[7],
+      m[8] * v[0] + m[9] * v[1] + m[10] * v[2] + m[11]
+    ];
+  }
+
+  var SOLID_ORDER = ['tetra', 'cube', 'octa', 'dodeca', 'icosa', 'cubocta', 'trunc_octa', 'icosidodeca'];
+  var SOLID_META = {
+    tetra: { name: '정사면체', V: 4, E: 6, F: 4, desc: '모든 면이 합동인 정삼각형 4개로 이루어진 가장 단순한 정다면체입니다.' },
+    cube: { name: '정육면체', V: 8, E: 12, F: 6, desc: '합동인 정사각형 6개로 이루어진 입체도형입니다.' },
+    octa: { name: '정팔면체', V: 6, E: 12, F: 8, desc: '정삼각형 8개가 한 꼭짓점에 4개씩 모여 이룹니다.' },
+    dodeca: { name: '정십이면체', V: 20, E: 30, F: 12, desc: '정오각형 12개로 이루어진 정다면체입니다.' },
+    icosa: { name: '정이십면체', V: 12, E: 30, F: 20, desc: '정삼각형 20개가 한 꼭짓점에 5개씩 모여 이룹니다.' },
+    cubocta: { name: '육팔면체', V: 12, E: 24, F: 14, desc: '정육면체나 정팔면체의 꼭짓점을 모서리 중점까지 깎아 만든 준정다면체입니다.' },
+    trunc_octa: { name: '깎은 정팔면체', V: 24, E: 36, F: 14, desc: '정팔면체의 꼭짓점 6개를 깎아 정사각형 6개와 정육각형 8개가 생긴 준정다면체입니다.' },
+    icosidodeca: { name: '십이이십면체', V: 30, E: 60, F: 32, desc: '정십이면체나 정이십면체의 꼭짓점을 모서리 중점까지 깎아 만든 준정다면체입니다.' }
+  };
+
+  function renderLatex(tex, el, displayMode) {
+    if (!el) return;
+    if (window.katex && typeof window.katex.render === 'function') {
+      try {
+        window.katex.render(tex, el, { throwOnError: false, displayMode: !!displayMode });
+        return;
+      } catch (e) {}
+    }
+    el.textContent = tex;
+  }
+
+  var PolyNetConceptApp = {
     host: null,
-    poly3dCtx: null,
-    poly3dCanvas: null,
-    poly3dReqId: null,
-    polyFacesTree: [],
-    polyAngleX: 0,
-    polyAngleY: 0,
+    root: null,
+    canvas: null,
+    ctx: null,
+    rafId: null,
+    tree: null,
+    currentType: 'tetra',
+    angleX: 0.35,
+    angleY: 0.45,
     foldProgress: 0,
-    poly3dFoldRaf: null,
-    poly3dIsSliding: false,
-    currentPoly3dObj: null,
+    autoPlay: false,
+    autoDir: 1,
+    dragging: false,
+    lastX: 0,
+    lastY: 0,
+    obj: null,
+    ro: null,
+    keyHandler: null,
+
+    q(sel) { return this.root ? this.root.querySelector(sel) : null; },
 
     mount(container) {
-      this.host = (typeof container === 'string') ? document.querySelector(container) : container;
-      if (!this.host) {
-        this.host = document.getElementById('mathlab-view') || document.getElementById('new-root') || document.body;
-      }
-      
-      this.host.style.display = '';
-      this.host.style.visibility = 'visible';
-      this.host.style.opacity = '1';
-      let parent = this.host.parentElement;
-      while (parent && parent !== document.body && parent !== document.documentElement) {
-        if (parent.style && parent.style.display === 'none') parent.style.display = 'block';
-        if (parent.style && parent.style.visibility === 'hidden') parent.style.visibility = 'visible';
-        parent = parent.parentElement;
-      }
-      
+      var host = (typeof container === 'string') ? document.querySelector(container) : container;
+      if (!host) host = document.getElementById('mathlab-view') || document.getElementById('new-root') || document.body;
+      host.style.display = '';
+      host.style.visibility = 'visible';
+      host.style.opacity = '1';
+      host.style.padding = '0';
+      host.style.maxWidth = '100%';
+      this.host = host;
       this.render();
+      this.root = this.host.querySelector('#pn-root');
+      this.canvas = this.q('#canvas-poly3d');
+      this.ctx = this.canvas ? this.canvas.getContext('2d') : null;
+      this.bindEvents();
+      this.switchPoly3D('tetra');
+      this.registerRemote();
     },
 
-    goHome() {
-      this.destroy();
-      if (typeof window.LegacyBridge !== 'undefined' && typeof window.LegacyBridge.backHome === 'function') {
-        try { window.LegacyBridge.backHome(); return; } catch (e) {}
+    render() {
+      this.host.innerHTML =
+        '<div class="poly-net-app" id="pn-root">' +
+          '<header class="pn-header">' +
+            '<div>' +
+              '<h2 class="pn-title">📦 3D 도형 공작소</h2>' +
+              '<p class="pn-sub">정다면체 5종과 준정다면체 3종의 3D 전개도를 펼치고 회전해 보세요.</p>' +
+            '</div>' +
+            '<button type="button" class="pn-btn" id="pn-guide-btn">📖 오일러 공식</button>' +
+          '</header>' +
+
+          '<div class="pn-main">' +
+            '<section class="pn-card pn-left">' +
+              '<div class="pn-canvas-box"><canvas id="canvas-poly3d"></canvas></div>' +
+              '<div class="pn-euler-strip">' +
+                '<div class="pn-euler-chip"><div class="pn-ec-lbl">꼭짓점 (V)</div><div class="pn-ec-val" id="pn-v">4</div></div>' +
+                '<div class="pn-euler-chip"><div class="pn-ec-lbl">모서리 (E)</div><div class="pn-ec-val" id="pn-e">6</div></div>' +
+                '<div class="pn-euler-chip"><div class="pn-ec-lbl">면 (F)</div><div class="pn-ec-val" id="pn-f">4</div></div>' +
+                '<div class="pn-euler-chip"><div class="pn-ec-lbl">V − E + F</div><div class="pn-ec-val" id="pn-euler">2</div></div>' +
+              '</div>' +
+            '</section>' +
+
+            '<section class="pn-card pn-right">' +
+              '<div>' +
+                '<h3 class="pn-sec-title">정다면체 (5종)</h3>' +
+                '<div class="pn-grid-5">' +
+                  '<button type="button" class="pn-btn active" data-type="tetra">정사면체</button>' +
+                  '<button type="button" class="pn-btn" data-type="cube">정육면체</button>' +
+                  '<button type="button" class="pn-btn" data-type="octa">정팔면체</button>' +
+                  '<button type="button" class="pn-btn" data-type="dodeca">정십이면체</button>' +
+                  '<button type="button" class="pn-btn" data-type="icosa">정이십면체</button>' +
+                '</div>' +
+              '</div>' +
+
+              '<div>' +
+                '<h3 class="pn-sec-title">준정다면체 (3종)</h3>' +
+                '<div class="pn-grid-3">' +
+                  '<button type="button" class="pn-btn" data-type="cubocta">육팔면체</button>' +
+                  '<button type="button" class="pn-btn" data-type="trunc_octa">깎은 정팔면체</button>' +
+                  '<button type="button" class="pn-btn" data-type="icosidodeca">십이이십면체</button>' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="pn-field">' +
+                '<div class="pn-field-top"><label for="slider-poly-fold">전개도 펼치기 / 접기</label><span id="pn-fold-val">0%</span></div>' +
+                '<input type="range" id="slider-poly-fold" min="0" max="1" step="0.01" value="0">' +
+                '<div class="pn-field-sub"><span>3D 입체</span><span>2D 전개도</span></div>' +
+              '</div>' +
+
+              '<div class="pn-action-row">' +
+                '<button type="button" class="pn-btn p" id="pn-auto-btn">▶ 자동 펼치기</button>' +
+                '<button type="button" class="pn-btn" id="pn-reset-rot">↺ 회전 초기화</button>' +
+              '</div>' +
+
+              '<div class="pn-info-card">' +
+                '<div class="pn-info-title" id="poly3d-title">정사면체</div>' +
+                '<div class="pn-info-desc" id="poly3d-desc"></div>' +
+                '<div style="font-size:0.74rem;color:#64748b;font-weight:700;margin-top:4px;">화면을 드래그하면 3D 입체를 자유롭게 회전할 수 있습니다.</div>' +
+              '</div>' +
+            '</section>' +
+          '</div>' +
+
+          '<div class="pn-modal" id="pn-guide-modal">' +
+            '<div class="pn-modal-box">' +
+              '<div class="pn-modal-head">' +
+                '<h3>📖 다면체와 오일러 공식</h3>' +
+                '<button type="button" class="pn-btn" id="pn-guide-x" aria-label="닫기">✕</button>' +
+              '</div>' +
+              '<div class="pn-tex-box" id="pn-tex-euler"></div>' +
+              '<ul style="font-size:0.85rem;color:#334155;padding-left:18px;margin:8px 0 12px;line-height:1.65;">' +
+                '<li>모든 볼록 다면체에서 <strong>꼭짓점 수(V) − 모서리 수(E) + 면 수(F) = 2</strong>가 항상 성립합니다.</li>' +
+                '<li><strong>정다면체</strong>는 모든 면이 합동인 정다각형이고 각 꼭짓점에 모인 면의 수가 같은 5종뿐입니다.</li>' +
+                '<li><strong>준정다면체</strong>는 2종 이상의 정다각형 면으로 이루어진 대칭 다면체입니다.</li>' +
+              '</ul>' +
+              '<button type="button" class="pn-btn p" id="pn-guide-close" style="width:100%;padding:9px;">확인</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+    },
+
+    bindEvents() {
+      var self = this;
+      this.root.querySelectorAll('[data-type]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          self.switchPoly3D(btn.getAttribute('data-type'));
+        });
+      });
+      var slider = this.q('#slider-poly-fold');
+      if (slider) {
+        slider.addEventListener('input', function () {
+          self.autoPlay = false;
+          self.q('#pn-auto-btn').textContent = '▶ 자동 펼치기';
+          self.foldProgress = parseFloat(slider.value) || 0;
+          self.q('#pn-fold-val').textContent = Math.round(self.foldProgress * 100) + '%';
+          self.pushRemoteState();
+        });
       }
-      if (typeof window.MathLabUtils !== 'undefined' && typeof window.MathLabUtils.goHome === 'function') {
-        window.MathLabUtils.goHome();
-      } else {
-        location.reload();
+      this.q('#pn-auto-btn').addEventListener('click', function () {
+        self.autoPlay = !self.autoPlay;
+        this.textContent = self.autoPlay ? '⏸ 자동 정지' : '▶ 자동 펼치기';
+      });
+      this.q('#pn-reset-rot').addEventListener('click', function () {
+        self.angleX = 0.35;
+        self.angleY = 0.45;
+      });
+      this.q('#pn-guide-btn').addEventListener('click', function () {
+        renderLatex('V - E + F = 2', self.q('#pn-tex-euler'), true);
+        self.q('#pn-guide-modal').classList.add('show');
+      });
+      var closeModal = function () { self.q('#pn-guide-modal').classList.remove('show'); };
+      this.q('#pn-guide-x').addEventListener('click', closeModal);
+      this.q('#pn-guide-close').addEventListener('click', closeModal);
+      this.q('#pn-guide-modal').addEventListener('click', function (e) { if (e.target === this) closeModal(); });
+      this.keyHandler = function (ev) { if (ev.key === 'Escape') closeModal(); };
+      document.addEventListener('keydown', this.keyHandler);
+
+      if (this.canvas) {
+        this.canvas.addEventListener('pointerdown', function (e) {
+          self.dragging = true;
+          self.lastX = e.clientX;
+          self.lastY = e.clientY;
+          try { self.canvas.setPointerCapture(e.pointerId); } catch (err) {}
+        });
+        this.canvas.addEventListener('pointermove', function (e) {
+          if (!self.dragging) return;
+          var dx = e.clientX - self.lastX, dy = e.clientY - self.lastY;
+          self.lastX = e.clientX; self.lastY = e.clientY;
+          self.angleY += dx * 0.01;
+          self.angleX += dy * 0.01;
+        });
+        this.canvas.addEventListener('pointerup', function () { self.dragging = false; });
+        this.canvas.addEventListener('pointercancel', function () { self.dragging = false; });
+      }
+      if (typeof ResizeObserver !== 'undefined') {
+        var box = this.q('.pn-canvas-box');
+        if (box) {
+          this.ro = new ResizeObserver(function () { self.updateScales(); });
+          this.ro.observe(box);
+        }
+      }
+    },
+
+    switchPoly3D(type) {
+      this.currentType = type;
+      this.root.querySelectorAll('[data-type]').forEach(function (btn) {
+        btn.classList.toggle('active', btn.getAttribute('data-type') === type);
+      });
+      this.foldProgress = 0;
+      this.autoPlay = false;
+      this.autoDir = 1;
+      var sl = this.q('#slider-poly-fold');
+      if (sl) sl.value = '0';
+      this.q('#pn-fold-val').textContent = '0%';
+      this.q('#pn-auto-btn').textContent = '▶ 자동 펼치기';
+
+      this.generatePolyhedron(type);
+      this.pushRemoteState();
+    },
+
+    generatePolyhedron(type) {
+      var phi = (1 + Math.sqrt(5)) / 2;
+      var v = [], vSet = new Set();
+      if (type === 'tetra') v = [[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]];
+      else if (type === 'cube') v = [[1,1,1],[1,1,-1],[1,-1,1],[1,-1,-1],[-1,1,1],[-1,1,-1],[-1,-1,1],[-1,-1,-1]];
+      else if (type === 'octa') v = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+      else if (type === 'icosa') v = [[0,1,phi],[0,-1,phi],[0,1,-phi],[0,-1,-phi],[1,phi,0],[-1,phi,0],[1,-phi,0],[-1,-phi,0],[phi,0,1],[-phi,0,1],[phi,0,-1],[-phi,0,-1]];
+      else if (type === 'dodeca') {
+        var inv = 1 / phi;
+        [-1,1].forEach(function (i) { [-1,1].forEach(function (j) { [-1,1].forEach(function (k) { v.push([i,j,k]); }); }); });
+        [-1,1].forEach(function (i) { [-1,1].forEach(function (j) { v.push([0, i*inv, j*phi], [i*inv, j*phi, 0], [i*phi, 0, j*inv]); }); });
+      } else if (type === 'cubocta') {
+        [-1,1].forEach(function (i) { [-1,1].forEach(function (j) { v.push([i,j,0], [i,0,j], [0,i,j]); }); });
+      } else if (type === 'trunc_octa') {
+        var base = [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
+        base.forEach(function (b) {
+          [-1,1].forEach(function (i) { [-1,1].forEach(function (j) { [-1,1].forEach(function (k) {
+            var pt = [b[0]===0?0:b[0]*i, b[1]===0?0:b[1]*j, b[2]===0?0:b[2]*k];
+            var key = pt.join(',');
+            if (!vSet.has(key)) { vSet.add(key); v.push(pt); }
+          }); }); });
+        });
+      } else if (type === 'icosidodeca') {
+        [-1,1].forEach(function (i) { v.push([0,0,i*2*phi],[0,i*2*phi,0],[i*2*phi,0,0]); });
+        [-1,1].forEach(function (i) { [-1,1].forEach(function (j) { [-1,1].forEach(function (k) {
+          v.push([i, j*phi, k*phi*phi], [j*phi, k*phi*phi, i], [k*phi*phi, i, j*phi]);
+        }); }); });
+      }
+
+      var faces = [];
+      for (var i = 0; i < v.length; i++) {
+        for (var j = i + 1; j < v.length; j++) {
+          for (var k = j + 1; k < v.length; k++) {
+            var n = vCross(vSub(v[j], v[i]), vSub(v[k], v[i]));
+            if (vMag(n) < 0.01) continue;
+            n = vNorm(n);
+            var d = vDot(n, v[i]), faceV = [], s1 = 0, s2 = 0;
+            for (var m = 0; m < v.length; m++) {
+              var dist = vDot(n, v[m]) - d;
+              if (Math.abs(dist) < 0.05) faceV.push(m);
+              else if (dist > 0) s1++;
+              else s2++;
+            }
+            if ((s1 === 0 || s2 === 0) && faceV.length >= 3) {
+              var exists = faces.find(function (f) { return f.length === faceV.length && f.every(function (x) { return faceV.indexOf(x) >= 0; }); });
+              if (!exists) {
+                var c = [0,0,0];
+                faceV.forEach(function (x) { c = vAdd(c, v[x]); });
+                c = [c[0]/faceV.length, c[1]/faceV.length, c[2]/faceV.length];
+                var u = vNorm(vSub(v[faceV[0]], c)), w = vNorm(vCross(n, u));
+                faceV.sort(function (a, b) {
+                  return Math.atan2(vDot(vSub(v[a], c), w), vDot(vSub(v[a], c), u)) -
+                         Math.atan2(vDot(vSub(v[b], c), w), vDot(vSub(v[b], c), u));
+                });
+                faces.push(faceV);
+              }
+            }
+          }
+        }
+      }
+
+      var colors = ['#38bdf8','#34d399','#fbbf24','#a78bfa','#fb7185','#2dd4bf','#f97316','#60a5fa','#a3e635','#f472b6','#818cf8','#fb923c'];
+      var pFaces = faces.map(function (f, id) {
+        var pts = f.map(function (idx) { return v[idx]; });
+        var normal = vNorm(vCross(vSub(pts[1], pts[0]), vSub(pts[2], pts[0])));
+        var c = [0,0,0];
+        pts.forEach(function (p) { c = vAdd(c, p); });
+        c = [c[0]/pts.length, c[1]/pts.length, c[2]/pts.length];
+        if (vDot(normal, c) < 0) normal = [-normal[0], -normal[1], -normal[2]];
+        return { id: id, pts: pts, originalNormal: normal, children: [], color: colors[id % colors.length] };
+      });
+
+      var visited = new Set([0]), queue = [0];
+      while (queue.length > 0) {
+        var curr = queue.shift();
+        for (var fi = 0; fi < faces.length; fi++) {
+          if (!visited.has(fi)) {
+            var shared = [];
+            pFaces[curr].pts.forEach(function (p1) {
+              pFaces[fi].pts.forEach(function (p2) {
+                if (vMag(vSub(p1, p2)) < 0.05) shared.push(p1);
+              });
+            });
+            if (shared.length === 2) {
+              visited.add(fi);
+              var nA = pFaces[curr].originalNormal, nB = pFaces[fi].originalNormal;
+              var cross = vCross(nB, nA);
+              if (vMag(cross) > 0.001) {
+                pFaces[curr].children.push({
+                  child: pFaces[fi],
+                  maxAng: Math.acos(Math.max(-1, Math.min(1, vDot(nA, nB)))),
+                  edgeDir: vNorm(cross),
+                  pivot: shared[0]
+                });
+                queue.push(fi);
+              }
+            }
+          }
+        }
+      }
+
+      this.tree = pFaces[0];
+      this.verts = v;
+      var meta = SOLID_META[type];
+      this.q('#poly3d-title').textContent = meta.name;
+      this.q('#poly3d-desc').textContent = meta.desc;
+      this.q('#pn-v').textContent = String(meta.V);
+      this.q('#pn-e').textContent = String(meta.E);
+      this.q('#pn-f').textContent = String(meta.F);
+      this.q('#pn-euler').textContent = String(meta.V - meta.E + meta.F);
+
+      this.updateScales();
+      if (this.rafId) cancelAnimationFrame(this.rafId);
+      this.rafId = requestAnimationFrame(this.drawLoop.bind(this));
+    },
+
+    updateScales() {
+      if (!this.tree || !this.canvas || !this.canvas.parentElement) return;
+      var W = Math.max(260, this.canvas.parentElement.clientWidth);
+      var H = Math.max(240, this.canvas.parentElement.clientHeight);
+      var n0 = this.tree.originalNormal, dot0 = vDot(n0, [0, 0, 1]);
+      var alignMat = [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1];
+      if (dot0 < 0.999) {
+        alignMat = dot0 < -0.999
+          ? getRotationMatrix([0,0,0], [1,0,0], Math.PI)
+          : getRotationMatrix([0,0,0], vNorm(vCross(n0, [0,0,1])), Math.acos(dot0));
+      }
+      this.applyUnfold(this.tree, alignMat, 1.0);
+      var flat = [];
+      this.flatten(this.tree, flat);
+      var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      flat.forEach(function (f) {
+        f.currentPts.forEach(function (p) {
+          if (p[0] < minX) minX = p[0]; if (p[0] > maxX) maxX = p[0];
+          if (p[1] < minY) minY = p[1]; if (p[1] > maxY) maxY = p[1];
+        });
+      });
+      var w = maxX - minX, h = maxY - minY;
+      if (h > w * 1.1) {
+        alignMat = mMult(getRotationMatrix([0,0,0], [0,0,1], Math.PI / 2), alignMat);
+        var tmp = w; w = h; h = tmp;
+      }
+      var maxDist = 0;
+      (this.verts || []).forEach(function (pt) { maxDist = Math.max(maxDist, Math.hypot(pt[0], pt[1], pt[2])); });
+      this.obj = {
+        alignMat: alignMat,
+        baseScale: (Math.min(W, H) * 0.34) / (maxDist || 1),
+        unfoldScale: Math.min((W * 0.78) / (w || 1), (H * 0.78) / (h || 1))
+      };
+    },
+
+    applyUnfold(node, parentMat, progress) {
+      var m = parentMat;
+      if (node.edgeInfo) {
+        m = mMult(parentMat, getRotationMatrix(node.edgeInfo.pivot, node.edgeInfo.edgeDir, progress * node.edgeInfo.maxAng));
+      }
+      node.currentPts = node.pts.map(function (p) { return mApply(m, p); });
+      var n = vNorm(vCross(vSub(node.currentPts[1], node.currentPts[0]), vSub(node.currentPts[2], node.currentPts[0])));
+      var c = [0,0,0];
+      node.currentPts.forEach(function (p) { c = vAdd(c, p); });
+      c = [c[0]/node.currentPts.length, c[1]/node.currentPts.length, c[2]/node.currentPts.length];
+      if (vDot(n, c) < 0) n = [-n[0], -n[1], -n[2]];
+      node.currentNormal = n;
+      var self = this;
+      node.children.forEach(function (cn) {
+        cn.child.edgeInfo = cn;
+        self.applyUnfold(cn.child, m, progress);
+      });
+    },
+
+    flatten(node, arr) {
+      arr.push(node);
+      var self = this;
+      node.children.forEach(function (c) { self.flatten(c.child, arr); });
+    },
+
+    drawLoop() {
+      if (!this.root || !this.canvas || !this.ctx || !this.tree || !this.obj) return;
+      var W = Math.max(260, this.canvas.parentElement.clientWidth);
+      var H = Math.max(240, this.canvas.parentElement.clientHeight);
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (this.canvas.width !== Math.round(W * dpr) || this.canvas.height !== Math.round(H * dpr)) {
+        this.canvas.width = Math.round(W * dpr);
+        this.canvas.height = Math.round(H * dpr);
+      }
+      var ctx = this.ctx;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+
+      if (this.autoPlay) {
+        this.foldProgress += this.autoDir * 0.008;
+        if (this.foldProgress >= 1) { this.foldProgress = 1; this.autoDir = -1; }
+        else if (this.foldProgress <= 0) { this.foldProgress = 0; this.autoDir = 1; }
+        var sl = this.q('#slider-poly-fold');
+        if (sl) sl.value = this.foldProgress.toFixed(2);
+        this.q('#pn-fold-val').textContent = Math.round(this.foldProgress * 100) + '%';
+      } else if (this.foldProgress < 0.99 && !this.dragging) {
+        this.angleY += 0.005;
+      }
+
+      var cY = Math.cos(this.angleY), sY = Math.sin(this.angleY);
+      var cX = Math.cos(this.angleX), sX = Math.sin(this.angleX);
+      var f = 1 - this.foldProgress;
+      var rotMat = [
+        cY * f + this.foldProgress, sX * sY * f, cX * sY * f, 0,
+        0, cX * f + this.foldProgress, -sX * f, 0,
+        -sY * f, sX * cY * f, cX * cY * f + this.foldProgress, 0,
+        0, 0, 0, 1
+      ];
+      var sceneMat = mMult(rotMat, this.obj.alignMat);
+      this.applyUnfold(this.tree, [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1], this.foldProgress);
+
+      var allFaces = [];
+      this.flatten(this.tree, allFaces);
+      var cx = W / 2, cy = H / 2;
+      var scale = this.obj.baseScale * f + this.obj.unfoldScale * this.foldProgress;
+
+      allFaces.forEach(function (face) {
+        face.projPts = face.currentPts.map(function (pt) {
+          var p = mApply(sceneMat, pt);
+          return { x: cx + p[0] * scale, y: cy - p[1] * scale, z: p[2] };
+        });
+        face.zDepth = face.projPts.reduce(function (s, p) { return s + p.z; }, 0) / face.projPts.length;
+        face.projNormal = mApply(sceneMat, face.currentNormal);
+      });
+      allFaces.sort(function (a, b) { return a.zDepth - b.zDepth; });
+
+      var light = vNorm([0.45, 0.55, 1]);
+      allFaces.forEach(function (face) {
+        ctx.beginPath();
+        face.projPts.forEach(function (p, i) { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+        ctx.closePath();
+        var br = Math.max(0.45, Math.min(0.96, vDot(face.projNormal, light) * 0.38 + 0.62));
+        ctx.fillStyle = face.color;
+        ctx.globalAlpha = br;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.48)';
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
+      });
+
+      this.rafId = requestAnimationFrame(this.drawLoop.bind(this));
+    },
+
+    registerRemote() {
+      if (!window.MathLabRemote || typeof window.MathLabRemote.registerAdapter !== 'function') return;
+      var self = this;
+      try {
+        window.MathLabRemote.registerAdapter({
+          appId: 'polyhedron-net',
+          title: '3D 도형 공작소',
+          mode: 'slider',
+          getState: function () {
+            return {
+              prompt: '전개도 펼침 비율을 조절하거나 다음 입체로 전환하세요.',
+              min: 0,
+              max: 100,
+              step: 1,
+              value: Math.round(self.foldProgress * 100),
+              label: Math.round(self.foldProgress * 100) + '%',
+              actions: [
+                { id: 'auto', label: self.autoPlay ? '⏸ 정지' : '▶ 자동 펼치기' },
+                { id: 'next', label: '다음 입체 →' }
+              ],
+              status: SOLID_META[self.currentType].name + ' · ' + Math.round(self.foldProgress * 100) + '%'
+            };
+          },
+          onInput: function (payload) {
+            if (!payload) return;
+            if (payload.action === 'auto') {
+              self.autoPlay = !self.autoPlay;
+              self.q('#pn-auto-btn').textContent = self.autoPlay ? '⏸ 자동 정지' : '▶ 자동 펼치기';
+            } else if (payload.action === 'next') {
+              var idx = SOLID_ORDER.indexOf(self.currentType);
+              self.switchPoly3D(SOLID_ORDER[(idx + 1) % SOLID_ORDER.length]);
+            } else if (payload.type === 'slider' || typeof payload.value === 'number') {
+              self.autoPlay = false;
+              var pct = Math.max(0, Math.min(100, Math.round(Number(payload.value))));
+              self.foldProgress = pct / 100;
+              self.q('#slider-poly-fold').value = self.foldProgress.toFixed(2);
+              self.q('#pn-fold-val').textContent = pct + '%';
+            }
+          }
+        });
+      } catch (e) {}
+    },
+
+    pushRemoteState() {
+      if (window.MathLabRemote && typeof window.MathLabRemote.pushState === 'function') {
+        try {
+          window.MathLabRemote.pushState({
+            value: Math.round(this.foldProgress * 100),
+            label: Math.round(this.foldProgress * 100) + '%',
+            status: SOLID_META[this.currentType].name + ' · ' + Math.round(this.foldProgress * 100) + '%'
+          }, true);
+        } catch (e) {}
       }
     },
 
     destroy() {
-      this.stopPoly3DLoop();
-      if (this.host) {
-        this.host.innerHTML = '';
-        this.host.style.display = 'none';
-      }
-    },
-
-    stopPoly3DLoop() {
-      if (this.poly3dReqId) {
-        cancelAnimationFrame(this.poly3dReqId);
-        this.poly3dReqId = null;
-      }
-    },
-
-    startPoly3DLoop() {
-      this.stopPoly3DLoop();
-      this.poly3dReqId = requestAnimationFrame(() => this.drawPoly3DLoop());
-    },
-
-    initPoly3DApp() {
-      this.stopPoly3DLoop();
-      if (!this.host) return;
-      this.poly3dCanvas = this.host.querySelector('#canvas-poly3d');
-      if (!this.poly3dCanvas) return;
-      this.poly3dCtx = this.poly3dCanvas.getContext('2d');
-      this.bindPoly3DFoldSliderState();
-      this.switchPoly3D('tetra');
-    },
-
-    bindPoly3DFoldSliderState() {
-      const slider = this.host.querySelector('#slider-poly-fold');
-      if (!slider) return;
-
-      if (slider.dataset.poly3dBound === '1') return;
-      slider.dataset.poly3dBound = '1';
-
-      slider.addEventListener('pointerdown', () => { this.poly3dIsSliding = true; });
-      slider.addEventListener('pointerup', () => { this.poly3dIsSliding = false; });
-      slider.addEventListener('pointercancel', () => { this.poly3dIsSliding = false; });
-      slider.addEventListener('touchstart', () => { this.poly3dIsSliding = true; }, { passive: true });
-      slider.addEventListener('touchend', () => { this.poly3dIsSliding = false; }, { passive: true });
-    },
-
-    updatePoly3DFold() {
-      const slider = this.host.querySelector('#slider-poly-fold');
-      if (!slider) return;
-      this.foldProgress = parseFloat(slider.value) || 0;
-    },
-
-    switchPoly3D(type) {
-      if (!this.host) return;
-      this.host.querySelectorAll('.poly-tab-btn').forEach(btn => {
-        btn.classList.remove('active');
-        btn.style.borderColor = '#dfe6e9';
-        btn.style.color = '#7f8c8d';
-        btn.style.background = '#fff';
-      });
-
-      let activeBtn = this.host.querySelector(`.poly-tab-btn[data-type="${type}"]`);
-      if(activeBtn) {
-        activeBtn.classList.add('active');
-        activeBtn.style.borderColor = '#e67e22';
-        activeBtn.style.color = '#e67e22';
-      }
-
-      let slider = this.host.querySelector('#slider-poly-fold');
-      if(slider) {
-        slider.value = 0;
-        this.foldProgress = 0;
-      }
-
-      this.stopPoly3DLoop();
-
-      if (!this.poly3dCanvas || !this.poly3dCtx) {
-        this.poly3dCanvas = this.host.querySelector('#canvas-poly3d');
-        if (!this.poly3dCanvas) return;
-        this.poly3dCtx = this.poly3dCanvas.getContext('2d');
-      }
-
-      this.generatePolyhedron(type);
-    },
-
-    generatePolyhedron(type) {
-      const phi = (1 + Math.sqrt(5)) / 2; let v = []; let title = "", desc = ""; let vSet = new Set();
-      if (type === 'tetra') { v = [[1,1,1], [1,-1,-1], [-1,1,-1], [-1,-1,1]]; title = "정사면체 (Tetrahedron)"; desc = "면(F): 4, 모서리(E): 6, 꼭짓점(V): 4"; } 
-      else if (type === 'cube') { v = [[1,1,1],[1,1,-1],[1,-1,1],[1,-1,-1],[-1,1,1],[-1,1,-1],[-1,-1,1],[-1,-1,-1]]; title = "정육면체 (Cube)"; desc = "면(F): 6, 모서리(E): 12, 꼭짓점(V): 8"; } 
-      else if (type === 'octa') { v = [[1,0,0], [-1,0,0], [0,1,0], [0,-1,0], [0,0,1], [0,0,-1]]; title = "정팔면체 (Octahedron)"; desc = "면(F): 8, 모서리(E): 12, 꼭짓점(V): 6"; } 
-      else if (type === 'icosa') { v = [[0,1,phi],[0,-1,phi],[0,1,-phi],[0,-1,-phi],[1,phi,0],[-1,phi,0],[1,-phi,0],[-1,-phi,0],[phi,0,1],[-phi,0,1],[phi,0,-1],[-phi,0,-1]]; title = "정이십면체 (Icosahedron)"; desc = "면(F): 20, 모서리(E): 30, 꼭짓점(V): 12"; } 
-      else if (type === 'dodeca') { let inv = 1/phi; for(let i of [-1,1]) for(let j of [-1,1]) for(let k of [-1,1]) v.push([i,j,k]); for(let i of [-1,1]) for(let j of [-1,1]) { v.push([0, i*inv, j*phi]); v.push([i*inv, j*phi, 0]); v.push([i*phi, 0, j*inv]); } title = "정십이면체 (Dodecahedron)"; desc = "면(F): 12, 모서리(E): 30, 꼭짓점(V): 20"; } 
-      else if (type === 'cubocta') { for(let i of [-1,1]) for(let j of [-1,1]) { v.push([i,j,0]); v.push([i,0,j]); v.push([0,i,j]); } title = "육팔면체 (Cuboctahedron)"; desc = "정육면체나 정팔면체의 꼭짓점을 모서리의 중점까지 깊게 깎아내어(Truncation) 만든 준정다면체입니다.<br>면(F): 14, 모서리(E): 24, 꼭짓점(V): 12"; } 
-      else if (type === 'trunc_octa') { let base = [[0,1,2], [0,2,1], [1,0,2], [1,2,0], [2,0,1], [2,1,0]]; for(let b of base) { for(let i of [-1,1]) for(let j of [-1,1]) for(let k of [-1,1]) { let pt = [b[0]*i, b[1]*j, b[2]*k]; if(b[0]===0) pt[0]=0; if(b[1]===0) pt[1]=0; if(b[2]===0) pt[2]=0; let key = pt.join(','); if(!vSet.has(key)) { vSet.add(key); v.push(pt); } } } title = "깎은 정팔면체 (Truncated Octahedron)"; desc = "정팔면체의 6개 꼭짓점을 깎아내어 원래 꼭짓점 자리에 정사각형이 생기게 한 준정다면체입니다.<br>면(F): 14, 모서리(E): 36, 꼭짓점(V): 24"; } 
-      else if (type === 'icosidodeca') { for(let i of [-1,1]) { v.push([0, 0, i*2*phi]); v.push([0, i*2*phi, 0]); v.push([i*2*phi, 0, 0]); } for(let i of [-1,1]) for(let j of [-1,1]) for(let k of [-1,1]) { v.push([i, j*phi, k*phi*phi]); v.push([j*phi, k*phi*phi, i]); v.push([k*phi*phi, i, j*phi]); } title = "십이이십면체 (Icosidodecahedron)"; desc = "정이십면체나 정십이면체의 꼭짓점을 모서리의 중점까지 깊게 깎아 만든 준정다면체입니다.<br>면(F): 32, 모서리(E): 60, 꼭짓점(V): 30"; }
-
-      let faces = [];
-      for(let i=0; i<v.length; i++) for(let j=i+1; j<v.length; j++) for(let k=j+1; k<v.length; k++) {
-        let n = vCross(vSub(v[j],v[i]), vSub(v[k],v[i])); if(vMag(n) < 0.01) continue; n = vNorm(n); let d = vDot(n, v[i]); let faceV = []; let s1=0, s2=0;
-        for(let m=0; m<v.length; m++) { let dist = vDot(n, v[m]) - d; if(Math.abs(dist) < 0.05) faceV.push(m); else if(dist > 0) s1++; else s2++; }
-        if(s1===0 || s2===0) { let exists = faces.find(f => f.length===faceV.length && f.every(x=>faceV.includes(x))); if(!exists && faceV.length >= 3) { let c=[0,0,0]; faceV.forEach(x=>c=vAdd(c,v[x])); c=[c[0]/faceV.length, c[1]/faceV.length, c[2]/faceV.length]; let u = vNorm(vSub(v[faceV[0]], c)); let w = vNorm(vCross(n, u)); faceV.sort((a,b) => Math.atan2(vDot(vSub(v[a],c),w), vDot(vSub(v[a],c),u)) - Math.atan2(vDot(vSub(v[b],c),w), vDot(vSub(v[b],c),u))); faces.push(faceV); } }
-      }
-      const colors = ['#e74c3c','#3498db','#2ecc71','#f1c40f','#9b59b6','#e67e22','#1abc9c','#34495e','#d35400','#8e44ad','#c0392b','#16a085'];
-      let pFaces = faces.map((f, id) => { let pts = f.map(idx => v[idx]); let normal = vNorm(vCross(vSub(pts[1],pts[0]), vSub(pts[2],pts[0]))); let c=[0,0,0]; pts.forEach(p=>c=vAdd(c,p)); c=[c[0]/pts.length, c[1]/pts.length, c[2]/pts.length]; if(vDot(normal, c) < 0) normal = [-normal[0], -normal[1], -normal[2]]; return { id, pts, originalNormal: normal, children: [], color: colors[id % colors.length] }; });
-
-      let visited = new Set([0]); let q = [0];
-      while(q.length > 0) {
-        let curr = q.shift();
-        for(let i=0; i<faces.length; i++) {
-          if(!visited.has(i)) {
-            let shared = []; for(let p1 of pFaces[curr].pts) for(let p2 of pFaces[i].pts) if(vMag(vSub(p1,p2))<0.05) shared.push(p1);
-            if(shared.length === 2) { visited.add(i); let nA = pFaces[curr].originalNormal, nB = pFaces[i].originalNormal; let cross = vCross(nB, nA); if(vMag(cross) > 0.001) { let axis = vNorm(cross); let maxAng = Math.acos(Math.max(-1, Math.min(1, vDot(nA, nB)))); pFaces[curr].children.push({ child: pFaces[i], maxAng: maxAng, edgeDir: axis, pivot: shared[0] }); q.push(i); } }
-          }
-        }
-      }
-      this.polyFacesTree = pFaces[0];
-      
-      let n0 = this.polyFacesTree.originalNormal; let dot0 = vDot(n0, [0,0,1]); let alignMat = [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1];
-      if (dot0 < 0.999) { if (dot0 < -0.999) alignMat = getRotationMatrix([0,0,0], [1,0,0], Math.PI); else alignMat = getRotationMatrix([0,0,0], vNorm(vCross(n0, [0,0,1])), Math.acos(dot0)); }
-
-      this.applyUnfoldTransform(this.polyFacesTree, alignMat, 1.0);
-      let flatFaces = []; this.flattenTree(this.polyFacesTree, flatFaces);
-      let minX=Infinity, maxX=-Infinity, minY=Infinity, maxY=-Infinity;
-      flatFaces.forEach(f => f.currentPts.forEach(p => { if(p[0]<minX) minX=p[0]; if(p[0]>maxX) maxX=p[0]; if(p[1]<minY) minY=p[1]; if(p[1]>maxY) maxY=p[1]; }));
-      let w = maxX - minX; let h = maxY - minY;
-      if (h > w * 1.1) { alignMat = mMult(getRotationMatrix([0,0,0], [0,0,1], Math.PI/2), alignMat); let temp = w; w = h; h = temp; }
-      
-      // 여백 확보를 위해 1.3 계수를 적용하여 자동 축척 조절
-      let optScaleX = (this.poly3dCanvas.width / 1.3) / w; 
-      let optScaleY = (this.poly3dCanvas.height / 1.3) / h;
-      let maxDist = 0; v.forEach(pt => maxDist = Math.max(maxDist, Math.sqrt(pt[0]*pt[0] + pt[1]*pt[1] + pt[2]*pt[2])));
-      this.currentPoly3dObj = { alignMat: alignMat, baseScale: 190 / maxDist, unfoldScale: Math.min(optScaleX, optScaleY) };
-      
-      if(this.host.querySelector('#poly3d-title')) this.host.querySelector('#poly3d-title').innerText = title; 
-      if(this.host.querySelector('#poly3d-desc')) this.host.querySelector('#poly3d-desc').innerHTML = desc;
-      this.startPoly3DLoop();
-    },
-
-    applyUnfoldTransform(node, parentMat, progress) {
-      let m = parentMat; if (node.edgeInfo) { let e = node.edgeInfo; let rotMat = getRotationMatrix(e.pivot, e.edgeDir, progress * e.maxAng); m = mMult(parentMat, rotMat); }
-      node.currentPts = node.pts.map(p => mApply(m, p));
-      let n = vNorm(vCross(vSub(node.currentPts[1],node.currentPts[0]), vSub(node.currentPts[2],node.currentPts[0]))); let c=[0,0,0]; node.currentPts.forEach(p=>c=vAdd(c,p)); c=[c[0]/node.currentPts.length, c[1]/node.currentPts.length, c[2]/node.currentPts.length]; if(vDot(n, c) < 0) n = [-n[0], -n[1], -n[2]]; node.currentNormal = n;
-      node.children.forEach(cNode => { cNode.child.edgeInfo = cNode; this.applyUnfoldTransform(cNode.child, m, progress); });
-    },
-
-    flattenTree(node, arr) { arr.push(node); node.children.forEach(c => this.flattenTree(c.child, arr)); },
-
-    drawPoly3DLoop() {
-      if(!this.poly3dCtx || !this.polyFacesTree || !this.currentPoly3dObj) return; 
-      this.poly3dCtx.clearRect(0, 0, this.poly3dCanvas.width, this.poly3dCanvas.height);
-      
-      if (this.foldProgress < 1 && !this.poly3dIsSliding) {
-        this.polyAngleX += 0.005;
-        this.polyAngleY += 0.007;
-      }
-      let cY = Math.cos(this.polyAngleY); let sY = Math.sin(this.polyAngleY); 
-      let cX = Math.cos(this.polyAngleX); let sX = Math.sin(this.polyAngleX); 
-      
-      let f = 1 - this.foldProgress;
-      let rotMat = [ 
-        cY*f + 1*this.foldProgress, (sX*sY)*f, (cX*sY)*f, 0,   
-        0, cX*f + 1*this.foldProgress, (-sX)*f, 0,   
-        (-sY)*f, (sX*cY)*f, (cX*cY)*f + 1*this.foldProgress, 0,   
-        0, 0, 0, 1 
-      ];
-      let sceneMat = mMult(rotMat, this.currentPoly3dObj.alignMat);
-
-      this.applyUnfoldTransform(this.polyFacesTree, [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1], this.foldProgress);
-      let allFaces = []; this.flattenTree(this.polyFacesTree, allFaces);
-      const cx = this.poly3dCanvas.width / 2, cy = this.poly3dCanvas.height / 2;
-      const scale = this.currentPoly3dObj.baseScale * (1 - this.foldProgress) + this.currentPoly3dObj.unfoldScale * this.foldProgress;
-
-      allFaces.forEach(face => { face.projPts = face.currentPts.map(pt => { let p = mApply(sceneMat, pt); return { x: cx + p[0]*scale, y: cy - p[1]*scale, z: p[2] }; }); face.zDepth = face.projPts.reduce((sum, p) => sum + p.z, 0) / face.projPts.length; face.projNormal = mApply(sceneMat, face.currentNormal); });
-      allFaces.sort((a, b) => b.zDepth - a.zDepth); let lightDir = vNorm([0.5, 0.5, 1]);
-
-      allFaces.forEach(face => {
-        this.poly3dCtx.beginPath(); this.poly3dCtx.moveTo(face.projPts[0].x, face.projPts[0].y); for(let i=1; i<face.projPts.length; i++) this.poly3dCtx.lineTo(face.projPts[i].x, face.projPts[i].y); this.poly3dCtx.closePath();
-        let brightness = Math.max(0.2, Math.min(1.0, vDot(face.projNormal, lightDir) * 0.5 + 0.5));
-        this.poly3dCtx.fillStyle = face.color; this.poly3dCtx.globalAlpha = brightness; this.poly3dCtx.fill(); 
-        this.poly3dCtx.globalAlpha = 1.0; this.poly3dCtx.strokeStyle = 'rgba(255,255,255,0.7)'; this.poly3dCtx.lineWidth = 1.5; this.poly3dCtx.stroke();
-      });
-      this.poly3dReqId = requestAnimationFrame(() => this.drawPoly3DLoop());
-    },
-
-    render() {
-      if (!this.host) return;
-      var h = '';
-      h += '<style>';
-      h += '  .poly-net-container { padding: 24px; background: #ffffff; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); max-width: 800px; margin: 0 auto; font-family: "Pretendard", sans-serif; }';
-      h += '  .poly-net-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }';
-      h += '  .poly-net-header h1 { margin: 0; font-size: 2rem; color: #2c3e50; font-weight: 900; }';
-      h += '  .poly-home-btn { padding: 10px 16px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 10px; cursor: pointer; color: #475569; font-weight: 800; transition: 0.2s; }';
-      h += '  .poly-tab-btn { padding: 10px; border: 2px solid #dfe6e9; border-radius: 10px; background: #fff; color: #7f8c8d; font-weight: 800; font-size: 0.85rem; cursor: pointer; transition: 0.2s; text-align: center; }';
-      h += '  .poly-tab-btn.active { border-color: #e67e22; color: #e67e22; }';
-      h += '  .poly-slider-wrap { background: #f8fafc; padding: 15px; border-radius: 14px; border: 1px solid #e2e8f0; margin-bottom: 15px; }';
-      h += '  .poly-slider-wrap input[type="range"], .poly-slider-wrap #slider-poly-fold { width: 100%; accent-color: #e67e22; cursor: pointer; touch-action: pan-x; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }';
-      // 캔버스 감싸는 영역 세로 높이를 550px로 확장
-      h += '  .poly-canvas-wrap { background: #2c3e50; border: 3px solid #34495e; border-radius: 16px; overflow: hidden; display: flex; justify-content: center; align-items: center; height: 550px; margin-bottom: 20px; }';
-      h += '</style>';
-      h += '<div class="poly-net-container">';
-      h += '  <div class="poly-net-header">';
-      h += '    <h1>3D 도형 공작소 &#128230;</h1>';
-      h += '    <button class="poly-home-btn" id="pn-btn-home">&#127968; 대시보드</button>';
-      h += '  </div>';
-      h += '  <p style="background:#fff3e0; color:#e67e22; padding:12px; border-radius:12px; font-weight:800; text-align:center; border:1px solid #ffeaa7; margin-bottom:20px;">';
-      h += '    정다면체와 이를 깎아 만든 준정다면체의 전개도를 펼치고 조립해 보세요.';
-      h += '  </p>';
-      h += '  <h3 style="font-size: 1.05rem; color:#2c3e50; margin-bottom:10px; border-left: 4px solid #3498db; padding-left: 8px;">&#128312; 정다면체 (Platonic Solids)</h3>';
-      h += '  <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 20px;">';
-      h += '    <button class="poly-tab-btn active" data-type="tetra">정사면체</button>';
-      h += '    <button class="poly-tab-btn" data-type="cube">정육면체</button>';
-      h += '    <button class="poly-tab-btn" data-type="octa">정팔면체</button>';
-      h += '    <button class="poly-tab-btn" data-type="dodeca">정십이면체</button>';
-      h += '    <button class="poly-tab-btn" data-type="icosa">정이십면체</button>';
-      h += '  </div>';
-      h += '  <h3 style="font-size: 1.05rem; color:#2c3e50; margin-bottom:10px; border-left: 4px solid #e67e22; padding-left: 8px;">&#128310; 준정다면체 (Archimedean Solids)</h3>';
-      h += '  <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 15px;">';
-      h += '    <button class="poly-tab-btn" data-type="cubocta">육팔면체</button>';
-      h += '    <button class="poly-tab-btn" data-type="trunc_octa">깎은 정팔면체</button>';
-      h += '    <button class="poly-tab-btn" data-type="icosidodeca">십이이십면체</button>';
-      h += '  </div>';
-      h += '  <div class="poly-slider-wrap">';
-      h += '    <label style="color:#e67e22; font-weight:800; display:block; margin-bottom:10px;">&#128260; 전개도 펼치기 / 접기 조작</label>';
-      h += '    <input type="range" id="slider-poly-fold" min="0" max="1" step="0.01" value="0">';
-      h += '    <div style="display:flex; justify-content:space-between; font-size:0.85rem; color:#7f8c8d; margin-top:8px; font-weight:700;">';
-      h += '      <span>3D 입체 조립상태</span><span>2D 평면 전개도</span>';
-      h += '    </div>';
-      h += '  </div>';
-      h += '  <div class="poly-canvas-wrap">';
-      // 캔버스 자체 높이를 height="550"으로 지정
-      h += '    <canvas id="canvas-poly3d" width="600" height="550" style="max-width: 100%; height: auto;"></canvas>';
-      h += '  </div>';
-      h += '  <div style="background:#ffffff; border: 2px solid #e2e8f0; border-radius:12px; padding:20px;">';
-      h += '    <div id="poly3d-title" style="color:#e67e22; margin-bottom:10px; font-size: 1.2rem; font-weight: 800;">도형 이름</div>';
-      h += '    <div id="poly3d-desc" style="color:#2d3436; font-size:1rem; line-height:1.6; font-weight:600;">설명</div>';
-      h += '  </div>';
-      h += '</div>';
-      this.host.innerHTML = h;
-
-      var _this = this;
-      var btnHome = this.host.querySelector('#pn-btn-home');
-      if (btnHome) btnHome.onclick = function() { _this.goHome(); };
-      
-      var tabs = this.host.querySelectorAll('.poly-tab-btn');
-      for (var i = 0; i < tabs.length; i++) {
-        tabs[i].onclick = function() {
-          var type = this.getAttribute('data-type');
-          _this.switchPoly3D(type);
-        };
-      }
-      
-      var slider = this.host.querySelector('#slider-poly-fold');
-      if (slider) {
-        slider.oninput = function() { _this.updatePoly3DFold(); };
-      }
-
-      setTimeout(() => this.initPoly3DApp(), 50);
+      if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = null; }
+      if (this.ro) { try { this.ro.disconnect(); } catch (e) {} this.ro = null; }
+      if (this.keyHandler) { document.removeEventListener('keydown', this.keyHandler); this.keyHandler = null; }
+      if (this.host) { try { this.host.innerHTML = ''; } catch (e) {} }
+      this.host = null;
+      this.root = null;
+      this.canvas = null;
+      this.ctx = null;
     }
   };
 
@@ -347,33 +758,33 @@
 
   function registerMyApp() {
     if (typeof window.MathLabGames !== 'undefined' && typeof window.MathLabGames.register === 'function') {
-      window.MathLabGames.register({
-        id: 'poly-net-concept',
-        title: '3D 도형 공작소',
-        icon: '📦',
-        appType: 'concept',
-        topApp: '수학 개념',
-        sourceType: 'new',
-        mount(container) { PolyNetConceptApp.mount(container); },
-        reset() { /* 탭 초기화 */ },
-        destroy() { PolyNetConceptApp.destroy(); },
-        goHome() { PolyNetConceptApp.goHome(); }
-      });
+      try {
+        if (typeof window.MathLabGames.get === 'function' && window.MathLabGames.get('poly-net-concept')) return;
+        window.MathLabGames.register({
+          id: 'poly-net-concept',
+          title: '3D 도형 공작소',
+          icon: '📦',
+          appType: 'concept',
+          sourceType: 'new',
+          mount: function (container) { PolyNetConceptApp.mount(container); },
+          reset: function () { PolyNetConceptApp.switchPoly3D('tetra'); },
+          destroy: function () { PolyNetConceptApp.destroy(); }
+        });
+      } catch (e) {}
     }
   }
 
   registerMyApp();
   window.addEventListener('DOMContentLoaded', registerMyApp);
+  setTimeout(registerMyApp, 100);
+  setTimeout(registerMyApp, 500);
 
-  window.initPolyNetApp = function() {
-    if (window.LegacyBridge && typeof window.LegacyBridge.hideAllLegacySections === 'function') {
-      window.LegacyBridge.hideAllLegacySections();
-      window.LegacyBridge.showNewRoot();
+  window.initPolyNetApp = function () {
+    registerMyApp();
+    if (window.MathLabGames && typeof window.MathLabGames.mount === 'function') {
+      try { window.MathLabGames.mount('poly-net-concept'); return; } catch (e) {}
     }
-    if (typeof window.MathLabGames !== 'undefined' && typeof window.MathLabGames.mount === 'function') {
-      try { window.MathLabGames.mount('poly-net-concept'); return; } catch(e){}
-    }
-    PolyNetConceptApp.mount();
+    PolyNetConceptApp.mount(document.getElementById('mathlab-view'));
   };
 })();
 </script>

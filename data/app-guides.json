@@ -1080,5 +1080,83 @@
       "body": "[✅ 각도 판정]으로 360°를 통과해 5라운드를 완주하면 보너스 점수와 함께 명예의 전당에 등록됩니다.",
       "noteColor": "peach"
     }
+  ],
+  "fractal-tree": [
+    {
+      "selector": "#ft-canvas",
+      "title": "🌳 1. 자기닮음 프랙탈 캔버스",
+      "body": "세대가 늘어날 때마다 가지가 2개씩 갈라지며(2ⁿ) 시어핀스키 모드에서는 삼각형이 3배씩(3ⁿ⁻¹) 늘어납니다.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": "#ft-grow-btn",
+      "title": "🌱 2. 세대 성장 & 각도·비율 조절",
+      "body": "[+1 세대 성장]과 [−1 세대 축소], 각도(θ)·감소 비율(r) 슬라이더로 나무 모양 변화를 관찰하세요.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": "#ft-mission-box",
+      "title": "🎯 3. 탐구 미션 & 자유 샌드박스",
+      "body": "5단계 탐구 미션과 실루엣 일치 도전을 풀거나 자유 샌드박스에서 4가지 컬러 팔레트를 시험해 보세요.",
+      "noteColor": "mint"
+    },
+    {
+      "selector": "#ft-guide-btn",
+      "title": "📖 4. 프랙탈 원리 & 규칙 표",
+      "body": "프랙탈 원리 공식과 1~10세대 분기 규칙 표를 열어 기하급수적 증가를 확인하세요.",
+      "noteColor": "peach"
+    }
+  ],
+  "trig-detective": [
+    {
+      "selector": "#td-svg",
+      "title": "🔍 1. 측량 현장 다이어그램",
+      "body": "수평 거리(d), 앙각(θ), 눈높이(h₀) 또는 사다리 빗변(l)을 그림에서 한눈에 파악하세요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": "#td-case-tex",
+      "title": "📐 2. 삼각비 공식 확인",
+      "body": "사건 유형에 맞는 tan/sin 공식을 적용해 높이 또는 수평 거리를 계산합니다.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": "#td-table-btn",
+      "title": "📊 3. 삼각비 표 & 정답 제출",
+      "body": "[📊 삼각비 표 열기]에서 현재 사건의 각도 행이 강조됩니다. 계산값을 입력해 [해결 제출]을 누르세요.",
+      "noteColor": "mint"
+    },
+    {
+      "selector": "#td-settle-btn",
+      "title": "🏆 4. 도전 모드 & 명예의 전당",
+      "body": "도전 모드(60초·sin·역산)에 도전하고 [🏁 조기 정산] 또는 10사건 완주 후 순위를 등록하세요.",
+      "noteColor": "peach"
+    }
+  ],
+  "polyhedron-net": [
+    {
+      "selector": "#canvas-poly3d",
+      "title": "📦 1. 3D 다면체 회전 뷰어",
+      "body": "화면을 드래그해 정다면체 5종과 준정다면체 3종을 자유롭게 회전하며 면·모서리·꼭짓점을 관찰하세요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": "#slider-poly-fold",
+      "title": "🔄 2. 전개도 펼치기 & 자동 재생",
+      "body": "슬라이더를 움직이거나 [▶ 자동 펼치기]를 눌러 3D 입체와 2D 전개도 사이의 변환을 확인합니다.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": ".pn-euler-strip",
+      "title": "📐 3. 오일러 지표 (V − E + F = 2)",
+      "body": "도형을 바꿀 때마다 꼭짓점(V), 모서리(E), 면(F)의 수와 오일러 지표가 항상 2인지 확인해 보세요.",
+      "noteColor": "mint"
+    },
+    {
+      "selector": "#pn-guide-btn",
+      "title": "📖 4. 다면체 개념 정리",
+      "body": "상단 [📖 오일러 공식] 버튼에서 정다면체와 준정다면체의 정의를 복습할 수 있습니다.",
+      "noteColor": "peach"
+    }
   ]
 }

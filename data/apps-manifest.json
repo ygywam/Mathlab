@@ -19,7 +19,7 @@
       "curriculumSubject": "수학1",
       "curriculumUnit": "도형의 방정식",
       "gradeLevel": "고등학교",
-      "summary": "",
+      "summary": "정다면체 5종과 준정다면체 3종의 3D 전개도를 펼치고 오일러 지표를 탐구하는 공작소",
       "description": "정다면체 전개도 애니메이션",
       "concepts": [
         "다면체",
@@ -51,7 +51,8 @@
       ],
       "fileName": "concept_poly_net_logic.html",
       "path": "apps/concepts/concept_poly_net_logic.html",
-      "order": 1
+      "order": 1,
+      "hideRanking": true
     },
     {
       "id": "angle-transform",
@@ -3084,7 +3085,8 @@
       ],
       "fileName": "games_fractal_tree.html",
       "path": "apps/concepts/games_fractal_tree.html",
-      "order": 70
+      "order": 70,
+      "hideRanking": true
     },
     {
       "id": "vector-racing",
