@@ -97,3 +97,27 @@
 | `stats-concept-lab` | 통계 개념 탐구실 | **Gen-3.5 완료** | 0건 | 5탭 HiDPI Canvas(`ResizeObserver`), `np/nq` 배지, `1,000개` 표본평균/`5,000회` n−1/`100개` 신뢰구간, 정리 노트 모달, `hideRanking: true`, KaTeX 모달(`Escape`), Fit OFF/ON 무스크롤·모바일 PASS | `slider` |
 | `data-center-spy` | 이상치 검출과 대푯값 탐구 | **Gen-3.5 완료** | 0건 | 외부 Google Fonts·KaTeX CDN 0건, 평균-중앙값 시소 수직선, 이상치 검거 전후 `Δx̄`/`Δm` KaTeX, 수치 허용 퀴즈(`" 30.0 "` PASS), 4슬라이드(`✕`/`Escape`), `hideRanking: true`, Fit OFF/ON 무스크롤·모바일 PASS | `choice` |
 | `z-score-survival` | 정규분포 z점수 서바이벌 | **Gen-3.5 완료** | 0건 | 중복 홈/랭킹 제거 + `setRunnerScore`/`showRankingModal(APP_ID)` 격리, **고정 높이 z표 카드(Fit ON 밀림 0건)**, `도전`+`다시하기` 동기화, KaTeX 모달(`Escape`), Fit OFF/ON 무스크롤·모바일 PASS | `keypad` |
+
+---
+
+## Wave 3 실측 감사 (10개 앱: 3D 기하·공간도형) — **완료 (2026-12-27)**
+| 앱 ID | 제목 | 유형 | 콘솔 에러 | 버튼 실측 결과 및 주요 결함 | 등급 | 권장 QR / 3D 고도화 포인트 |
+|---|---|---|---|---|---|---|
+| `polyhedron-net` | 3D 도형 공작소 | concept | 0건 | 8종 입체·펼침 슬라이더·오일러 지표(`V−E+F=2`) 정상. **다크 캔버스**, Fit OFF/ON 하단 3D 캔버스 잘림, 모바일 버튼 줄바꿈 깨짐 | **B** | `slider` · 밝은 3D 정다면체/준정다면체 전개 |
+| `net-master` | 입체 전개도 마스터 | game | 0건 | **다크 테마**. **① OX 질문에 `[T자 과밀 충돌 오류]` 정답 스포일러 노출**, **② `도전` 주사위 면 숫자 중복(`[6,5,1,2,1]`)**, 토스트 겹침, `Escape` 미지원, 외부 URL 3건 | **C** | `choice` · 3D 접히는 전개도 미리보기 |
+| `polyhedron-maze` | 다면체 면 타기 미로 | game | 0건 | **다크 테마**. `alert`/`confirm` 사용, Fit ON 세로 스크롤, 모바일 탭 가로 스크롤·토스트 겹침, `Escape` 미지원, 외부 URL 6건(Google 사운드 포함) | **B** | `grid-pad` · 3D 정다면체+2D 전개도 연동 |
+| `rubiks-2d` | 2D 루빅스 펼치기 | game | 0건 | **다크 테마**. `alert`/`confirm` 사용, `Escape` 미지원, 모바일 제목 끝 글자 줄바꿈 | **B** | `grid-pad` · 라이트 톤 3×3/4×4 토러스 퍼즐 |
+| `similarity-scaler` | 닮음비 크기 조정기 | concept | 0건 | **다크 테마**. **① 직각삼각형 변 라벨 뒤바뀜(`144.2`가 세로변, `80.0`이 빗변)**, **② `"길이 수치 보기"` 초기 라벨 반전**, **③ 모바일 390 심각한 가로 넘침**, `Escape` 미지원 | **C** | `slider` · 3D 닮음비/넓이비($k^2$)/부피비($k^3$) |
+| `topology-rings` | 위상 링 풀기 | concept | 0건 | **다크 테마**. 시간 종료 시 중복 내부 랭킹 노출, `Escape` 미지원, 모바일 글자 중간 줄바꿈, 외부 URL 4건 | **B** | `grid-pad`/`choice` · 평면 그래프 교차 수 + 2인 VS |
+| `fractal-tree` | 프랙탈 트리 키우기 | concept | 0건 | **다크 테마**. **Fit ON 세로 스크롤·미션 잘림**, **캔버스 테두리 넘침**, **모바일 390 가로 스크롤**, `Escape` 미지원, 숨겨진 홈 버튼 | **C** | `slider` · 라이트 톤 재귀 트리/시어핀스키 |
+| `chaos-game-gasket` | 카오스 게임과 프랙탈 구조 | concept | 0건 | **다크 캔버스**. Fit ON 하단 버튼 잘림, 슬라이드 1~3 `✕`/`Escape`/배경 닫기 부재, 외부 중복 KaTeX CDN(`0.16.8`+`0.16.9`) | **B** | `slider` · 카오스 게임(`r`, `N`) + 하우스도르프 차원 |
+| `trig-detective` | 삼각비 높이 탐정 | game | 0건 | **다크 테마**. **모바일 Fit OFF 가로 넘침(CASE 카드 잘림)**, `조기 정산` 시 중복 내부 랭킹, `Escape`/배경 닫기 미지원, `다음 사건으로` 3줄 줄바꿈 | **C** | `keypad` · 라이트 톤 시선각 삼각비 측정 씬 |
+| `tessellation-tiler` | 테셀레이션 타일러 | game | 0건 | **`힌트 보기` 원시 LaTeX 미렌더(`$ \text{한 내각} = \frac{(n-2)...} $`)**, 중복 내부 `명예의 전당(Top 5)` 사이드바·`다시 시작` 버튼, `Escape` 미지원 | **C** | `choice`/`grid-pad` · 꼭짓점 360° 각 합 스냅 캔버스 |
+
+### Wave 3 요약 통계 및 개편 순서
+- **실측 완료**: 10개 앱 — **콘솔 에러 0건 (10/10)**
+- **등급 분포**: `A` 0건 / `B` 5건 / `C` 5건 / `D` 0건
+- **개편 배치**:
+  1. **Wave 3 Batch 1 (논리·미렌더·모바일 넘침 C등급 우선 3종)**: `net-master`, `similarity-scaler`, `tessellation-tiler`
+  2. **Wave 3 Batch 2 (C등급 2종 + 핵심 3D 1종)**: `fractal-tree`, `trig-detective`, `polyhedron-net`
+  3. **Wave 3 Batch 3 (B등급 4종 마무리)**: `polyhedron-maze`, `rubiks-2d`, `topology-rings`, `chaos-game-gasket`
