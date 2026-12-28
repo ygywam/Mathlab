@@ -5473,7 +5473,8 @@
       ],
       "fileName": "games_sine_surfing.html",
       "path": "apps/concepts/games_sine_surfing.html",
-      "order": 120
+      "order": 120,
+      "hideRanking": true
     },
     {
       "id": "implicit-laser",
@@ -5569,7 +5570,8 @@
       ],
       "fileName": "games_taylor_series.html",
       "path": "apps/concepts/games_taylor_series.html",
-      "order": 122
+      "order": 122,
+      "hideRanking": true
     },
     {
       "id": "intersection-sniper",
@@ -5615,7 +5617,8 @@
       ],
       "fileName": "games_intersection_sniper.html",
       "path": "apps/concepts/games_intersection_sniper.html",
-      "order": 123
+      "order": 123,
+      "hideRanking": true
     },
     {
       "id": "func-limit-continuity",

@@ -182,3 +182,10 @@
 | `extrema-coaster` | 다항함수의 극대·극소와 롤러코스터 곡률 해부학 | **Gen-3.5 완료** | `0` / `0` | 외부 CDN 제거, **1:1 정사각 좌표평면 HiDPI Canvas**, 카트 배지 분리(라벨 겹침 해소), `4차 더블 룹` 코스 동기화, `✕`/`Escape` 3슬라이드, `공식·퀴즈`(`극대` 통과)·Q1 KaTeX, `hideRanking: true`, Fit OFF/ON 무스크롤·모바일 `390px` 0 오버플로(외곽 `runner.css` 긴 제목 ellipsis 전역 보정) PASS | `slider` |
 | `asymptote-escape` | 유리함수 점근선 탐구 해부학 | **Gen-3.5 완료** | `0` / `0` | 외부 CDN 제거, **1:1 정사각 좌표평면 & 정확한 ±45° 대칭축**, 일반형↔표준형 실시간 대수 변환(`d=k-ab`), Q2 `**` 마크다운 제거, `✕`/`Escape` 3슬라이드, `이론·퀴즈`(`2` 통과), `ResizeObserver` `rAF` 래핑(0 에러), `useCases[0]` `공통수학2` 교정·`hideRanking: true`, Fit OFF/ON 무스크롤·모바일 `390px` 0 오버플로 PASS | `slider` |
 | `log-scale-voyage` | 로그 스케일과 상용로그 항해 | **Gen-3.5 고도화 완료** | `0` / `0` | **연속 지수 줌 Canvas 2D 엔진(`10⁻¹⁵m`~`10²⁷m`)** + **27종 자체 벡터 일러스트** + 동심원 `10ⁿ m` 눈금, 마우스 휠/핀치/`▶ 자동 항해`, 클릭 비교 카드(`✕`/`Escape`)·기준 고정, 비행 이동 도감(27개), `hideRanking: true`, Fit OFF/ON 무스크롤·모바일 `390px` 0 오버플로(하단 3버튼 잘림 해소) PASS | `slider` |
+
+### Wave 4 Batch 2 3종 완료 (2026-12-28)
+| 앱 ID | 앱 이름 | 상태 | 콘솔/네트워크 에러 | 핵심 개선 및 실측 검증 결과 | QR 허브 v2 |
+| --- | --- | --- | --- | --- | --- |
+| `taylor-series` | 테일러 급수와 다항 근사 해부학 | **Gen-3.5 완료** | `0` / `0` | 외부 CDN 제거, **1:1 정사각 격자 HiDPI Canvas**, `ln(1+x)` 일반 중심 `a` 전개 수정, `#ca2-modal` 닫기 버그 수정, 원시 `$P_N(x)$` 제거, `✕`/`닫기`/`Escape` 3슬라이드, `공식·퀴즈`(`2` 통과)·Q1 KaTeX, `hideRanking: true`, Fit OFF/ON 무스크롤·모바일 `390px` 0 오버플로 PASS | `slider` |
+| `intersection-sniper` | 두 그래프의 교점과 실근 해부학 | **Gen-3.5 완료** | `0` / `0` | 외부 CDN 제거, **1:1 정사각 격자 HiDPI Canvas**, `sin vs 직선` 슬라이더 버그 수정, 오탈자(`연립방정식 방정식`) 및 원시 `$x$`·`$\implies$` 제거, `✕`/`Escape` 3슬라이드, `이론·퀴즈`(`1` 통과)·Q3 KaTeX, `hideRanking: true`, Fit OFF/ON 무스크롤·모바일 `390px` 0 오버플로 PASS | `slider` |
+| `sine-surfing` | 사인파 서핑과 삼각함수의 그래프 | **Gen-3.5 완료** | `0` / `0` | 외부 폰트 CDN 제거(`Pretendard` 400 오류 해소), **라이트 주간 파도 좌표 캔버스(`π`/`2π`/`3π`, `±1`/`±2`)**, `▶ 서핑 시작`/`⏸ 정지` 서퍼 애니메이션, `✕`/`Escape` 4슬라이드, `공식·퀴즈`(`4` 통과)·Q1 KaTeX, `hideRanking: true`, Fit OFF/ON 무스크롤·모바일 `390px` 0 오버플로 PASS | `slider` |
