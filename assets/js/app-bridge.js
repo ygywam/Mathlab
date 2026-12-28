@@ -21,6 +21,151 @@
   let currentScore = 0;
   let currentRankOptions = null;
   let fitEnabled = false;
+  let appStarted = false;
+  let rsgActive = false;
+  let rsgTimers = [];
+  let pendingGuideAfterStart = false;
+  const RSG_STORAGE_KEY = 'mathlab_v3_rsg_countdown';
+
+  function clearRsgTimers() {
+    rsgTimers.forEach(id => clearTimeout(id));
+    rsgTimers = [];
+    rsgActive = false;
+  }
+
+  function getDefaultCountdown(app) {
+    if (!app || app.appType !== 'game') return false;
+    try {
+      const saved = localStorage.getItem(RSG_STORAGE_KEY);
+      if (saved === '0') return false;
+      if (saved === '1') return true;
+    } catch (e) {}
+    return true;
+  }
+
+  function isCountdownEnabledFor(app) {
+    const chk = document.getElementById('runner-rsg-check');
+    if (chk) return !!chk.checked;
+    return getDefaultCountdown(app);
+  }
+
+  function mountAppNow(app, appHtml, customGuides) {
+    clearRsgTimers();
+    appStarted = true;
+    frame.srcdoc = buildSrcDoc(app, appHtml, fitEnabled);
+    setTimeout(() => {
+      if (statusEl && appStarted) statusEl.classList.add('hidden');
+    }, 700);
+    if (pendingGuideAfterStart && window.SpotlightGuide) {
+      pendingGuideAfterStart = false;
+      setTimeout(() => {
+        if (appStarted) window.SpotlightGuide.start(buildSmartAppGuideSteps(app, customGuides));
+      }, 550);
+    }
+  }
+
+  function runReadySetGo(app, appHtml, customGuides) {
+    clearRsgTimers();
+    if (!statusEl) {
+      mountAppNow(app, appHtml, customGuides);
+      return;
+    }
+    rsgActive = true;
+    appStarted = false;
+    statusEl.classList.remove('hidden');
+
+    const steps = [
+      { word: 'READY', cls: 'step-ready', sub: '준비하세요!', delay: 0 },
+      { word: 'SET', cls: 'step-set', sub: '집중!', delay: 420 },
+      { word: 'GO!', cls: 'step-go', sub: '시작!', delay: 840 }
+    ];
+
+    function paintStep(s) {
+      statusEl.innerHTML = [
+        '<div class="runner-rsg-stage">',
+        `  <div class="runner-rsg-word ${s.cls}">${s.word}</div>`,
+        `  <div class="runner-rsg-sub">${escapeHTML(s.sub)}</div>`,
+        '  <button type="button" class="runner-rsg-skip" id="runner-rsg-skip">건너뛰기</button>',
+        '</div>'
+      ].join('');
+      const skipBtn = document.getElementById('runner-rsg-skip');
+      if (skipBtn) {
+        skipBtn.addEventListener('click', () => mountAppNow(app, appHtml, customGuides));
+      }
+    }
+
+    steps.forEach(s => {
+      if (s.delay === 0) paintStep(s);
+      else rsgTimers.push(setTimeout(() => paintStep(s), s.delay));
+    });
+    rsgTimers.push(setTimeout(() => mountAppNow(app, appHtml, customGuides), 1150));
+  }
+
+  function renderReadyGate(app, appHtml, customGuides) {
+    clearRsgTimers();
+    appStarted = false;
+    currentScore = 0;
+    frame.srcdoc = '';
+    if (!statusEl) {
+      mountAppNow(app, appHtml, customGuides);
+      return;
+    }
+
+    const isGame = app.appType === 'game';
+    const typeLabel = isGame ? '수학 게임' : (app.appType === 'application' ? '실생활 응용' : '교과 개념');
+    const typeCls = isGame ? 'type-game' : (app.appType === 'application' ? 'type-application' : 'type-concept');
+    const defaultRsg = getDefaultCountdown(app);
+    const hasRemote = /MathLabRemote\s*\.\s*register/.test(appHtml);
+    const subjectLabel = Array.isArray(app.curriculumSubjects) && app.curriculumSubjects.length > 0
+      ? app.curriculumSubjects.join(' · ')
+      : (app.curriculumSubject || '');
+    const metaPills = [
+      `<span class="runner-ready-pill ${typeCls}">${typeLabel}</span>`,
+      subjectLabel ? `<span class="runner-ready-pill">${escapeHTML((app.curriculumSchool ? app.curriculumSchool + ' · ' : '') + subjectLabel)}</span>` : '',
+      `<span class="runner-ready-pill">👥 ${escapeHTML(app.multiplayer || '1인')}</span>`,
+      app.difficulty ? `<span class="runner-ready-pill">난이도 ${escapeHTML(app.difficulty)}</span>` : ''
+    ].filter(Boolean).join('');
+
+    const conceptChips = (Array.isArray(app.concepts) ? app.concepts.slice(0, 4) : [])
+      .map(c => `<span class="runner-concept-chip">#${escapeHTML(c)}</span>`)
+      .join('');
+
+    const desc = app.description || app.summary || '준비되면 아래 버튼을 눌러 활동을 시작하세요.';
+    const startLabel = (chkOn) => isGame
+      ? (chkOn ? '🚀 게임 시작 (Ready · Set · Go!)' : '🚀 게임 시작')
+      : (chkOn ? '🔬 탐구 시작 (Ready · Set · Go!)' : '🔬 탐구 시작하기');
+
+    statusEl.classList.remove('hidden');
+    statusEl.innerHTML = [
+      '<div class="runner-ready-card" role="region" aria-label="활동 시작 대기 화면">',
+      `  <div class="runner-ready-icon">${escapeHTML(app.icon || '📐')}</div>`,
+      `  <h2 class="runner-ready-title">${escapeHTML(app.title)}</h2>`,
+      `  <div class="runner-ready-meta">${metaPills}</div>`,
+      `  <p class="runner-ready-desc">${escapeHTML(desc)}</p>`,
+      conceptChips ? `  <div class="runner-ready-concepts">${conceptChips}</div>` : '',
+      `  <button type="button" class="runner-start-btn" id="runner-start-btn">${startLabel(defaultRsg)}</button>`,
+      `  <label class="runner-rsg-toggle"><input type="checkbox" id="runner-rsg-check"${defaultRsg ? ' checked' : ''}><span>Ready · Set · Go! 카운트다운</span></label>`,
+      `  <div class="runner-ready-hint">Enter · Space 키로 시작${hasRemote ? ' · 시작 후 상단 [QR 리모컨]으로 학생 참여 가능' : ''}</div>`,
+      '</div>'
+    ].join('');
+
+    const startBtn = document.getElementById('runner-start-btn');
+    const rsgCheck = document.getElementById('runner-rsg-check');
+    if (rsgCheck) {
+      rsgCheck.addEventListener('change', () => {
+        if (isGame) {
+          try { localStorage.setItem(RSG_STORAGE_KEY, rsgCheck.checked ? '1' : '0'); } catch (e) {}
+        }
+        if (startBtn) startBtn.textContent = startLabel(rsgCheck.checked);
+      });
+    }
+    if (startBtn) {
+      startBtn.addEventListener('click', () => {
+        if (rsgCheck && rsgCheck.checked) runReadySetGo(app, appHtml, customGuides);
+        else mountAppNow(app, appHtml, customGuides);
+      });
+    }
+  }
 
   function escapeHTML(str) {
     return String(str || '').replace(/[&<>"']/g, m => ({
@@ -900,16 +1045,35 @@
         fitBtn.textContent = fitEnabled ? '📐 한 화면 맞춤 ON' : '📐 한 화면 맞춤';
       }
 
-      frame.srcdoc = buildSrcDoc(app, appHtml, fitEnabled);
-      setTimeout(() => {
-        if (statusEl) statusEl.classList.add('hidden');
-      }, 900);
+      if (params.get('guide') === '1' || params.get('autostart') === '1') {
+        pendingGuideAfterStart = params.get('guide') === '1';
+        mountAppNow(app, appHtml, customGuides);
+      } else {
+        renderReadyGate(app, appHtml, customGuides);
+      }
+
+      window.addEventListener('keydown', (e) => {
+        if (appStarted) return;
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const tag = (e.target && e.target.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || tag === 'select' || tag === 'button' || tag === 'a') return;
+        if (document.querySelector('.ml-modal-overlay.show, .sg-overlay, [class*="modal"].on')) return;
+        e.preventDefault();
+        if (rsgActive) {
+          mountAppNow(app, appHtml, customGuides);
+        } else if (isCountdownEnabledFor(app)) {
+          runReadySetGo(app, appHtml, customGuides);
+        } else {
+          mountAppNow(app, appHtml, customGuides);
+        }
+      });
 
       if (fitBtn) {
         fitBtn.addEventListener('click', () => {
           fitEnabled = !fitEnabled;
           fitBtn.classList.toggle('active', fitEnabled);
           fitBtn.textContent = fitEnabled ? '📐 한 화면 맞춤 ON' : '📐 한 화면 맞춤';
+          if (!appStarted) return;
           try {
             if (frame.contentWindow && typeof frame.contentWindow.__mlSetFitMode === 'function') {
               frame.contentWindow.__mlSetFitMode(fitEnabled);
@@ -934,6 +1098,11 @@
       }
 
       guideBtn.addEventListener('click', () => {
+        if (!appStarted) {
+          pendingGuideAfterStart = true;
+          mountAppNow(app, appHtml, customGuides);
+          return;
+        }
         if (window.SpotlightGuide) {
           window.SpotlightGuide.start(buildSmartAppGuideSteps(app, customGuides));
         }
@@ -946,7 +1115,17 @@
       }
 
       resetBtn.addEventListener('click', () => {
+        if (!appStarted) {
+          if (window.showToast) window.showToast('시작 버튼을 눌러 활동에 들어가세요.', 'info');
+          return;
+        }
         currentScore = 0;
+        if (app.appType === 'game' && getDefaultCountdown(app)) {
+          appStarted = false;
+          frame.srcdoc = '';
+          runReadySetGo(app, appHtml, customGuides);
+          return;
+        }
         try {
           const win = frame.contentWindow;
           if (win && win.MathLabGames) {
@@ -970,11 +1149,6 @@
           window.showRankingModal(targetId, currentScore, opts);
         }
       });
-
-      // 첫 진입 시 안내가 필요하면 마운트 완료 후 실제 내부 요소를 비추는 가이드 실행
-      if (params.get('guide') === '1' && window.SpotlightGuide) {
-        setTimeout(() => window.SpotlightGuide.start(buildSmartAppGuideSteps(app, customGuides)), 650);
-      }
     } catch (err) {
       console.error('[AppRunner]', err);
       showError('앱을 불러오는 중 문제가 발생했습니다.');

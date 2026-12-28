@@ -70,3 +70,4 @@
 - [x] Wave 4 Batch 1(`extrema-coaster`·`asymptote-escape`·`log-scale-voyage`) C등급 3종 Gen-3.5 개편·실측 검증 완료(외부 CDN 제거·1:1 좌표평면·라이트 관측 스테이지·원시 LaTeX 0건·`✕`/`Escape`·`runner.css` 모바일 제목 ellipsis·0 콘솔/네트워크 에러·Fit OFF/ON 무스크롤·모바일 0 오버플로·QR 허브 v2)
 - [x] `log-scale-voyage` 연속 지수 줌 우주 캔버스 고도화(`10⁻¹⁵m`~`10²⁷m`, 27종 자체 벡터 일러스트·`10ⁿ m` 동심원·마우스 휠/핀치/`▶ 자동 항해`·클릭 비교 카드·비행 도감·0 에러·모바일 0 오버플로) 검증 완료
 - [x] 128개 앱 전수 리뷰(`d32152f`) P1·P2 8개 앱 최소 수정 완료(모바일 `390px` 넘침 3종·`card-master` 404 인라인 SVG·모바일 탭 2종·자동 포커스 경고 2종, 8/8 실측 PASS)
+- [x] 128개 전 앱 공통 **Ready · Set · Go! 시작 대기 화면(Start Gate)** 구현 완료(`?v=3.8`, 조기 타이머/실행 원천 차단·`multiplication-countdown`/`sequence-racing`/`log-scale-voyage`/`card-master` 4/4 실측 PASS·0 에러·모바일 0 오버플로)
