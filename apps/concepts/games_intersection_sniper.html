@@ -4,6 +4,7 @@
 
 .is-concept, .is-concept * { box-sizing: border-box; }
 .is-concept {
+  width: 100%;
   max-width: 1100px;
   margin: 0 auto;
   padding: 20px 22px 28px;
@@ -12,6 +13,7 @@
   color: #0f172a;
   border-radius: 20px;
   box-shadow: 0 10px 30px rgba(0,0,0,0.04);
+  overflow-x: hidden;
 }
 
 /* Header */
@@ -98,6 +100,7 @@
   grid-template-columns: 1.35fr 1fr;
   gap: 16px;
 }
+.is-concept .grid-2 > * { min-width: 0; }
 @media(max-width: 860px) {
   .is-concept .grid-2 { grid-template-columns: 1fr; }
 }
@@ -213,6 +216,19 @@
 .is-concept .dots { display: flex; gap: 6px; justify-content: center; margin: 16px 0 8px; }
 .is-concept .dot { width: 8px; height: 8px; border-radius: 50%; background: #cbd5e1; transition: all 0.2s; }
 .is-concept .dot.on { background: #0284c7; width: 22px; border-radius: 10px; }
+
+@media(max-width: 640px) {
+  .is-concept { padding: 10px 8px 18px; border-radius: 12px; }
+  .is-concept .h { padding: 12px; gap: 8px; }
+  .is-concept .t { font-size: 1.02rem; }
+  .is-concept .card { padding: 10px; }
+  .is-concept .nav-tabs { gap: 4px; padding: 4px; }
+  .is-concept .tab-btn { padding: 8px 4px; font-size: 0.74rem; line-height: 1.25; }
+  .is-concept .btn-grid-50 { grid-template-columns: 1fr; gap: 8px; }
+  .is-concept .btn { white-space: normal; padding: 9px 6px; font-size: 0.8rem; min-width: 0; }
+  .is-concept .btn-mode { font-size: 0.74rem; padding: 8px 4px; }
+  .is-concept canvas { max-width: 100%; }
+}
 </style>
 
 <!-- KaTeX Script -->

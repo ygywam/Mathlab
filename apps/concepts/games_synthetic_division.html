@@ -4,6 +4,7 @@
 
 .sd-app, .sd-app * { box-sizing: border-box; }
 .sd-app {
+  width: 100%;
   max-width: 1100px;
   margin: 0 auto;
   padding: 20px 22px 28px;
@@ -12,6 +13,7 @@
   color: #0f172a;
   border-radius: 20px;
   box-shadow: 0 10px 30px rgba(0,0,0,0.04);
+  overflow-x: hidden;
 }
 
 /* Header */
@@ -98,6 +100,7 @@
   grid-template-columns: 1.35fr 1fr;
   gap: 16px;
 }
+.sd-app .grid-2 > * { min-width: 0; }
 @media(max-width: 860px) {
   .sd-app .grid-2 { grid-template-columns: 1fr; }
 }
@@ -237,6 +240,18 @@
 .sd-app .dots { display: flex; gap: 6px; justify-content: center; margin: 16px 0 8px; }
 .sd-app .dot { width: 8px; height: 8px; border-radius: 50%; background: #cbd5e1; transition: all 0.2s; }
 .sd-app .dot.on { background: #0284c7; width: 22px; border-radius: 10px; }
+
+@media(max-width: 640px) {
+  .sd-app { padding: 10px 8px 18px; border-radius: 12px; }
+  .sd-app .h { padding: 12px; gap: 8px; }
+  .sd-app .t { font-size: 1.02rem; }
+  .sd-app .card { padding: 10px; }
+  .sd-app .nav-tabs { gap: 4px; padding: 4px; }
+  .sd-app .tab-btn { padding: 8px 4px; font-size: 0.74rem; line-height: 1.25; }
+  .sd-app .btn-grid-50 { grid-template-columns: 1fr; gap: 8px; }
+  .sd-app .btn { white-space: normal; padding: 8px 7px; font-size: 0.8rem; min-width: 0; }
+  .sd-app .syn-cell { width: 44px; height: 40px; font-size: 0.92rem; }
+}
 </style>
 
 <!-- KaTeX Script -->
@@ -369,7 +384,7 @@ var SyntheticDivisionApp = {
 
     h += '      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">';
     h += '        <div style="font-weight:800; color:#475569;">난이도 선택:</div>';
-    h += '        <div style="display:flex; gap:6px;">';
+    h += '        <div style="display:flex; flex-wrap:wrap; gap:6px; width:100%;">';
     h += '          <button type="button" class="btn" id="btn-diff-easy">이차식 (쉬움)</button>';
     h += '          <button type="button" class="btn p" id="btn-diff-norm">삼차식 (보통)</button>';
     h += '          <button type="button" class="btn" id="btn-diff-hard">사차식 (도전)</button>';

@@ -1400,7 +1400,7 @@
 
     const input = q('#km-guess-input');
     const submitBtn = q('#km-submit-btn');
-    if (input) { input.value = ''; input.disabled = false; input.focus(); }
+    if (input) { input.value = ''; input.disabled = false; if (navigator.userActivation && navigator.userActivation.hasBeenActive) input.focus(); }
     if (submitBtn) submitBtn.disabled = false;
     q('#km-clear-btn')?.classList.add('hidden');
     const hc = q('#km-hint-count');

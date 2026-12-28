@@ -744,7 +744,7 @@
       if (submitBtn && inputEl) {
         submitBtn.addEventListener('click', () => this.checkAnswer(inputEl.value.trim()));
         inputEl.addEventListener('keypress', (e) => { if (e.key === 'Enter') this.checkAnswer(inputEl.value.trim()); });
-        setTimeout(() => inputEl.focus(), 100);
+        setTimeout(() => { if (navigator.userActivation && navigator.userActivation.hasBeenActive) inputEl.focus(); }, 100);
       }
 
       this.container.querySelectorAll('.choice-btn').forEach(btn => {
@@ -925,7 +925,7 @@
 
         submitBtn.addEventListener('click', doSubmit);
         inputEl.addEventListener('keypress', (e) => { if (e.key === 'Enter') doSubmit(); });
-        setTimeout(() => inputEl.focus(), 100);
+        setTimeout(() => { if (navigator.userActivation && navigator.userActivation.hasBeenActive) inputEl.focus(); }, 100);
       }
     },
 
