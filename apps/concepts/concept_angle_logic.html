@@ -1,718 +1,1025 @@
 <style>
-  /* 3세대 앱 전용 독립 디자인 (반응형 2단 & 시각화 업그레이드) */
-  #concept-angle-container {
-    transition: background 0.6s ease, border-color 0.6s ease;
-    border-radius: 20px;
-    padding: 25px;
-    background: var(--mathlab-panel, #ffffff);
-    box-shadow: var(--mathlab-shadow, 0 14px 36px rgba(15, 23, 42, 0.08));
-    border: 2px solid transparent;
-    max-width: 1100px; /* 크기 상한선 설정 */
-    margin: 0 auto;
-    width: 100%;
-    box-sizing: border-box;
+.ca-app, .ca-app * { box-sizing: border-box; }
+.ca-app {
+  width: 100%;
+  height: calc(100vh - 14px);
+  max-height: calc(100vh - 14px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 12px 10px;
+  font-family: system-ui, -apple-system, 'Malgun Gothic', sans-serif;
+  background: #f8fafc;
+  color: #0f172a;
+}
+.ca-app .ca-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 7px 12px;
+  flex-shrink: 0;
+}
+.ca-app .ca-title-wrap { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ca-app .ca-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: #6d28d9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ca-app .ca-sub {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ca-app .ca-btn {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #1e293b;
+  border-radius: 10px;
+  padding: 7px 12px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, border-color 0.15s, transform 0.08s;
+}
+.ca-app .ca-btn:hover { background: #f1f5f9; }
+.ca-app .ca-btn:active { transform: scale(0.98); }
+.ca-app .ca-btn.primary {
+  background: #6d28d9;
+  border-color: #6d28d9;
+  color: #ffffff;
+}
+.ca-app .ca-btn.primary:hover { background: #5b21b6; }
+.ca-app .ca-btn.success {
+  background: #059669;
+  border-color: #059669;
+  color: #ffffff;
+}
+.ca-app .ca-btn.success:hover { background: #047857; }
+.ca-app .ca-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.ca-app .ca-chip {
+  background: #f5f3ff;
+  border: 1px solid #ddd6fe;
+  color: #5b21b6;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.ca-app .ca-main {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.95fr);
+  gap: 10px;
+}
+.ca-app .ca-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  transition: background 0.3s, border-color 0.3s;
+}
+.ca-app .ca-card.bg-step-1 { background: #faf5ff; border-color: #d8b4fe; }
+.ca-app .ca-card.bg-step-2 { background: #fff7ed; border-color: #fdba74; }
+.ca-app .ca-card.bg-result { background: #f0fdf4; border-color: #86efac; }
+.ca-app .ca-view-toggle {
+  display: flex;
+  gap: 6px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 3px;
+  flex-shrink: 0;
+}
+.ca-app .ca-view-btn {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: #64748b;
+  border-radius: 7px;
+  padding: 6px 8px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ca-app .ca-view-btn.active {
+  background: #6d28d9;
+  color: #ffffff;
+}
+.ca-app .ca-view-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.ca-app .ca-canvas-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 220px;
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.ca-app .ca-canvas-wrap canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.ca-app .ca-caption {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #475569;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  padding: 6px 10px;
+  text-align: center;
+  flex-shrink: 0;
+}
+.ca-app .ca-stepper {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  flex-shrink: 0;
+}
+.ca-app .ca-pill {
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #64748b;
+  border-radius: 10px;
+  padding: 6px 6px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ca-app .ca-pill.active {
+  border-color: #6d28d9;
+  background: #f5f3ff;
+  color: #5b21b6;
+}
+.ca-app .ca-pill.done {
+  border-color: #10b981;
+  background: #ecfdf5;
+  color: #065f46;
+}
+.ca-app .ca-problem-box {
+  background: #f8fafc;
+  border: 2px solid #ddd6fe;
+  border-radius: 14px;
+  padding: 14px 12px;
+  text-align: center;
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.55rem;
+  font-weight: 900;
+  color: #0f172a;
+  flex-shrink: 0;
+}
+.ca-app .ca-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 14px;
+}
+.ca-app .ca-stage.shake { animation: caShake 0.32s ease; }
+@keyframes caShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+.ca-app .ca-stage h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 900;
+  color: #0f172a;
+}
+.ca-app .ca-stage p {
+  margin: 0;
+  font-size: 0.86rem;
+  color: #475569;
+  line-height: 1.45;
+}
+.ca-app .ca-opt-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.ca-app .ca-opt-btn {
+  border: 2px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  border-radius: 12px;
+  padding: 14px 10px;
+  font-size: 1.05rem;
+  font-weight: 900;
+  cursor: pointer;
+  transition: background 0.14s, border-color 0.14s, transform 0.08s;
+}
+.ca-app .ca-opt-btn:hover { background: #ede9fe; border-color: #7c3aed; }
+.ca-app .ca-opt-btn:active { transform: scale(0.97); }
+.ca-app .ca-opt-btn.sign { font-size: 1.65rem; padding: 16px 10px; }
+.ca-app .ca-feedback {
+  min-height: 1.4em;
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-align: center;
+  color: #64748b;
+  flex-shrink: 0;
+}
+.ca-app .ca-feedback.err { color: #dc2626; }
+.ca-app .ca-feedback.ok { color: #059669; }
+.ca-app .ca-result-eq {
+  background: #ecfdf5;
+  border: 1.5px solid #86efac;
+  border-radius: 12px;
+  padding: 14px 10px;
+  text-align: center;
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: #065f46;
+}
+.ca-app .ca-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.5);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 9500;
+  padding: 14px;
+  backdrop-filter: blur(3px);
+}
+.ca-app .ca-modal.on { display: flex; }
+.ca-app .ca-mbox {
+  background: #ffffff;
+  border-radius: 16px;
+  max-width: 580px;
+  width: 100%;
+  padding: 20px;
+  max-height: 86vh;
+  overflow: auto;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+}
+.ca-app .ca-mhead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.ca-app .ca-mclose {
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 900;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.ca-app .ca-mclose:hover { background: #e2e8f0; }
+.ca-app .ca-rule-box {
+  border: 1px solid #e2e8f0;
+  border-left: 5px solid #6d28d9;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  background: #f8fafc;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: #334155;
+}
+.ca-app .ca-rule-box.blue { border-left-color: #0284c7; background: #f0f9ff; }
+.ca-app .ca-rule-box.amber { border-left-color: #d97706; background: #fffbeb; }
+.ca-app .ca-rule-math {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 6px 10px;
+  margin: 6px 0;
+  text-align: center;
+  overflow-x: auto;
+}
+@media (max-width: 860px) {
+  .ca-app {
+    height: auto;
+    max-height: none;
+    overflow: visible;
+    overflow-x: hidden;
   }
-  
-  /* 단계별 테마 배경 */
-  #concept-angle-container.bg-step-0 {
-    background: #ffffff;
-    border-color: #e5e7eb;
-  }
-  #concept-angle-container.bg-step-1 {
-    background: linear-gradient(135deg, #f3e8ff 0%, #e0e7ff 100%);
-    border-color: #c084fc;
-  }
-  #concept-angle-container.bg-step-2 {
-    background: linear-gradient(135deg, #ffedd5 0%, #ffed4a 100%);
-    border-color: #fb923c;
-  }
-  #concept-angle-container.bg-result {
-    background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
-    border-color: #4ade80;
-  }
-
-  /* 2단 반응형 레이아웃 */
-  .angle-layout {
-    display: flex;
-    flex-direction: column;
-    gap: 30px;
-    width: 100%;
-  }
-  
-  .visual-panel {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;
-  }
-  
-  .quiz-panel {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-    max-width: 100%;
-  }
-
-  @media (min-width: 768px) {
-    .angle-layout {
-      flex-direction: row; /* PC/패드에서는 좌우 배치 */
-      align-items: flex-start;
-    }
-    .visual-panel {
-      position: sticky;
-      top: 20px;
-      padding-top: 10px;
-    }
-  }
-
-  .canvas-wrapper {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: 100%;
-    max-width: 450px;
-    gap: 10px;
-  }
-  
-  #angle-canvas, #graph-canvas {
-    background: rgba(255, 255, 255, 0.9);
-    border: 1px solid #cbd5e1;
-    border-radius: 12px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-    width: 100%;
-    max-width: 450px;
-    transition: opacity 0.5s ease;
-  }
-  
-  #angle-canvas {
-    aspect-ratio: 1 / 1;
-  }
-  
-  #graph-canvas {
-    display: none;
-    aspect-ratio: 4 / 3;
-  }
-
-  /* 폰트 및 퀴즈 UI 반응형 설정 */
-  .problem-display {
-    font-size: clamp(2rem, 5vw, 3rem) !important;
-    padding: 10px !important;
-    background: rgba(255,255,255,0.7);
-    border-radius: 12px;
-    text-align: center;
-  }
-
-  .btn-grid-4 {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
-  }
-  .btn-grid-2 {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
-  }
-  
-  .option-btn {
-    font-size: clamp(1rem, 2.5vw, 1.2rem) !important;
-    padding: 15px 10px !important;
-    width: 100%;
-  }
-
-  .final-result {
-    font-size: clamp(2rem, 5vw, 2.8rem) !important;
-    margin-bottom: 20px;
-  }
+  .ca-app .ca-main { grid-template-columns: 1fr; }
+  .ca-app .ca-canvas-wrap { min-height: 290px; height: 290px; }
+}
+@media (max-width: 640px) {
+  .ca-app { padding: 8px 6px 16px; gap: 6px; }
+  .ca-app .ca-sub { display: none; }
+  .ca-app .ca-title { font-size: 0.94rem; }
+  .ca-app .ca-btn { padding: 6px 8px; font-size: 0.76rem; }
+  .ca-app .ca-canvas-wrap { min-height: 250px; height: 250px; }
+  .ca-app .ca-pill { font-size: 0.72rem; padding: 5px 4px; }
+}
 </style>
 
 <script>
-const ConceptAngleApp = (function() {
-  const angleTypes = [ 
-    {text: "θ", quad: 1, isChange: false}, 
-    {text: "-θ", quad: 4, isChange: false}, 
-    {text: "π/2 - θ", quad: 1, isChange: true}, 
-    {text: "π/2 + θ", quad: 2, isChange: true}, 
-    {text: "π - θ", quad: 2, isChange: false}, 
-    {text: "π + θ", quad: 3, isChange: false} 
+(function () {
+  'use strict';
+  var APP_ID = 'concept-angle';
+  var REMOTE_ID = 'angle-transform';
+  var APP_TITLE = '각변환 마법사';
+  var ICON = '🧙‍♂️';
+  var FORCE = 'concept-angle-force-host';
+
+  var ANGLE_TYPES = [
+    { text: 'θ', tex: '\\theta', quad: 1, isChange: false, base: 0, delta: 1 },
+    { text: '-θ', tex: '-\\theta', quad: 4, isChange: false, base: 0, delta: -1 },
+    { text: 'π/2 - θ', tex: '\\frac{\\pi}{2} - \\theta', quad: 1, isChange: true, base: Math.PI / 2, delta: -1 },
+    { text: 'π/2 + θ', tex: '\\frac{\\pi}{2} + \\theta', quad: 2, isChange: true, base: Math.PI / 2, delta: 1 },
+    { text: 'π - θ', tex: '\\pi - \\theta', quad: 2, isChange: false, base: Math.PI, delta: -1 },
+    { text: 'π + θ', tex: '\\pi + \\theta', quad: 3, isChange: false, base: Math.PI, delta: 1 }
   ];
-  let currentAngleProb = {};
-  let currentStep = 0; // 0: init, 1: quad checked, 2: sign checked, 3: result
-  let animRayProgress = 0;
-  let isAnimatingRay = false;
-  let graphAnimId = null;
 
-  function initAngleApp() {
-    currentStep = 0;
-    animRayProgress = 0;
-    isAnimatingRay = false;
-    updateBackgroundClass('bg-step-0');
-    cancelAnimationFrame(graphAnimId);
-    
-    document.getElementById('angle-canvas').style.display = 'block';
-    document.getElementById('graph-canvas').style.display = 'none';
-    
-    let f = ["sin", "cos", "tan"][Math.floor(Math.random()*3)]; 
-    let a = angleTypes[Math.floor(Math.random()*angleTypes.length)];
-    let s = "+"; 
-    if (f === "sin" && (a.quad === 3 || a.quad === 4)) s = "-"; 
-    if (f === "cos" && (a.quad === 2 || a.quad === 3)) s = "-"; 
-    if (f === "tan" && (a.quad === 2 || a.quad === 4)) s = "-";
-    
-    let rf = f; 
-    if (a.isChange) { 
-      if (f === "sin") rf = "cos"; 
-      else if (f === "cos") rf = "sin"; 
-      else if (f === "tan") rf = "1/tan"; 
-    }
-    currentAngleProb = { func: f, angle: a.text, quad: a.quad, sign: s, resultFunc: rf, isChange: a.isChange };
-    
-    const probEl = document.getElementById('angle-problem');
-    if (probEl) probEl.innerText = `${f}(${a.text})`;
-    
-    const s1 = document.getElementById('step-1');
-    const s2 = document.getElementById('step-2');
-    const s3 = document.getElementById('step-3');
-    const sr = document.getElementById('step-result');
-    
-    if (s1) s1.className = 'step-card'; 
-    if (s2) s2.className = 'step-card hidden'; 
-    if (s3) s3.className = 'step-card hidden'; 
-    if (sr) sr.className = 'step-card hidden';
-    
-    drawAngle(0);
-  }
+  var S = {
+    host: null,
+    prob: null,
+    step: 0,
+    solved: 0,
+    viewMode: 'circle',
+    rayProg: 0,
+    graphProg: 0,
+    rayRaf: 0,
+    graphRaf: 0,
+    switchTimer: 0,
+    ro: null,
+    roRaf: 0,
+    keyHandler: null
+  };
 
-  function updateBackgroundClass(cls) {
-    const container = document.getElementById('concept-angle-container');
-    if (container) {
-      container.className = `game-concept-angle ${cls}`;
-    }
-  }
+  function q(sel) { return S.host ? S.host.querySelector(sel) : null; }
 
-  function checkQuad(q) { 
-    if (q === currentAngleProb.quad) { 
-      currentStep = 1;
-      updateBackgroundClass('bg-step-1');
-      document.getElementById('step-2').classList.remove('hidden'); 
-      isAnimatingRay = true;
-      animRayProgress = 0;
-      animateRay();
-    } else {
-      wrongEffect('step-1'); 
-    }
-  }
-
-  function animateRay() {
-    animRayProgress += 0.03;
-    if (animRayProgress >= 1) {
-      animRayProgress = 1;
-      isAnimatingRay = false;
-    }
-    drawAngle(1);
-    if (isAnimatingRay) requestAnimationFrame(animateRay);
-  }
-
-  function checkSign(s) { 
-    if (s === currentAngleProb.sign) { 
-      currentStep = 2;
-      updateBackgroundClass('bg-step-2');
-      document.getElementById('step-3').classList.remove('hidden'); 
-      drawAngle(2);
-    } else {
-      wrongEffect('step-2'); 
-    }
-  }
-
-  function checkFunc(f) { 
-    if (f === currentAngleProb.resultFunc) { 
-      currentStep = 3;
-      updateBackgroundClass('bg-result');
-      document.getElementById('angle-result').innerText = `${currentAngleProb.sign} ${f === "1/tan" ? "1/tan(θ)" : f+"(θ)"}`; 
-      document.getElementById('step-result').classList.remove('hidden'); 
-      drawAngle(3);
-      
-      // 1초 뒤 그래프 화면으로 전환 및 애니메이션 시작
-      setTimeout(() => {
-        document.getElementById('angle-canvas').style.display = 'none';
-        document.getElementById('graph-canvas').style.display = 'block';
-        drawGraph();
-      }, 1000);
-
-    } else {
-      wrongEffect('step-3'); 
-    }
-  }
-
-  function wrongEffect(id) { 
-    const el = document.getElementById(id); 
+  function renderTex(el, tex, displayMode) {
     if (!el) return;
-    el.classList.remove('shake'); 
-    void el.offsetWidth; 
-    el.classList.add('shake'); 
+    if (window.katex && typeof window.katex.render === 'function') {
+      try {
+        window.katex.render(tex, el, { throwOnError: false, displayMode: !!displayMode });
+        return;
+      } catch (e) {}
+    }
+    el.textContent = tex;
   }
 
-  function drawAngle(step) {
-    const canvas = document.getElementById('angle-canvas');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    const w = canvas.width;
-    const h = canvas.height;
-    const cx = w / 2;
-    const cy = h / 2 - 10;
-    const r = w * 0.35; // 반응형 캔버스 대비 동경 크기 조절
+  function refreshTex(scope) {
+    if (!scope) return;
+    scope.querySelectorAll('.ca-tex').forEach(function (el) {
+      var tex = el.getAttribute('data-tex');
+      if (tex) renderTex(el, tex, el.getAttribute('data-display') === 'true');
+    });
+  }
+
+  function stopAnims() {
+    if (S.rayRaf) { cancelAnimationFrame(S.rayRaf); S.rayRaf = 0; }
+    if (S.graphRaf) { cancelAnimationFrame(S.graphRaf); S.graphRaf = 0; }
+    if (S.switchTimer) { clearTimeout(S.switchTimer); S.switchTimer = 0; }
+  }
+
+  function pushRemote() {
+    if (!window.MathLabRemote || typeof window.MathLabRemote.pushState !== 'function' || !S.prob) return;
+    var choices = [];
+    var prompt = '';
+    if (S.step === 0) {
+      prompt = '1단계: ' + S.prob.func + '(' + S.prob.angle.text + ')의 사분면은?';
+      choices = [
+        { id: 'q1', label: '제1사분면' }, { id: 'q2', label: '제2사분면' },
+        { id: 'q3', label: '제3사분면' }, { id: 'q4', label: '제4사분면' }
+      ];
+    } else if (S.step === 1) {
+      prompt = '2단계: 제' + S.prob.quad + '사분면에서 ' + S.prob.func + '의 부호는?';
+      choices = [{ id: 's+', label: '+' }, { id: 's-', label: '-' }];
+    } else if (S.step === 2) {
+      prompt = '3단계: 변환 후 삼각함수는?';
+      choices = [
+        { id: 'fsin', label: 'sin' }, { id: 'fcos', label: 'cos' },
+        { id: 'ftan', label: 'tan' }, { id: 'f1/tan', label: '1/tan' }
+      ];
+    } else {
+      prompt = '변환 완료! 다음 문제로 넘어가세요.';
+      choices = [{ id: 'next', label: '다음 문제' }];
+    }
+    window.MathLabRemote.pushState({
+      appId: REMOTE_ID,
+      title: APP_TITLE,
+      phase: 'step-' + S.step,
+      controller: { type: 'choice', prompt: prompt, choices: choices }
+    }, true);
+  }
+
+  function evalOriginal(x) {
+    var a = S.prob.angle;
+    var theta = a.base + a.delta * x;
+    if (S.prob.func === 'sin') return Math.sin(theta);
+    if (S.prob.func === 'cos') return Math.cos(theta);
+    return Math.tan(theta);
+  }
+
+  function evalTarget(x) {
+    var base = 0;
+    if (S.prob.resultFunc === 'sin') base = Math.sin(x);
+    else if (S.prob.resultFunc === 'cos') base = Math.cos(x);
+    else if (S.prob.resultFunc === 'tan') base = Math.tan(x);
+    else base = 1 / Math.tan(x);
+    return S.prob.sign === '+' ? base : -base;
+  }
+
+  function resizeCanvas() {
+    var cv = q('#angle-canvas');
+    var wrap = cv && cv.parentElement;
+    if (!cv || !wrap) return null;
+    var rect = wrap.getBoundingClientRect();
+    var w = Math.max(220, Math.floor(rect.width));
+    var h = Math.max(200, Math.floor(rect.height));
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (cv.width !== w * dpr || cv.height !== h * dpr) {
+      cv.width = w * dpr;
+      cv.height = h * dpr;
+    }
+    var ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx: ctx, w: w, h: h };
+  }
+
+  function drawCircle() {
+    var info = resizeCanvas();
+    if (!info || !S.prob) return;
+    var ctx = info.ctx, w = info.w, h = info.h;
+    var cx = w / 2, cy = h / 2 - 4;
+    var r = Math.min(w, h) * 0.36;
 
     ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, w, h);
 
-    // 1. Draw quadrant highlight if step >= 1
-    if (step >= 1) {
-      ctx.fillStyle = 'rgba(255, 235, 59, 0.4)';
+    if (S.step >= 1) {
+      ctx.fillStyle = 'rgba(250, 204, 21, 0.28)';
       ctx.beginPath();
       ctx.moveTo(cx, cy);
-      if (currentAngleProb.quad === 1) ctx.arc(cx, cy, r, 0, -Math.PI/2, true);
-      if (currentAngleProb.quad === 2) ctx.arc(cx, cy, r, -Math.PI/2, -Math.PI, true);
-      if (currentAngleProb.quad === 3) ctx.arc(cx, cy, r, -Math.PI, -3*Math.PI/2, true);
-      if (currentAngleProb.quad === 4) ctx.arc(cx, cy, r, -3*Math.PI/2, -2*Math.PI, true);
+      if (S.prob.quad === 1) ctx.arc(cx, cy, r, 0, -Math.PI / 2, true);
+      if (S.prob.quad === 2) ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI, true);
+      if (S.prob.quad === 3) ctx.arc(cx, cy, r, -Math.PI, -1.5 * Math.PI, true);
+      if (S.prob.quad === 4) ctx.arc(cx, cy, r, -1.5 * Math.PI, -2 * Math.PI, true);
       ctx.closePath();
       ctx.fill();
     }
 
-    // 2. Axes
-    ctx.strokeStyle = '#bdc3c7';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(10, cy); ctx.lineTo(w - 10, cy);
-    ctx.moveTo(cx, 10); ctx.lineTo(cx, h - 30);
-    ctx.stroke();
-    
-    ctx.fillStyle = '#7f8c8d';
-    ctx.font = '13px sans-serif';
-    ctx.fillText('x', w - 15, cy - 8);
-    ctx.fillText('y', cx + 8, 20);
-    ctx.fillText('O', cx - 15, cy + 15);
-
-    // 3. Unit circle
-    ctx.strokeStyle = '#ecf0f1';
+    ctx.strokeStyle = '#e2e8f0';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, 2*Math.PI);
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.stroke();
 
-    // 4. Reference Axis Highlight (Step >= 3)
-    if (step >= 3) {
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(cx - r - 28, cy); ctx.lineTo(cx + r + 28, cy);
+    ctx.moveTo(cx, cy - r - 26); ctx.lineTo(cx, cy + r + 26);
+    ctx.stroke();
+
+    ctx.fillStyle = '#64748b';
+    ctx.font = '700 12px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('x', cx + r + 36, cy);
+    ctx.fillText('y', cx, cy - r - 34);
+    ctx.fillText('O', cx - 10, cy + 12);
+
+    if (S.step >= 3) {
       ctx.lineWidth = 4;
       ctx.beginPath();
-      if (currentAngleProb.isChange) {
-        ctx.strokeStyle = 'rgba(231, 76, 60, 0.8)'; // Red y-axis
-        ctx.moveTo(cx, cy - r - 15); ctx.lineTo(cx, cy + r + 15);
+      if (S.prob.isChange) {
+        ctx.strokeStyle = '#dc2626';
+        ctx.moveTo(cx, cy - r - 12); ctx.lineTo(cx, cy + r + 12);
       } else {
-        ctx.strokeStyle = 'rgba(52, 152, 219, 0.8)'; // Blue x-axis
-        ctx.moveTo(cx - r - 15, cy); ctx.lineTo(cx + r + 15, cy);
+        ctx.strokeStyle = '#0284c7';
+        ctx.moveTo(cx - r - 12, cy); ctx.lineTo(cx + r + 12, cy);
       }
       ctx.stroke();
-      
-      ctx.textAlign = 'center';
-      ctx.fillStyle = currentAngleProb.isChange ? '#c0392b' : '#2980b9';
-      ctx.font = 'bold 13px sans-serif';
-      if (currentAngleProb.isChange) {
-        ctx.fillText('y축 기준 (π/2 계열) ➔ 함수 바뀜!', cx, 15);
-      } else {
-        ctx.fillText('x축 기준 (π 계열) ➔ 함수 유지!', cx, cy + r + 25);
-      }
     }
 
-    // 5. Terminal Ray (동경)
-    if (step >= 1) {
-      let thetaMath = 30 * Math.PI / 180;
-      let baseAngle = 0;
-      let targetAngle = 0;
-      
-      if (currentAngleProb.angle === "θ") { baseAngle = 0; targetAngle = thetaMath; }
-      if (currentAngleProb.angle === "-θ") { baseAngle = 0; targetAngle = -thetaMath; }
-      if (currentAngleProb.angle === "π/2 - θ") { baseAngle = Math.PI/2; targetAngle = Math.PI/2 - thetaMath; }
-      if (currentAngleProb.angle === "π/2 + θ") { baseAngle = Math.PI/2; targetAngle = Math.PI/2 + thetaMath; }
-      if (currentAngleProb.angle === "π - θ") { baseAngle = Math.PI; targetAngle = Math.PI - thetaMath; }
-      if (currentAngleProb.angle === "π + θ") { baseAngle = Math.PI; targetAngle = Math.PI + thetaMath; }
+    if (S.step >= 1) {
+      var theta = 32 * Math.PI / 180;
+      var base = S.prob.angle.base;
+      var target = base + S.prob.angle.delta * theta;
+      var prog = S.step > 1 ? 1 : S.rayProg;
+      var cur = base + (target - base) * prog;
 
-      let currentDrawAngle = baseAngle + (targetAngle - baseAngle) * (step > 1 ? 1 : animRayProgress);
-
-      // Draw faint base angle axis if not 0
-      if (baseAngle !== 0) {
-        ctx.strokeStyle = 'rgba(189, 195, 199, 0.6)';
+      if (base !== 0) {
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.7)';
         ctx.lineWidth = 2;
-        ctx.setLineDash([5, 5]);
+        ctx.setLineDash([4, 4]);
         ctx.beginPath();
         ctx.moveTo(cx, cy);
-        ctx.lineTo(cx + (r + 15) * Math.cos(baseAngle), cy - (r + 15) * Math.sin(baseAngle));
+        ctx.lineTo(cx + (r + 12) * Math.cos(base), cy - (r + 12) * Math.sin(base));
         ctx.stroke();
         ctx.setLineDash([]);
       }
 
-      // Draw sweeping Arc
-      let arcRadius = r * 0.35;
-      if (step > 1 || animRayProgress > 0.05) {
+      if (prog > 0.05) {
+        var ar = r * 0.36;
         ctx.beginPath();
-        ctx.strokeStyle = 'rgba(231, 76, 60, 0.8)';
-        ctx.lineWidth = 3;
-        ctx.arc(cx, cy, arcRadius, -baseAngle, -currentDrawAngle, targetAngle > baseAngle);
+        ctx.strokeStyle = '#e11d48';
+        ctx.lineWidth = 2.6;
+        ctx.arc(cx, cy, ar, -base, -cur, target > base);
         ctx.stroke();
-        
-        let txtProg = step > 1 ? 1 : animRayProgress;
-        if (txtProg > 0.5) {
-           let midAngle = (baseAngle + currentDrawAngle) / 2;
-           ctx.fillStyle = '#c0392b';
-           ctx.font = 'bold 15px sans-serif';
-           let txt = (targetAngle > baseAngle) ? "+θ" : "-θ";
-           ctx.fillText(txt, cx + (arcRadius + 18) * Math.cos(midAngle), cy - (arcRadius + 18) * Math.sin(midAngle));
+        if (prog > 0.5) {
+          var mid = (base + cur) / 2;
+          ctx.fillStyle = '#be123c';
+          ctx.font = '800 13px system-ui, sans-serif';
+          ctx.fillText(S.prob.angle.delta > 0 ? '+θ' : '-θ', cx + (ar + 16) * Math.cos(mid), cy - (ar + 16) * Math.sin(mid));
         }
       }
 
-      let endX = cx + (r + 30) * Math.cos(currentDrawAngle);
-      let endY = cy - (r + 30) * Math.sin(currentDrawAngle);
-
-      ctx.strokeStyle = '#2c3e50';
+      var ex = cx + (r + 22) * Math.cos(cur);
+      var ey = cy - (r + 22) * Math.sin(cur);
+      ctx.strokeStyle = '#0f172a';
       ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ex, ey); ctx.stroke();
+
+      var ac = -cur;
+      ctx.fillStyle = '#0f172a';
       ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.lineTo(endX, endY);
-      ctx.stroke();
-      
-      // Arrow head
-      let headlen = 12;
-      let angleCanvas = -currentDrawAngle; 
-      ctx.beginPath();
-      ctx.moveTo(endX, endY);
-      ctx.lineTo(endX - headlen * Math.cos(angleCanvas - Math.PI/6), endY - headlen * Math.sin(angleCanvas - Math.PI/6));
-      ctx.lineTo(endX - headlen * Math.cos(angleCanvas + Math.PI/6), endY - headlen * Math.sin(angleCanvas + Math.PI/6));
-      ctx.lineTo(endX, endY);
-      ctx.fillStyle = '#2c3e50';
+      ctx.moveTo(ex, ey);
+      ctx.lineTo(ex - 11 * Math.cos(ac - Math.PI / 6), ey - 11 * Math.sin(ac - Math.PI / 6));
+      ctx.lineTo(ex - 11 * Math.cos(ac + Math.PI / 6), ey - 11 * Math.sin(ac + Math.PI / 6));
+      ctx.closePath();
       ctx.fill();
     }
 
-    // 6. ALL/SIN/TAN/COS texts (Step >= 2)
-    if (step >= 2) {
-      ctx.font = 'bold 16px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      
-      // 1st
-      ctx.fillStyle = (currentAngleProb.quad === 1) ? '#e74c3c' : '#bdc3c7';
-      ctx.fillText('ALL (+)', cx + r/1.5, cy - r/1.5);
-      // 2nd
-      ctx.fillStyle = (currentAngleProb.quad === 2) ? '#e74c3c' : '#bdc3c7';
-      ctx.fillText('sin (+)', cx - r/1.5, cy - r/1.5);
-      // 3rd
-      ctx.fillStyle = (currentAngleProb.quad === 3) ? '#e74c3c' : '#bdc3c7';
-      ctx.fillText('tan (+)', cx - r/1.5, cy + r/1.5);
-      // 4th
-      ctx.fillStyle = (currentAngleProb.quad === 4) ? '#e74c3c' : '#bdc3c7';
-      ctx.fillText('cos (+)', cx + r/1.5, cy + r/1.5);
-
-      ctx.fillStyle = '#8e44ad';
-      ctx.font = 'bold 15px sans-serif';
-      ctx.fillText(`원래 함수 ${currentAngleProb.func}의 ➔ 부호는 ${currentAngleProb.sign} !`, cx, h - 15);
-    }
-  }
-
-  function evalOriginalFunc(x) {
-    let angleVal = 0;
-    if (currentAngleProb.angle === "θ") angleVal = x;
-    if (currentAngleProb.angle === "-θ") angleVal = -x;
-    if (currentAngleProb.angle === "π/2 - θ") angleVal = Math.PI/2 - x;
-    if (currentAngleProb.angle === "π/2 + θ") angleVal = Math.PI/2 + x;
-    if (currentAngleProb.angle === "π - θ") angleVal = Math.PI - x;
-    if (currentAngleProb.angle === "π + θ") angleVal = Math.PI + x;
-
-    if (currentAngleProb.func === "sin") return Math.sin(angleVal);
-    if (currentAngleProb.func === "cos") return Math.cos(angleVal);
-    if (currentAngleProb.func === "tan") return Math.tan(angleVal);
-    return 0;
-  }
-
-  function evalTargetFunc(x) {
-    let base = 0;
-    if (currentAngleProb.resultFunc === "sin") base = Math.sin(x);
-    else if (currentAngleProb.resultFunc === "cos") base = Math.cos(x);
-    else if (currentAngleProb.resultFunc === "tan") base = Math.tan(x);
-    else if (currentAngleProb.resultFunc === "1/tan") base = 1 / Math.tan(x);
-    
-    return (currentAngleProb.sign === "+") ? base : -base;
+    var labels = [
+      { q: 1, txt: 'ALL (+)', x: cx + r * 0.62, y: cy - r * 0.62 },
+      { q: 2, txt: 'sin (+)', x: cx - r * 0.62, y: cy - r * 0.62 },
+      { q: 3, txt: 'tan (+)', x: cx - r * 0.62, y: cy + r * 0.62 },
+      { q: 4, txt: 'cos (+)', x: cx + r * 0.62, y: cy + r * 0.62 }
+    ];
+    ctx.font = '800 13px system-ui, sans-serif';
+    labels.forEach(function (it) {
+      if (S.step >= 2 && S.prob.quad === it.q) ctx.fillStyle = '#dc2626';
+      else ctx.fillStyle = '#94a3b8';
+      ctx.fillText(it.txt, it.x, it.y);
+    });
   }
 
   function drawGraph() {
-    const canvas = document.getElementById('graph-canvas');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    
-    // 해상도를 높여 선명하게 그리기 위해 실제 크기의 2배로 설정
-    const rect = canvas.getBoundingClientRect();
-    canvas.width = rect.width || 450;
-    canvas.height = rect.height || 337;
-    
-    const w = canvas.width;
-    const h = canvas.height;
-    
+    var info = resizeCanvas();
+    if (!info || !S.prob) return;
+    var ctx = info.ctx, w = info.w, h = info.h;
     ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, w, h);
 
-    // Map: x from -PI to 2*PI, y from -2 to 2
-    function mapX(xVal) { return ((xVal + Math.PI) / (3 * Math.PI)) * w; }
-    function mapY(yVal) { return h/2 - (yVal / 2) * (h/2); }
+    var pad = 28;
+    function X(xv) { return pad + ((xv + Math.PI) / (3 * Math.PI)) * (w - pad * 2); }
+    function Y(yv) { return h / 2 - (yv / 2.2) * (h / 2 - pad); }
 
-    // 1. Draw Grid & Axes
-    ctx.strokeStyle = '#e2e8f0';
+    ctx.strokeStyle = '#f1f5f9';
     ctx.lineWidth = 1;
-    ctx.beginPath();
-    for(let i = -1; i <= 2; i++) {
-      let py = mapY(i);
-      ctx.moveTo(0, py); ctx.lineTo(w, py);
-    }
-    for(let i = -1; i <= 2; i++) {
-      let px = mapX(i * Math.PI);
-      ctx.moveTo(px, 0); ctx.lineTo(px, h);
-    }
-    ctx.stroke();
+    [-1, 1].forEach(function (yv) {
+      ctx.beginPath(); ctx.moveTo(pad, Y(yv)); ctx.lineTo(w - pad, Y(yv)); ctx.stroke();
+    });
+    [-1, 0, 1, 2].forEach(function (m) {
+      ctx.beginPath(); ctx.moveTo(X(m * Math.PI), pad); ctx.lineTo(X(m * Math.PI), h - pad); ctx.stroke();
+    });
 
-    ctx.strokeStyle = '#94a3b8';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(0, mapY(0)); ctx.lineTo(w, mapY(0)); // x axis
-    ctx.moveTo(mapX(0), 0); ctx.lineTo(mapX(0), h); // y axis
-    ctx.stroke();
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(pad, Y(0)); ctx.lineTo(w - pad, Y(0)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(X(0), pad); ctx.lineTo(X(0), h - pad); ctx.stroke();
 
-    // Labels
     ctx.fillStyle = '#64748b';
-    ctx.font = '14px sans-serif';
-    ctx.fillText('0', mapX(0) - 12, mapY(0) + 15);
-    ctx.fillText('π', mapX(Math.PI) - 5, mapY(0) + 15);
-    ctx.fillText('2π', mapX(2*Math.PI) - 8, mapY(0) + 15);
-    ctx.fillText('-π', mapX(-Math.PI) + 5, mapY(0) + 15);
-    ctx.fillText('1', mapX(0) - 15, mapY(1) + 4);
-    ctx.fillText('-1', mapX(0) - 20, mapY(-1) + 4);
+    ctx.font = '700 11px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('-π', X(-Math.PI), Y(0) + 14);
+    ctx.fillText('0', X(0) - 8, Y(0) + 14);
+    ctx.fillText('π', X(Math.PI), Y(0) + 14);
+    ctx.fillText('2π', X(2 * Math.PI), Y(0) + 14);
 
-    // 2. Draw Original Function (Blue thick line)
+    ctx.strokeStyle = 'rgba(2, 132, 199, 0.42)';
+    ctx.lineWidth = 7;
     ctx.beginPath();
-    ctx.strokeStyle = 'rgba(52, 152, 219, 0.4)';
-    ctx.lineWidth = 8;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    let prevY = 0;
-    for(let px = 0; px <= w; px++) {
-      let xVal = -Math.PI + (px/w) * 3 * Math.PI;
-      let yVal = evalOriginalFunc(xVal);
-      // 탄젠트 점근선 처리
-      if (px === 0) { ctx.moveTo(px, mapY(yVal)); prevY = yVal; continue; }
-      if (Math.abs(yVal - prevY) > 2) {
-        ctx.moveTo(px, mapY(yVal));
-      } else {
-        ctx.lineTo(px, mapY(yVal));
-      }
-      prevY = yVal;
+    var prevY = 0;
+    for (var px = 0; px <= w - pad * 2; px += 2) {
+      var xv = -Math.PI + (px / (w - pad * 2)) * 3 * Math.PI;
+      var yv = evalOriginal(xv);
+      if (px === 0 || Math.abs(yv - prevY) > 2.2) ctx.moveTo(pad + px, Y(yv));
+      else ctx.lineTo(pad + px, Y(yv));
+      prevY = yv;
     }
     ctx.stroke();
-    
-    // Draw text for Original Function
-    ctx.fillStyle = '#2980b9';
-    ctx.font = 'bold 16px sans-serif';
-    ctx.fillText(`y = ${currentAngleProb.func}(${currentAngleProb.angle.replace('θ', 'x')})`, 10, 25);
 
-    // 3. Animate Target Function (Red dashed line)
-    let animPx = 0;
-    cancelAnimationFrame(graphAnimId);
-    
-    function drawFrame() {
-      ctx.beginPath();
-      ctx.strokeStyle = '#e74c3c';
-      ctx.lineWidth = 3;
-      ctx.setLineDash([8, 8]);
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      
-      let startPx = Math.max(0, animPx - 10);
-      let pPrevY = evalTargetFunc(-Math.PI + (startPx/w) * 3 * Math.PI);
-      
-      for(let px = startPx; px <= animPx; px++) {
-         let xVal = -Math.PI + (px/w) * 3 * Math.PI;
-         let yVal = evalTargetFunc(xVal);
-         
-         if (px === startPx) { ctx.moveTo(px, mapY(yVal)); pPrevY = yVal; continue; }
-         if (Math.abs(yVal - pPrevY) > 2) {
-            ctx.moveTo(px, mapY(yVal));
-         } else {
-            ctx.lineTo(px, mapY(yVal));
-         }
-         pPrevY = yVal;
-      }
-      ctx.stroke();
-      ctx.setLineDash([]);
-      
-      animPx += 8;
-      if (animPx <= w) {
-        graphAnimId = requestAnimationFrame(drawFrame);
-      } else {
-        // Draw text for Target Function
-        ctx.fillStyle = '#c0392b';
-        ctx.font = 'bold 16px sans-serif';
-        const displaySign = currentAngleProb.sign === "+" ? "" : "-";
-        const displayFunc = currentAngleProb.resultFunc === "1/tan" ? "1/tan(x)" : `${currentAngleProb.resultFunc}(x)`;
-        ctx.fillText(`y = ${displaySign}${displayFunc}`, 10, 50);
-        
-        ctx.fillStyle = '#27ae60';
-        ctx.font = 'bold 18px sans-serif';
-        ctx.fillText(`두 그래프가 완전히 포개어집니다! ✨`, 10, h - 20);
-      }
+    var endPx = Math.floor((w - pad * 2) * S.graphProg);
+    ctx.strokeStyle = '#e11d48';
+    ctx.lineWidth = 2.6;
+    ctx.setLineDash([7, 5]);
+    ctx.beginPath();
+    var pPrev = 0;
+    for (var px2 = 0; px2 <= endPx; px2 += 2) {
+      var xv2 = -Math.PI + (px2 / (w - pad * 2)) * 3 * Math.PI;
+      var yv2 = evalTarget(xv2);
+      if (px2 === 0 || Math.abs(yv2 - pPrev) > 2.2) ctx.moveTo(pad + px2, Y(yv2));
+      else ctx.lineTo(pad + px2, Y(yv2));
+      pPrev = yv2;
     }
-    drawFrame();
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.textAlign = 'left';
+    ctx.font = '800 12px system-ui, sans-serif';
+    ctx.fillStyle = '#0369a1';
+    ctx.fillText('원래: y = ' + S.prob.func + '(' + S.prob.angle.text.replace('θ', 'x') + ')', pad + 6, 18);
+    ctx.fillStyle = '#be123c';
+    var resTxt = (S.prob.sign === '+' ? '' : '-') + (S.prob.resultFunc === '1/tan' ? '1/tan(x)' : S.prob.resultFunc + '(x)');
+    ctx.fillText('변환: y = ' + resTxt, pad + 6, 35);
   }
 
-  function mount(container, context = {}) {
-    let host = null;
-    if (typeof container === 'string') host = document.querySelector(container);
-    else if (container instanceof HTMLElement) host = container;
-    if (!host) host = window.MathLabUtils?.getMountContainer ? window.MathLabUtils.getMountContainer(container) : document.getElementById('mathlab-view');
-    if (!host || !(host instanceof HTMLElement)) host = document.getElementById('new-root') || document.getElementById('game-container') || document.getElementById('mathlab-view');
-
-    if (!host || !(host instanceof HTMLElement) || host === document.body) {
-      let createdHost = document.getElementById('concept-angle-force-host');
-      if (!createdHost) {
-        createdHost = document.createElement('div');
-        createdHost.id = 'concept-angle-force-host';
-        document.body.appendChild(createdHost);
+  function renderView() {
+    var bC = q('#ca-view-circle');
+    var bG = q('#ca-view-graph');
+    if (bC) bC.classList.toggle('active', S.viewMode === 'circle');
+    if (bG) {
+      bG.disabled = S.step < 3;
+      bG.classList.toggle('active', S.viewMode === 'graph');
+    }
+    var cap = q('#ca-caption');
+    if (S.viewMode === 'graph') {
+      if (cap) cap.textContent = '파란 실선과 빨간 점선이 완전히 겹쳐집니다.';
+      drawGraph();
+    } else {
+      if (cap && S.prob) {
+        if (S.step === 0) cap.textContent = '1단계: 동경이 어느 사분면에 놓이는지 선택하세요.';
+        else if (S.step === 1) cap.textContent = '제' + S.prob.quad + '사분면에서 ' + S.prob.func + '의 부호를 판별하세요.';
+        else if (S.step === 2) cap.textContent = '제' + S.prob.quad + '사분면에서 ' + S.prob.func + '의 부호는 ' + S.prob.sign + ' 입니다. 기준 축을 확인하세요.';
+        else cap.textContent = S.prob.isChange ? 'y축(π/2 계열) 기준 → 삼각함수가 바뀝니다!' : 'x축(π 계열) 기준 → 삼각함수가 유지됩니다!';
       }
-      host = createdHost;
+      drawCircle();
     }
+  }
 
-    const footerEl = document.querySelector('footer, #footer, .app-footer') || 
-                     Array.from(document.querySelectorAll('div, p, span')).find(el => el.textContent && el.textContent.includes('2026 기록조율사'));
-    if (footerEl && host && typeof host.compareDocumentPosition === 'function' && (host.compareDocumentPosition(footerEl) & Node.DOCUMENT_POSITION_PRECEDING)) {
-      footerEl.parentNode.insertBefore(host, footerEl);
+  function updateStepperUI() {
+    var right = q('#ca-right-card');
+    if (right) {
+      right.className = 'ca-card' + (S.step === 1 ? ' bg-step-1' : S.step === 2 ? ' bg-step-2' : S.step === 3 ? ' bg-result' : '');
     }
+    var p1 = q('#ca-pill-1'), p2 = q('#ca-pill-2'), p3 = q('#ca-pill-3');
+    if (p1) { p1.className = 'ca-pill' + (S.step === 0 ? ' active' : ' done'); p1.textContent = S.step >= 1 ? ('1. 제' + S.prob.quad + '사분면 ✓') : '1. 사분면'; }
+    if (p2) { p2.className = 'ca-pill' + (S.step === 1 ? ' active' : S.step >= 2 ? ' done' : ''); p2.textContent = S.step >= 2 ? ('2. 부호 ' + S.prob.sign + ' ✓') : '2. 부호'; }
+    if (p3) { p3.className = 'ca-pill' + (S.step === 2 ? ' active' : S.step >= 3 ? ' done' : ''); p3.textContent = S.step >= 3 ? ('3. ' + S.prob.resultFunc + ' ✓') : '3. 함수 변환'; }
 
+    var chip = q('#ca-score-chip');
+    if (chip) chip.textContent = '완료 ' + S.solved + '문제';
+
+    var stage = q('#ca-stage');
+    if (!stage) return;
+    if (S.step === 0) {
+      stage.innerHTML = '<h3>Step 1. 사분면 확인</h3>' +
+        '<p>θ가 예각일 때, 이 각의 동경은 제 몇 사분면에 있나요?</p>' +
+        '<div class="ca-opt-grid">' +
+        '<button type="button" class="ca-opt-btn" data-q="1">제1사분면</button>' +
+        '<button type="button" class="ca-opt-btn" data-q="2">제2사분면</button>' +
+        '<button type="button" class="ca-opt-btn" data-q="3">제3사분면</button>' +
+        '<button type="button" class="ca-opt-btn" data-q="4">제4사분면</button>' +
+        '</div>';
+      stage.querySelectorAll('[data-q]').forEach(function (b) {
+        b.onclick = function () { checkQuad(Number(b.getAttribute('data-q'))); };
+      });
+    } else if (S.step === 1) {
+      stage.innerHTML = '<h3>Step 2. 부호 판별</h3>' +
+        '<p>제' + S.prob.quad + '사분면에서 원래 함수 <b>' + S.prob.func + '</b>의 부호는?</p>' +
+        '<div class="ca-opt-grid">' +
+        '<button type="button" class="ca-opt-btn sign" data-s="+">+</button>' +
+        '<button type="button" class="ca-opt-btn sign" data-s="-">−</button>' +
+        '</div>';
+      stage.querySelectorAll('[data-s]').forEach(function (b) {
+        b.onclick = function () { checkSign(b.getAttribute('data-s')); };
+      });
+    } else if (S.step === 2) {
+      stage.innerHTML = '<h3>Step 3. 함수 변환</h3>' +
+        '<p>기준 축(x축 유지 / y축 변경)에 따라 변환되는 함수는?</p>' +
+        '<div class="ca-opt-grid">' +
+        '<button type="button" class="ca-opt-btn" data-f="sin">sin</button>' +
+        '<button type="button" class="ca-opt-btn" data-f="cos">cos</button>' +
+        '<button type="button" class="ca-opt-btn" data-f="tan">tan</button>' +
+        '<button type="button" class="ca-opt-btn" data-f="1/tan">1/tan</button>' +
+        '</div>';
+      stage.querySelectorAll('[data-f]').forEach(function (b) {
+        b.onclick = function () { checkFunc(b.getAttribute('data-f')); };
+      });
+    } else {
+      var rhsTex = (S.prob.sign === '+' ? '' : '-') + (S.prob.resultFunc === '1/tan' ? '\\frac{1}{\\tan\\theta}' : '\\' + S.prob.resultFunc + '\\theta');
+      stage.innerHTML = '<h3 style="color:#059669;">✨ 변환 완료!</h3>' +
+        '<div class="ca-result-eq" id="ca-final-eq"></div>' +
+        '<p>그래프 비교 보기로 두 함수가 완전히 일치하는지 확인하세요.</p>' +
+        '<button type="button" class="ca-btn success" id="ca-next-btn" style="width:100%;padding:12px;">다음 문제 도전 ▶</button>';
+      renderTex(q('#ca-final-eq'), '\\' + S.prob.func + '\\!\\left(' + S.prob.angle.tex + '\\right) = ' + rhsTex, false);
+      q('#ca-next-btn').onclick = initAngleApp;
+    }
+  }
+
+  function setFeedback(msg, cls) {
+    var el = q('#ca-feedback');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = 'ca-feedback' + (cls ? ' ' + cls : '');
+  }
+
+  function shakeStage() {
+    var el = q('#ca-stage');
+    if (!el) return;
+    el.classList.remove('shake');
+    void el.offsetWidth;
+    el.classList.add('shake');
+  }
+
+  function checkQuad(qv) {
+    if (S.step !== 0 || !S.prob) return;
+    if (qv === S.prob.quad) {
+      S.step = 1;
+      setFeedback('정답! 제' + qv + '사분면입니다.', 'ok');
+      updateStepperUI();
+      pushRemote();
+      S.rayProg = 0;
+      function anim() {
+        S.rayProg += 0.05;
+        if (S.rayProg >= 1) { S.rayProg = 1; renderView(); return; }
+        renderView();
+        S.rayRaf = requestAnimationFrame(anim);
+      }
+      S.rayRaf = requestAnimationFrame(anim);
+    } else {
+      shakeStage();
+      setFeedback('다시 생각해 보세요. 동경이 회전하는 방향을 확인하세요.', 'err');
+    }
+  }
+
+  function checkSign(sv) {
+    if (S.step !== 1 || !S.prob) return;
+    if (sv === S.prob.sign) {
+      S.step = 2;
+      setFeedback('정답! 부호는 ' + sv + ' 입니다.', 'ok');
+      updateStepperUI();
+      renderView();
+      pushRemote();
+    } else {
+      shakeStage();
+      setFeedback('얼싸탄코(ALL-sin-tan-cos) 규칙을 다시 확인해 보세요.', 'err');
+    }
+  }
+
+  function checkFunc(fv) {
+    if (S.step !== 2 || !S.prob) return;
+    if (fv === S.prob.resultFunc) {
+      S.step = 3;
+      S.solved++;
+      setFeedback('완벽합니다! 잠시 후 그래프 비교 화면으로 전환됩니다.', 'ok');
+      updateStepperUI();
+      renderView();
+      pushRemote();
+      S.switchTimer = setTimeout(function () {
+        S.viewMode = 'graph';
+        S.graphProg = 0;
+        function gAnim() {
+          S.graphProg += 0.04;
+          if (S.graphProg >= 1) { S.graphProg = 1; renderView(); return; }
+          renderView();
+          S.graphRaf = requestAnimationFrame(gAnim);
+        }
+        S.graphRaf = requestAnimationFrame(gAnim);
+      }, 900);
+    } else {
+      shakeStage();
+      setFeedback(S.prob.isChange ? 'π/2 계열(y축 기준)은 함수가 바뀝니다.' : 'π 계열(x축 기준)은 함수가 유지됩니다.', 'err');
+    }
+  }
+
+  function initAngleApp() {
+    stopAnims();
+    S.step = 0;
+    S.viewMode = 'circle';
+    S.rayProg = 0;
+    S.graphProg = 0;
+    var f = ['sin', 'cos', 'tan'][Math.floor(Math.random() * 3)];
+    var a = ANGLE_TYPES[Math.floor(Math.random() * ANGLE_TYPES.length)];
+    var s = '+';
+    if (f === 'sin' && (a.quad === 3 || a.quad === 4)) s = '-';
+    if (f === 'cos' && (a.quad === 2 || a.quad === 3)) s = '-';
+    if (f === 'tan' && (a.quad === 2 || a.quad === 4)) s = '-';
+    var rf = f;
+    if (a.isChange) {
+      if (f === 'sin') rf = 'cos';
+      else if (f === 'cos') rf = 'sin';
+      else rf = '1/tan';
+    }
+    S.prob = { func: f, angle: a, quad: a.quad, sign: s, resultFunc: rf, isChange: a.isChange };
+    renderTex(q('#angle-problem'), '\\' + f + '\\!\\left(' + a.tex + '\\right)', false);
+    setFeedback('3단계 마법으로 삼각함수를 간단히 변환해 봅시다.', '');
+    updateStepperUI();
+    renderView();
+    pushRemote();
+  }
+
+  function mount(container) {
+    var host = null;
+    if (typeof container === 'string') {
+      try { host = document.querySelector(container); } catch (e) {}
+    } else if (container instanceof HTMLElement) {
+      host = container;
+    }
+    if (!host && window.MathLabUtils && window.MathLabUtils.getMountContainer) {
+      try { host = window.MathLabUtils.getMountContainer(container); } catch (e) {}
+    }
+    if (!host || !(host instanceof HTMLElement)) {
+      host = document.getElementById('mathlab-view') || document.getElementById('new-root');
+    }
+    if (!host || !(host instanceof HTMLElement) || host === document.body) {
+      host = document.getElementById(FORCE);
+      if (!host) { host = document.createElement('div'); host.id = FORCE; document.body.appendChild(host); }
+    }
     host.style.display = '';
     host.style.visibility = 'visible';
     host.style.opacity = '1';
+    host.style.padding = '0';
+    host.style.maxWidth = '100%';
+    S.host = host;
 
-    let parent = host.parentElement;
-    while (parent && parent !== document.body && parent !== document.documentElement) {
-      if (parent.style && parent.style.display === 'none') parent.style.display = 'block';
-      if (parent.style && parent.style.visibility === 'hidden') parent.style.visibility = 'visible';
-      parent = parent.parentElement;
+    host.innerHTML = '<div class="ca-app" id="ca-root">' +
+      '<div class="ca-header">' +
+        '<div class="ca-title-wrap">' +
+          '<h2 class="ca-title">' + ICON + ' ' + APP_TITLE + '</h2>' +
+          '<span class="ca-sub">단위원 동경과 3단계 삼각함수 각변환</span>' +
+        '</div>' +
+        '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">' +
+          '<span class="ca-chip" id="ca-score-chip">완료 0문제</span>' +
+          '<button type="button" class="ca-btn" id="angle-guide-btn">📖 각변환 공식</button>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="ca-main">' +
+        '<div class="ca-card">' +
+          '<div class="ca-view-toggle">' +
+            '<button type="button" class="ca-view-btn active" id="ca-view-circle">단위원</button>' +
+            '<button type="button" class="ca-view-btn" id="ca-view-graph" disabled>그래프 비교</button>' +
+          '</div>' +
+          '<div class="ca-canvas-wrap"><canvas id="angle-canvas"></canvas></div>' +
+          '<div class="ca-caption" id="ca-caption"></div>' +
+        '</div>' +
+
+        '<div class="ca-card" id="ca-right-card">' +
+          '<div class="ca-stepper">' +
+            '<div class="ca-pill active" id="ca-pill-1">1. 사분면</div>' +
+            '<div class="ca-pill" id="ca-pill-2">2. 부호</div>' +
+            '<div class="ca-pill" id="ca-pill-3">3. 함수 변환</div>' +
+          '</div>' +
+          '<div class="ca-problem-box" id="angle-problem"></div>' +
+          '<div class="ca-stage" id="ca-stage"></div>' +
+          '<div class="ca-feedback" id="ca-feedback"></div>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="ca-modal" id="angle-modal" role="dialog" aria-modal="true">' +
+        '<div class="ca-mbox">' +
+          '<div class="ca-mhead">' +
+            '<h3 style="margin:0;font-size:1.1rem;font-weight:900;color:#0f172a;">📖 삼각함수 각변환 핵심 공식</h3>' +
+            '<button type="button" class="ca-mclose" id="ca-mclose-x" aria-label="닫기">✕</button>' +
+          '</div>' +
+          '<div class="ca-rule-box"><b>1단계 · 사분면 확인:</b> <span class="ca-tex" data-tex="\\theta"></span> 를 예각으로 보고 동경이 놓이는 사분면을 찾습니다.</div>' +
+          '<div class="ca-rule-box amber"><b>2단계 · 부호 판별 (얼싸탄코):</b> 제1사분면은 모두 +, 제2사분면은 <span class="ca-tex" data-tex="\\sin"></span> +, 제3사분면은 <span class="ca-tex" data-tex="\\tan"></span> +, 제4사분면은 <span class="ca-tex" data-tex="\\cos"></span> + 입니다.</div>' +
+          '<div class="ca-rule-box blue"><b>3단계 · 기준 축 규칙:</b>' +
+            '<div class="ca-rule-math"><span class="ca-tex" data-display="true" data-tex="n\\pi \\pm \\theta \\;(\\text{x축 기준}) \\implies \\sin\\to\\sin,\\; \\cos\\to\\cos,\\; \\tan\\to\\tan"></span></div>' +
+            '<div class="ca-rule-math"><span class="ca-tex" data-display="true" data-tex="\\frac{\\pi}{2} \\pm \\theta \\;(\\text{y축 기준}) \\implies \\sin\\leftrightarrow\\cos,\\; \\tan\\to\\frac{1}{\\tan}"></span></div>' +
+          '</div>' +
+          '<button type="button" class="ca-btn primary" id="ca-mclose-btn" style="width:100%;">확인</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+
+    q('#ca-view-circle').onclick = function () { S.viewMode = 'circle'; renderView(); };
+    q('#ca-view-graph').onclick = function () {
+      if (S.step < 3) return;
+      S.viewMode = 'graph';
+      S.graphProg = 1;
+      renderView();
+    };
+
+    var modal = q('#angle-modal');
+    q('#angle-guide-btn').onclick = function () {
+      refreshTex(modal);
+      modal.classList.add('on');
+    };
+    q('#ca-mclose-x').onclick = function () { modal.classList.remove('on'); };
+    q('#ca-mclose-btn').onclick = function () { modal.classList.remove('on'); };
+    modal.onclick = function (e) { if (e.target === modal) modal.classList.remove('on'); };
+
+    if (S.keyHandler) document.removeEventListener('keydown', S.keyHandler);
+    S.keyHandler = function (e) {
+      if (e.key === 'Escape' && modal.classList.contains('on')) modal.classList.remove('on');
+    };
+    document.addEventListener('keydown', S.keyHandler);
+
+    var cv = q('#angle-canvas');
+    if (cv && window.ResizeObserver) {
+      S.ro = new ResizeObserver(function () {
+        if (S.roRaf) cancelAnimationFrame(S.roRaf);
+        S.roRaf = requestAnimationFrame(function () {
+          S.roRaf = 0;
+          renderView();
+        });
+      });
+      S.ro.observe(cv.parentElement);
     }
 
-    document.querySelectorAll('header, .navbar, #app-header, .top-bar, #floating-home-btn, .floating-home').forEach(el => {
-      if (el && el.style && el.style.display === 'none') el.style.display = '';
-    });
+    if (window.MathLabRemote && typeof window.MathLabRemote.registerAdapter === 'function') {
+      window.MathLabRemote.registerAdapter(REMOTE_ID, {
+        onAction: function (p) {
+          if (!p || !p.id) return;
+          if (p.id.startsWith('q')) checkQuad(Number(p.id.slice(1)));
+          else if (p.id.startsWith('s')) checkSign(p.id.slice(1));
+          else if (p.id.startsWith('f')) checkFunc(p.id.slice(1));
+          else if (p.id === 'next') initAngleApp();
+        }
+      });
+    }
 
-    var h = '';
-    h += '<div class="game-concept-angle bg-step-0" id="concept-angle-container">';
-    h += '  <div style="display:flex; justify-content:space-between; align-items:center;">';
-    h += '    <h1 style="color:#2c3e50; font-size: 2.2rem; margin: 0;">각변환 마법사 &#129497;&#8205;&#9794;&#65039;</h1>';
-    h += '    <button class="home-btn" onclick="window.ConceptAngleApp.goHome()" style="margin:0;">&#127968; 대시보드</button>';
-    h += '  </div>';
-    h += '  <p class="highlight-msg" style="margin-bottom: 5px;">다음 삼각함수를 간단히 변환해 봅시다!</p>';
-    h += '  <!-- 2단 레이아웃 분할 -->';
-    h += '  <div class="angle-layout">';
-    h += '    <!-- 좌측: 시각화 캔버스 패널 -->';
-    h += '    <div class="visual-panel">';
-    h += '      <div class="canvas-wrapper">';
-    h += '        <canvas id="angle-canvas" width="400" height="400"></canvas>';
-    h += '        <canvas id="graph-canvas" width="450" height="337"></canvas>';
-    h += '      </div>';
-    h += '      <div style="color: #7f8c8d; font-size: 0.9rem; margin-top: 10px; text-align:center;">';
-    h += '        ※ 단계가 진행될수록 그래프와 정보가 나타납니다.';
-    h += '      </div>';
-    h += '    </div>';
-    h += '    <!-- 우측: 문제 및 퀴즈 패널 -->';
-    h += '    <div class="quiz-panel">';
-    h += '      <div class="problem-display" id="angle-problem">sin(&pi;/2 + &theta;)</div>';
-    h += '      <div class="quiz-steps">';
-    h += '        <div class="step-card" id="step-1">';
-    h += '          <h3>Step 1. 사분면 확인</h3><p>이 각은 제 몇 사분면의 각인가요? (단, &theta;는 예각)</p>';
-    h += '          <div class="btn-grid-4">';
-    h += '            <button class="btn option-btn" onclick="ConceptAngleApp.checkQuad(1)">제1사분면</button>';
-    h += '            <button class="btn option-btn" onclick="ConceptAngleApp.checkQuad(2)">제2사분면</button>';
-    h += '            <button class="btn option-btn" onclick="ConceptAngleApp.checkQuad(3)">제3사분면</button>';
-    h += '            <button class="btn option-btn" onclick="ConceptAngleApp.checkQuad(4)">제4사분면</button>';
-    h += '          </div>';
-    h += '        </div>';
-    h += '        <div class="step-card hidden" id="step-2">';
-    h += '          <h3>Step 2. 부호 판별</h3><p>선택한 사분면에서 원래 함수의 부호는?</p>';
-    h += '          <div class="btn-grid-2">';
-    h += '            <button class="btn option-btn" style="text-align:center; font-size:2rem !important;" onclick="ConceptAngleApp.checkSign(\'+\')">+</button>';
-    h += '            <button class="btn option-btn" style="text-align:center; font-size:2rem !important;" onclick="ConceptAngleApp.checkSign(\'-\')">-</button>';
-    h += '          </div>';
-    h += '        </div>';
-    h += '        <div class="step-card hidden" id="step-3">';
-    h += '          <h3>Step 3. 함수 변환</h3><p>기준 축에 따라 함수는 어떻게 바뀔까요?</p>';
-    h += '          <div class="btn-grid-4">';
-    h += '            <button class="btn option-btn" onclick="ConceptAngleApp.checkFunc(\'sin\')">sin</button>';
-    h += '            <button class="btn option-btn" onclick="ConceptAngleApp.checkFunc(\'cos\')">cos</button>';
-    h += '            <button class="btn option-btn" onclick="ConceptAngleApp.checkFunc(\'tan\')">tan</button>';
-    h += '            <button class="btn option-btn" onclick="ConceptAngleApp.checkFunc(\'1/tan\')">1/tan</button>';
-    h += '          </div>';
-    h += '        </div>';
-    h += '        <div class="step-card hidden" id="step-result" style="background: rgba(255,255,255,0.7); border-color: #6c5ce7; padding: 25px;">';
-    h += '          <h3 style="font-size: 1.5rem; color:#6c5ce7; margin-bottom:10px;">&#10024; 변환 완료! &#10024;</h3>';
-    h += '          <div class="final-result" id="angle-result">+ cos(&theta;)</div>';
-    h += '          <button class="btn save-btn" onclick="ConceptAngleApp.initAngleApp()" style="width: 100%; font-size: 1.2rem; padding: 15px;">다음 문제 도전</button>';
-    h += '        </div>';
-    h += '      </div>';
-    h += '    </div>';
-    h += '  </div>';
-    h += '</div>';
-    host.innerHTML = h;
-    
     initAngleApp();
   }
 
-  function goHome() {
-    cancelAnimationFrame(graphAnimId);
-    if (window.LegacyBridge && typeof window.LegacyBridge.backHome === 'function') {
-      window.LegacyBridge.backHome();
-    }
+  function destroy() {
+    stopAnims();
+    if (S.ro) { S.ro.disconnect(); S.ro = null; }
+    if (S.roRaf) { cancelAnimationFrame(S.roRaf); S.roRaf = 0; }
+    if (S.keyHandler) { document.removeEventListener('keydown', S.keyHandler); S.keyHandler = null; }
+    if (S.host) S.host.innerHTML = '';
+    S.host = null;
   }
 
-  return {
-    mount,
-    initAngleApp,
-    checkQuad,
-    checkSign,
-    checkFunc,
-    goHome
+  var API = {
+    mount: mount,
+    initAngleApp: initAngleApp,
+    checkQuad: checkQuad,
+    checkSign: checkSign,
+    checkFunc: checkFunc,
+    destroy: destroy
   };
-})();
 
-/* 하단 안전 등록 및 레거시/Gen-3 상호 실행 브리지 */
-function registerConceptAngleApp() {
-  if (typeof window.MathLabGames !== 'undefined' && typeof window.MathLabGames.register === 'function') {
-    if (!window.MathLabGames.get('concept-angle')) {
-      try {
-        const gameObj = {
-          id: 'concept-angle',
-          title: '각변환 마법사',
-          icon: '🧙‍♂️',
-          sourceType: 'new',
-          players: '1인',
-          isMultiplayer: false,
-          mount(container, context) { ConceptAngleApp.mount(container, context); },
-          reset() { ConceptAngleApp.initAngleApp(); },
-          destroy() {},
-          goHome() { ConceptAngleApp.goHome(); }
-        };
-        window.MathLabGames.register(gameObj);
-      } catch (e) {
-        console.warn('concept-angle 안전 등록 방어:', e);
+  function registerConceptAngleApp() {
+    if (typeof window.MathLabGames !== 'undefined' && typeof window.MathLabGames.register === 'function') {
+      if (!window.MathLabGames.get || !window.MathLabGames.get(APP_ID)) {
+        try {
+          window.MathLabGames.register({
+            id: APP_ID,
+            title: APP_TITLE,
+            icon: ICON,
+            sourceType: 'new',
+            players: '1인',
+            isMultiplayer: false,
+            mount: function (c, ctx) { API.mount(c, ctx); },
+            reset: function () { API.initAngleApp(); },
+            destroy: function () { API.destroy(); }
+          });
+        } catch (e) {}
       }
     }
   }
-}
 
-registerConceptAngleApp();
-window.addEventListener('DOMContentLoaded', registerConceptAngleApp);
-setTimeout(registerConceptAngleApp, 100);
-setTimeout(registerConceptAngleApp, 500);
-
-window.ConceptAngleApp = ConceptAngleApp;
-
-
+  registerConceptAngleApp();
+  window.addEventListener('DOMContentLoaded', registerConceptAngleApp);
+  setTimeout(registerConceptAngleApp, 100);
+  window.ConceptAngleApp = API;
+})();
 </script>

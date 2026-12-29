@@ -66,7 +66,7 @@
       "curriculumSubject": "대수",
       "curriculumUnit": "삼각함수",
       "gradeLevel": "고등학교",
-      "summary": "",
+      "summary": "단위원 동경과 사분면·부호·축 규칙 3단계로 삼각함수 각변환과 그래프 일치를 탐구합니다",
       "description": "3단계 마법으로 삼각함수 변환하기",
       "concepts": [
         "각도",
@@ -97,7 +97,8 @@
       ],
       "fileName": "concept_angle_logic.html",
       "path": "apps/concepts/concept_angle_logic.html",
-      "order": 2
+      "order": 2,
+      "hideRanking": true
     },
     {
       "id": "formula-roots",
@@ -160,7 +161,7 @@
       "curriculumSubject": "공통수학1",
       "curriculumUnit": "함수",
       "gradeLevel": "고등학교",
-      "summary": "",
+      "summary": "성향 테스트로 나와 닮은 수학 함수를 찾고, QR 워드클라우드로 학급 결과를 실시간 공유합니다",
       "description": "나의 수학 함수 성격 유형을 알아보고, QR 참여로 학급 결과를 실시간 워드클라우드로 모아 단어를 눌러 친구들의 별명과 함수 원리를 함께 확인하는 활동 앱",
       "concepts": [
         "일차함수",
@@ -193,7 +194,8 @@
       ],
       "fileName": "concept_mbti_logic.html",
       "path": "apps/concepts/concept_mbti_logic.html",
-      "order": 4
+      "order": 4,
+      "hideRanking": true
     },
     {
       "id": "polynomial-anatomy",
@@ -4312,7 +4314,8 @@
       ],
       "fileName": "games_integral_tetris.html",
       "path": "apps/concepts/games_integral_tetris.html",
-      "order": 96
+      "order": 96,
+      "hideRanking": true
     },
     {
       "id": "lotto-simulator",
@@ -5675,7 +5678,8 @@
       ],
       "fileName": "games_func_limit_continuity.html",
       "path": "apps/concepts/games_func_limit_continuity.html",
-      "order": 124
+      "order": 124,
+      "hideRanking": true
     },
     {
       "id": "econ-math-life",

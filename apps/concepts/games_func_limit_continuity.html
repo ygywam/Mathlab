@@ -22,16 +22,18 @@
     --flc-fail-bg: #fee2e2;
     --flc-fail-text: #b91c1c;
     
-    font-family: -apple-system, BlinkMacSystemFont, 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'Malgun Gothic', 'Segoe UI', sans-serif;
     background-color: var(--flc-bg);
     color: var(--flc-text);
     width: 100%;
-    min-height: 840px;
-    padding: 16px;
+    height: calc(100vh - 14px);
+    max-height: calc(100vh - 14px);
+    overflow: hidden;
+    padding: 8px 10px;
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 8px;
   }
 
   .game-func-limit-continuity * {
@@ -45,29 +47,30 @@
     background: var(--flc-surface);
     border: 1.5px solid var(--flc-border);
     border-radius: 12px;
-    padding: 12px 20px;
+    padding: 7px 14px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 8px;
+    flex-shrink: 0;
     box-shadow: 0 2px 5px rgba(0,0,0,0.03);
   }
 
   .flc-title-box h2 {
-    font-size: 1.35rem;
+    font-size: 1.08rem;
     font-weight: 800;
     color: var(--flc-primary);
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
   }
 
   .flc-title-box p {
-    font-size: 0.85rem;
+    font-size: 0.76rem;
     color: var(--flc-muted);
-    font-weight: 500;
-    margin-top: 2px;
+    font-weight: 600;
+    margin-top: 1px;
   }
 
   .flc-header-btns {
@@ -110,27 +113,26 @@
   /* 메인 3단 레이아웃 */
   .flc-main-layout {
     display: grid;
-    grid-template-columns: 360px 1fr 390px;
-    gap: 14px;
+    grid-template-columns: 265px minmax(0, 1fr) 330px;
+    gap: 8px;
     flex: 1;
+    min-height: 0;
     width: 100%;
   }
 
-  @media (max-width: 1320px) {
-    .flc-main-layout {
-      grid-template-columns: 340px 1fr;
+  @media (max-width: 960px) {
+    .game-func-limit-continuity {
+      height: auto;
+      max-height: none;
+      overflow: visible;
+      overflow-x: hidden;
     }
-    .flc-panel-dashboard {
-      grid-column: span 2;
-    }
-  }
-
-  @media (max-width: 900px) {
     .flc-main-layout {
       grid-template-columns: 1fr;
     }
-    .flc-panel-dashboard {
-      grid-column: span 1;
+    .flc-canvas-wrap {
+      min-height: 300px;
+      height: 300px;
     }
   }
 
@@ -142,26 +144,31 @@
     box-shadow: 0 2px 6px rgba(0,0,0,0.03);
     display: flex;
     flex-direction: column;
+    min-width: 0;
+    min-height: 0;
     overflow: hidden;
   }
 
   .flc-card-header {
-    padding: 10px 14px;
+    padding: 7px 11px;
     background: var(--flc-subtle);
     border-bottom: 1.5px solid var(--flc-border);
     font-weight: 700;
-    font-size: 0.95rem;
+    font-size: 0.86rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-shrink: 0;
     color: var(--flc-text);
   }
 
   .flc-card-body {
-    padding: 14px;
+    padding: 10px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 8px;
+    flex: 1;
+    min-height: 0;
     overflow-y: auto;
   }
 
@@ -334,10 +341,11 @@
   .flc-preset-list {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 6px;
-    max-height: 270px;
+    gap: 5px;
+    flex: 1;
+    min-height: 0;
     overflow-y: auto;
-    padding-right: 4px;
+    padding-right: 2px;
   }
 
   .flc-preset-item {
@@ -381,9 +389,9 @@
   .flc-canvas-wrap {
     position: relative;
     flex: 1;
-    min-height: 480px;
+    min-height: 0;
     background: #ffffff;
-    border-radius: 12px;
+    border-radius: 0;
     overflow: hidden;
   }
 
@@ -443,11 +451,12 @@
   .flc-investigate-bar {
     background: var(--flc-surface);
     border-top: 1.5px solid var(--flc-border);
-    padding: 12px 16px;
+    padding: 8px 12px;
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 10px;
     flex-wrap: wrap;
+    flex-shrink: 0;
   }
 
   .flc-slider-box {
@@ -501,7 +510,7 @@
   .flc-judge-box {
     border: 1.5px solid var(--flc-border);
     border-radius: 10px;
-    padding: 12px 14px;
+    padding: 6px 9px;
     background: #ffffff;
   }
 
@@ -509,19 +518,22 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 8px;
+    gap: 4px;
+    margin-bottom: 2px;
   }
 
   .flc-judge-title {
     font-weight: 800;
-    font-size: 0.95rem;
+    font-size: 0.78rem;
   }
 
   .flc-badge-status {
-    font-size: 0.78rem;
+    font-size: 0.7rem;
     font-weight: 800;
-    padding: 4px 10px;
+    padding: 2px 6px;
     border-radius: 6px;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 
   .flc-status-pass {
@@ -537,30 +549,33 @@
   }
 
   .flc-calc-row {
-    min-height: 40px;
+    min-height: 22px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin: 4px 0;
-    padding: 2px 4px;
+    margin: 1px 0;
+    padding: 0 2px;
+    gap: 6px;
+    overflow-x: auto;
   }
 
   .flc-calc-row .lbl {
-    font-size: 1.12rem;
+    font-size: 0.82rem;
   }
 
   .flc-calc-row .val {
-    font-size: 1.12rem;
+    font-size: 0.82rem;
     font-weight: bold;
+    white-space: nowrap;
   }
 
   .flc-calc-explain {
-    font-size: 0.85rem;
+    font-size: 0.72rem;
     color: var(--flc-muted);
-    margin-top: 8px;
-    padding-top: 8px;
+    margin-top: 3px;
+    padding-top: 3px;
     border-top: 1px dashed var(--flc-border);
-    line-height: 1.5;
+    line-height: 1.32;
   }
 
   .flc-legend {
@@ -1199,11 +1214,11 @@
     if (statusCont && explainCont) {
       if (res.isContinuous) {
         statusCont.className = 'flc-badge-status flc-status-pass';
-        statusCont.textContent = '연속 (Continuous)';
+        statusCont.textContent = '연속';
         explainCont.innerHTML = '함숫값 f(' + aStr + ') = ' + res.fa.toFixed(4) + '과 극한값이 일치하므로 <strong>연속</strong>입니다.';
       } else {
         statusCont.className = 'flc-badge-status flc-status-fail';
-        statusCont.textContent = '불연속 (Discontinuous)';
+        statusCont.textContent = '불연속';
         if (!res.isFaDefined) explainCont.innerHTML = 'x = ' + aStr + '에서 함숫값이 정의되지 않아 <strong>불연속</strong>입니다.';
         else if (!res.isLimitExist) explainCont.innerHTML = 'x = ' + aStr + '에서 극한값이 존재하지 않아 <strong>불연속</strong>입니다.';
         else explainCont.innerHTML = '함숫값(' + res.fa.toFixed(4) + ')과 극한값(' + res.limitVal.toFixed(4) + ')이 달라 <strong>불연속</strong>입니다.';
@@ -1224,7 +1239,7 @@
     if (statusDiff && explainDiff) {
       if (res.isDiff) {
         statusDiff.className = 'flc-badge-status flc-status-pass';
-        statusDiff.textContent = '미분가능 (Differentiable)';
+        statusDiff.textContent = '미분가능';
         explainDiff.innerHTML = '함수가 연속이고 좌미분계수 = 우미분계수 = ' + res.diffVal.toFixed(4) + '이므로 매끄럽게 연결되어 <strong>미분가능</strong>합니다.';
       } else {
         statusDiff.className = 'flc-badge-status flc-status-fail';
@@ -1302,6 +1317,8 @@
       host.style.display = '';
       host.style.visibility = 'visible';
       host.style.opacity = '1';
+      host.style.padding = '0';
+      host.style.maxWidth = '100%';
       var parent = host.parentElement;
       while (parent && parent !== document.body && parent !== document.documentElement) {
         if (parent.style && parent.style.display === 'none') parent.style.display = 'block';
@@ -1326,8 +1343,7 @@
               <p>2022 개정 교육과정 [미적분Ⅰ] 교과개념 탐구 실험실</p>
             </div>
             <div class="flc-header-btns">
-              <button class="flc-btn-header" id="flcBtnOpenGuide">📖 수식 작성 안내</button>
-              <button class="flc-btn-header flc-btn-home" id="flcBtnHome">🏠 홈으로</button>
+              <button type="button" class="flc-btn-header" id="flcBtnOpenGuide">📖 수식 작성 안내</button>
             </div>
           </div>
 
@@ -1642,23 +1658,37 @@
       var self = this;
       var funcInput = document.getElementById('flcFuncInput');
 
-      document.getElementById('flcBtnHome').addEventListener('click', function() { self.goHome(); });
-
       // 모달 가이드 열기/닫기
-      document.getElementById('flcBtnOpenGuide').addEventListener('click', function() {
-        document.getElementById('flcGuideModal').classList.add('open');
-        showSlide(0);
-      });
-      document.getElementById('flcBtnCloseGuide').addEventListener('click', function() {
-        document.getElementById('flcGuideModal').classList.remove('open');
-      });
-      document.getElementById('flcGuideModal').addEventListener('click', function(e) {
-        if (e.target.id === 'flcGuideModal') document.getElementById('flcGuideModal').classList.remove('open');
-      });
+      var guideBtnEl = document.getElementById('flcBtnOpenGuide');
+      var guideModalEl = document.getElementById('flcGuideModal');
+      var guideCloseEl = document.getElementById('flcBtnCloseGuide');
+      if (guideBtnEl && guideModalEl) {
+        guideBtnEl.onclick = function() {
+          guideModalEl.classList.add('open');
+          guideModalEl.style.display = 'flex';
+          showSlide(0);
+        };
+      }
+      if (guideCloseEl && guideModalEl) {
+        guideCloseEl.onclick = function() {
+          guideModalEl.classList.remove('open');
+          guideModalEl.style.display = 'none';
+        };
+      }
+      if (guideModalEl) {
+        guideModalEl.onclick = function(e) {
+          if (e.target === guideModalEl) {
+            guideModalEl.classList.remove('open');
+            guideModalEl.style.display = 'none';
+          }
+        };
+      }
       document.getElementById('flcBtnPrevSlide').addEventListener('click', function() { showSlide(state.currentSlide - 1); });
       document.getElementById('flcBtnNextSlide').addEventListener('click', function() {
-        if (state.currentSlide === 4) document.getElementById('flcGuideModal').classList.remove('open');
-        else showSlide(state.currentSlide + 1);
+        if (state.currentSlide === 4) {
+          var gm = document.getElementById('flcGuideModal');
+          if (gm) { gm.classList.remove('open'); gm.style.display = 'none'; }
+        } else showSlide(state.currentSlide + 1);
       });
       document.querySelectorAll('.flc-dot').forEach(function(dot) {
         dot.addEventListener('click', function() { showSlide(parseInt(dot.getAttribute('data-idx'))); });
@@ -1667,7 +1697,8 @@
         btn.addEventListener('click', function() {
           var code = btn.getAttribute('data-copy');
           applyExpr(code);
-          document.getElementById('flcGuideModal').classList.remove('open');
+          var gm = document.getElementById('flcGuideModal');
+          if (gm) { gm.classList.remove('open'); gm.style.display = 'none'; }
           showToast('수식이 입력창에 적용되었습니다.');
         });
       });
@@ -1821,6 +1852,54 @@
       }, { passive: false });
 
       window.addEventListener('resize', resizeCanvas);
+
+      if (self._keyHandler) document.removeEventListener('keydown', self._keyHandler);
+      self._keyHandler = function(e) {
+        if (e.key === 'Escape') {
+          var gm = document.getElementById('flcGuideModal');
+          if (gm && (gm.classList.contains('open') || gm.style.display === 'flex')) {
+            gm.classList.remove('open');
+            gm.style.display = 'none';
+          }
+        }
+      };
+      document.addEventListener('keydown', self._keyHandler);
+
+      var canvasEl = document.getElementById('flcGraphCanvas');
+      if (canvasEl && window.ResizeObserver) {
+        if (self._ro) self._ro.disconnect();
+        self._ro = new ResizeObserver(function() {
+          if (self._roRaf) cancelAnimationFrame(self._roRaf);
+          self._roRaf = requestAnimationFrame(function() {
+            self._roRaf = 0;
+            resizeCanvas();
+          });
+        });
+        self._ro.observe(canvasEl.parentElement);
+      }
+
+      if (window.MathLabRemote && typeof window.MathLabRemote.registerAdapter === 'function') {
+        window.MathLabRemote.registerAdapter('func-limit-continuity', {
+          onAction: function(p) {
+            if (!p || p.type !== 'slider' || p.id !== 'a') return;
+            state.a = Math.max(-4, Math.min(4, parseFloat(p.value)));
+            var sEl = document.getElementById('flcSliderA');
+            if (sEl) sEl.value = String(state.a);
+            drawCanvas();
+            updateDashboard();
+          }
+        });
+      }
+      if (window.MathLabRemote && typeof window.MathLabRemote.pushState === 'function') {
+        window.MathLabRemote.pushState({
+          appId: 'func-limit-continuity',
+          title: '함수의 극한·연속·미분 시각화',
+          controller: {
+            type: 'slider',
+            sliders: [{ id: 'a', label: '조사점 x = a', min: -4, max: 4, step: 0.05, value: state.a }]
+          }
+        }, true);
+      }
     },
 
     goHome: function() {
@@ -1845,6 +1924,9 @@
         cancelAnimationFrame(state.animReqId);
         state.animReqId = null;
       }
+      if (this._ro) { this._ro.disconnect(); this._ro = null; }
+      if (this._roRaf) { cancelAnimationFrame(this._roRaf); this._roRaf = 0; }
+      if (this._keyHandler) { document.removeEventListener('keydown', this._keyHandler); this._keyHandler = null; }
       window.removeEventListener('resize', resizeCanvas);
     }
   };
