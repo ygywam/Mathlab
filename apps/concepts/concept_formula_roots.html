@@ -251,21 +251,26 @@
 }
 .fr-app .fr-modal.on { display: flex; }
 .fr-app .fr-mbox {
-  background: #ffffff;
-  border-radius: 16px;
-  max-width: 680px;
-  width: 100%;
-  padding: 20px;
-  max-height: 86vh;
-  overflow: auto;
-  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+  background: #f8fafc;
+  border-radius: 18px;
+  max-width: 1020px;
+  width: 96vw;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.34);
+  border: 1px solid #cbd5e1;
 }
 .fr-app .fr-mhead {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 12px;
+  padding: 12px 16px;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  flex-shrink: 0;
 }
 .fr-app .fr-mclose {
   border: 1px solid #cbd5e1;
@@ -280,28 +285,185 @@
   flex-shrink: 0;
 }
 .fr-app .fr-mclose:hover { background: #e2e8f0; }
-.fr-app .fr-der-box {
+.fr-app .fr-dbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 14px;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  flex-shrink: 0;
+}
+.fr-app .fr-dtabs, .fr-app .fr-dsrc {
+  display: inline-flex;
+  background: #f1f5f9;
   border: 1px solid #e2e8f0;
-  border-left: 5px solid #6d28d9;
-  border-radius: 12px;
-  padding: 11px 13px;
-  margin-bottom: 10px;
+  border-radius: 10px;
+  padding: 3px;
+  gap: 3px;
+}
+.fr-app .fr-dtab, .fr-app .fr-dsrc-btn {
+  border: none;
+  background: transparent;
+  color: #64748b;
+  border-radius: 7px;
+  padding: 5px 10px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.fr-app .fr-dtab.active { background: #6d28d9; color: #ffffff; }
+.fr-app .fr-dsrc-btn.active { background: #0f172a; color: #ffffff; }
+.fr-app .fr-dstepper {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  padding: 8px 14px;
   background: #f8fafc;
-  font-size: 0.88rem;
-  line-height: 1.65;
+  border-bottom: 1px solid #e2e8f0;
+  flex-shrink: 0;
+}
+.fr-app .fr-dstep-pill {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #475569;
+  border-radius: 9px;
+  padding: 5px 6px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fr-app .fr-dstep-pill.active {
+  background: #ede9fe;
+  border-color: #6d28d9;
+  color: #5b21b6;
+}
+.fr-app .fr-dstep-pill.done {
+  background: #ecfdf5;
+  border-color: #6ee7b7;
+  color: #065f46;
+}
+.fr-app .fr-dbody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 12px 14px;
+  display: grid;
+  grid-template-columns: minmax(300px, 1.04fr) minmax(0, 1.16fr);
+  gap: 12px;
+  align-items: start;
+}
+.fr-app .fr-dvisual {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: sticky;
+  top: 0;
+}
+.fr-app .fr-dcanvas-wrap {
+  width: 100%;
+  height: 250px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.fr-app .fr-dcanvas-wrap canvas { width: 100%; height: 100%; display: block; }
+.fr-app .fr-dctrl {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fr-app .fr-dctrl-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 800;
   color: #334155;
 }
-.fr-app .fr-der-box.blue { border-left-color: #0284c7; background: #f0f9ff; }
-.fr-app .fr-der-box.amber { border-left-color: #d97706; background: #fffbeb; }
-.fr-app .fr-der-box.green { border-left-color: #059669; background: #ecfdf5; }
+.fr-app .fr-dctrl-head strong { color: #6d28d9; }
+.fr-app .fr-dctrl input[type="range"] { width: 100%; accent-color: #6d28d9; cursor: pointer; }
+.fr-app .fr-dbadge {
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  text-align: center;
+}
+.fr-app .fr-dbadge.ok {
+  background: #ecfdf5;
+  color: #065f46;
+  border-color: #6ee7b7;
+}
+.fr-app .fr-dlive-eq {
+  background: #f5f3ff;
+  border: 1px solid #ddd6fe;
+  border-radius: 9px;
+  padding: 7px 9px;
+  font-size: 0.86rem;
+  text-align: center;
+  overflow-x: auto;
+}
+.fr-app .fr-dsteps-col {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.fr-app .fr-der-box {
+  border: 1px solid #e2e8f0;
+  border-left: 5px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: #ffffff;
+  font-size: 0.84rem;
+  line-height: 1.58;
+  color: #334155;
+}
+.fr-app .fr-der-box.active { border-left-color: #6d28d9; background: #faf5ff; box-shadow: 0 4px 12px rgba(109, 40, 217, 0.08); }
+.fr-app .fr-der-box.blue.active { border-left-color: #0284c7; background: #f0f9ff; }
+.fr-app .fr-der-box.amber.active { border-left-color: #d97706; background: #fffbeb; }
+.fr-app .fr-der-box.green.active { border-left-color: #059669; background: #ecfdf5; }
+.fr-app .fr-der-box.hidden { display: none; }
+.fr-app .fr-der-title { font-weight: 900; color: #0f172a; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; font-size: 0.88rem; }
+.fr-app .fr-der-num { background: #6d28d9; color: #fff; border-radius: 999px; padding: 1px 7px; font-size: 0.72rem; font-weight: 900; white-space: nowrap; flex-shrink: 0; }
 .fr-app .fr-der-math {
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 8px;
-  padding: 7px 10px;
-  margin: 6px 0;
+  padding: 6px 9px;
+  margin: 5px 0;
   text-align: center;
   overflow-x: auto;
+}
+.fr-app .fr-dfoot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
+  flex-shrink: 0;
 }
 @media (max-width: 860px) {
   .fr-app {
@@ -312,6 +474,9 @@
   }
   .fr-app .fr-main { grid-template-columns: 1fr; }
   .fr-app .fr-canvas-wrap { min-height: 260px; height: 260px; }
+  .fr-app .fr-dbody { grid-template-columns: 1fr; }
+  .fr-app .fr-dvisual { position: static; }
+  .fr-app .fr-dcanvas-wrap { height: 220px; }
 }
 @media (max-width: 640px) {
   .fr-app { padding: 8px 6px 16px; gap: 6px; }
@@ -321,6 +486,11 @@
   .fr-app .fr-btn { padding: 7px 8px; font-size: 0.78rem; }
   .fr-app .fr-meta-grid { grid-template-columns: 1fr; }
   .fr-app .fr-roots-chips { grid-template-columns: 1fr; }
+  .fr-app .fr-dstepper { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; padding: 6px 6px; }
+  .fr-app .fr-dstep-pill { font-size: 0.63rem; padding: 5px 1px; letter-spacing: -0.02em; }
+  .fr-app .fr-dtab, .fr-app .fr-dsrc-btn { font-size: 0.72rem; padding: 5px 7px; }
+  .fr-app .fr-dbody { padding: 8px; }
+  .fr-app .fr-der-title { font-size: 0.82rem; flex-wrap: nowrap; }
 }
 </style>
 
@@ -365,7 +535,28 @@
     realRoots: [],
     ro: null,
     rafId: 0,
-    keyHandler: null
+    keyHandler: null,
+    der: {
+      tab: 'quadratic',
+      step: 0,
+      showAll: false,
+      source: 'user',
+      h: 0,
+      m: 0,
+      applyCond: false
+    }
+  };
+
+  var DER_EXAMPLES = {
+    quadratic: { a: 1, b: -4, c: 1 },
+    cubic: { a: 1, b: -3, c: -3, d: 2 },
+    quartic: { a: 1, b: -4, c: 2, d: 4, e: -3 }
+  };
+
+  var DER_STEP_LABELS = {
+    quadratic: ['1. 표준형', '2. 평행이동', '3. 완전제곱식', '4. 제곱근', '5. 판별식'],
+    cubic: ['1. 표준형', '2. t² 소거', '3. t=u+v', '4. 3uv=-p', '5. 공식·복원'],
+    quartic: ['1. 표준형', '2. y³ 소거', '3. 변수 m', '4. Δ(m)=0', '5. 이차 분해']
   };
 
   function q(sel) { return S.host ? S.host.querySelector(sel) : null; }
@@ -683,38 +874,437 @@
     resizeAndDraw();
   }
 
-  function buildDerivationHtml(tab) {
+  function getDerCoeffs() {
+    var d = S.der;
+    var src = (d.source === 'example') ? DER_EXAMPLES[d.tab] : S.coeffs[d.tab];
+    if (!src || Math.abs(src.a) < 1e-9) src = DER_EXAMPLES[d.tab];
+    if (d.tab === 'quadratic') {
+      var A = src.b / src.a, B = src.c / src.a;
+      return { tab: 'quadratic', A: A, B: B, hStar: A / 2, raw: src };
+    }
+    if (d.tab === 'cubic') {
+      var A3 = src.b / src.a, B3 = src.c / src.a, C3 = src.d / src.a;
+      var h3 = A3 / 3;
+      var p3 = B3 - A3 * A3 / 3;
+      var q3 = (2 * A3 * A3 * A3) / 27 - (A3 * B3) / 3 + C3;
+      return { tab: 'cubic', A: A3, B: B3, C: C3, hStar: h3, p: p3, q: q3, raw: src };
+    }
+    var A4 = src.b / src.a, B4 = src.c / src.a, C4 = src.d / src.a, D4 = src.e / src.a;
+    var h4 = A4 / 4;
+    var p4 = B4 - (3 * A4 * A4) / 8;
+    var q4 = (A4 * A4 * A4) / 8 - (A4 * B4) / 2 + C4;
+    var r4 = (-3 * Math.pow(A4, 4)) / 256 + (A4 * A4 * B4) / 16 - (A4 * C4) / 4 + D4;
+    // Resolvent cubic: 8m^3 - 4pm^2 - 8rm + (4pr - q^2) = 0
+    var resRoots = durandKerner([8, -4 * p4, -8 * r4, 4 * p4 * r4 - q4 * q4]);
+    var realMs = resRoots.filter(function (z) { return Math.abs(z.im) < 1e-4; }).map(function (z) { return z.re; });
+    var goodMs = realMs.filter(function (mv) { return 2 * mv - p4 >= -1e-5; });
+    var mStar = goodMs.length ? goodMs.sort(function (x, y) { return Math.abs(x) - Math.abs(y); })[0] : (realMs[0] || p4 / 2);
+    return { tab: 'quartic', A: A4, B: B4, C: C4, D: D4, hStar: h4, p: p4, q: q4, r: r4, mStar: mStar, raw: src };
+  }
+
+  function shiftedPolyCoeffs(info, h) {
+    // Evaluate monic f(t - h)
+    if (info.tab === 'quadratic') {
+      return [1, info.A - 2 * h, h * h - info.A * h + info.B];
+    }
+    if (info.tab === 'cubic') {
+      var c2 = info.A - 3 * h;
+      var c1 = 3 * h * h - 2 * info.A * h + info.B;
+      var c0 = -h * h * h + info.A * h * h - info.B * h + info.C;
+      return [1, c2, c1, c0];
+    }
+    var k3 = info.A - 4 * h;
+    var k2 = 6 * h * h - 3 * info.A * h + info.B;
+    var k1 = -4 * h * h * h + 3 * info.A * h * h - 2 * info.B * h + info.C;
+    var k0 = h * h * h * h - info.A * h * h * h + info.B * h * h - info.C * h + info.D;
+    return [1, k3, k2, k1, k0];
+  }
+
+  function buildStepCardsHtml(tab, info) {
+    var active = S.der.step;
+    var all = S.der.showAll;
+    var card = function (idx, cls, title, body) {
+      var isAct = idx === active;
+      var hCls = (!all && !isAct) ? ' hidden' : '';
+      return '<div class="fr-der-box ' + cls + (isAct ? ' active' : '') + hCls + '" data-dstep="' + idx + '">' +
+        '<div class="fr-der-title"><span class="fr-der-num">' + (idx + 1) + '단계</span>' + title + '</div>' +
+        body + '</div>';
+    };
     if (tab === 'quadratic') {
-      return '<div class="fr-der-box"><b>핵심 아이디어:</b> 완전제곱식을 만들어 제곱근을 취하면 근의 공식을 얻습니다.</div>' +
-        '<div class="fr-der-box blue"><b>1~2단계 · 표준형과 계수 정리</b>' +
-        '<div class="fr-der-math"><span class="fr-tex" data-display="true" data-tex="ax^2 + bx + c = 0 \\implies x^2 + \\frac{b}{a}x = -\\frac{c}{a}"></span></div></div>' +
-        '<div class="fr-der-box amber"><b>3단계 · 완전제곱식 만들기</b>' +
-        '<div class="fr-der-math"><span class="fr-tex" data-display="true" data-tex="\\left(x + \\frac{b}{2a}\\right)^2 = \\frac{b^2 - 4ac}{4a^2}"></span></div></div>' +
-        '<div class="fr-der-box green"><b>4단계 · 근의 공식과 판별식</b>' +
-        '<div class="fr-der-math"><span class="fr-tex" data-display="true" data-tex="x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}"></span></div>' +
-        '<div>판별식 <span class="fr-tex" data-tex="D = b^2 - 4ac"></span> 의 부호로 두 실근·중근·두 허근을 구분합니다.</div></div>';
+      var p2 = fmt(info.A), p1 = fmt(info.B), hh = fmt(info.hStar);
+      return card(0, 'blue', '표준형으로 만들고 최고차항 계수 a로 나누기',
+          '<div>일반 이차방정식에서 <span class="fr-tex" data-tex="x^2"></span> 의 계수를 1로 만들어 완전제곱식을 준비합니다.</div>' +
+          '<div class="fr-der-math"><span class="fr-tex" data-display="true" data-tex="ax^2+bx+c=0 \\implies x^2+\\frac{b}{a}x+\\frac{c}{a}=0"></span></div>' +
+          '<div>현재 식(모닉형): <span class="fr-tex" data-tex="x^2 ' + (info.A >= 0 ? '+ ' + p2 : '- ' + fmt(-info.A)) + 'x ' + (info.B >= 0 ? '+ ' + p1 : '- ' + fmt(-info.B)) + ' = 0"></span></div>') +
+        card(1, '', '평행이동 치환으로 일차항(x항) 제거하기',
+          '<div>그래프를 가로로 옮겨 <b>꼭짓점을 y축 위</b>에 놓으면 좌우 대칭이 되어 일차항이 사라집니다.</div>' +
+          '<div class="fr-der-math"><span class="fr-tex" data-display="true" data-tex="x = t - h \\implies t^2 + \\left(\\frac{b}{a} - 2h\\right)t + \\left(h^2 - \\frac{b}{a}h + \\frac{c}{a}\\right) = 0"></span></div>' +
+          '<div>왼쪽 슬라이더로 <span class="fr-tex" data-tex="h = \\frac{b}{2a} = ' + hh + '"></span> 에 맞추면 일차항 계수가 정확히 <b>0</b>이 됩니다!</div>') +
+        card(2, 'amber', '완전제곱식의 기하학적 완성',
+          '<div><span class="fr-tex" data-tex="x^2 + \\frac{b}{a}x"></span> 에 오른쪽 귀퉁이 정사각형 <span class="fr-tex" data-tex="\\left(\\frac{b}{2a}\\right)^2"></span> 을 양변에 더해 큰 정사각형을 만듭니다.</div>' +
+          '<div class="fr-der-math"><span class="fr-tex" data-display="true" data-tex="\\left(x + \\frac{b}{2a}\\right)^2 = -\\frac{c}{a} + \\left(\\frac{b}{2a}\\right)^2 = \\frac{b^2 - 4ac}{4a^2}"></span></div>') +
+        card(3, 'green', '제곱근을 취하고 원래 변수 x로 되돌리기',
+          '<div>치환 <span class="fr-tex" data-tex="t = x + \\frac{b}{2a}"></span> 의 제곱이 상수가 되었으므로 양변에 제곱근을 씌웁니다.</div>' +
+          '<div class="fr-der-math"><span class="fr-tex" data-display="true" data-tex="x + \\frac{b}{2a} = \\pm\\frac{\\sqrt{b^2 - 4ac}}{2a} \\implies x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}"></span></div>') +
+        card(4, 'green', '판별식 D의 의미',
+          '<div>근호 안의 식 <span class="fr-tex" data-tex="D = b^2 - 4ac"></span> 의 부호가 그래프와 x축의 교점(실근) 개수를 결정합니다.</div>' +
+          '<div class="fr-der-math"><span class="fr-tex" data-display="true" data-tex="D > 0: \\text{두 실근},\\quad D = 0: \\text{중근},\\quad D < 0: \\text{두 허근}"></span></div>');
     }
     if (tab === 'cubic') {
-      return '<div class="fr-der-box"><b>Cardano 공식:</b> 먼저 이차항을 없앤 뒤 미지수를 두 수의 합 <span class="fr-tex" data-tex="t = u + v"></span> 로 분해합니다.</div>' +
-        '<div class="fr-der-box blue"><b>1단계 · 이차항 제거</b>' +
-        '<div class="fr-der-math"><span class="fr-tex" data-display="true" data-tex="x = t - \\frac{b}{3a} \\implies t^3 + pt + q = 0"></span></div></div>' +
-        '<div class="fr-der-box amber"><b>2단계 · 치환과 조건</b>' +
-        '<div class="fr-der-math"><span class="fr-tex" data-display="true" data-tex="u^3 + v^3 + (3uv + p)(u + v) + q = 0"></span></div>' +
-        '<div><span class="fr-tex" data-tex="3uv = -p"></span> 를 맞추면 <span class="fr-tex" data-tex="u^3 + v^3 = -q"></span>, <span class="fr-tex" data-tex="u^3 v^3 = (-p/3)^3"></span> 이 됩니다.</div></div>' +
-        '<div class="fr-der-box green"><b>3단계 · 해의 구조</b>' +
-        '<div class="fr-der-math"><span class="fr-tex" data-display="true" data-tex="t = \\sqrt[3]{-\\frac{q}{2} + \\sqrt{\\left(\\frac{q}{2}\\right)^2 + \\left(\\frac{p}{3}\\right)^3}} + \\sqrt[3]{-\\frac{q}{2} - \\sqrt{\\left(\\frac{q}{2}\\right)^2 + \\left(\\frac{p}{3}\\right)^3}}"></span></div>' +
-        '<div>이 앱은 모든 실근·허근을 Durand-Kerner 수치해석으로 정확히 근사합니다.</div></div>';
+      var hs = fmt(info.hStar), ps = fmt(info.p), qs = fmt(info.q);
+      return card(0, 'blue', '모닉(최고차항 계수 1) 표준형',
+          '<div>먼저 삼차방정식의 양변을 <span class="fr-tex" data-tex="a"></span> 로 나누어 계수를 단순화합니다.</div>' +
+          '<div class="fr-der-math"><span class="fr-tex" data-display="true" data-tex="ax^3+bx^2+cx+d=0 \\implies x^3+Ax^2+Bx+C=0"></span></div>') +
+        card(1, '', '평행이동 치환으로 이차항(t²) 제거 — 변곡점을 y축으로!',
+          '<div>삼차함수의 대칭 중심인 <b>변곡점</b>을 y축 위로 평행이동하면 <span class="fr-tex" data-tex="t^2"></span> 항이 사라집니다.</div>' +
+          '<div class="fr-der-math"><span class="fr-tex" data-display="true" data-tex="x = t - \\frac{A}{3} \\implies t^3 + pt + q = 0"></span></div>' +
+          '<div>왼쪽 슬라이더에서 <span class="fr-tex" data-tex="h = \\frac{A}{3} = ' + hs + '"></span> 일 때 depressed cubic <span class="fr-tex" data-tex="p=' + ps + ',\\; q=' + qs + '"></span> 를 얻습니다.</div>') +
+        card(2, 'amber', '카르다노의 아이디어: t = u + v 로 쪼개기',
+          '<div>하나의 미지수 <span class="fr-tex" data-tex="t"></span> 를 두 수의 합 <span class="fr-tex" data-tex="t = u + v"></span> 로 놓아 대입한 뒤 전개합니다.</div>' +
+          '<div class="fr-der-math"><span class="fr-tex" data-display="true" data-tex="(u+v)^3 + p(u+v) + q = 0"></span></div>' +
+          '<div class="fr-der-math"><span class="fr-tex" data-display="true" data-tex="u^3 + v^3 + (3uv + p)(u + v) + q = 0"></span></div>') +
+        card(3, 'amber', '조건 3uv + p = 0 으로 복잡한 항 소거하기',
+          '<div>왼쪽의 <b>[조건 3uv + p = 0 적용]</b> 버튼을 눌러 <span class="fr-tex" data-tex="(3uv+p)(u+v)"></span> 항이 지워지는 과정을 확인하세요.</div>' +
+          '<div class="fr-der-math"><span class="fr-tex" data-display="true" data-tex="u^3 + v^3 = -q,\\quad u^3v^3 = \\left(-\\frac{p}{3}\\right)^3"></span></div>' +
+          '<div>즉 <span class="fr-tex" data-tex="u^3, v^3"></span> 은 합과 곱이 알려진 이차방정식 <span class="fr-tex" data-tex="z^2 + qz - \\left(\\frac{p}{3}\\right)^3 = 0"></span> 의 두 근입니다!</div>') +
+        card(4, 'green', '카르다노 근의 공식 완성 및 x로 복원',
+          '<div class="fr-der-math"><span class="fr-tex" data-display="true" data-tex="t = \\sqrt[3]{-\\frac{q}{2}+\\sqrt{\\left(\\frac{q}{2}\\right)^2+\\left(\\frac{p}{3}\\right)^3}} + \\sqrt[3]{-\\frac{q}{2}-\\sqrt{\\left(\\frac{q}{2}\\right)^2+\\left(\\frac{p}{3}\\right)^3}}"></span></div>' +
+          '<div>마지막으로 <span class="fr-tex" data-tex="x = t - \\frac{A}{3}"></span> 으로 되돌리면 원래 삼차방정식의 근이 됩니다. (복소 세제곱근 포함 전체 3근은 Durand-Kerner로 계산)</div>');
     }
-    return '<div class="fr-der-box"><b>Ferrari 방법:</b> 삼차항을 제거한 사차식을 두 개의 이차식으로 분해합니다.</div>' +
-      '<div class="fr-der-box blue"><b>1단계 · 삼차항 제거</b>' +
-      '<div class="fr-der-math"><span class="fr-tex" data-display="true" data-tex="x = y - \\frac{b}{4a} \\implies y^4 + py^2 + qy + r = 0"></span></div></div>' +
-      '<div class="fr-der-box amber"><b>2단계 · 보조 변수 m 도입</b>' +
-      '<div class="fr-der-math"><span class="fr-tex" data-display="true" data-tex="(y^2 + m)^2 = (2m - p)y^2 - qy + (m^2 - r)"></span></div>' +
-      '<div>오른쪽 이차식의 판별식이 0이 되게 하는 보조 삼차방정식(resolvent cubic)을 풉니다.</div>' +
-      '<div class="fr-der-math"><span class="fr-tex" data-display="true" data-tex="q^2 = 4(2m - p)(m^2 - r)"></span></div></div>' +
-      '<div class="fr-der-box green"><b>3단계 · 두 이차방정식으로 분해</b>' +
-      '<div class="fr-der-math"><span class="fr-tex" data-display="true" data-tex="(y^2 + m - \\alpha y - \\beta)(y^2 + m + \\alpha y + \\beta) = 0"></span></div>' +
-      '<div>이후 이차방정식 근의 공식으로 네 근을 모두 구할 수 있습니다.</div></div>';
+    var h4s = fmt(info.hStar), p4s = fmt(info.p), q4s = fmt(info.q), r4s = fmt(info.r), m4s = fmt(info.mStar);
+    return card(0, 'blue', '모닉(최고차항 계수 1) 표준형',
+        '<div>양변을 최고차항 계수 <span class="fr-tex" data-tex="a"></span> 로 나누어 표준 사차방정식을 만듭니다.</div>' +
+        '<div class="fr-der-math"><span class="fr-tex" data-display="true" data-tex="x^4 + Ax^3 + Bx^2 + Cx + D = 0"></span></div>') +
+      card(1, '', '평행이동 치환으로 삼차항(y³) 제거하기',
+        '<div>사차함수의 중심을 y축으로 옮기면 <span class="fr-tex" data-tex="y^3"></span> 항이 깔끔하게 소거됩니다.</div>' +
+        '<div class="fr-der-math"><span class="fr-tex" data-display="true" data-tex="x = y - \\frac{A}{4} \\implies y^4 + py^2 + qy + r = 0"></span></div>' +
+        '<div>왼쪽 슬라이더에서 <span class="fr-tex" data-tex="h = \\frac{A}{4} = ' + h4s + '"></span> 일 때 <span class="fr-tex" data-tex="p=' + p4s + ',\\; q=' + q4s + ',\\; r=' + r4s + '"></span> 입니다.</div>') +
+      card(2, 'amber', '보조 변수 m을 넣어 왼쪽을 완전제곱식으로',
+        '<div>양변에 적절한 항을 더해 왼쪽을 <span class="fr-tex" data-tex="(y^2+m)^2"></span> 형태로 만듭니다.</div>' +
+        '<div class="fr-der-math"><span class="fr-tex" data-display="true" data-tex="(y^2+m)^2 = (2m-p)y^2 - qy + (m^2-r)"></span></div>' +
+        '<div>오른쪽은 <span class="fr-tex" data-tex="m"></span> 의 값에 따라 모양이 달라지는 <b>이차식</b>입니다.</div>') +
+      card(3, 'amber', '판별식 Δ(m) = 0 — 보조 삼차방정식(resolvent cubic)',
+        '<div>오른쪽 이차식도 <span class="fr-tex" data-tex="(\\alpha y+\\beta)^2"></span> 처럼 완전제곱식이 되려면 <b>x축에 접해야</b>(<span class="fr-tex" data-tex="\\Delta(m)=0"></span>) 합니다!</div>' +
+        '<div class="fr-der-math"><span class="fr-tex" data-display="true" data-tex="\\Delta(m) = q^2 - 4(2m-p)(m^2-r) = 0"></span></div>' +
+        '<div>슬라이더에서 <span class="fr-tex" data-tex="m \\approx ' + m4s + '"></span> 로 맞추면 포물선이 x축에 접하며 완전제곱식이 완성됩니다.</div>') +
+      card(4, 'green', '합차 공식으로 두 이차방정식으로 분해!',
+        '<div class="fr-der-math"><span class="fr-tex" data-display="true" data-tex="(y^2+m)^2 - (\\alpha y+\\beta)^2 = 0"></span></div>' +
+        '<div class="fr-der-math"><span class="fr-tex" data-display="true" data-tex="(y^2 - \\alpha y + m - \\beta)(y^2 + \\alpha y + m + \\beta) = 0"></span></div>' +
+        '<div>이후 두 이차방정식에 근의 공식을 적용하고 <span class="fr-tex" data-tex="x = y - \\frac{A}{4}"></span> 로 복원하면 네 근을 모두 얻습니다.</div>');
+  }
+
+  function drawDerCanvas(info) {
+    var cv = q('#fr-der-canvas');
+    if (!cv) return;
+    var wrap = cv.parentElement;
+    var rect = wrap.getBoundingClientRect();
+    var w = Math.max(240, Math.floor(rect.width));
+    var h = Math.max(190, Math.floor(rect.height));
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (cv.width !== w * dpr || cv.height !== h * dpr) {
+      cv.width = w * dpr; cv.height = h * dpr;
+    }
+    var ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, w, h);
+
+    // Quadratic Steps 2-3: Geometric Completing-the-Square diagram
+    if (info.tab === 'quadratic' && (S.der.step === 2 || S.der.step === 3)) {
+      var side = 96, halfB = 42, ox = Math.floor(w / 2 - (side + halfB) / 2), oy = Math.floor(h / 2 - (side + halfB) / 2) + 8;
+      ctx.fillStyle = '#ede9fe'; ctx.strokeStyle = '#6d28d9'; ctx.lineWidth = 2;
+      ctx.fillRect(ox, oy, side, side); ctx.strokeRect(ox, oy, side, side);
+      ctx.fillStyle = '#5b21b6'; ctx.font = '800 13px system-ui, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('x²', ox + side / 2, oy + side / 2 + 4);
+
+      ctx.fillStyle = '#dbeafe'; ctx.strokeStyle = '#0284c7';
+      ctx.fillRect(ox + side, oy, halfB, side); ctx.strokeRect(ox + side, oy, halfB, side);
+      ctx.fillRect(ox, oy + side, side, halfB); ctx.strokeRect(ox, oy + side, side, halfB);
+      ctx.fillStyle = '#0369a1'; ctx.font = '800 11px system-ui, sans-serif';
+      ctx.fillText('b/2a·x', ox + side + halfB / 2, oy + side / 2 + 4);
+      ctx.fillText('b/2a·x', ox + side / 2, oy + side + halfB / 2 + 4);
+
+      ctx.fillStyle = '#fef3c7'; ctx.strokeStyle = '#d97706'; ctx.setLineDash([4, 2]);
+      ctx.fillRect(ox + side, oy + side, halfB, halfB); ctx.strokeRect(ox + side, oy + side, halfB, halfB);
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#b45309'; ctx.font = '800 10px system-ui, sans-serif';
+      ctx.fillText('(b/2a)²', ox + side + halfB / 2, oy + side + halfB / 2 + 4);
+
+      ctx.fillStyle = '#0f172a'; ctx.font = '800 11px system-ui, sans-serif';
+      ctx.fillText('변 길이: x + b/(2a)', ox + (side + halfB) / 2, oy - 10);
+      return;
+    }
+
+    // Quartic Steps 3-4: RHS quadratic R_m(y) tangency experiment
+    if (info.tab === 'quartic' && S.der.step >= 2) {
+      var m = S.der.m;
+      var aR = 2 * m - info.p, bR = -info.q, cR = m * m - info.r;
+      var delta = bR * bR - 4 * aR * cR;
+      var ppu = 24, cx = w / 2, cy = h * 0.62;
+      function Xr(x) { return cx + x * ppu; }
+      function Yr(y) { return cy - y * ppu * 0.45; }
+      ctx.strokeStyle = '#f1f5f9'; ctx.lineWidth = 1;
+      for (var gx = -6; gx <= 6; gx++) { ctx.beginPath(); ctx.moveTo(Xr(gx), 0); ctx.lineTo(Xr(gx), h); ctx.stroke(); }
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(0, Yr(0)); ctx.lineTo(w, Yr(0)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(Xr(0), 0); ctx.lineTo(Xr(0), h); ctx.stroke();
+
+      var isTan = Math.abs(delta) < 0.8 && aR >= -0.05;
+      ctx.strokeStyle = isTan ? '#059669' : '#d97706'; ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      for (var i = 0; i <= 200; i++) {
+        var yv = -6 + 12 * i / 200;
+        var val = aR * yv * yv + bR * yv + cR;
+        if (i === 0) ctx.moveTo(Xr(yv), Yr(val));
+        else ctx.lineTo(Xr(yv), Yr(val));
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = isTan ? '#065f46' : '#b45309';
+      ctx.font = '800 11px system-ui, sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText('R_m(y) = (2m−p)y² − qy + (m²−r)', 10, 18);
+      ctx.fillText('Δ(m) = ' + delta.toFixed(2) + (isTan ? '  (x축에 접함!)' : ''), 10, 34);
+      return;
+    }
+
+    // Default: Horizontal translation f(x) -> g(t) = f(t - h)
+    var ppuX = 32, ppuY = info.tab === 'quartic' ? 14 : info.tab === 'cubic' ? 16 : 22;
+    var cx2 = w / 2, cy2 = h / 2 + 12;
+    function X(x) { return cx2 + x * ppuX; }
+    function Y(y) { return cy2 - y * ppuY; }
+
+    ctx.strokeStyle = '#f1f5f9'; ctx.lineWidth = 1;
+    for (var gx2 = -6; gx2 <= 6; gx2++) { ctx.beginPath(); ctx.moveTo(X(gx2), 0); ctx.lineTo(X(gx2), h); ctx.stroke(); }
+    for (var gy2 = -6; gy2 <= 6; gy2++) { ctx.beginPath(); ctx.moveTo(0, Y(gy2)); ctx.lineTo(w, Y(gy2)); ctx.stroke(); }
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(0, Y(0)); ctx.lineTo(w, Y(0)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(X(0), 0); ctx.lineTo(X(0), h); ctx.stroke();
+
+    var origC = shiftedPolyCoeffs(info, 0);
+    var shiftC = shiftedPolyCoeffs(info, S.der.h);
+
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    var pen = false;
+    for (var s = 0; s <= 240; s++) {
+      var xv = -6 + 12 * s / 240;
+      var yv0 = evalReal(origC, xv);
+      var py0 = Y(yv0);
+      if (py0 < -100 || py0 > h + 100) { pen = false; continue; }
+      if (!pen) { ctx.moveTo(X(xv), py0); pen = true; } else ctx.lineTo(X(xv), py0);
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+
+    var aligned = Math.abs(S.der.h - info.hStar) < 0.08;
+    ctx.strokeStyle = aligned ? '#059669' : '#6d28d9'; ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    pen = false;
+    for (var s2 = 0; s2 <= 240; s2++) {
+      var tv = -6 + 12 * s2 / 240;
+      var yv1 = evalReal(shiftC, tv);
+      var py1 = Y(yv1);
+      if (py1 < -100 || py1 > h + 100) { pen = false; continue; }
+      if (!pen) { ctx.moveTo(X(tv), py1); pen = true; } else ctx.lineTo(X(tv), py1);
+    }
+    ctx.stroke();
+
+    // Moving symmetry/inflection center dot
+    var cxOrig = -info.hStar;
+    var cxCur = cxOrig + S.der.h;
+    var cyDot = evalReal(origC, cxOrig);
+    ctx.fillStyle = '#94a3b8'; ctx.beginPath(); ctx.arc(X(cxOrig), Y(cyDot), 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = aligned ? '#059669' : '#dc2626';
+    ctx.beginPath(); ctx.arc(X(cxCur), Y(cyDot), 6, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6; ctx.stroke();
+
+    ctx.fillStyle = '#475569'; ctx.font = '800 10.5px system-ui, sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText('점선: 원래 f(x)   실선: 평행이동 g(t)=f(t−h)', 8, 16);
+  }
+
+  function renderDerModal() {
+    var box = q('#fr-modal-box');
+    if (!box) return;
+    var info = getDerCoeffs();
+    var tab = S.der.tab;
+    var labels = {
+      quadratic: ['1.표준형', '2.이동', '3.제곱식', '4.제곱근', '5.판별식'],
+      cubic: ['1.표준형', '2.t²소거', '3.u+v', '4.3uv=-p', '5.공식'],
+      quartic: ['1.표준형', '2.y³소거', '3.변수m', '4.Δ=0', '5.분해']
+    }[tab];
+    var isFerrM = (tab === 'quartic' && S.der.step >= 2);
+    var isCardano = (tab === 'cubic' && (S.der.step === 2 || S.der.step === 3));
+
+    var pills = labels.map(function (lb, i) {
+      return '<button type="button" class="fr-dstep-pill' + (i === S.der.step ? ' active' : (i < S.der.step ? ' done' : '')) + '" data-ds="' + i + '">' + lb + '</button>';
+    }).join('');
+
+    var ctrlHtml = '';
+    if (isFerrM) {
+      var mMin = Math.floor(info.mStar - 3), mMax = Math.ceil(info.mStar + 3);
+      ctrlHtml = '<div class="fr-dctrl">' +
+        '<div class="fr-dctrl-head"><span>보조 변수 m 조절</span><strong id="fr-der-mval">' + fmt(S.der.m) + '</strong></div>' +
+        '<input type="range" id="fr-der-msl" min="' + mMin + '" max="' + mMax + '" step="0.02" value="' + S.der.m + '">' +
+        '<button type="button" class="fr-btn p" id="fr-der-align-m" style="padding:6px 10px;font-size:0.78rem;">🎯 판별식 Δ(m) = 0 맞추기 (m ≈ ' + fmt(info.mStar) + ')</button>' +
+        '<div class="fr-dbadge" id="fr-der-badge"></div>' +
+        '</div>';
+    } else {
+      var hMin = Math.floor(info.hStar - 3), hMax = Math.ceil(info.hStar + 3);
+      var targetTxt = tab === 'quadratic' ? '꼭짓점을 y축으로 이동' : tab === 'cubic' ? '변곡점을 y축으로 이동' : '중심을 y축으로 이동';
+      ctrlHtml = '<div class="fr-dctrl">' +
+        '<div class="fr-dctrl-head"><span>평행이동 h (x = t − h)</span><strong id="fr-der-hval">' + fmt(S.der.h) + '</strong></div>' +
+        '<input type="range" id="fr-der-hsl" min="' + hMin + '" max="' + hMax + '" step="0.05" value="' + S.der.h + '">' +
+        '<button type="button" class="fr-btn p" id="fr-der-align-h" style="padding:6px 10px;font-size:0.78rem;">🎯 ' + targetTxt + ' (h = ' + fmt(info.hStar) + ')</button>' +
+        '<div class="fr-dlive-eq" id="fr-der-live-eq"></div>' +
+        '<div class="fr-dbadge" id="fr-der-badge"></div>' +
+        (isCardano ? '<button type="button" class="fr-btn" id="fr-der-cond-btn" style="padding:6px 10px;font-size:0.78rem;background:#fef3c7;border-color:#f59e0b;color:#92400e;">' + (S.der.applyCond ? '↩ 조건 해제 (전체 항 보기)' : '✨ 조건 3uv + p = 0 적용') + '</button>' : '') +
+        '</div>';
+    }
+
+    box.innerHTML = '<div class="fr-mhead">' +
+        '<h3 style="margin:0;font-size:1.05rem;font-weight:900;color:#0f172a;">🧪 공식 유도 실험실 — 직접 조작하며 유도하기</h3>' +
+        '<button type="button" class="fr-mclose" id="fr-mclose-x" aria-label="닫기">✕</button>' +
+      '</div>' +
+      '<div class="fr-dbar">' +
+        '<div class="fr-dtabs">' +
+          '<button type="button" class="fr-dtab' + (tab === 'quadratic' ? ' active' : '') + '" data-dt="quadratic">이차: 완전제곱식</button>' +
+          '<button type="button" class="fr-dtab' + (tab === 'cubic' ? ' active' : '') + '" data-dt="cubic">삼차: 카르다노</button>' +
+          '<button type="button" class="fr-dtab' + (tab === 'quartic' ? ' active' : '') + '" data-dt="quartic">사차: 페라리</button>' +
+        '</div>' +
+        '<div class="fr-dsrc">' +
+          '<button type="button" class="fr-dsrc-btn' + (S.der.source === 'user' ? ' active' : '') + '" data-src="user">내 방정식</button>' +
+          '<button type="button" class="fr-dsrc-btn' + (S.der.source === 'example' ? ' active' : '') + '" data-src="example">유도 예시</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="fr-dstepper">' + pills + '</div>' +
+      '<div class="fr-dbody">' +
+        '<div class="fr-dvisual">' +
+          '<div class="fr-dcanvas-wrap"><canvas id="fr-der-canvas"></canvas></div>' +
+          ctrlHtml +
+        '</div>' +
+        '<div class="fr-dsteps-col">' + buildStepCardsHtml(tab, info) + '</div>' +
+      '</div>' +
+      '<div class="fr-dfoot">' +
+        '<button type="button" class="fr-btn" id="fr-der-all-btn">' + (S.der.showAll ? '단계별 집중' : '전체 단계 보기') + '</button>' +
+        '<div style="display:flex;gap:6px;">' +
+          '<button type="button" class="fr-btn" id="fr-der-prev"' + (S.der.step === 0 ? ' disabled' : '') + '>← 이전</button>' +
+          '<button type="button" class="fr-btn p" id="fr-der-next"' + (S.der.step >= 4 ? ' disabled' : '') + '>다음 →</button>' +
+        '</div>' +
+      '</div>';
+
+    refreshTex(box);
+    updateDerLiveStatus(info);
+    drawDerCanvas(info);
+
+    q('#fr-mclose-x').onclick = function () { q('#fr-modal').classList.remove('on'); };
+    box.querySelectorAll('[data-dt]').forEach(function (b) {
+      b.onclick = function () {
+        S.der.tab = b.getAttribute('data-dt');
+        S.der.step = 0; S.der.h = 0; S.der.applyCond = false;
+        var ni = getDerCoeffs();
+        S.der.m = ni.mStar !== undefined ? Number((ni.mStar - 1.2).toFixed(2)) : 0;
+        renderDerModal();
+      };
+    });
+    box.querySelectorAll('[data-src]').forEach(function (b) {
+      b.onclick = function () {
+        S.der.source = b.getAttribute('data-src');
+        S.der.h = 0;
+        var ni = getDerCoeffs();
+        S.der.m = ni.mStar !== undefined ? Number((ni.mStar - 1.2).toFixed(2)) : 0;
+        renderDerModal();
+      };
+    });
+    box.querySelectorAll('[data-ds]').forEach(function (b) {
+      b.onclick = function () { S.der.step = Number(b.getAttribute('data-ds')); renderDerModal(); };
+    });
+    q('#fr-der-all-btn').onclick = function () { S.der.showAll = !S.der.showAll; renderDerModal(); };
+    q('#fr-der-prev').onclick = function () { if (S.der.step > 0) { S.der.step--; renderDerModal(); } };
+    q('#fr-der-next').onclick = function () { if (S.der.step < 4) { S.der.step++; renderDerModal(); } };
+
+    var hsl = q('#fr-der-hsl');
+    if (hsl) {
+      hsl.oninput = function () {
+        S.der.h = parseFloat(this.value);
+        updateDerLiveStatus(info);
+        drawDerCanvas(info);
+      };
+    }
+    var alignH = q('#fr-der-align-h');
+    if (alignH) {
+      alignH.onclick = function () {
+        S.der.h = Number(info.hStar.toFixed(3));
+        if (hsl) hsl.value = String(S.der.h);
+        updateDerLiveStatus(info);
+        drawDerCanvas(info);
+      };
+    }
+    var msl = q('#fr-der-msl');
+    if (msl) {
+      msl.oninput = function () {
+        S.der.m = parseFloat(this.value);
+        updateDerLiveStatus(info);
+        drawDerCanvas(info);
+      };
+    }
+    var alignM = q('#fr-der-align-m');
+    if (alignM) {
+      alignM.onclick = function () {
+        S.der.m = Number(info.mStar.toFixed(3));
+        if (msl) msl.value = String(S.der.m);
+        updateDerLiveStatus(info);
+        drawDerCanvas(info);
+      };
+    }
+    var condBtn = q('#fr-der-cond-btn');
+    if (condBtn) {
+      condBtn.onclick = function () {
+        S.der.applyCond = !S.der.applyCond;
+        renderDerModal();
+      };
+    }
+  }
+
+  function updateDerLiveStatus(info) {
+    var badge = q('#fr-der-badge');
+    if (info.tab === 'quartic' && S.der.step >= 2) {
+      var mv = q('#fr-der-mval'); if (mv) mv.textContent = fmt(S.der.m);
+      var aR = 2 * S.der.m - info.p, bR = -info.q, cR = S.der.m * S.der.m - info.r;
+      var delta = bR * bR - 4 * aR * cR;
+      if (badge) {
+        var ok = Math.abs(delta) < 0.8 && aR >= -0.05;
+        badge.className = 'fr-dbadge' + (ok ? ' ok' : '');
+        badge.textContent = ok
+          ? '✅ 오른쪽 완전제곱식 (αy + β)² 완성! (Δ ≈ 0)'
+          : '현재 판별식 Δ(m) = ' + delta.toFixed(2) + ' → 0에 가깝게 맞춰 보세요!';
+      }
+      return;
+    }
+
+    var hv = q('#fr-der-hval'); if (hv) hv.textContent = fmt(S.der.h);
+    var sc = shiftedPolyCoeffs(info, S.der.h);
+    var live = q('#fr-der-live-eq');
+    if (live) {
+      var tex = '';
+      if (info.tab === 'cubic' && (S.der.step === 2 || S.der.step === 3) && S.der.applyCond) {
+        tex = 'u^3 + v^3 + \\underbrace{0}_{3uv+p=0} + (' + fmt(info.q) + ') = 0';
+      } else if (info.tab === 'quadratic') {
+        tex = 't^2 ' + (sc[1] >= 0 ? '+ ' : '- ') + fmt(Math.abs(sc[1])) + 't ' + (sc[2] >= 0 ? '+ ' : '- ') + fmt(Math.abs(sc[2])) + ' = 0';
+      } else if (info.tab === 'cubic') {
+        tex = 't^3 ' + (sc[1] >= 0 ? '+ ' : '- ') + fmt(Math.abs(sc[1])) + 't^2 ' + (sc[2] >= 0 ? '+ ' : '- ') + fmt(Math.abs(sc[2])) + 't ' + (sc[3] >= 0 ? '+ ' : '- ') + fmt(Math.abs(sc[3])) + ' = 0';
+      } else {
+        tex = 'y^4 ' + (sc[1] >= 0 ? '+ ' : '- ') + fmt(Math.abs(sc[1])) + 'y^3 ' + (sc[2] >= 0 ? '+ ' : '- ') + fmt(Math.abs(sc[2])) + 'y^2 ' + (sc[3] >= 0 ? '+ ' : '- ') + fmt(Math.abs(sc[3])) + 'y ' + (sc[4] >= 0 ? '+ ' : '- ') + fmt(Math.abs(sc[4])) + ' = 0';
+      }
+      renderTex(live, tex, false);
+    }
+    if (badge) {
+      var aligned = Math.abs(S.der.h - info.hStar) < 0.08;
+      var termName = info.tab === 'quadratic' ? '일차항 0·t' : info.tab === 'cubic' ? '이차항 0·t²' : '삼차항 0·y³';
+      badge.className = 'fr-dbadge' + (aligned ? ' ok' : '');
+      badge.textContent = aligned
+        ? '✅ ' + termName + ' 소거 성공!'
+        : '제거 대상 항의 계수: ' + fmt(sc[1]) + ' (0이 되도록 h를 이동하세요)';
+    }
   }
 
   var App = {
@@ -768,7 +1358,7 @@
             '<h2 class="fr-title">' + ICON + ' ' + APP_TITLE + '</h2>' +
             '<span class="fr-sub">이차·삼차·사차방정식의 근과 그래프</span>' +
           '</div>' +
-          '<button type="button" class="fr-btn" id="fr-guide-btn">📖 공식 유도 보기</button>' +
+          '<button type="button" class="fr-btn" id="fr-guide-btn">🧪 공식 유도 실험실</button>' +
         '</div>' +
 
         '<div class="fr-tabs" role="tablist">' +
@@ -846,20 +1436,15 @@
 
       var modal = q('#fr-modal');
       q('#fr-guide-btn').onclick = function () {
-        var titleMap = {
-          quadratic: '이차방정식 근의 공식 유도',
-          cubic: '삼차방정식 Cardano 공식 유도 흐름',
-          quartic: '사차방정식 Ferrari 방법 유도 흐름'
-        };
-        var box = q('#fr-modal-box');
-        box.innerHTML = '<div class="fr-mhead">' +
-            '<h3 style="margin:0;font-size:1.1rem;font-weight:900;color:#0f172a;">📖 ' + titleMap[S.tab] + '</h3>' +
-            '<button type="button" class="fr-mclose" id="fr-mclose-x" aria-label="닫기">✕</button>' +
-          '</div>' +
-          buildDerivationHtml(S.tab);
-        refreshTex(box);
+        S.der.tab = S.tab;
+        S.der.step = 0;
+        S.der.h = 0;
+        S.der.applyCond = false;
+        S.der.source = (S.tab === 'quartic' && Math.abs(S.coeffs.quartic.b) < 1e-6) ? 'example' : 'user';
+        var ni = getDerCoeffs();
+        S.der.m = ni.mStar !== undefined ? Number((ni.mStar - 1.2).toFixed(2)) : 0;
         modal.classList.add('on');
-        q('#fr-mclose-x').onclick = function () { modal.classList.remove('on'); };
+        renderDerModal();
       };
       modal.onclick = function (e) {
         if (e.target === modal) modal.classList.remove('on');
