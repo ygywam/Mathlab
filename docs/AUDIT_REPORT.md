@@ -189,3 +189,10 @@
 | `taylor-series` | 테일러 급수와 다항 근사 해부학 | **Gen-3.5 완료** | `0` / `0` | 외부 CDN 제거, **1:1 정사각 격자 HiDPI Canvas**, `ln(1+x)` 일반 중심 `a` 전개 수정, `#ca2-modal` 닫기 버그 수정, 원시 `$P_N(x)$` 제거, `✕`/`닫기`/`Escape` 3슬라이드, `공식·퀴즈`(`2` 통과)·Q1 KaTeX, `hideRanking: true`, Fit OFF/ON 무스크롤·모바일 `390px` 0 오버플로 PASS | `slider` |
 | `intersection-sniper` | 두 그래프의 교점과 실근 해부학 | **Gen-3.5 완료** | `0` / `0` | 외부 CDN 제거, **1:1 정사각 격자 HiDPI Canvas**, `sin vs 직선` 슬라이더 버그 수정, 오탈자(`연립방정식 방정식`) 및 원시 `$x$`·`$\implies$` 제거, `✕`/`Escape` 3슬라이드, `이론·퀴즈`(`1` 통과)·Q3 KaTeX, `hideRanking: true`, Fit OFF/ON 무스크롤·모바일 `390px` 0 오버플로 PASS | `slider` |
 | `sine-surfing` | 사인파 서핑과 삼각함수의 그래프 | **Gen-3.5 완료** | `0` / `0` | 외부 폰트 CDN 제거(`Pretendard` 400 오류 해소), **라이트 주간 파도 좌표 캔버스(`π`/`2π`/`3π`, `±1`/`±2`)**, `▶ 서핑 시작`/`⏸ 정지` 서퍼 애니메이션, `✕`/`Escape` 4슬라이드, `공식·퀴즈`(`4` 통과)·Q1 KaTeX, `hideRanking: true`, Fit OFF/ON 무스크롤·모바일 `390px` 0 오버플로 PASS | `slider` |
+
+### Wave 4 Batch 3 3종 완료 (2026-12-29)
+| 앱 ID | 앱 이름 | 상태 | 콘솔/네트워크 에러 | 핵심 개선 및 실측 검증 결과 | QR 허브 v2 |
+| --- | --- | --- | --- | --- | --- |
+| `synthetic-division` | 다항식의 조립제법과 인수분해 | **Gen-3.5 완료** | `0` / `0` | 외부 폰트·KaTeX CDN 제거, 오탈자(`피젯식`→`피제식`) 교정, 3행 조립제법 격자표·3×4 키패드·실시간 항등식 KaTeX, 4슬라이드 모달(`✕`/`Escape`), `정리·수식` 퀴즈(`9` 통과)·`탐구 4선` KaTeX 해설, `hideRanking: true`, Fit OFF/ON 무스크롤·모바일 `390px` 0 오버플로 PASS | `keypad` |
+| `newton-raphson` | 뉴턴-랩슨 루트 파인더 | **Gen-3.5 완료** | `0` / `0` | **1:1 정사각 격자 HiDPI Canvas(`ResizeObserver` `rAF` 래핑)**, 플로팅 `#nr-next-badge` pill 분리(축/점 라벨 겹침 해소), `▶ 다음 턴`·이분법 비교 시연(`[-0.90, -0.45]`), 3슬라이드 모달(`✕`/`Escape`), `hideRanking: true`, Fit OFF/ON 무스크롤·모바일 `390px` 0 오버플로 PASS | `slider` |
+| `formula-roots` | 근의 공식 실험실 | **Gen-3.5 완료** | `0` / `0` | **`launchId: 'formula-roots-concept'` 보존**, 깨진 CSS(`#2c3e150`)·내부 `대시보드` 버튼·개발자 스펙 문구 제거, 5개 DOM-고정 슬라이더, **1:1 실제 그래프 미리보기 HiDPI Canvas(곡선+실근+y절편)**, 정렬된 근 칩 카드, Durand-Kerner 복소근 근사, Quadratic/Cardano/Ferrari 공식 유도 모달(`✕`/`Escape`, 원시 `$...$` 0건), `summary` 보완·`hideRanking: true`, Fit OFF/ON 무스크롤·모바일 `390px` 0 오버플로 PASS | `slider` |

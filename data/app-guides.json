@@ -249,16 +249,28 @@
   ],
   "newton-raphson": [
     {
-      "selector": "#nr-cv",
-      "title": "🎯 1. 접선을 따라 근에 다가가는 뉴턴-랩슨 법",
-      "body": "그래프 위의 시작점을 고르고 한 단계씩 진행하면, 곡선의 접선과 x축의 교점이 실제 방정식의 근으로 빠르게 수렴합니다.",
+      "selector": "#nr-canvas",
+      "title": "1. 1:1 좌표평면과 접선",
+      "body": "곡선 위의 아무 x 위치나 클릭하면 그 점에서 그은 접선과 x절편(다음 근사값)을 바로 확인할 수 있습니다.",
       "noteColor": "yellow"
     },
     {
-      "selector": "#nr-gauge",
-      "title": "📏 2. 오차 감소 확인",
-      "body": "매 반복 단계마다 근과의 오차가 기하급수적으로 줄어드는 과정을 수치와 게이지로 확인해 보세요.",
+      "selector": "#nr-sl",
+      "title": "2. 시작점 x₀ 슬라이더",
+      "body": "슬라이더를 움직이거나 재생 버튼을 눌러 시작 위치에 따라 어떤 실근으로 수렴하는지 비교해 보세요.",
       "noteColor": "mint"
+    },
+    {
+      "selector": "#nr-step-btn",
+      "title": "3. 다음 턴 진행",
+      "body": "누를 때마다 접선의 x절편으로 이동하며 오차 |f(x)|가 얼마나 빠르게 줄어드는지 확인하세요.",
+      "noteColor": "blue"
+    },
+    {
+      "selector": "#nr-guide-btn",
+      "title": "4. 개념 슬라이드",
+      "body": "뉴턴-랩슨 공식 유도와 수평 접선(f′(x) ≈ 0)에서의 발산 주의사항을 살펴보세요.",
+      "noteColor": "pink"
     }
   ],
   "gradient-descent": [
@@ -1377,6 +1389,58 @@
       "selector": "#ss-guide-btn",
       "title": "4. 공식·퀴즈 & 실전 문제",
       "text": "진폭과 주기의 관계를 슬라이드로 복습하고 실전 응용 문제를 풀어보세요."
+    }
+  ],
+  "synthetic-division": [
+    {
+      "selector": "#sd-grid-box",
+      "title": "1. 조립제법 계수 격자",
+      "body": "노란 칸에 들어갈 2행 곱셈 값 또는 3행 덧셈 값을 순서대로 채워 몫과 나머지를 구하세요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": "#sd-keypad",
+      "title": "2. 수치 입력 키패드",
+      "body": "키패드나 키보드로 숫자를 입력하고 [수치 입력 확인]을 누릅니다. 모바일 QR 리모컨으로도 입력할 수 있습니다.",
+      "noteColor": "mint"
+    },
+    {
+      "selector": "#sd-eq-tex",
+      "title": "3. 실시간 나눗셈 항등식",
+      "body": "조립제법이 끝나면 P(x) = (x - α)Q(x) + R 형태로 실제 몫과 나머지가 수식으로 완성됩니다.",
+      "noteColor": "blue"
+    },
+    {
+      "selector": "#sd-guide-btn",
+      "title": "4. 개념 슬라이드",
+      "body": "조립제법의 원리, 나머지정리·인수정리, 몫 보정 규칙을 4장의 슬라이드로 복습할 수 있습니다.",
+      "noteColor": "pink"
+    }
+  ],
+  "formula-roots": [
+    {
+      "selector": "#fr-equation",
+      "title": "1. 실시간 방정식 수식",
+      "body": "차수 탭을 바꾸고 계수를 조절하면 현재 방정식이 KaTeX 수식으로 즉시 표시됩니다.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": "#fr-s-a",
+      "title": "2. 계수 슬라이더 조절",
+      "body": "각 계수 슬라이더로 그래프 모양과 근의 개수(실근·중근·허근)가 어떻게 바뀌는지 탐구하세요.",
+      "noteColor": "mint"
+    },
+    {
+      "selector": "#fr-canvas",
+      "title": "3. 그래프·실근·y절편",
+      "body": "곡선과 x축의 교점(빨간 점)이 실근, y축 교점(초록 점)이 상수항 y절편입니다.",
+      "noteColor": "blue"
+    },
+    {
+      "selector": "#fr-guide-btn",
+      "title": "4. 공식 유도 보기",
+      "body": "이차방정식 완전제곱식, 삼차 Cardano 공식, 사차 Ferrari 방법의 핵심 유도 과정을 모달로 열어보세요.",
+      "noteColor": "pink"
     }
   ]
 }

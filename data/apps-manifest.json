@@ -111,7 +111,7 @@
       "curriculumSubject": "공통수학1",
       "curriculumUnit": "방정식과 부등식",
       "gradeLevel": "고등학교",
-      "summary": "",
+      "summary": "이차·삼차·사차방정식의 계수를 조절해 그래프·실근·허근과 공식 유도 과정을 탐구합니다",
       "description": "이차·삼차·사차방정식의 근을 공식과 계산으로 탐구합니다",
       "concepts": [
         "근의 공식",
@@ -145,7 +145,8 @@
       ],
       "fileName": "concept_formula_roots.html",
       "path": "apps/concepts/concept_formula_roots.html",
-      "order": 3
+      "order": 3,
+      "hideRanking": true
     },
     {
       "id": "function-mbti",
@@ -4821,7 +4822,8 @@
       ],
       "fileName": "games_newton_raphson.html",
       "path": "apps/concepts/games_newton_raphson.html",
-      "order": 107
+      "order": 107,
+      "hideRanking": true
     },
     {
       "id": "gradient-descent",
@@ -5319,7 +5321,8 @@
       ],
       "fileName": "games_synthetic_division.html",
       "path": "apps/concepts/games_synthetic_division.html",
-      "order": 117
+      "order": 117,
+      "hideRanking": true
     },
     {
       "id": "log-scale-voyage",
