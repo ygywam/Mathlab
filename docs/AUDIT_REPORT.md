@@ -208,3 +208,32 @@
 ### 통합 개편: `extrema-coaster` → `polynomial-anatomy` (2026-12-29, 총 127개 앱)
 - `다항함수의 극대·극소와 롤러코스터 곡률 해부학`(`extrema-coaster`)을 `다항함수 해부학`(`polynomial-anatomy`)에 완전 통합하고 `MERGED_ALIASES`에 구 URL 별칭(`app-bridge.js?v=3.9`)을 연결.
 - 상하 X축 동기화 캔버스에 **마우스 휠 확대·축소(`8`~`160 px/u`)·드래그 이동·적응형 격자**와 `f(x)`/`f'(x)` 부호 음영/`f''(x)` 점선/극대·극소/변곡점/접선의 방정식/곡률 `κ` 동시 관찰, 비율 관계 6모드 확대·축소, 통합 퀴즈 2종 & 탐구 문제 6선을 구현해 실측 검증 PASS(콘솔/네트워크 에러 0건).
+
+---
+
+## Wave 5 실측 감사 결과 (AI·게임이론·경제수학·탐구 10개 앱, 2026-12-29)
+
+2-에이전트 병렬 라이브 감사(`http://127.0.0.1:4188/frame/app-runner.html?app=<id>&autostart=1`, 데스크톱 `1280×800` Fit OFF/ON·모바일 `390×844`·테마·중복 UI·KaTeX·모달 `✕`/`Escape`·버튼 동작)를 완료했습니다.
+
+| 앱 ID | 앱 이름 | 콘솔/네트워크 에러 | 주요 발견 결함 (실측) | 등급 | 권장 QR / 개편 방향 |
+| --- | --- | --- | --- | --- | --- |
+| `econ-calc-opt` | 미분과 경제 | `0` / `0` | **깨진 LaTeX 이스케이프(`₩rac{C(q)}{q}`, `♂arepsilon`, `pi''(q)<0`)**, Fit ON 그래프 하단 잘림, 외부 CDN 3건, `hideRanking` 미설정 | **C** | `slider` · 이스케이프 전면 교정, 무스크롤, 외부 CDN 제거 |
+| `binary-defense` | 바이너리 디펜스 | `0` / `0` | **다크 테마**, **모바일 2P 심각한 가로 넘침**, 모바일 `게임 중단`/`게임 방법` 1글자 줄바꿈, 1P Fit OFF 키패드 잘림, 모달 `Escape` 미지원, 내부 숨은 랭킹/홈 코드 잔존 | **C** | `keypad` · 라이트 테마, 모바일 2P 세로 스택, 1P 무스크롤, `Escape` |
+| `gradient-descent` | 경사하강법 골짜기 탈출 | `0` / `0` | Fit ON 상단 탭 잘림 및 `고도 z` 바·아코디언 겹침, 개념 모달 `✕`/`Escape` 부재, 외부 CDN 2건, `hideRanking` 미설정 | **B** | `slider` · 3D/등고선 라이트 고도화, 모달 `✕`/`Escape`, 무스크롤 |
+| `prisoners-dilemma-ai` | 죄수의 딜레마 AI 대전 | `0` / `0` | Fit ON 라운드 누적 시 상단 헤더 잘림, 개념 모달 `✕`/`Escape` 부재, 모바일 탭 단어 중간 줄바꿈, 외부 CDN 3건, `hideRanking` 미설정 | **B** | `choice` · 모달 `✕`/`Escape`, 라운드 로그 내부 스크롤, `keep-all` |
+| `matching-pennies` | 동전 맞추기 게임이론 | `0` / `0` | 온보딩 모달 `✕`/`Escape` 부재, 숨은 레거시 nav 마크업 잔존, 외부 CDN 3건, `hideRanking` 미설정 | **B** | `choice` · 모달 `✕`/`Escape`, 레거시 nav 정리, QR 참여 |
+| `pigeonhole-fruit` | 비둘기집 원리 | `0` / `0` | **탭3 문제 1·4·5 원시 LaTeX 미렌더(`\lceil 13/12 \rceil`, `S_{min}`, `\lceil 5/2 \rceil`)**, 모달 `Escape` 미지원, 모바일 단어 중간 줄바꿈, 외부 CDN 3건, `hideRanking` 미설정 | **B** | `choice` · 직접 KaTeX, `Escape`, `keep-all` |
+| `econ-math-life` | 수와 생활 경제 | `0` / `0` | Fit ON 하단 카드 잘림, 모바일 상태 배지 단어 중간 줄바꿈(`상/대`), `hideRanking` 미설정 | **B** | `slider` · `keep-all`, 카드 압축, `hideRanking: true` |
+| `econ-func-market` | 함수와 경제 | `0` / `0` | **탭3 원시 마크다운 `**경계 꼭짓점**` 노출**, Fit ON 하단 그래프 잘림, 외부 CDN 3건, `hideRanking` 미설정 | **B** | `slider` · `<strong>` 교정, 외부 CDN 제거, `hideRanking: true` |
+| `dijkstra-delivery` | 다익스트라 택배 배달 | `0` / `0` | 경로 선택 시 하단 버튼(`되돌리기`/`힌트`/`제출`) 잘림, 토스트가 헤더/배지 가림, `게임 방법` 모달 `✕`/`Escape` 부재 및 내부 스크롤 | **B** | `choice` · 토스트 위치 보정, 캔버스 높이 고정, `✕`/`Escape` |
+| `econ-seq-finance` | 수열과 금융 | `0` / `0` | Fit ON 카드 1-1 하단 소폭 잘림, 외부 CDN 3건, `hideRanking` 미설정 (KaTeX·모바일 양호) | **A** | `slider` · 외부 CDN 제거, `hideRanking: true`, 카드 압축 |
+
+**공통 실행기(Runner) 발견 사항**: 공용 `🏆 명예의 전당` 모달은 `✕` 버튼은 있으나 `Escape` 키 닫기가 미연결됨 → Wave 5 Batch 1에서 `app-bridge.js` 함께 보완 예정.
+
+### Wave 5 요약 통계 및 개편 순서
+- **실측 완료**: 10개 앱 — **콘솔 에러 0건 (10/10)**, **네트워크 에러 0건 (10/10)**
+- **등급 분포**: `A` 1건 / `B` 7건 / `C` 2건 / `D` 0건
+- **개편 배치**:
+  1. **Wave 5 Batch 1 (C등급 2종 + 핵심 3D 1종 + 공용 명예의 전당 Escape)**: `econ-calc-opt`, `binary-defense`, `gradient-descent`
+  2. **Wave 5 Batch 2 (경제수학 3종 + 최단경로 1종)**: `econ-math-life`, `econ-func-market`, `econ-seq-finance`, `dijkstra-delivery`
+  3. **Wave 5 Batch 3 (게임이론·비둘기집 마무리 3종)**: `prisoners-dilemma-ai`, `matching-pennies`, `pigeonhole-fruit`
