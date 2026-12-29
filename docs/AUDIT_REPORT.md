@@ -204,3 +204,7 @@
 | `integral-tetris` | 적분 면적 탐구 | **Gen-3.5 + 3D 완료** | `0` / `0` | 내부 `홈으로` 버튼 제거, **2D 정밀 평면 + 회전형 3D 입체 기둥(드래그 회전) + 수렴 그래프 3모드 HiDPI 캔버스**, DOM-고정 `n` 슬라이더, 원시 `lim_{n→∞}` → 직접 KaTeX, `📖 개념·사용법` 모달(`✕`/`Escape`), `hideRanking: true`, Fit OFF/ON 무스크롤·모바일 `390px` 0 오버플로 PASS | `slider` |
 | `func-limit-continuity` | 함수의 극한·연속·미분 시각화 | **Gen-3.5 완료** | `0` / `0` | 내부 `홈으로` 버튼 제거, **1280×800 3단 압축 레이아웃** 및 판정 배지 문구 축약(잘림 해소), `ResizeObserver` `rAF` 래핑, `#flcGuideModal` 5슬라이드 모달(`✕`/`Escape`, `style.display` 명시 보강), `hideRanking: true`, Fit OFF/ON·모바일 `390px` 0 오버플로 PASS | `slider` |
 | `function-mbti` | 나와 닮은 함수는 | **Gen-3.5 완료** | `0` / `0` | **`launchId: 'mbti-concept'` 및 QR 워드클라우드(`crowd` 슬롯) 완전 보존**, `alert()` → 토스트 대체, `mathDesc` 13개 수식 직접 KaTeX(`\\(...\\)`, JS 템플릿 리터럴 무손상), 상단바·결과 카드 압축(Fit ON 무스크롤·모바일 `390px` 0 오버플로), `Escape` 닫기, `summary` 보완·`hideRanking: true` PASS | `crowd-poll` |
+
+### 통합 개편: `extrema-coaster` → `polynomial-anatomy` (2026-12-29, 총 127개 앱)
+- `다항함수의 극대·극소와 롤러코스터 곡률 해부학`(`extrema-coaster`)을 `다항함수 해부학`(`polynomial-anatomy`)에 완전 통합하고 `MERGED_ALIASES`에 구 URL 별칭(`app-bridge.js?v=3.9`)을 연결.
+- 상하 X축 동기화 캔버스에 **마우스 휠 확대·축소(`8`~`160 px/u`)·드래그 이동·적응형 격자**와 `f(x)`/`f'(x)` 부호 음영/`f''(x)` 점선/극대·극소/변곡점/접선의 방정식/곡률 `κ` 동시 관찰, 비율 관계 6모드 확대·축소, 통합 퀴즈 2종 & 탐구 문제 6선을 구현해 실측 검증 PASS(콘솔/네트워크 에러 0건).

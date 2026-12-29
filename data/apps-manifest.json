@@ -209,14 +209,17 @@
       "curriculumSubject": "미적분1",
       "curriculumUnit": "미분",
       "gradeLevel": "고등학교",
-      "summary": "삼차·도함수 연동 그래프와 3·4차 비율 관계(2:1, 3:1, 1:√2)를 탐구합니다.",
-      "description": "상하 연동 f(x)/f'(x) 캔버스, 마우스 x₀ 추적, 판별식 개형 분류, 3·4차 6모드 비율 관계, 개념 퀴즈 및 탐구 문제 4선을 하나로 통합한 다항함수 해부학 실험실입니다.",
+      "summary": "마우스 휠 확대·축소와 드래그 이동으로 삼차·사차함수의 도함수·극값·변곡점·접선·곡률과 비율 관계를 동시 탐구합니다.",
+      "description": "다항함수 해부학과 극대·극소·롤러코스터 곡률 해부학을 통합한 실험실입니다. 상하 연동 f(x)/f'(x)/f''(x) 캔버스를 마우스 휠로 자유롭게 확대·축소하고 드래그로 이동하며 접선의 방정식, 극대·극소, 변곡점, 곡률, 3·4차 비율 관계(2:1, 3:1, 1:√2)를 동시에 관찰할 수 있습니다.",
       "concepts": [
         "다항함수",
-        "극값",
-        "그래프 개형",
-        "비율관계",
-        "함수 해석"
+        "극대·극소",
+        "도함수",
+        "2계도함수",
+        "변곡점",
+        "접선의 방정식",
+        "곡률",
+        "비율관계"
       ],
       "useCases": [],
       "difficulty": "어려움",
@@ -226,7 +229,11 @@
         "다항함수",
         "삼차함수",
         "사차함수",
+        "극대극소",
         "도함수",
+        "변곡점",
+        "접선",
+        "곡률",
         "비율관계",
         "미적분"
       ],
@@ -234,60 +241,18 @@
         "다항함수",
         "삼차함수",
         "사차함수",
-        "극값",
-        "그래프",
-        "비율관계"
+        "극대",
+        "극소",
+        "변곡점",
+        "도함수",
+        "접선의 방정식",
+        "곡률",
+        "비율관계",
+        "extrema-coaster"
       ],
       "fileName": "concept_poly_logic.html",
       "path": "apps/concepts/concept_poly_logic.html",
       "order": 5,
-      "hideRanking": true
-    },
-    {
-      "id": "extrema-coaster",
-      "launchId": "extrema-coaster",
-      "title": "다항함수의 극대·극소와 롤러코스터 곡률 해부학",
-      "icon": "🎢",
-      "appType": "concept",
-      "curriculumRole": "concept",
-      "curriculumBand": "high",
-      "curriculumSchool": "고등학교",
-      "curriculumSubject": "미적분2",
-      "curriculumUnit": "도함수의 활용 - 극대와 극소 및 그래프",
-      "gradeLevel": "고2/고3",
-      "summary": "다항함수와 합성함수의 극댓값·극솟값, 변곡점 및 롤러코스터 궤도 곡률 동적 시뮬레이터",
-      "description": "삼차·사차함수의 계수 슬라이더를 조작하여 도함수 f'(x)=0 및 2계도함수 f''(x)의 부호 변화, 극대·극소 판정, 롤러코스터 카트의 접선 기울기 및 곡률 변화를 실시간으로 탐구하는 교과 개념 웹앱입니다.",
-      "concepts": [
-        "극댓값과 극솟값",
-        "도함수의 부호",
-        "변곡점",
-        "2계도함수",
-        "곡률"
-      ],
-      "useCases": [
-        "미적분/수학Ⅱ 도함수의 활용 수업",
-        "극대·극소와 변곡점 탐구",
-        "전자칠판 시뮬레이션"
-      ],
-      "difficulty": "보통",
-      "duration": "15분",
-      "multiplayer": "1인",
-      "tags": [
-        "극대극소",
-        "변곡점",
-        "도함수",
-        "미적분",
-        "개념탐구"
-      ],
-      "keywords": [
-        "극대극소",
-        "변곡점",
-        "도함수",
-        "extrema-coaster"
-      ],
-      "fileName": "games_extrema_coaster.html",
-      "path": "apps/concepts/games_extrema_coaster.html",
-      "order": 7,
       "hideRanking": true
     },
     {

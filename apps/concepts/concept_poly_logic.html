@@ -1,147 +1,278 @@
 <style>
-/* 다항함수 해부학 통합판 (삼차·도함수 연동 + 비율 관계 6모드 + 이론/퀴즈 + 탐구 4선 + QR 허브 v2) */
-#pa-shell, #pa-shell * { box-sizing: border-box; }
-#pa-shell {
-  --pa-bg: #f4f7fb;
-  --pa-surface: #ffffff;
-  --pa-border: #dbe3ef;
-  --pa-text: #0f172a;
-  --pa-muted: #475569;
-  --pa-subtle: #64748b;
-  --pa-indigo: #4f46e5;
-  --pa-indigo-soft: #eef2ff;
-  --pa-purple: #7c3aed;
-  --pa-emerald: #059669;
-  --pa-rose: #dc2626;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
-  color: var(--pa-text);
-  background: var(--pa-bg);
+.pa-app, .pa-app * { box-sizing: border-box; }
+.pa-app {
   width: 100%;
-  max-width: 1420px;
-  margin: 0 auto;
+  height: calc(100vh - 14px);
+  max-height: calc(100vh - 14px);
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
+  padding: 7px 11px 9px;
+  font-family: system-ui, -apple-system, 'Malgun Gothic', sans-serif;
+  background: #f4f7fb;
+  color: #0f172a;
 }
-.pa-hidden { display: none !important; }
-
-@media (min-width: 901px) {
-  #mathlab-view:has(#pa-shell) { padding: 6px 10px 8px !important; overflow: hidden !important; }
-  #pa-shell { height: calc(100vh - 18px); min-height: 550px; overflow: hidden; }
-}
-@media (max-width: 900px) {
-  #mathlab-view:has(#pa-shell) { padding: 6px 8px 18px !important; }
-  #pa-shell { height: auto; overflow: visible; }
-}
-
-#pa-topbar {
-  background: var(--pa-surface);
-  border: 1px solid var(--pa-border);
-  border-radius: 13px;
+.pa-app .pa-hidden { display: none !important; }
+.pa-app .pa-topbar {
+  background: #ffffff;
+  border: 1px solid #dbe3ef;
+  border-radius: 12px;
   padding: 6px 10px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   flex-wrap: wrap;
-  flex: 0 0 auto;
+  flex-shrink: 0;
 }
-.pa-grp { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; min-width: 0; }
-.pa-seg {
+.pa-app .pa-grp { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; min-width: 0; }
+.pa-app .pa-seg {
   display: inline-flex;
   background: #eff3f9;
-  border: 1px solid var(--pa-border);
+  border: 1px solid #dbe3ef;
   border-radius: 9px;
   padding: 2px;
   gap: 2px;
-  flex-wrap: wrap;
 }
-.pa-tab-btn {
-  border: 0;
+.pa-app .pa-tab-btn {
+  border: none;
   background: transparent;
-  color: var(--pa-muted);
-  font-size: 0.77rem;
-  font-weight: 700;
-  padding: 4px 10px;
+  color: #475569;
+  font-size: 0.79rem;
+  font-weight: 800;
+  padding: 5px 10px;
   border-radius: 7px;
   cursor: pointer;
   white-space: nowrap;
 }
-.pa-tab-btn.active { background: #fff; color: var(--pa-indigo); box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1); }
-.pa-btn {
+.pa-app .pa-tab-btn.active {
+  background: #4f46e5;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(79, 70, 229, 0.24);
+}
+.pa-app .pa-btn {
   border: 1px solid #cbd5e1;
-  background: #fff;
-  color: var(--pa-text);
+  background: #ffffff;
+  color: #1e293b;
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 800;
   padding: 4px 9px;
   border-radius: 8px;
   cursor: pointer;
   white-space: nowrap;
+  transition: background 0.14s;
 }
-.pa-btn:hover { background: #f1f5f9; }
-.pa-btn.active { background: var(--pa-purple); border-color: #6d28d9; color: #fff; }
-.pa-btn.primary { background: var(--pa-indigo); border-color: #3730a3; color: #fff; }
-
-.pa-view { flex: 1; min-height: 0; display: grid; gap: 8px; }
-.pa-view.two-col { grid-template-columns: minmax(0, 1.38fr) minmax(300px, 0.9fr); }
-.pa-view.scroll-card { grid-template-columns: minmax(0, 1fr); overflow-y: auto; align-content: start; }
-@media (max-width: 900px) {
-  .pa-view.two-col { grid-template-columns: minmax(0, 1fr); flex: none; }
-}
-
-.pa-card {
-  background: var(--pa-surface);
-  border: 1px solid var(--pa-border);
+.pa-app .pa-btn:hover { background: #f1f5f9; }
+.pa-app .pa-btn.active { background: #4f46e5; border-color: #4338ca; color: #ffffff; }
+.pa-app .pa-btn.purple.active { background: #7c3aed; border-color: #6d28d9; color: #ffffff; }
+.pa-app .pa-btn.amber.active { background: #d97706; border-color: #b45309; color: #ffffff; }
+.pa-app .pa-btn.primary { background: #4f46e5; border-color: #3730a3; color: #ffffff; }
+.pa-app .pa-view { flex: 1; min-height: 0; display: grid; gap: 8px; }
+.pa-app .pa-view.two-col { grid-template-columns: minmax(0, 1.46fr) minmax(305px, 0.9fr); }
+.pa-app .pa-view.scroll-card { grid-template-columns: minmax(0, 1fr); overflow-y: auto; align-content: start; }
+.pa-app .pa-card {
+  background: #ffffff;
+  border: 1px solid #dbe3ef;
   border-radius: 13px;
-  padding: 9px 11px;
+  padding: 8px 10px;
   display: flex;
   flex-direction: column;
   gap: 6px;
   min-width: 0;
   min-height: 0;
 }
-.pa-card-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
-.pa-card-title { font-size: 0.84rem; font-weight: 800; }
-.pa-badge { font-size: 0.71rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--pa-indigo-soft); color: var(--pa-indigo); border: 1px solid #c7d2fe; }
-.pa-canvas-stack { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
-.pa-cv-wrap { position: relative; flex: 1; min-height: 150px; border: 1px solid #e2e8f0; border-radius: 10px; background: #ffffff; overflow: hidden; }
-@media (max-width: 900px) { .pa-cv-wrap { height: 220px; flex: none; } }
-.pa-cv-wrap canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
-
-.pa-side { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; overflow-y: auto; }
-.pa-eq-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px; padding: 7px 9px; font-size: 0.82rem; display: flex; flex-direction: column; gap: 4px; overflow-x: auto; }
-.pa-sl-row { display: grid; grid-template-columns: 36px minmax(0, 1fr) 44px; align-items: center; gap: 6px; font-size: 0.76rem; font-weight: 800; }
-.pa-sl-row input[type="range"] { width: 100%; accent-color: var(--pa-indigo); cursor: pointer; }
-.pa-sl-val { text-align: right; color: var(--pa-indigo); font-variant-numeric: tabular-nums; }
-.pa-kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
-.pa-kpi { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 5px 8px; }
-.pa-kpi-l { font-size: 0.67rem; font-weight: 700; color: var(--pa-subtle); }
-.pa-kpi-v { font-size: 0.82rem; font-weight: 900; color: var(--pa-text); font-variant-numeric: tabular-nums; }
-
-.pa-grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
-.pa-info-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 11px; padding: 10px 12px; font-size: 0.8rem; line-height: 1.5; color: #334155; }
-.pa-info-box h4 { margin: 0 0 4px; font-size: 0.86rem; color: #0f172a; }
-.pa-q-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 11px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; font-size: 0.82rem; }
-.pa-q-sol { background: #fff; border: 1px dashed #a5b4fc; border-radius: 8px; padding: 8px 10px; font-size: 0.79rem; color: #1e293b; line-height: 1.5; }
-
-#pa-theory-modal { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.48); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 9999; }
-.pa-modal-panel { background: #fff; border: 1px solid #cbd5e1; border-radius: 16px; width: min(640px, 100%); max-height: 85vh; display: flex; flex-direction: column; overflow: hidden; }
-.pa-modal-head { padding: 12px 16px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
-.pa-modal-head h2 { margin: 0; font-size: 0.98rem; }
-.pa-modal-body { padding: 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; font-size: 0.83rem; line-height: 1.5; }
+.pa-app .pa-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+.pa-app .pa-card-title { font-size: 0.84rem; font-weight: 900; color: #0f172a; }
+.pa-app .pa-canvas-stack { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+.pa-app .pa-cv-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 150px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #ffffff;
+  overflow: hidden;
+}
+.pa-app .pa-cv-wrap.upper { flex: 1.32; }
+.pa-app .pa-cv-wrap.lower { flex: 0.88; }
+.pa-app .pa-cv-wrap canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+.pa-app .pa-cv-wrap canvas:active { cursor: grabbing; }
+.pa-app .pa-cv-badge {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  pointer-events: none;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #c7d2fe;
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #1e293b;
+}
+.pa-app .pa-cv-legend {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  pointer-events: none;
+  display: flex;
+  gap: 7px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #334155;
+}
+.pa-app .pa-side {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+}
+.pa-app .pa-eq-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  padding: 6px 8px;
+  font-size: 0.78rem;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  overflow-x: auto;
+}
+.pa-app .pa-eq-row { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.pa-app .pa-eq-lbl { font-size: 0.7rem; font-weight: 800; color: #64748b; min-width: 36px; }
+.pa-app .pa-kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+.pa-app .pa-kpi { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 4px 8px; }
+.pa-app .pa-kpi-l { font-size: 0.66rem; font-weight: 800; color: #64748b; }
+.pa-app .pa-kpi-v { font-size: 0.8rem; font-weight: 900; color: #0f172a; font-variant-numeric: tabular-nums; }
+.pa-app .pa-sl-row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 42px;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+.pa-app .pa-sl-row.hidden { display: none; }
+.pa-app .pa-sl-row input[type="range"] { width: 100%; accent-color: #4f46e5; cursor: pointer; }
+.pa-app .pa-sl-val { text-align: right; color: #4f46e5; font-variant-numeric: tabular-nums; }
+.pa-app .pa-grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+.pa-app .pa-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.pa-app .pa-info-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 11px;
+  padding: 10px 12px;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: #334155;
+}
+.pa-app .pa-info-box h4 { margin: 0 0 4px; font-size: 0.88rem; color: #0f172a; }
+.pa-app .pa-q-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 11px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.83rem;
+}
+.pa-app .pa-q-sol {
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 0.8rem;
+  color: #0f172a;
+  line-height: 1.55;
+}
+.pa-app .pa-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(3px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  z-index: 9600;
+}
+.pa-app .pa-modal.on { display: flex; }
+.pa-app .pa-modal-panel {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 16px;
+  width: min(640px, 100%);
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+}
+.pa-app .pa-modal-head {
+  padding: 12px 16px;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.pa-app .pa-modal-head h2 { margin: 0; font-size: 1rem; color: #0f172a; }
+.pa-app .pa-modal-body {
+  padding: 14px 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+@media (max-width: 900px) {
+  .pa-app { height: auto; max-height: none; overflow: visible; overflow-x: hidden; padding: 6px 6px 16px; }
+  .pa-app .pa-view.two-col, .pa-app .pa-grid-2 { grid-template-columns: 1fr; }
+  .pa-app .pa-cv-wrap.upper { height: 240px; flex: none; }
+  .pa-app .pa-cv-wrap.lower { height: 180px; flex: none; }
+  .pa-app .pa-cv-wrap.ratio { height: 260px; flex: none; }
+}
+@media (max-width: 640px) {
+  .pa-app .pa-seg { flex-wrap: wrap; width: 100%; }
+  .pa-app .pa-tab-btn { flex: 1 1 auto; font-size: 0.72rem; padding: 5px 5px; text-align: center; }
+  .pa-app .pa-btn { font-size: 0.71rem; padding: 4px 7px; }
+  .pa-app .pa-cv-legend { display: none; }
+}
 </style>
 
 <script>
 const ConceptPolyApp = (function () {
   'use strict';
   const APP_ID = 'polynomial-anatomy';
+  const BASE_PPU = 36;
   let hostEl = null;
   let keyHandler = null;
-  let activeTab = 'deriv'; // 'deriv' | 'ratio' | 'theory' | 'quiz'
-  let lockX0 = false;
+  let ro = null;
+  let roRaf = 0;
+  let activeTab = 'deriv';
+  let hoverTrack = false;
+  let showFpp = true;
 
-  const dState = { x0: 1.0, a: 1.0, b: 0.0, c: -3.0, d: 0.0 };
+  // Shared horizontal x-scale & pan for synchronized f(x) and f'(x) canvases
+  const dView = { ppu: BASE_PPU, cxOff: 0, cyOffF: 0, cyOffFp: 0 };
+  const rView = { ppu: BASE_PPU, cxOff: 0, cyOff: 0 };
+
+  const dState = { deg: 3, x0: 1.0, a: 1.0, b: 0.0, c: -3.0, d: 0.0, e: 0.0 };
   const rState = { mode: 'c1', a: 1.0, p: 1.0, k: -1.0, m: 1.0, b: 0.0, c: -3.0, d: 0.0, e: 0.0 };
 
   const RATIO_MODES = [
@@ -150,11 +281,16 @@ const ConceptPolyApp = (function () {
     { id: 'c3', label: '삼차 자유조작', formula: 'f(x)=ax^3+bx^2+cx+d', desc: '극값이 존재(D>0)할 때 변곡점 기준 2:1 비율이 성립합니다.' },
     { id: 'q1', label: '사차 삼중근 (3:1)', formula: 'f(x)=a(x-k)^3(x-k-4p)', desc: '삼중근·극소·교점의 x간격 비가 항상 3:1입니다.' },
     { id: 'q2', label: '사차 대칭 W형 (1:√2)', formula: 'f(x)=a(x-k)^2[(x-k)^2-2p^2]', desc: '극대(축)·극소·교점의 x간격 비가 항상 1:√2입니다.' },
-    { id: 'q3', label: '사차 자유조작', formula: 'f(x)=ax^4+bx^3+cx^2+dx+e', desc: '계수 a,b,c,d,e를 조절해 사차함수의 개형을 탐색합니다.' }
+    { id: 'q3', label: '사차 자유조작', formula: 'f(x)=ax^4+bx^3+cx^2+dx+e', desc: '계수를 조절해 사차함수의 개형을 자유롭게 탐색합니다.' }
   ];
 
-  function byId(id) { return document.getElementById(id); }
-  function tex(el, str, display) {
+  function q(sel) { return hostEl ? hostEl.querySelector(sel) : null; }
+  function fmt(n) {
+    const v = Math.round(n * 100) / 100;
+    return Object.is(v, -0) ? '0' : String(v);
+  }
+  function sgn(n) { return n >= 0 ? '+ ' + fmt(n) : '- ' + fmt(Math.abs(n)); }
+  function renderTex(el, str, display) {
     if (!el) return;
     if (window.katex && typeof window.katex.render === 'function') {
       try { window.katex.render(str, el, { displayMode: !!display, throwOnError: false }); return; } catch (e) {}
@@ -162,113 +298,287 @@ const ConceptPolyApp = (function () {
     el.textContent = str;
   }
 
+  function niceStep(ppu) {
+    const targetPx = 46;
+    const raw = targetPx / ppu;
+    const choices = [0.25, 0.5, 1, 2, 5, 10, 20, 50];
+    for (let i = 0; i < choices.length; i++) if (choices[i] >= raw) return choices[i];
+    return 100;
+  }
+
+  function fx(x) {
+    const { deg, a, b, c, d, e } = dState;
+    if (deg === 3) return a * x * x * x + b * x * x + c * x + d;
+    return a * x * x * x * x + b * x * x * x + c * x * x + d * x + e;
+  }
+  function fprime(x) {
+    const { deg, a, b, c, d } = dState;
+    if (deg === 3) return 3 * a * x * x + 2 * b * x + c;
+    return 4 * a * x * x * x + 3 * b * x * x + 2 * c * x + d;
+  }
+  function fpp(x) {
+    const { deg, a, b, c } = dState;
+    if (deg === 3) return 6 * a * x + 2 * b;
+    return 12 * a * x * x + 6 * b * x + 2 * c;
+  }
+  function curvature(x) {
+    const fp = fprime(x);
+    return Math.abs(fpp(x)) / Math.pow(1 + fp * fp, 1.5);
+  }
+
+  function findRoots(fn, xMin, xMax) {
+    const out = [];
+    const span = Math.max(8, xMax - xMin);
+    const step = span / 480;
+    for (let x = xMin; x <= xMax; x += step) {
+      const y1 = fn(x), y2 = fn(x + step);
+      if (Math.abs(y2 - y1) > 1e-10 && y1 * y2 <= 0) {
+        const root = x - y1 * step / (y2 - y1);
+        if (!out.some((r) => Math.abs(r - root) < step * 2.5)) out.push(root);
+      }
+    }
+    return out;
+  }
+
   function resizeCv(cv) {
-    if (!cv) return null;
-    const r = cv.getBoundingClientRect();
-    const w = Math.max(180, Math.round(r.width));
-    const h = Math.max(130, Math.round(r.height));
+    if (!cv || !cv.parentElement) return null;
+    const r = cv.parentElement.getBoundingClientRect();
+    const w = Math.max(200, Math.floor(r.width));
+    const h = Math.max(120, Math.floor(r.height));
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
-      cv.width = Math.round(w * dpr);
-      cv.height = Math.round(h * dpr);
+    if (cv.width !== w * dpr || cv.height !== h * dpr) {
+      cv.width = w * dpr;
+      cv.height = h * dpr;
     }
     const ctx = cv.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     return { ctx, w, h };
   }
 
-  function drawAxes(ctx, w, h, xMin, xMax, yMin, yMax) {
-    const X = (x) => ((x - xMin) / (xMax - xMin)) * w;
-    const Y = (y) => h - ((y - yMin) / (yMax - yMin)) * h;
+  function drawGridAxes(ctx, w, h, cx, cy, ppu) {
     ctx.clearRect(0, 0, w, h);
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = '#f1f5f9';
+    const step = niceStep(ppu);
+    const xMin = -cx / ppu;
+    const xMax = (w - cx) / ppu;
+    const yMin = -(h - cy) / ppu;
+    const yMax = cy / ppu;
+    const X = (x) => cx + x * ppu;
+    const Y = (y) => cy - y * ppu;
+
+    ctx.strokeStyle = '#eef2f7';
     ctx.lineWidth = 1;
-    for (let x = Math.ceil(xMin); x <= Math.floor(xMax); x++) {
+    ctx.beginPath();
+    for (let x = Math.floor(xMin / step) * step; x <= xMax + step; x += step) {
       const px = X(x);
-      ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, h); ctx.stroke();
+      ctx.moveTo(px, 0); ctx.lineTo(px, h);
     }
-    for (let y = Math.ceil(yMin); y <= Math.floor(yMax); y++) {
+    for (let y = Math.floor(yMin / step) * step; y <= yMax + step; y += step) {
       const py = Y(y);
-      ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(w, py); ctx.stroke();
+      ctx.moveTo(0, py); ctx.lineTo(w, py);
     }
-    ctx.strokeStyle = '#94a3b8';
+    ctx.stroke();
+
+    ctx.strokeStyle = '#64748b';
     ctx.lineWidth = 1.4;
-    if (xMin <= 0 && xMax >= 0) { const ox = X(0); ctx.beginPath(); ctx.moveTo(ox, 0); ctx.lineTo(ox, h); ctx.stroke(); }
-    if (yMin <= 0 && yMax >= 0) { const oy = Y(0); ctx.beginPath(); ctx.moveTo(0, oy); ctx.lineTo(w, oy); ctx.stroke(); }
-    return { X, Y };
+    ctx.beginPath();
+    if (cy >= 0 && cy <= h) { ctx.moveTo(0, cy); ctx.lineTo(w, cy); }
+    if (cx >= 0 && cx <= w) { ctx.moveTo(cx, 0); ctx.lineTo(cx, h); }
+    ctx.stroke();
+
+    ctx.fillStyle = '#64748b';
+    ctx.font = '700 10px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    for (let x = Math.floor(xMin / step) * step; x <= xMax; x += step) {
+      if (Math.abs(x) < 1e-6) continue;
+      const px = X(x);
+      if (px > 12 && px < w - 12) ctx.fillText(fmt(x), px, Math.min(h - 14, Math.max(2, cy + 4)));
+    }
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (let y = Math.floor(yMin / step) * step; y <= yMax; y += step) {
+      if (Math.abs(y) < 1e-6) continue;
+      const py = Y(y);
+      if (py > 10 && py < h - 10) ctx.fillText(fmt(y), Math.max(24, Math.min(w - 4, cx - 5)), py);
+    }
+    return { X, Y, xMin, xMax, yMin, yMax };
+  }
+
+  function plotCurve(ctx, fn, X, Y, xMin, xMax, w, h, color, width, dash) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.setLineDash(dash || []);
+    ctx.beginPath();
+    let pen = false;
+    const steps = 360;
+    for (let i = 0; i <= steps; i++) {
+      const x = xMin + (xMax - xMin) * i / steps;
+      const y = fn(x);
+      if (!Number.isFinite(y)) { pen = false; continue; }
+      const py = Y(y);
+      if (py < -220 || py > h + 220) { pen = false; continue; }
+      const px = X(x);
+      if (!pen) { ctx.moveTo(px, py); pen = true; } else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
   }
 
   function drawDerivTab() {
-    const { a, b, c, d, x0 } = dState;
-    const f = (x) => a * x * x * x + b * x * x + c * x + d;
-    const fp = (x) => 3 * a * x * x + 2 * b * x + c;
-    const disc = b * b - 3 * a * c;
+    const { deg, a, b, c, d, e, x0 } = dState;
+    const ppu = dView.ppu;
 
-    const info1 = resizeCv(byId('pa-cv-f'));
-    if (info1) {
-      const { ctx, w, h } = info1;
-      const { X, Y } = drawAxes(ctx, w, h, -5, 5, -8, 8);
-      // 원함수
-      ctx.strokeStyle = '#4f46e5'; ctx.lineWidth = 2.4; ctx.beginPath();
-      for (let i = 0; i <= 260; i++) {
-        const x = -5 + (10 * i) / 260;
-        const py = Y(f(x));
-        if (i === 0) ctx.moveTo(X(x), py); else ctx.lineTo(X(x), py);
-      }
-      ctx.stroke();
-      // 접선
-      const y0 = f(x0), m = fp(x0);
-      ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 1.8; ctx.setLineDash([5, 4]);
-      ctx.beginPath(); ctx.moveTo(X(-5), Y(y0 + m * (-5 - x0))); ctx.lineTo(X(5), Y(y0 + m * (5 - x0))); ctx.stroke();
+    // Upper canvas: f(x), tangent, extrema, inflection
+    const i1 = resizeCv(q('#pa-cv-f'));
+    let sharedXMin = -5, sharedXMax = 5;
+    if (i1) {
+      const { ctx, w, h } = i1;
+      const cx = w / 2 + dView.cxOff;
+      const cy = h / 2 + dView.cyOffF;
+      const g = drawGridAxes(ctx, w, h, cx, cy, ppu);
+      sharedXMin = g.xMin;
+      sharedXMax = g.xMax;
+
+      plotCurve(ctx, fx, g.X, g.Y, g.xMin, g.xMax, w, h, '#4f46e5', 2.8);
+
+      // Vertical x0 guide
+      const sx0 = g.X(x0);
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.25)';
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(sx0, 0); ctx.lineTo(sx0, h); ctx.stroke();
       ctx.setLineDash([]);
-      // x0 수직 가이드
-      ctx.strokeStyle = 'rgba(15,23,42,0.28)'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
-      ctx.beginPath(); ctx.moveTo(X(x0), 0); ctx.lineTo(X(x0), h); ctx.stroke();
-      ctx.setLineDash([]);
-      // 극값 점
-      if (Math.abs(a) > 0.01 && disc > 0) {
-        const r1 = (-b - Math.sqrt(disc)) / (3 * a);
-        const r2 = (-b + Math.sqrt(disc)) / (3 * a);
-        [r1, r2].forEach((rx) => {
-          ctx.fillStyle = '#059669'; ctx.beginPath(); ctx.arc(X(rx), Y(f(rx)), 4.5, 0, Math.PI * 2); ctx.fill();
-        });
+
+      // Tangent line at x0
+      const y0 = fx(x0), m = fprime(x0);
+      if (Number.isFinite(y0) && Number.isFinite(m)) {
+        const span = (g.xMax - g.xMin) * 0.45;
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2.1;
+        ctx.beginPath();
+        ctx.moveTo(g.X(x0 - span), g.Y(y0 - m * span));
+        ctx.lineTo(g.X(x0 + span), g.Y(y0 + m * span));
+        ctx.stroke();
       }
-      // 접점
-      ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(X(x0), Y(y0), 5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#0f172a'; ctx.font = '800 11px sans-serif'; ctx.fillText('f(x)', 10, 16);
+
+      // Inflection points
+      const infls = findRoots(fpp, g.xMin, g.xMax);
+      infls.forEach((ix) => {
+        const py = g.Y(fx(ix));
+        if (py < 4 || py > h - 4) return;
+        ctx.fillStyle = '#d97706';
+        ctx.beginPath(); ctx.arc(g.X(ix), py, 4.8, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.4; ctx.stroke();
+      });
+
+      // Extrema points
+      const exts = findRoots(fprime, g.xMin, g.xMax);
+      exts.forEach((rx) => {
+        const l = fprime(rx - 0.04), r = fprime(rx + 0.04);
+        const isMax = l > 0 && r < 0;
+        const isMin = l < 0 && r > 0;
+        if (!isMax && !isMin) return;
+        const py = g.Y(fx(rx));
+        if (py < -8 || py > h + 8) return;
+        ctx.fillStyle = isMax ? '#dc2626' : '#0284c7';
+        ctx.beginPath(); ctx.arc(g.X(rx), py, 5.8, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.stroke();
+        ctx.fillStyle = isMax ? '#b91c1c' : '#0369a1';
+        ctx.font = '800 10.5px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = isMax ? 'bottom' : 'top';
+        ctx.fillText(isMax ? '극대' : '극소', g.X(rx), isMax ? py - 8 : py + 8);
+      });
+
+      // Cart / tangent point marker
+      if (Number.isFinite(y0)) {
+        const py0 = g.Y(y0);
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath(); ctx.arc(sx0, py0, 7.2, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+      }
+      const zoomPct = Math.round((ppu / BASE_PPU) * 100);
+      const badge = q('#pa-f-badge');
+      if (badge) badge.textContent = 'f(x) · x₀=' + fmt(x0) + ' · y=' + fmt(y0) + ' · ' + zoomPct + '%';
     }
 
-    const info2 = resizeCv(byId('pa-cv-fp'));
-    if (info2) {
-      const { ctx, w, h } = info2;
-      const { X, Y } = drawAxes(ctx, w, h, -5, 5, -10, 10);
-      ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 2.2; ctx.beginPath();
-      for (let i = 0; i <= 260; i++) {
-        const x = -5 + (10 * i) / 260;
-        const py = Y(fp(x));
-        if (i === 0) ctx.moveTo(X(x), py); else ctx.lineTo(X(x), py);
+    // Lower canvas: f'(x) with sign shading + optional f''(x)
+    const i2 = resizeCv(q('#pa-cv-fp'));
+    if (i2) {
+      const { ctx, w, h } = i2;
+      const cx = w / 2 + dView.cxOff;
+      const cy = h / 2 + dView.cyOffFp;
+      const g = drawGridAxes(ctx, w, h, cx, cy, ppu);
+
+      // Sign shading for f'(x)
+      const samples = 240;
+      const yZero = g.Y(0);
+      for (let i = 0; i < samples; i++) {
+        const xa = g.xMin + (g.xMax - g.xMin) * i / samples;
+        const xb = g.xMin + (g.xMax - g.xMin) * (i + 1) / samples;
+        const ym = fprime((xa + xb) / 2);
+        const py = Math.max(-20, Math.min(h + 20, g.Y(ym)));
+        ctx.fillStyle = ym >= 0 ? 'rgba(16, 185, 129, 0.14)' : 'rgba(225, 29, 72, 0.14)';
+        ctx.fillRect(g.X(xa), Math.min(yZero, py), Math.max(1, g.X(xb) - g.X(xa) + 0.5), Math.abs(py - yZero));
       }
-      ctx.stroke();
-      ctx.strokeStyle = 'rgba(15,23,42,0.28)'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
-      ctx.beginPath(); ctx.moveTo(X(x0), 0); ctx.lineTo(X(x0), h); ctx.stroke();
+
+      plotCurve(ctx, fprime, g.X, g.Y, g.xMin, g.xMax, w, h, '#0284c7', 2.4);
+      if (showFpp) plotCurve(ctx, fpp, g.X, g.Y, g.xMin, g.xMax, w, h, '#d97706', 1.8, [5, 4]);
+
+      // Critical points f'(x)=0
+      findRoots(fprime, g.xMin, g.xMax).forEach((rx) => {
+        ctx.fillStyle = '#0284c7';
+        ctx.beginPath(); ctx.arc(g.X(rx), yZero, 4.2, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.stroke();
+      });
+
+      // Vertical x0 guide
+      const sx0 = g.X(x0);
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.25)';
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(sx0, 0); ctx.lineTo(sx0, h); ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(X(x0), Y(fp(x0)), 5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#0f172a'; ctx.font = '800 11px sans-serif'; ctx.fillText("f'(x)", 10, 16);
+
+      const pyFp = g.Y(fprime(x0));
+      if (pyFp > -10 && pyFp < h + 10) {
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath(); ctx.arc(sx0, pyFp, 5.2, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+      }
+      const fpBadge = q('#pa-fp-badge');
+      if (fpBadge) fpBadge.textContent = showFpp ? "f'(x) 부호 음영 + f''(x) 점선" : "f'(x) 부호 음영";
     }
 
-    const fmt = (n) => (Math.round(n * 100) / 100).toString();
-    const sgn = (n) => n >= 0 ? '+ ' + fmt(n) : '- ' + fmt(Math.abs(n));
-    tex(byId('pa-eq-f'), `f(x)=${fmt(a)}x^3 ${sgn(b)}x^2 ${sgn(c)}x ${sgn(d)}`);
-    tex(byId('pa-eq-fp'), `f'(x)=${fmt(3 * a)}x^2 ${sgn(2 * b)}x ${sgn(c)}`);
-    tex(byId('pa-eq-tan'), `y=${fmt(fp(x0))}(x ${sgn(-x0)}) ${sgn(f(x0))}`);
+    // Live KaTeX formulas
+    if (deg === 3) {
+      renderTex(q('#pa-eq-f'), `${fmt(a)}x^3 ${sgn(b)}x^2 ${sgn(c)}x ${sgn(d)}`);
+      renderTex(q('#pa-eq-fp'), `${fmt(3 * a)}x^2 ${sgn(2 * b)}x ${sgn(c)}`);
+      renderTex(q('#pa-eq-fpp'), `${fmt(6 * a)}x ${sgn(2 * b)}`);
+    } else {
+      renderTex(q('#pa-eq-f'), `${fmt(a)}x^4 ${sgn(b)}x^3 ${sgn(c)}x^2 ${sgn(d)}x ${sgn(e)}`);
+      renderTex(q('#pa-eq-fp'), `${fmt(4 * a)}x^3 ${sgn(3 * b)}x^2 ${sgn(2 * c)}x ${sgn(d)}`);
+      renderTex(q('#pa-eq-fpp'), `${fmt(12 * a)}x^2 ${sgn(6 * b)}x ${sgn(2 * c)}`);
+    }
+    const y0 = fx(x0), m = fprime(x0), intercept = y0 - m * x0;
+    renderTex(q('#pa-eq-tan'), `y = ${fmt(m)}x ${sgn(intercept)}`);
 
-    byId('pa-kpi-d').textContent = disc.toFixed(2);
-    byId('pa-kpi-shape').textContent = Math.abs(a) < 0.01 ? '이차 이하' : (disc > 0.05 ? '극대·극소 존재' : (Math.abs(disc) <= 0.05 ? '변곡 중근형' : '단조 증/감'));
-    byId('pa-kpi-m').textContent = fp(x0).toFixed(2);
-    byId('pa-kpi-y0').textContent = f(x0).toFixed(2);
-    ['x0', 'a', 'b', 'c', 'd'].forEach((k) => { const v = byId('pa-dv-' + k); if (v) v.textContent = dState[k].toFixed(2); });
+    // KPIs
+    const allExts = findRoots(fprime, Math.min(-15, sharedXMin), Math.max(15, sharedXMax));
+    const fppVal = fpp(x0);
+    q('#pa-kpi-ext').textContent = allExts.length + '개';
+    q('#pa-kpi-m').textContent = fmt(m);
+    q('#pa-kpi-k').textContent = curvature(x0).toFixed(2);
+    q('#pa-kpi-conc').textContent = fppVal > 0.03 ? '아래로 볼록' : (fppVal < -0.03 ? '위로 볼록' : '변곡점 근방');
+
+    ['x0', 'a', 'b', 'c', 'd', 'e'].forEach((k) => {
+      const el = q('#pa-dv-' + k);
+      if (el) el.textContent = dState[k].toFixed(2);
+    });
+    const rowE = q('#pa-drow-e');
+    if (rowE) rowE.classList.toggle('hidden', deg !== 4);
   }
 
   function evalRatioFn(x) {
@@ -282,162 +592,249 @@ const ConceptPolyApp = (function () {
   }
 
   function drawRatioTab() {
-    const info = resizeCv(byId('pa-cv-ratio'));
+    const info = resizeCv(q('#pa-cv-ratio'));
     if (!info) return;
     const { ctx, w, h } = info;
-    const half = 5.5;
-    const { X, Y } = drawAxes(ctx, w, h, -half, half, -6, 6);
-
-    ctx.strokeStyle = '#7c3aed'; ctx.lineWidth = 2.4; ctx.beginPath();
-    for (let i = 0; i <= 280; i++) {
-      const x = -half + (2 * half * i) / 280;
-      const py = Y(evalRatioFn(x));
-      if (i === 0) ctx.moveTo(X(x), py); else ctx.lineTo(X(x), py);
-    }
-    ctx.stroke();
+    const g = drawGridAxes(ctx, w, h, w / 2 + rView.cxOff, h / 2 + rView.cyOff, rView.ppu);
+    plotCurve(ctx, evalRatioFn, g.X, g.Y, g.xMin, g.xMax, w, h, '#7c3aed', 2.6);
 
     const { mode, k, p, m } = rState;
     const drawV = (xv, lbl, col) => {
-      const px = X(xv);
+      const px = g.X(xv);
       ctx.strokeStyle = col; ctx.lineWidth = 1.3; ctx.setLineDash([4, 3]);
       ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, h); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(px, Y(evalRatioFn(xv)), 4.5, 0, Math.PI * 2); ctx.fill();
-      ctx.font = '800 11px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(lbl, px, 14);
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(px, g.Y(evalRatioFn(xv)), 4.6, 0, Math.PI * 2); ctx.fill();
+      ctx.font = '800 10.5px system-ui, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(lbl, px, 26);
     };
-
-    if (mode === 'c1') {
-      drawV(k, '접점', '#059669');
-      drawV(k + 2 * p, '극값', '#d97706');
-      drawV(k + 3 * p, '교점(2:1)', '#dc2626');
-    } else if (mode === 'c2') {
+    if (mode === 'c1') { drawV(k, '접점', '#059669'); drawV(k + 2 * p, '극값', '#d97706'); drawV(k + 3 * p, '교점(2:1)', '#dc2626'); }
+    else if (mode === 'c2') {
       ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 1.6; ctx.setLineDash([5, 4]);
-      ctx.beginPath(); ctx.moveTo(X(-half), Y(m * (-half - k))); ctx.lineTo(X(half), Y(m * (half - k))); ctx.stroke(); ctx.setLineDash([]);
-      drawV(k, '접점', '#059669');
-      drawV(k + 2 * p, '평행접점', '#d97706');
-      drawV(k + 3 * p, '교점(2:1)', '#dc2626');
-    } else if (mode === 'q1') {
-      drawV(k, '삼중근', '#059669');
-      drawV(k + 3 * p, '극값', '#d97706');
-      drawV(k + 4 * p, '교점(3:1)', '#dc2626');
-    } else if (mode === 'q2') {
-      drawV(k, '극대(축)', '#059669');
-      drawV(k + p, '극소', '#d97706');
-      drawV(k + Math.SQRT2 * p, '교점(√2)', '#dc2626');
-    }
+      ctx.beginPath(); ctx.moveTo(g.X(g.xMin), g.Y(m * (g.xMin - k))); ctx.lineTo(g.X(g.xMax), g.Y(m * (g.xMax - k))); ctx.stroke(); ctx.setLineDash([]);
+      drawV(k, '접점', '#059669'); drawV(k + 2 * p, '평행접점', '#d97706'); drawV(k + 3 * p, '교점(2:1)', '#dc2626');
+    } else if (mode === 'q1') { drawV(k, '삼중근', '#059669'); drawV(k + 3 * p, '극값', '#d97706'); drawV(k + 4 * p, '교점(3:1)', '#dc2626'); }
+    else if (mode === 'q2') { drawV(k, '극대(축)', '#059669'); drawV(k + p, '극소', '#d97706'); drawV(k + Math.SQRT2 * p, '교점(√2)', '#dc2626'); }
 
+    const rb = q('#pa-r-badge');
+    if (rb) rb.textContent = '배율 ' + Math.round((rView.ppu / BASE_PPU) * 100) + '% · 휠 확대/축소 · 드래그 이동';
     const meta = RATIO_MODES.find((x) => x.id === mode) || RATIO_MODES[0];
-    tex(byId('pa-ratio-formula'), meta.formula);
-    const descEl = byId('pa-ratio-desc');
-    if (descEl) descEl.textContent = meta.desc;
-    document.querySelectorAll('[data-rmode]').forEach((b) => b.classList.toggle('active', b.dataset.rmode === mode));
-    ['a', 'p', 'k', 'm'].forEach((key) => { const el = byId('pa-rv-' + key); if (el) el.textContent = rState[key].toFixed(2); });
+    renderTex(q('#pa-ratio-formula'), meta.formula);
+    q('#pa-ratio-desc').textContent = meta.desc;
+    hostEl.querySelectorAll('[data-rmode]').forEach((b) => b.classList.toggle('active', b.dataset.rmode === mode));
+    ['a', 'p', 'k', 'm'].forEach((key) => { const el = q('#pa-rv-' + key); if (el) el.textContent = rState[key].toFixed(2); });
   }
 
   function switchTab(tab) {
     activeTab = tab;
-    document.querySelectorAll('.pa-tab-btn[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
-    ['deriv', 'ratio', 'theory', 'quiz'].forEach((t) => byId('pa-view-' + t)?.classList.toggle('pa-hidden', t !== tab));
+    hostEl.querySelectorAll('.pa-tab-btn[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+    ['deriv', 'ratio', 'theory', 'quiz'].forEach((t) => q('#pa-view-' + t)?.classList.toggle('pa-hidden', t !== tab));
     if (tab === 'deriv') drawDerivTab();
     if (tab === 'ratio') drawRatioTab();
   }
 
-  function syncRemote() {
+  function zoomDeriv(factor, anchorX) {
+    const cv = q('#pa-cv-f');
+    const w = cv ? cv.getBoundingClientRect().width : 600;
+    const ax = anchorX !== undefined ? anchorX : w / 2;
+    const oldPpu = dView.ppu;
+    const nextPpu = Math.max(8, Math.min(160, oldPpu * factor));
+    const wx = (ax - (w / 2 + dView.cxOff)) / oldPpu;
+    dView.ppu = nextPpu;
+    dView.cxOff = ax - w / 2 - wx * nextPpu;
+    drawDerivTab();
+  }
+
+  function resetDerivView() {
+    dView.ppu = BASE_PPU; dView.cxOff = 0; dView.cyOffF = 0; dView.cyOffFp = 0;
+    drawDerivTab();
+  }
+
+  function zoomRatio(factor, anchorX, anchorY) {
+    const cv = q('#pa-cv-ratio');
+    const r = cv ? cv.getBoundingClientRect() : { width: 600, height: 360 };
+    const ax = anchorX !== undefined ? anchorX : r.width / 2;
+    const ay = anchorY !== undefined ? anchorY : r.height / 2;
+    const oldPpu = rView.ppu;
+    const nextPpu = Math.max(8, Math.min(160, oldPpu * factor));
+    const wx = (ax - (r.width / 2 + rView.cxOff)) / oldPpu;
+    const wy = ((r.height / 2 + rView.cyOff) - ay) / oldPpu;
+    rView.ppu = nextPpu;
+    rView.cxOff = ax - r.width / 2 - wx * nextPpu;
+    rView.cyOff = ay - r.height / 2 + wy * nextPpu;
+    drawRatioTab();
+  }
+
+  function bindCanvasInteractions(cv, isDeriv, isUpper) {
+    if (!cv) return;
+    let dragging = false, dragX0 = false, lastX = 0, lastY = 0;
+    cv.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const r = cv.getBoundingClientRect();
+      const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18;
+      if (isDeriv) zoomDeriv(factor, e.clientX - r.left);
+      else zoomRatio(factor, e.clientX - r.left, e.clientY - r.top);
+    }, { passive: false });
+
+    cv.addEventListener('pointerdown', (e) => {
+      const r = cv.getBoundingClientRect();
+      const mx = e.clientX - r.left, my = e.clientY - r.top;
+      lastX = mx; lastY = my;
+      if (isDeriv) {
+        const cx = r.width / 2 + dView.cxOff;
+        const sx0 = cx + dState.x0 * dView.ppu;
+        dragX0 = Math.abs(mx - sx0) < 16;
+      } else {
+        dragX0 = false;
+      }
+      dragging = true;
+      try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+
+    cv.addEventListener('pointermove', (e) => {
+      const r = cv.getBoundingClientRect();
+      const mx = e.clientX - r.left, my = e.clientY - r.top;
+      if (isDeriv && (dragX0 || (!dragging && hoverTrack && e.pointerType === 'mouse'))) {
+        const cx = r.width / 2 + dView.cxOff;
+        dState.x0 = Math.max(-8, Math.min(8, Math.round(((mx - cx) / dView.ppu) * 20) / 20));
+        const sl = q('#pa-ds-x0'); if (sl) sl.value = String(dState.x0);
+        drawDerivTab();
+        return;
+      }
+      if (!dragging) return;
+      const dx = mx - lastX, dy = my - lastY;
+      lastX = mx; lastY = my;
+      if (isDeriv) {
+        dView.cxOff += dx;
+        if (isUpper) dView.cyOffF += dy; else dView.cyOffFp += dy;
+        drawDerivTab();
+      } else {
+        rView.cxOff += dx; rView.cyOff += dy;
+        drawRatioTab();
+      }
+    });
+
+    cv.addEventListener('pointerup', () => { dragging = false; dragX0 = false; });
+    cv.addEventListener('pointercancel', () => { dragging = false; dragX0 = false; });
+  }
+
+  function pushRemote() {
     if (!window.MathLabRemote || typeof window.MathLabRemote.pushState !== 'function') return;
     window.MathLabRemote.pushState({
       appId: APP_ID,
-      prompt: '삼차함수 계수 및 x₀ 실시간 조작',
-      sliders: [
-        { id: 'x0', label: '접점 x₀', min: -3, max: 3, step: 0.1, value: dState.x0 },
-        { id: 'a', label: 'a', min: -2, max: 2, step: 0.2, value: dState.a },
-        { id: 'c', label: 'c', min: -6, max: 6, step: 0.5, value: dState.c }
-      ],
-      controller: { type: 'slider' }
+      title: '다항함수 해부학',
+      phase: activeTab,
+      controller: {
+        type: 'slider',
+        sliders: [
+          { id: 'x0', label: '접점 x₀', min: -4, max: 4, step: 0.1, value: dState.x0 },
+          { id: 'a', label: '계수 a', min: -2, max: 2, step: 0.1, value: dState.a },
+          { id: 'c', label: '계수 c', min: -6, max: 6, step: 0.1, value: dState.c }
+        ]
+      }
     }, true);
   }
 
-  function registerRemote() {
-    if (!window.MathLabRemote || typeof window.MathLabRemote.registerAdapter !== 'function') return;
-    window.MathLabRemote.registerAdapter({
-      appId: APP_ID, title: '다항함수 해부학', icon: '🧬', slots: ['crowd'],
-      controller: { type: 'slider' },
-      onAction(act) {
-        if (!act || act.type !== 'slider') return;
-        if (act.id in dState) {
-          dState[act.id] = Number(act.value);
-          const inp = byId('pa-ds-' + act.id);
-          if (inp) inp.value = String(dState[act.id]);
-          drawDerivTab();
-        }
-      }
-    });
-    syncRemote();
+  function applyPreset(name) {
+    if (name === 'dpos') Object.assign(dState, { deg: 3, a: 1, b: 0, c: -3, d: 0, e: 0, x0: 1 });
+    else if (name === 'dzero') Object.assign(dState, { deg: 3, a: 1, b: 0, c: 0, d: 0, e: 0, x0: 0 });
+    else if (name === 'dneg') Object.assign(dState, { deg: 3, a: 1, b: 0, c: 2, d: 0, e: 0, x0: 0 });
+    else if (name === 'w4') Object.assign(dState, { deg: 4, a: 0.25, b: 0, c: -2, d: 0, e: 1, x0: 1 });
+    ['x0', 'a', 'b', 'c', 'd', 'e'].forEach((k) => { const el = q('#pa-ds-' + k); if (el) el.value = String(dState[k]); });
+    hostEl.querySelectorAll('[data-deg]').forEach((b) => b.classList.toggle('active', Number(b.dataset.deg) === dState.deg));
+    drawDerivTab();
+    pushRemote();
   }
-
-  function openTheory() {
-    const m = byId('pa-theory-modal');
-    if (!m) return;
-    m.classList.remove('pa-hidden');
-    m.querySelectorAll('[data-tex]').forEach((el) => tex(el, el.getAttribute('data-tex'), el.dataset.display === '1'));
-  }
-  function closeTheory() { byId('pa-theory-modal')?.classList.add('pa-hidden'); }
 
   function mount(container) {
-    hostEl = container || document.getElementById('mathlab-view') || document.body;
-    hostEl.style.display = 'block';
+    hostEl = typeof container === 'string' ? document.querySelector(container) : container;
+    if (!hostEl || hostEl === document.body) {
+      hostEl = document.getElementById('mathlab-view') || document.getElementById('new-root') || document.body;
+    }
+    hostEl.style.display = '';
+    hostEl.style.visibility = 'visible';
+    hostEl.style.opacity = '1';
+    hostEl.style.padding = '0';
+    hostEl.style.maxWidth = '100%';
+
     hostEl.innerHTML = `
-      <div id="pa-shell">
-        <div id="pa-topbar">
+      <div class="pa-app" id="pa-shell">
+        <div class="pa-topbar" id="pa-topbar">
           <div class="pa-grp">
             <div class="pa-seg">
-              <button type="button" class="pa-tab-btn active" data-tab="deriv">삼차·도함수 연동</button>
+              <button type="button" class="pa-tab-btn active" data-tab="deriv">미분·극값·접선 해부</button>
               <button type="button" class="pa-tab-btn" data-tab="ratio">비율 관계 (3·4차)</button>
-              <button type="button" class="pa-tab-btn" data-tab="theory">개형 이론 &amp; 퀴즈</button>
-              <button type="button" class="pa-tab-btn" data-tab="quiz">탐구 문제 4선</button>
+              <button type="button" class="pa-tab-btn" data-tab="theory">이론 &amp; 퀴즈</button>
+              <button type="button" class="pa-tab-btn" data-tab="quiz">탐구 문제 6선</button>
             </div>
           </div>
           <div class="pa-grp">
-            <button type="button" class="pa-btn" id="pa-btn-theory">📐 원리</button>
+            <button type="button" class="pa-btn" id="pa-btn-theory">📐 핵심 공식</button>
           </div>
         </div>
 
-        <!-- 탭 1: 삼차·도함수 연동 -->
+        <!-- Tab 1: Unified Derivative, Extrema, Inflection, Tangent, Curvature + Zoom/Pan -->
         <div class="pa-view two-col" id="pa-view-deriv">
           <section class="pa-card">
             <div class="pa-card-head">
-              <span class="pa-card-title">f(x) · f'(x) 실시간 연동</span>
-              <span class="pa-badge" id="pa-track-badge">캔버스 클릭: x₀ 고정/해제</span>
+              <span class="pa-card-title">연동 좌표평면 · 휠 확대/축소 &amp; 드래그 이동</span>
+              <div class="pa-grp">
+                <button type="button" class="pa-btn amber active" id="pa-btn-fpp">f''(x) 표시</button>
+                <button type="button" class="pa-btn purple" id="pa-btn-track">접점 추적</button>
+                <button type="button" class="pa-btn" id="pa-btn-zin">➕</button>
+                <button type="button" class="pa-btn" id="pa-btn-zout">➖</button>
+                <button type="button" class="pa-btn" id="pa-btn-zreset">🎯 초기화</button>
+              </div>
             </div>
             <div class="pa-canvas-stack">
-              <div class="pa-cv-wrap"><canvas id="pa-cv-f"></canvas></div>
-              <div class="pa-cv-wrap"><canvas id="pa-cv-fp"></canvas></div>
+              <div class="pa-cv-wrap upper">
+                <canvas id="pa-cv-f"></canvas>
+                <div class="pa-cv-badge" id="pa-f-badge">f(x)</div>
+                <div class="pa-cv-legend">
+                  <span style="color:#dc2626">● 극대</span>
+                  <span style="color:#0284c7">● 극소</span>
+                  <span style="color:#d97706">● 변곡</span>
+                  <span style="color:#f59e0b">— 접선</span>
+                </div>
+              </div>
+              <div class="pa-cv-wrap lower">
+                <canvas id="pa-cv-fp"></canvas>
+                <div class="pa-cv-badge" id="pa-fp-badge">f'(x)</div>
+              </div>
             </div>
           </section>
+
           <aside class="pa-side">
             <section class="pa-card">
-              <div class="pa-eq-box">
-                <div id="pa-eq-f"></div>
-                <div id="pa-eq-fp"></div>
-                <div id="pa-eq-tan"></div>
-              </div>
-              <div class="pa-kpi-grid">
-                <div class="pa-kpi"><div class="pa-kpi-l">판별식 D'</div><div class="pa-kpi-v" id="pa-kpi-d">9.00</div></div>
-                <div class="pa-kpi"><div class="pa-kpi-l">개형 분류</div><div class="pa-kpi-v" id="pa-kpi-shape">극대·극소</div></div>
-                <div class="pa-kpi"><div class="pa-kpi-l">기울기 f'(x₀)</div><div class="pa-kpi-v" id="pa-kpi-m">0.00</div></div>
-                <div class="pa-kpi"><div class="pa-kpi-l">함숫값 f(x₀)</div><div class="pa-kpi-v" id="pa-kpi-y0">-2.00</div></div>
-              </div>
-            </section>
-            <section class="pa-card">
-              <div class="pa-card-head">
-                <span class="pa-card-title">계수 조절</span>
+              <div class="pa-grp" style="justify-content:space-between;">
+                <div class="pa-grp">
+                  <button type="button" class="pa-btn active" data-deg="3">삼차함수</button>
+                  <button type="button" class="pa-btn" data-deg="4">사차함수</button>
+                </div>
                 <div class="pa-grp">
                   <button type="button" class="pa-btn" data-preset="dpos">D'&gt;0</button>
                   <button type="button" class="pa-btn" data-preset="dzero">D'=0</button>
                   <button type="button" class="pa-btn" data-preset="dneg">D'&lt;0</button>
+                  <button type="button" class="pa-btn" data-preset="w4">4차 W형</button>
                 </div>
               </div>
-              ${[['x0', -3, 3, 0.1, 1], ['a', -2, 2, 0.1, 1], ['b', -4, 4, 0.1, 0], ['c', -6, 6, 0.1, -3], ['d', -5, 5, 0.1, 0]].map(([k, mn, mx, st, v]) => `
-                <div class="pa-sl-row">
+              <div class="pa-eq-box">
+                <div class="pa-eq-row"><span class="pa-eq-lbl">f(x)</span><span id="pa-eq-f"></span></div>
+                <div class="pa-eq-row"><span class="pa-eq-lbl">f'(x)</span><span id="pa-eq-fp"></span></div>
+                <div class="pa-eq-row"><span class="pa-eq-lbl">f''(x)</span><span id="pa-eq-fpp"></span></div>
+                <div class="pa-eq-row" style="border-top:1px dashed #cbd5e1;padding-top:3px;"><span class="pa-eq-lbl" style="color:#d97706;">접선</span><span id="pa-eq-tan"></span></div>
+              </div>
+              <div class="pa-kpi-grid">
+                <div class="pa-kpi"><div class="pa-kpi-l">극값 개수</div><div class="pa-kpi-v" id="pa-kpi-ext">2개</div></div>
+                <div class="pa-kpi"><div class="pa-kpi-l">기울기 f'(x₀)</div><div class="pa-kpi-v" id="pa-kpi-m">0.00</div></div>
+                <div class="pa-kpi"><div class="pa-kpi-l">곡률 κ(x₀)</div><div class="pa-kpi-v" id="pa-kpi-k">0.00</div></div>
+                <div class="pa-kpi"><div class="pa-kpi-l">볼록성 f''(x₀)</div><div class="pa-kpi-v" id="pa-kpi-conc">아래로 볼록</div></div>
+              </div>
+            </section>
+
+            <section class="pa-card">
+              <div class="pa-card-title">계수 &amp; 접점 x₀ 슬라이더</div>
+              ${[['x0', -5, 5, 0.05, 1], ['a', -2, 2, 0.05, 1], ['b', -4, 4, 0.1, 0], ['c', -6, 6, 0.1, -3], ['d', -5, 5, 0.1, 0], ['e', -5, 5, 0.1, 0]].map(([k, mn, mx, st, v]) => `
+                <div class="pa-sl-row${k === 'e' ? ' hidden' : ''}" id="pa-drow-${k}">
                   <span>${k === 'x0' ? 'x₀' : k}</span>
                   <input type="range" id="pa-ds-${k}" min="${mn}" max="${mx}" step="${st}" value="${v}">
                   <span class="pa-sl-val" id="pa-dv-${k}">${v.toFixed(2)}</span>
@@ -447,21 +844,28 @@ const ConceptPolyApp = (function () {
           </aside>
         </div>
 
-        <!-- 탭 2: 비율 관계 6모드 -->
+        <!-- Tab 2: Ratio Relations (6 modes) with Zoom/Pan -->
         <div class="pa-view two-col pa-hidden" id="pa-view-ratio">
           <section class="pa-card">
             <div class="pa-card-head">
-              <span class="pa-card-title">다항함수 비율 관계 (3차·4차 6모드)</span>
               <div class="pa-grp">
-                ${RATIO_MODES.map((m, i) => `<button type="button" class="pa-btn${i === 0 ? ' active' : ''}" data-rmode="${m.id}">${m.label}</button>`).join('')}
+                ${RATIO_MODES.map((m, i) => `<button type="button" class="pa-btn purple${i === 0 ? ' active' : ''}" data-rmode="${m.id}">${m.label}</button>`).join('')}
+              </div>
+              <div class="pa-grp">
+                <button type="button" class="pa-btn" id="pa-r-zin">➕</button>
+                <button type="button" class="pa-btn" id="pa-r-zout">➖</button>
+                <button type="button" class="pa-btn" id="pa-r-zreset">🎯</button>
               </div>
             </div>
-            <div class="pa-cv-wrap" style="flex:1;"><canvas id="pa-cv-ratio"></canvas></div>
+            <div class="pa-cv-wrap ratio" style="flex:1;">
+              <canvas id="pa-cv-ratio"></canvas>
+              <div class="pa-cv-badge" id="pa-r-badge">배율 100%</div>
+            </div>
           </section>
           <aside class="pa-side">
             <section class="pa-card">
               <div class="pa-eq-box"><div id="pa-ratio-formula"></div></div>
-              <p style="margin:0;font-size:0.79rem;color:#334155;" id="pa-ratio-desc"></p>
+              <p style="margin:0;font-size:0.8rem;color:#334155;" id="pa-ratio-desc"></p>
             </section>
             <section class="pa-card">
               <div class="pa-card-title">매개변수</div>
@@ -476,57 +880,68 @@ const ConceptPolyApp = (function () {
           </aside>
         </div>
 
-        <!-- 탭 3: 삼차·다항함수 개형 분류 이론 & 퀴즈 -->
+        <!-- Tab 3: Merged Theory & 2 Concept Quizzes -->
         <div class="pa-view scroll-card pa-hidden" id="pa-view-theory">
           <section class="pa-card">
-            <div class="pa-card-title">삼차·다항함수 개형 분류 이론</div>
+            <div class="pa-card-title">삼차·사차함수 개형, 극값 판정 &amp; 곡률</div>
             <div class="pa-grid-3">
-              <div class="pa-info-box"><h4>D' &gt; 0 (극대·극소 2개)</h4><p>도함수 f'(x)=0이 서로 다른 두 실근을 가지며, x간격 2:1 비율 관계가 성립합니다.</p></div>
-              <div class="pa-info-box"><h4>D' = 0 (변곡 중근형)</h4><p>접선의 기울기가 0인 지점이 하나뿐이며, 부호가 바뀌지 않아 극값이 없습니다.</p></div>
-              <div class="pa-info-box"><h4>D' &lt; 0 (단조 증·감)</h4><p>모든 실수 x에서 f'(x)의 부호가 일정하여 실수 전체에서 증가 또는 감소합니다.</p></div>
+              <div class="pa-info-box"><h4>D' &gt; 0 (극대·극소 2개)</h4><p>f'(x)=0이 서로 다른 두 실근을 가지며, 변곡점 기준 2:1 비율 관계가 성립합니다.</p></div>
+              <div class="pa-info-box"><h4>D' = 0 / D' &lt; 0</h4><p>f'(x)의 부호가 바뀌지 않으면 극값이 없는 단조 증가·감소 곡선이 됩니다.</p></div>
+              <div class="pa-info-box"><h4>2계도함수 &amp; 곡률 κ</h4><div class="pa-tex" data-display="1" data-tex="\\kappa(x)=\\frac{|f''(x)|}{(1+f'(x)^2)^{3/2}}"></div></div>
             </div>
           </section>
-          <section class="pa-card">
-            <div class="pa-card-title">개념 확인 퀴즈</div>
-            <p style="margin:0;font-size:0.83rem;">f(x) = x³ − 3x 의 극댓값과 극솟값의 차는 얼마일까요?</p>
-            <div class="pa-grp">
-              <input id="pa-quiz-inp" type="number" style="width:90px;padding:5px 8px;border:1.5px solid #cbd5e1;border-radius:8px;font-weight:800;" placeholder="정수 입력">
-              <button type="button" class="pa-btn primary" id="pa-quiz-sub">제출</button>
-              <span id="pa-quiz-fb" style="font-size:0.82rem;font-weight:800;"></span>
-            </div>
-          </section>
+          <div class="pa-grid-2">
+            <section class="pa-card">
+              <div class="pa-card-title">퀴즈 1 · 극댓값과 극솟값의 차</div>
+              <p style="margin:0;font-size:0.83rem;">f(x) = x³ − 3x 의 극댓값과 극솟값의 차는?</p>
+              <div class="pa-grp">
+                <input id="pa-quiz1-inp" type="number" style="width:90px;padding:5px 8px;border:1.5px solid #cbd5e1;border-radius:8px;font-weight:800;" placeholder="정수">
+                <button type="button" class="pa-btn primary" id="pa-quiz1-sub">확인</button>
+                <span id="pa-quiz1-fb" style="font-size:0.82rem;font-weight:800;"></span>
+              </div>
+            </section>
+            <section class="pa-card">
+              <div class="pa-card-title">퀴즈 2 · 2계도함수 극값 판정</div>
+              <p style="margin:0;font-size:0.83rem;">f'(c)=0 이고 f''(c) &lt; 0 인 점 x=c 는?</p>
+              <div class="pa-grp">
+                <input id="pa-quiz2-inp" type="text" style="width:110px;padding:5px 8px;border:1.5px solid #cbd5e1;border-radius:8px;font-weight:800;" placeholder="극대 / 극소">
+                <button type="button" class="pa-btn primary" id="pa-quiz2-sub">확인</button>
+                <span id="pa-quiz2-fb" style="font-size:0.82rem;font-weight:800;"></span>
+              </div>
+            </section>
+          </div>
         </div>
 
-        <!-- 탭 4: 실전 미적분 탐구 문제 4선 -->
+        <!-- Tab 4: Merged 6 Inquiry Problems -->
         <div class="pa-view scroll-card pa-hidden" id="pa-view-quiz">
-          <section class="pa-card">
-            <div class="pa-card-title">실전 미적분 탐구 문제 4선</div>
-            <div class="pa-grid-3" style="grid-template-columns:1fr;">
-              ${[
-                ['Q1. f(x)=x³−3x+2의 극값을 구하시오.', 'f\'(x)=3(x+1)(x-1)=0 → 극대 f(-1)=4, 극소 f(1)=0.'],
-                ['Q2. f(x)=x³+ax²+3x가 극값을 갖지 않도록 a의 범위를 구하시오.', 'D\'=a²−9≤0 이므로 −3 ≤ a ≤ 3.'],
-                ['Q3. x=0에서 접하고 x=3에서 만나는 삼차함수의 극소 위치는?', '2:1 비율 관계에 의해 x=2에서 극소.'],
-                ['Q4. f(x)=x³(x−4)의 극소 위치는?', '3:1 비율 관계에 의해 x=3에서 극소.']
-              ].map(([q, sol], idx) => `
-                <div class="pa-q-card">
-                  <div><strong>${q}</strong></div>
-                  <button type="button" class="pa-btn" data-qbtn="${idx}" style="align-self:flex-start;">해설 보기</button>
-                  <div class="pa-q-sol pa-hidden" id="pa-qsol-${idx}">${sol}</div>
-                </div>
-              `).join('')}
-            </div>
-          </section>
+          <div class="pa-grid-2">
+            ${[
+              ['Q1. f(x)=x³−3x+2의 극값을 구하시오.', "f'(x)=3(x+1)(x-1)=0 \\implies f(-1)=4(\\text{극대}),\\; f(1)=0(\\text{극소})"],
+              ['Q2. f(x)=x³+ax²+3x가 극값을 갖지 않을 a의 범위는?', "D'=a^2-9\\le 0 \\implies -3\\le a\\le 3"],
+              ['Q3. x=0에서 접하고 x=3에서 만나는 삼차함수의 극소 위치는?', '2:1 \\text{ 비율 관계에 의해 } x=2'],
+              ['Q4. f(x)=x³(x−4)의 극소 위치는?', '3:1 \\text{ 비율 관계에 의해 } x=3'],
+              ['Q5. 극댓값 M, 극솟값 m인 삼차함수 변곡점의 함숫값은?', '\\text{변곡점 점대칭이므로 } \\frac{M+m}{2}'],
+              ['Q6. f\'(x)=0에서 f\'\'(x)=-4일 때 곡률 κ는?', '\\kappa=\\frac{|-4|}{(1+0^2)^{3/2}}=4']
+            ].map(([prob, sol], idx) => `
+              <div class="pa-q-card">
+                <div><strong>${prob}</strong></div>
+                <button type="button" class="pa-btn" data-qbtn="${idx}" style="align-self:flex-start;">해설 보기</button>
+                <div class="pa-q-sol pa-hidden" id="pa-qsol-${idx}"><span class="pa-tex" data-tex="${sol}"></span></div>
+              </div>
+            `).join('')}
+          </div>
         </div>
 
-        <div id="pa-theory-modal" class="pa-hidden" role="dialog" aria-modal="true">
+        <div class="pa-modal" id="pa-theory-modal" role="dialog" aria-modal="true">
           <div class="pa-modal-panel">
             <div class="pa-modal-head">
-              <h2>📐 다항함수 비율 관계 핵심 공식</h2>
+              <h2>📐 다항함수 미분·접선·비율 핵심 공식</h2>
               <button type="button" class="pa-btn" id="pa-theory-close">닫기 ✕</button>
             </div>
             <div class="pa-modal-body">
-              <div class="pa-info-box"><h4>삼차함수 2 : 1</h4><div data-display="1" data-tex="f(x)=a(x-k)^2(x-k-3p) \\implies x_{\\text{극값}}=k+2p"></div></div>
-              <div class="pa-info-box"><h4>사차함수 3 : 1 &amp; 1 : √2</h4><div data-display="1" data-tex="f(x)=a(x-k)^3(x-k-4p) \\implies x_{\\text{극소}}=k+3p"></div></div>
+              <div class="pa-info-box"><h4>접선의 방정식</h4><div class="pa-tex" data-display="1" data-tex="y = f'(x_0)(x - x_0) + f(x_0)"></div></div>
+              <div class="pa-info-box"><h4>극값 판정 &amp; 곡률</h4><div class="pa-tex" data-display="1" data-tex="f'(c)=0,\\; f''(c)<0\\implies\\text{극대},\\quad \\kappa(x)=\\frac{|f''(x)|}{(1+f'(x)^2)^{3/2}}"></div></div>
+              <div class="pa-info-box"><h4>삼차 2:1 &amp; 사차 3:1 비율 관계</h4><div class="pa-tex" data-display="1" data-tex="a(x-k)^2(x-k-3p)\\Rightarrow x=k+2p,\\quad a(x-k)^3(x-k-4p)\\Rightarrow x=k+3p"></div></div>
             </div>
           </div>
         </div>
@@ -534,88 +949,127 @@ const ConceptPolyApp = (function () {
     `;
 
     hostEl.querySelectorAll('.pa-tab-btn[data-tab]').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
-    ['x0', 'a', 'b', 'c', 'd'].forEach((k) => {
-      const inp = byId('pa-ds-' + k);
-      inp?.addEventListener('input', () => { dState[k] = parseFloat(inp.value); drawDerivTab(); });
-    });
-    hostEl.querySelectorAll('[data-preset]').forEach((b) => b.addEventListener('click', () => {
-      if (b.dataset.preset === 'dpos') Object.assign(dState, { a: 1, b: 0, c: -3, d: 0 });
-      else if (b.dataset.preset === 'dzero') Object.assign(dState, { a: 1, b: 0, c: 0, d: 0 });
-      else Object.assign(dState, { a: 1, b: 0, c: 2, d: 0 });
-      ['a', 'b', 'c', 'd'].forEach((k) => { const el = byId('pa-ds-' + k); if (el) el.value = String(dState[k]); });
+    hostEl.querySelectorAll('[data-deg]').forEach((b) => b.addEventListener('click', () => {
+      dState.deg = Number(b.dataset.deg);
+      if (dState.deg === 4 && Math.abs(dState.a) > 0.6) { dState.a = 0.25; dState.c = -2; dState.d = 0; dState.e = 1; }
+      ['a', 'b', 'c', 'd', 'e'].forEach((k) => { const el = q('#pa-ds-' + k); if (el) el.value = String(dState[k]); });
+      hostEl.querySelectorAll('[data-deg]').forEach((x) => x.classList.toggle('active', x === b));
       drawDerivTab();
     }));
+    hostEl.querySelectorAll('[data-preset]').forEach((b) => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
 
-    const cvF = byId('pa-cv-f');
-    if (cvF) {
-      cvF.addEventListener('mousemove', (e) => {
-        if (lockX0) return;
-        const r = cvF.getBoundingClientRect();
-        dState.x0 = Math.max(-4, Math.min(4, -5 + ((e.clientX - r.left) / r.width) * 10));
-        const sl = byId('pa-ds-x0'); if (sl) sl.value = dState.x0.toFixed(1);
+    ['x0', 'a', 'b', 'c', 'd', 'e'].forEach((k) => {
+      q('#pa-ds-' + k)?.addEventListener('input', function () {
+        dState[k] = parseFloat(this.value);
         drawDerivTab();
       });
-      cvF.addEventListener('click', () => {
-        lockX0 = !lockX0;
-        const badge = byId('pa-track-badge');
-        if (badge) badge.textContent = lockX0 ? 'x₀ 고정됨 (다시 클릭해 해제)' : '캔버스 클릭: x₀ 고정/해제';
-      });
-    }
+    });
+    q('#pa-btn-fpp')?.addEventListener('click', function () {
+      showFpp = !showFpp; this.classList.toggle('active', showFpp); drawDerivTab();
+    });
+    q('#pa-btn-track')?.addEventListener('click', function () {
+      hoverTrack = !hoverTrack; this.classList.toggle('active', hoverTrack);
+    });
+    q('#pa-btn-zin')?.addEventListener('click', () => zoomDeriv(1.25));
+    q('#pa-btn-zout')?.addEventListener('click', () => zoomDeriv(1 / 1.25));
+    q('#pa-btn-zreset')?.addEventListener('click', resetDerivView);
+
+    q('#pa-r-zin')?.addEventListener('click', () => zoomRatio(1.25));
+    q('#pa-r-zout')?.addEventListener('click', () => zoomRatio(1 / 1.25));
+    q('#pa-r-zreset')?.addEventListener('click', () => { rView.ppu = BASE_PPU; rView.cxOff = 0; rView.cyOff = 0; drawRatioTab(); });
+
+    bindCanvasInteractions(q('#pa-cv-f'), true, true);
+    bindCanvasInteractions(q('#pa-cv-fp'), true, false);
+    bindCanvasInteractions(q('#pa-cv-ratio'), false, true);
 
     hostEl.querySelectorAll('[data-rmode]').forEach((b) => b.addEventListener('click', () => { rState.mode = b.dataset.rmode; drawRatioTab(); }));
     ['a', 'p', 'k', 'm'].forEach((k) => {
-      const inp = byId('pa-rs-' + k);
-      inp?.addEventListener('input', () => { rState[k] = parseFloat(inp.value); drawRatioTab(); });
+      q('#pa-rs-' + k)?.addEventListener('input', function () { rState[k] = parseFloat(this.value); drawRatioTab(); });
     });
 
-    byId('pa-quiz-sub')?.addEventListener('click', () => {
-      const val = Number(byId('pa-quiz-inp')?.value);
-      const fb = byId('pa-quiz-fb');
-      if (!fb) return;
-      if (val === 4) { fb.style.color = '#059669'; fb.textContent = '정답! 극대 2 − 극소 (−2) = 4'; }
+    q('#pa-quiz1-sub')?.addEventListener('click', () => {
+      const fb = q('#pa-quiz1-fb');
+      if (Number(q('#pa-quiz1-inp')?.value) === 4) { fb.style.color = '#059669'; fb.textContent = '정답! 극대 2 − 극소 (−2) = 4'; }
       else { fb.style.color = '#dc2626'; fb.textContent = '오답입니다. x=-1, x=1을 대입해 보세요.'; }
     });
+    q('#pa-quiz2-sub')?.addEventListener('click', () => {
+      const v = (q('#pa-quiz2-inp')?.value || '').trim();
+      const fb = q('#pa-quiz2-fb');
+      if (v === '극대' || v === '극댓값') { fb.style.color = '#059669'; fb.textContent = '정답! 위로 볼록하므로 극댓값입니다.'; }
+      else { fb.style.color = '#dc2626'; fb.textContent = '오답입니다. f\'\'(c)<0은 위로 볼록입니다.'; }
+    });
     hostEl.querySelectorAll('[data-qbtn]').forEach((b) => b.addEventListener('click', () => {
-      const el = byId('pa-qsol-' + b.dataset.qbtn);
+      const el = q('#pa-qsol-' + b.dataset.qbtn);
       if (!el) return;
-      const open = el.classList.toggle('pa-hidden');
-      b.textContent = open ? '해설 보기' : '해설 닫기';
+      const hidden = el.classList.toggle('pa-hidden');
+      b.textContent = hidden ? '해설 보기' : '해설 닫기';
+      if (!hidden) el.querySelectorAll('.pa-tex').forEach((t) => renderTex(t, t.getAttribute('data-tex'), t.dataset.display === '1'));
     }));
-    byId('pa-btn-theory')?.addEventListener('click', openTheory);
-    byId('pa-theory-close')?.addEventListener('click', closeTheory);
-    byId('pa-theory-modal')?.addEventListener('click', (e) => { if (e.target.id === 'pa-theory-modal') closeTheory(); });
-    if (keyHandler) window.removeEventListener('keydown', keyHandler);
-    keyHandler = (e) => { if (e.key === 'Escape') closeTheory(); };
-    window.addEventListener('keydown', keyHandler);
-    window.addEventListener('resize', () => { if (activeTab === 'deriv') drawDerivTab(); if (activeTab === 'ratio') drawRatioTab(); });
+
+    const modal = q('#pa-theory-modal');
+    q('#pa-btn-theory')?.addEventListener('click', () => {
+      modal.classList.add('on');
+      modal.querySelectorAll('.pa-tex').forEach((t) => renderTex(t, t.getAttribute('data-tex'), t.dataset.display === '1'));
+    });
+    q('#pa-theory-close')?.addEventListener('click', () => modal.classList.remove('on'));
+    modal?.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('on'); });
+
+    hostEl.querySelectorAll('#pa-view-theory .pa-tex').forEach((t) => renderTex(t, t.getAttribute('data-tex'), t.dataset.display === '1'));
+
+    if (keyHandler) document.removeEventListener('keydown', keyHandler);
+    keyHandler = (e) => { if (e.key === 'Escape' && modal?.classList.contains('on')) modal.classList.remove('on'); };
+    document.addEventListener('keydown', keyHandler);
+
+    if (window.ResizeObserver) {
+      ro = new ResizeObserver(() => {
+        if (roRaf) cancelAnimationFrame(roRaf);
+        roRaf = requestAnimationFrame(() => {
+          roRaf = 0;
+          if (activeTab === 'deriv') drawDerivTab();
+          else if (activeTab === 'ratio') drawRatioTab();
+        });
+      });
+      ro.observe(hostEl);
+    }
+
+    if (window.MathLabRemote && typeof window.MathLabRemote.registerAdapter === 'function') {
+      window.MathLabRemote.registerAdapter(APP_ID, {
+        onAction(act) {
+          if (!act || act.type !== 'slider') return;
+          if (act.id in dState) {
+            dState[act.id] = Number(act.value);
+            const el = q('#pa-ds-' + act.id); if (el) el.value = String(dState[act.id]);
+            drawDerivTab();
+          }
+        }
+      });
+    }
 
     drawDerivTab();
-    registerRemote();
+    pushRemote();
   }
 
   function destroy() {
-    if (keyHandler) { window.removeEventListener('keydown', keyHandler); keyHandler = null; }
+    if (ro) { ro.disconnect(); ro = null; }
+    if (roRaf) { cancelAnimationFrame(roRaf); roRaf = 0; }
+    if (keyHandler) { document.removeEventListener('keydown', keyHandler); keyHandler = null; }
     if (hostEl) hostEl.innerHTML = '';
-  }
-  function goHome() {
-    destroy();
-    if (window.LegacyBridge && typeof window.LegacyBridge.backHome === 'function') window.LegacyBridge.backHome();
+    hostEl = null;
   }
 
-  return { mount, reset: () => switchTab('deriv'), destroy, goHome };
+  return { mount, reset: () => { applyPreset('dpos'); resetDerivView(); switchTab('deriv'); }, destroy };
 })();
 
 function regPoly() {
   if (typeof window.MathLabGames !== 'undefined' && typeof window.MathLabGames.register === 'function') {
-    if (!window.MathLabGames.get('poly-concept')) {
+    if (!window.MathLabGames.get || !window.MathLabGames.get('poly-concept')) {
       try {
         window.MathLabGames.register({
           id: 'poly-concept', title: '다항함수 해부학', icon: '🧬', sourceType: 'new',
           players: '1인', isMultiplayer: false,
           mount(c) { ConceptPolyApp.mount(c); },
           reset() { ConceptPolyApp.reset(); },
-          destroy() { ConceptPolyApp.destroy(); },
-          goHome() { ConceptPolyApp.goHome(); }
+          destroy() { ConceptPolyApp.destroy(); }
         });
       } catch (e) {}
     }
@@ -624,7 +1078,6 @@ function regPoly() {
 regPoly();
 window.addEventListener('DOMContentLoaded', regPoly);
 setTimeout(regPoly, 100);
-setTimeout(regPoly, 500);
 window.ConceptPolyApp = ConceptPolyApp;
 window.initPolyConcept = function () { regPoly(); ConceptPolyApp.mount(document.getElementById('mathlab-view')); };
 </script>

@@ -985,7 +985,8 @@
   const MERGED_ALIASES = {
     'monty-hall-show': 'monty-hall',
     'loan-simulator': 'finance-math',
-    'cubic-anatomy-2': 'polynomial-anatomy'
+    'cubic-anatomy-2': 'polynomial-anatomy',
+    'extrema-coaster': 'polynomial-anatomy'
   };
 
   async function initRunner() {
