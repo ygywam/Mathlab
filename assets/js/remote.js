@@ -364,9 +364,10 @@
         '</div>',
         '<div id="rm-mb-done" class="hidden" style="display:flex; flex-direction:column; gap:10px;">',
         '  <div class="rm-mbti-result">',
-        '    <div id="rm-mb-res-emoji" style="font-size:3rem; line-height:1.1;"></div>',
-        '    <div id="rm-mb-res-mbti" style="font-size:1.25rem; font-weight:900; color:#2563eb; letter-spacing:0.08em;"></div>',
-        '    <div id="rm-mb-res-title" style="font-size:1.55rem; font-weight:900; color:#0f172a;"></div>',
+        '    <div id="rm-mb-res-emoji" style="font-size:2.4rem; line-height:1.1;"></div>',
+        '    <div id="rm-mb-res-mbti" style="font-size:1.15rem; font-weight:900; color:#2563eb; letter-spacing:0.08em;"></div>',
+        '    <div id="rm-mb-res-title" style="font-size:1.4rem; font-weight:900; color:#0f172a;"></div>',
+        '    <div id="rm-mb-res-graph" style="margin:8px 0 6px;"></div>',
         '    <p id="rm-mb-res-desc" style="margin:4px 0 0; font-size:0.9rem; font-weight:700; color:#475569; line-height:1.45; word-break:keep-all;"></p>',
         '    <p id="rm-mb-res-reason" style="margin:6px 0 0; font-size:0.84rem; color:#334155; background:#f8fafc; border-radius:10px; padding:10px; line-height:1.45; word-break:keep-all;"></p>',
         '  </div>',
@@ -432,9 +433,56 @@
       document.getElementById('rm-mb-res-emoji').textContent = r.emoji || '✨';
       document.getElementById('rm-mb-res-mbti').textContent = r.mbti || mbtiState.sentResult;
       document.getElementById('rm-mb-res-title').textContent = r.title || mbtiState.sentResult;
+      const gWrap = document.getElementById('rm-mb-res-graph');
+      if (gWrap && window.MbtiConceptApp && typeof window.MbtiConceptApp.buildFunctionGraphSVG === 'function') {
+        gWrap.innerHTML = window.MbtiConceptApp.buildFunctionGraphSVG(mbtiState.sentResult);
+      } else if (gWrap) {
+        gWrap.innerHTML = buildMbtiGraphSVG(mbtiState.sentResult);
+      }
       document.getElementById('rm-mb-res-desc').textContent = r.desc || '';
       document.getElementById('rm-mb-res-reason').textContent = r.reason || '';
       return;
+    }
+
+    function buildMbtiGraphSVG(mbti) {
+      const W = 260, H = 140, cx = W / 2, cy = H / 2 + 2, sx = 22, sy = 21;
+      const f = (n) => Number(n).toFixed(1);
+      const colors = {
+        ISTJ: '#2563eb', ISFJ: '#0d9488', ESTJ: '#d97706', ESFJ: '#4f46e5',
+        ISTP: '#475569', ISFP: '#0284c7', ESTP: '#e11d48', ESFP: '#9333ea',
+        INFJ: '#0891b2', INFP: '#059669', ENFJ: '#16a34a', ENFP: '#ea580c',
+        INTJ: '#4338ca', INTP: '#6d28d9', ENTJ: '#0369a1', ENTP: '#dc2626'
+      };
+      const col = colors[mbti] || '#2563eb';
+      const sample = (fn, x0, x1, steps, mx, my, cap) => {
+        let d = '', pen = false;
+        for (let i = 0; i <= steps; i++) {
+          const x = x0 + (x1 - x0) * i / steps;
+          const y = fn(x);
+          if (!Number.isFinite(y) || Math.abs(y) > cap) { pen = false; continue; }
+          d += (pen ? 'L' : 'M') + f(mx(x)) + ',' + f(my(y));
+          pen = true;
+        }
+        return d;
+      };
+      let body = '';
+      if (mbti === 'ISTJ') body = `<line x1="${f(cx - 3.2 * sx)}" y1="${f(cy + 2.2 * sy)}" x2="${f(cx + 2.2 * sx)}" y2="${f(cy - 3.2 * sy)}" stroke="${col}" stroke-width="2.6"/>`;
+      else if (mbti === 'ISFJ') body = `<line x1="14" y1="${f(cy - 1.2 * sy)}" x2="${W - 14}" y2="${f(cy - 1.2 * sy)}" stroke="${col}" stroke-width="2.8"/>`;
+      else if (mbti === 'ESTJ') body = [[-3,-1],[-1.5,0],[0,1],[1.5,2]].map(([a,b]) => `<line x1="${f(cx+a*24)}" y1="${f(cy-b*20)}" x2="${f(cx+(a+1.5)*24)}" y2="${f(cy-b*20)}" stroke="${col}" stroke-width="2.6"/><circle cx="${f(cx+a*24)}" cy="${f(cy-b*20)}" r="3" fill="${col}"/>`).join('');
+      else if (mbti === 'ESFJ') body = `<path d="${sample((x)=>Math.exp(-0.5*x*x),-3.2,3.2,70,(x)=>cx+x*32,(y)=>H-18-y*92,2)}" fill="none" stroke="${col}" stroke-width="2.6"/>`;
+      else if (mbti === 'ISTP') body = [-2,-1,0,1,2].map((k) => `<line x1="${f(cx+k*24)}" y1="${f(cy-k*19)}" x2="${f(cx+(k+1)*24)}" y2="${f(cy-k*19)}" stroke="${col}" stroke-width="2.4"/><circle cx="${f(cx+k*24)}" cy="${f(cy-k*19)}" r="2.8" fill="${col}"/>`).join('');
+      else if (mbti === 'ISFP') body = `<path d="${sample((x)=>Math.sin(x),-6,6,90,(x)=>cx+x*18,(y)=>cy-y*40,2)}" fill="none" stroke="${col}" stroke-width="2.5"/>`;
+      else if (mbti === 'ESTP') body = [-1.3,Math.PI-1.3,-Math.PI-1.3].map((s)=>`<path d="${sample((x)=>Math.tan(x),s,s+2.6,50,(x)=>cx+x*22,(y)=>cy-y*17,3)}" fill="none" stroke="${col}" stroke-width="2.2"/>`).join('');
+      else if (mbti === 'ESFP') { let d=''; for(let i=0;i<=120;i++){const t=i/120*5*Math.PI,r=t*3.3;d+=(i?'L':'M')+f(cx+r*Math.cos(t))+','+f(cy-r*Math.sin(t));} body = `<path d="${d}" fill="none" stroke="${col}" stroke-width="2.3"/>`; }
+      else if (mbti === 'INFJ') body = `<path d="${sample((x)=>1/x,0.35,4,50,(x)=>cx+x*24,(y)=>cy-y*20,3)}" fill="none" stroke="${col}" stroke-width="2.4"/><path d="${sample((x)=>1/x,-4,-0.35,50,(x)=>cx+x*24,(y)=>cy-y*20,3)}" fill="none" stroke="${col}" stroke-width="2.4"/>`;
+      else if (mbti === 'INFP') body = `<path d="${sample((x)=>Math.log2(x),0.15,7.2,80,(x)=>66+x*24,(y)=>cy+14-y*21,3)}" fill="none" stroke="${col}" stroke-width="2.5"/>`;
+      else if (mbti === 'ENFJ') body = `<path d="${sample((x)=>1/(1+Math.exp(-x)),-5,5,70,(x)=>cx+x*20,(y)=>H-20-y*92,2)}" fill="none" stroke="${col}" stroke-width="2.6"/>`;
+      else if (mbti === 'ENFP') body = `<path d="${sample((x)=>Math.pow(2,x),-4,2.2,70,(x)=>cx+x*25,(y)=>H-22-y*18,5.2)}" fill="none" stroke="${col}" stroke-width="2.6"/>`;
+      else if (mbti === 'INTJ') body = `<path d="${sample((x)=>Math.sin(x),-3.5,3.5,70,(x)=>cx+x*27,(y)=>cy-y*32,2)}" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="3,2"/><path d="${sample((x)=>x-x*x*x/6+Math.pow(x,5)/120,-3.2,3.2,70,(x)=>cx+x*27,(y)=>cy-y*32,2)}" fill="none" stroke="${col}" stroke-width="2.4"/>`;
+      else if (mbti === 'INTP') body = `<path d="${sample((v)=>0.64-v*v,-2,2,40,(u)=>cx+u*24,(v)=>cy-1.6*v*14,3)}" fill="none" stroke="#a78bfa" stroke-width="1.6"/><line x1="${f(cx)}" y1="${f(cy)}" x2="${f(cx+44)}" y2="${f(cy-30)}" stroke="${col}" stroke-width="2.4"/><circle cx="${f(cx+44)}" cy="${f(cy-30)}" r="3.5" fill="${col}"/>`;
+      else if (mbti === 'ENTJ') { const P=(x,y,z)=>({x:cx+(x-y)*20,y:102+(x+y)*8-z*36}); let s=''; for(let x=-2;x<=2.01;x+=0.66){let d='';for(let i=0;i<=18;i++){const y=-2+4*i/18,p=P(x,y,1.6*Math.exp(-(x*x+y*y)/2.2));d+=(i?'L':'M')+f(p.x)+','+f(p.y);}s+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="1.2"/>`;} body=s; }
+      else body = `<path d="${sample((x)=>{let s=0,a=1,b=1;for(let k=0;k<5;k++){s+=a*Math.cos(b*Math.PI*x);a*=0.52;b*=3;}return s;},-1.5,1.5,180,(x)=>cx+x*70,(y)=>cy-y*22,3)}" fill="none" stroke="${col}" stroke-width="1.8"/>`;
+      return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${mbti} 그래프" style="display:block;border-radius:10px;border:1px solid #e2e8f0;background:#fff;"><rect width="${W}" height="${H}" rx="10" fill="#fff"/><line x1="10" y1="${f(cy)}" x2="${W-10}" y2="${f(cy)}" stroke="#94a3b8" stroke-width="1"/><line x1="${f(cx)}" y1="10" x2="${f(cx)}" y2="${H-10}" stroke="#94a3b8" stroke-width="1"/>${body}</svg>`;
     }
 
     if (quizEl) quizEl.classList.remove('hidden');
