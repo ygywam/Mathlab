@@ -63,3 +63,4 @@
 - 2026-12-29 · 성격이 겹치는 `extrema-coaster`를 `polynomial-anatomy`로 통합(총 127개 앱, `MERGED_ALIASES`에 구 URL 별칭 보존)하고 상하 동기화 좌표평면에 마우스 휠 확대·축소·드래그 이동·적응형 격자를 추가 · 이유: 화면 밖 그래프를 자유롭게 축소·이동하며 미분·극값·변곡점·도함수·접선의 방정식·곡률을 한 화면에서 동시에 관찰할 수 있게 하기 위함.
 - 2026-12-29 · Wave 5(AI·게임이론·경제수학·탐구 10개 앱) 병렬 실측 감사 완료(`0` 콘솔/네트워크 에러, `A:1 / B:7 / C:2 / D:0`). 깨진 LaTeX(`econ-calc-opt`), 다크·모바일 2P 넘침(`binary-defense`), Fit ON 겹침(`gradient-descent`) 및 공용 `명예의 전당` `Escape` 미지원을 우선 해소하는 Batch 1→2→3 순서를 확정 · 이유: 중대 시각화/모바일 결함부터 안전하게 제거하기 위함.
 - 2026-12-30 · Wave 5 Batch 1(`econ-calc-opt`, `binary-defense`, `gradient-descent`) 개편 및 `assets/js/firebase-bridge.js?v=3.9` `Escape` 닫기 완료(4188 실검증 3/3 PASS) · 이유: 깨진 수식, 다크/모바일 2P 넘침, 공용 모달 키보드 닫기 누락을 해소하기 위함.
+- 2026-12-30 · `asymptote-escape`를 `rational-irrational-functions`에 통합(총 126개 앱, `MERGED_ALIASES` 및 `app-bridge.js?v=4.0`), 정적 퀴즈·실전문제는 제외하고 탐구 기능(표준형↔일반형 나눗셈, 사분면 판별, 유리 역함수·자기역함수, 광학 렌즈, 무연근 시각화)만 강화 · 이유: 중복 앱을 제거하고 재사용성 높은 상호작용 탐구에 집중하기 위함.

@@ -244,3 +244,13 @@
 - **`binary-defense`**: Gen-3.5 라이트모드 전면 재구축, 내부 홈/하단 명예의 전당 제거, `setRunnerScore`/`showRankingModal` 연동, 1P/2P 데스크톱 무스크롤 & 모바일 2P 세로 스택 가로 넘침 0, `📖 게임 방법` `Escape` 닫기, QR `keypad` 어댑터 등록, 요약·4단계 가이드 보강.
 - **`gradient-descent`**: 외부 KaTeX CDN 제거, `2D 등고선 + 1D 단면` & 드래그 회전 `3D 입체 지형` 탭, `ResizeObserver` `rAF`, 8방향 패드·자동 시연, 4장 `📖 개념·증명 슬라이드` KaTeX 및 `Escape` 닫기, 데스크톱 무스크롤 & 모바일 가로 넘침 0, QR `slider` 어댑터 등록, `hideRanking: true`, 4단계 가이드 갱신.
 - **공용 `assets/js/firebase-bridge.js` (`?v=3.9`)**: `showRankingModal`에 `Escape` 키 닫기 및 `closeModal()` 리스너 정리 추가(실측 PASS).
+
+### `asymptote-escape` → `rational-irrational-functions` 통합 완료 (2026-12-30)
+- **총 앱 수**: `127` → `126`개 (`games_asymptote_escape.html` 삭제, `MERGED_ALIASES`에 `'asymptote-escape': 'rational-irrational-functions'` 추가, `app-bridge.js?v=4.0`).
+- **탐구 중심 통합 (정적 퀴즈·실전문제 제외)**:
+  - **Tab 1 (`유리함수`)**: `표준형 ↔ 일반형(a,b,c,d)` 전환 토글(특이점 가드 포함), 3줄 실시간 KaTeX 수식 카드(표준형·일반형·다항식 나눗셈 변형), `렌즈 f=2` 프리셋, 점근선 라벨·`±45° 대칭축` 직각 표시·절편·플로팅 배지, 극한 거동 및 지나지 않는 사분면 판별, 6개 KaTeX 해설 카드.
+  - **Tab 2 (`무리함수`)**: 4방향·정의역/치역 영역·절편 표시 및 해설 보강.
+  - **Tab 3 (`역함수 대칭`)**: `무리 ↔ 반쪽 이차` / `유리 ↔ 유리 역함수` 서브모드 추가, `f⁻¹(x)=(-dx+b)/(cx-a)` 및 `자기 역함수 (p=q ⇔ a+d=0)` 배지 강조.
+  - **Tab 4 (`직선 위치관계`)**: `숨겨진 반쪽 포물선` 점선 및 무연근(빈 빨간 원) 시각 탐구 추가.
+  - **원리 모달 & QR**: 6장 KaTeX 모달(`Escape` 닫기), `MathLabRemote` `slider` 어댑터 등록.
+- **실검증 (`http://127.0.0.1:4188`)**: `rational-irrational-functions` 및 `asymptote-escape` 별칭 모두 콘솔·네트워크 오류 0건, 데스크톱 `1280×800` 외부 세로 스크롤 0, 모바일 `390×844` 가로 넘침 0 (**PASS**).

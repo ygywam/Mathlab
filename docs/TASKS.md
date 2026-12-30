@@ -55,3 +55,4 @@
 - [x] 52단계: `extrema-coaster` → `polynomial-anatomy`(`다항함수 해부학`) 통합 개편 (총 128→127개 앱) — 마우스 휠 확대·축소/드래그 이동/적응형 격자, X축 동기화 `f(x)`·`f'(x)` 부호 음영·`f''(x)`·접선의 방정식·극값·변곡점·곡률 `κ` 동시 관찰, 비율 관계 6모드 확대·축소, `MERGED_ALIASES` 구 URL 호환(`app-bridge.js?v=3.9`), 실측 검증 PASS(콘솔/네트워크 0 에러)·GitHub 푸시·`H:` 동기화
 - [x] 53단계: Wave 5(AI·게임이론·경제수학·탐구 10개 앱) 2-에이전트 병렬 실측 감사 완료(콘솔/네트워크 에러 0건, A:1/B:7/C:2/D:0) — `docs/AUDIT_REPORT.md` 기록 및 Batch 1~3 개편 순서 확정·GitHub 푸시·`H:` 동기화
 - [x] 54단계: Wave 5 Batch 1 (`econ-calc-opt`, `binary-defense`, `gradient-descent`) 개편 및 공용 명예의 전당 `Escape` 닫기 적용·실검증 PASS
+- [x] 55단계: `유리함수 점근선 탐구 해부학`(`asymptote-escape`) → `유리·무리함수 실험실`(`rational-irrational-functions`) 탐구 중심 통합(총 126개 앱) 및 별칭 리다이렉트·실검증 PASS

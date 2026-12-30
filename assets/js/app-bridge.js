@@ -986,7 +986,8 @@
     'monty-hall-show': 'monty-hall',
     'loan-simulator': 'finance-math',
     'cubic-anatomy-2': 'polynomial-anatomy',
-    'extrema-coaster': 'polynomial-anatomy'
+    'extrema-coaster': 'polynomial-anatomy',
+    'asymptote-escape': 'rational-irrational-functions'
   };
 
   async function initRunner() {
