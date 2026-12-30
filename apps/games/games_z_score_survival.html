@@ -1,12 +1,7 @@
-<!--
-  수학 실험실 Gen-3.5 수학 게임: 정규분포 z점수 서바이벌 (games_z_score_survival.html)
-  - id: z-score-survival / 아이콘: 🚨
-  - 유형: 수학 게임 (명예의 전당 연동: APP_ID 격리 + setRunnerScore)
-  - 고정 높이 z표 카드(Fit ON 밀림 제거) · HiDPI 정규분포 곡선 · KaTeX 모달 · QR 허브 v2(keypad)
--->
 <style>
-  .game-z-score-survival, .game-z-score-survival * { box-sizing: border-box; }
-  .game-z-score-survival {
+  /* Gen-3.5 수학실험실 [교과개념] 정규분포 탄생과 통계적 추정 실험실 (게임 요소 제거 · CLT · 모평균/모비율 추정) */
+  .nm-app, .nm-app * { box-sizing: border-box; }
+  .nm-app {
     width: 100%;
     max-width: 1360px;
     margin: 0 auto;
@@ -19,284 +14,169 @@
     padding: 8px 12px;
     background: #f8fafc;
     color: #0f172a;
-    font-family: 'Pretendard', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Noto Sans KR', system-ui, sans-serif;
   }
-  .zss-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
+
+  .nm-header {
     background: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 12px;
     padding: 6px 12px;
-    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
     flex-wrap: wrap;
+    flex-shrink: 0;
   }
-  .zss-title { margin: 0; font-size: 1.12rem; font-weight: 900; color: #0f172a; white-space: nowrap; }
-  .zss-stats { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-  .zss-stat {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    padding: 4px 8px;
-    font-size: 0.78rem;
-    font-weight: 700;
-    color: #64748b;
-    white-space: nowrap;
-  }
-  .zss-stat b { color: #0f172a; font-weight: 900; }
-  .zss-stat b.warn { color: #dc2626; }
+  .nm-title { margin: 0; font-size: 1.05rem; font-weight: 900; color: #059669; white-space: nowrap; }
+  .nm-sub { font-size: 0.74rem; font-weight: 700; color: #64748b; }
 
-  .zss-btn {
-    border: 1px solid #cbd5e1;
+  .nm-tabs {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
     background: #ffffff;
-    color: #1e293b;
-    border-radius: 9px;
-    padding: 7px 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+    padding: 4px;
+    flex-shrink: 0;
+  }
+  .nm-tab {
+    flex: 1 1 auto;
+    border: none;
+    background: transparent;
+    color: #475569;
+    border-radius: 8px;
+    padding: 6px 9px;
     font-size: 0.8rem;
     font-weight: 800;
     cursor: pointer;
-    line-height: 1.2;
-    transition: background 0.14s, transform 0.1s;
     white-space: nowrap;
   }
-  .zss-btn:hover { background: #f1f5f9; }
-  .zss-btn:active { transform: scale(0.97); }
-  .zss-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-  .zss-btn-primary { background: #0284c7; border-color: #0284c7; color: #ffffff; }
-  .zss-btn-primary:hover { background: #0369a1; }
-  .zss-btn-green { background: #059669; border-color: #059669; color: #ffffff; }
-  .zss-btn-green:hover { background: #047857; }
-  .zss-btn.active { background: #e0f2fe; border-color: #0284c7; color: #0369a1; }
+  .nm-tab:hover { background: #f1f5f9; }
+  .nm-tab.active { background: #059669; color: #ffffff; box-shadow: 0 2px 6px rgba(5, 150, 105, 0.22); }
 
-  .zss-main {
-    display: grid;
-    grid-template-columns: 1.42fr 1fr;
-    gap: 8px;
+  .nm-btn {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .nm-btn:hover { background: #e2e8f0; }
+  .nm-btn.active { background: #059669; border-color: #047857; color: #ffffff; }
+  .nm-btn.b { background: #0284c7; border-color: #0369a1; color: #ffffff; }
+  .nm-btn.guide { background: #fffbeb; border-color: #fde68a; color: #b45309; }
+
+  .nm-main {
     flex: 1;
     min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(320px, 0.85fr);
+    gap: 8px;
   }
-  .zss-card {
+  .nm-card {
     background: #ffffff;
     border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 9px 11px;
-    min-width: 0;
-  }
-  .zss-left { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
-  .zss-right { display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow: hidden; }
-
-  .zss-top-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 6px;
-    flex-shrink: 0;
-    flex-wrap: wrap;
-  }
-  .zss-diff-group { display: flex; gap: 5px; }
-  .zss-mission {
-    background: #f0f9ff;
-    border: 1px solid #bae6fd;
-    border-left: 4px solid #0284c7;
-    border-radius: 10px;
-    padding: 8px 11px;
-    font-size: 0.84rem;
-    line-height: 1.45;
-    color: #0f172a;
-    flex-shrink: 0;
-  }
-  .zss-mission strong { color: #0369a1; }
-
-  .zss-compare {
-    display: none;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    flex-shrink: 0;
-  }
-  .zss-compare.show { display: grid; }
-  .zss-compare-btn {
-    border: 2px solid #cbd5e1;
-    background: #ffffff;
-    border-radius: 11px;
-    padding: 9px 12px;
-    text-align: left;
-    font-size: 0.82rem;
-    line-height: 1.45;
-    cursor: pointer;
-    color: #0f172a;
-  }
-  .zss-compare-btn:hover { border-color: #0284c7; background: #e0f2fe; }
-  .zss-compare-btn:disabled { opacity: 0.55; cursor: not-allowed; }
-
-  .zss-canvas-card {
-    flex: 1;
-    min-height: 0;
+    border-radius: 14px;
+    padding: 10px 12px;
     display: flex;
     flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
   }
-  .zss-canvas-box {
+  .nm-canvas-wrap {
     flex: 1;
     min-height: 220px;
-    position: relative;
-  }
-  .zss-canvas-box canvas {
-    width: 100%;
-    height: 100%;
-    display: block;
-    border-radius: 9px;
-    background: #fcfdff;
-    border: 1px solid #e8edf5;
-    cursor: crosshair;
-    touch-action: manipulation;
-  }
-
-  .zss-section-title { margin: 0 0 6px; font-size: 0.82rem; font-weight: 900; color: #1e293b; }
-  .zss-input-row { display: flex; gap: 6px; align-items: center; }
-  .zss-input {
-    flex: 1;
-    min-width: 0;
-    padding: 8px 10px;
-    border: 2px solid #cbd5e1;
-    border-radius: 9px;
-    font-size: 0.94rem;
-    font-weight: 800;
-    text-align: center;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
     background: #ffffff;
-    color: #0f172a;
-    outline: none;
+    overflow: hidden;
   }
-  .zss-input:focus { border-color: #0284c7; }
-  .zss-msg { font-size: 0.78rem; font-weight: 800; color: #b45309; min-height: 20px; margin-top: 5px; }
-  .zss-sel { font-size: 0.78rem; font-weight: 700; color: #334155; margin-top: 4px; line-height: 1.4; }
+  #nm-canvas { width: 100%; height: 100%; display: block; }
+  .nm-side { overflow-y: auto; }
 
-  /* Fixed-height z-table card to prevent Fit ON layout shift */
-  .zss-table-card {
-    position: relative;
-    height: 156px;
-    flex-shrink: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-  }
-  .zss-table-wrap {
-    position: relative;
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    align-items: center;
-  }
-  .zss-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.78rem;
-  }
-  .zss-table th, .zss-table td {
-    border: 1px solid #e2e8f0;
-    padding: 4px 6px;
+  .nm-eq {
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    border-radius: 10px;
+    padding: 7px 10px;
     text-align: center;
+    font-size: 0.86rem;
+    overflow-x: auto;
+    flex-shrink: 0;
   }
-  .zss-table th { background: #f1f5f9; color: #475569; font-weight: 800; }
-  .zss-table-wrap.masked .zss-table { filter: blur(5px); user-select: none; pointer-events: none; }
-  .zss-table-overlay {
-    display: none;
-    position: absolute;
-    inset: 0;
-    background: rgba(248, 250, 252, 0.72);
-    border-radius: 8px;
-    align-items: center;
-    justify-content: center;
-  }
-  .zss-table-wrap.masked .zss-table-overlay { display: flex; }
+  .nm-kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; flex-shrink: 0; }
+  .nm-kpi { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px; padding: 6px 8px; text-align: center; }
+  .nm-kpi-lbl { font-size: 0.7rem; font-weight: 800; color: #64748b; }
+  .nm-kpi-val { font-size: 0.98rem; font-weight: 900; color: #059669; font-variant-numeric: tabular-nums; }
+  .nm-kpi-val.blue { color: #0284c7; }
+  .nm-kpi-val.red { color: #dc2626; }
 
-  .zss-result-card {
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 6px;
+  .nm-field { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px; padding: 6px 9px; flex-shrink: 0; }
+  .nm-field-top { display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 800; color: #334155; margin-bottom: 2px; }
+  .nm-field-top b { color: #059669; }
+  .nm-field input[type="range"] { width: 100%; accent-color: #059669; cursor: pointer; margin: 0; }
+
+  .nm-row { display: flex; gap: 5px; flex-wrap: wrap; flex-shrink: 0; }
+  .nm-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 900;
   }
-  .zss-result-body {
-    flex: 1;
+  .nm-badge.ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+  .nm-badge.warn { background: #fef2f2; color: #991b1b; border: 1px solid #fca5a5; }
+  .nm-note {
     background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 9px;
-    padding: 8px 10px;
-    font-size: 0.8rem;
-    line-height: 1.45;
+    border-left: 4px solid #059669;
+    border-radius: 0 8px 8px 0;
+    padding: 7px 10px;
+    font-size: 0.78rem;
+    line-height: 1.5;
     color: #334155;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+    word-break: keep-all;
+    flex-shrink: 0;
   }
-  .zss-action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex-shrink: 0; }
 
-  .zss-modal {
+  .nm-modal-overlay {
     display: none;
     position: fixed;
     inset: 0;
     background: rgba(15, 23, 42, 0.48);
-    z-index: 9400;
+    backdrop-filter: blur(3px);
     align-items: center;
     justify-content: center;
     padding: 16px;
-    backdrop-filter: blur(3px);
+    z-index: 9999;
   }
-  .zss-modal.show { display: flex; }
-  .zss-modal-box {
+  .nm-modal-overlay.show { display: flex; }
+  .nm-modal {
     background: #ffffff;
     border-radius: 16px;
     max-width: 540px;
     width: 100%;
-    max-height: 85vh;
-    overflow-y: auto;
-    padding: 20px 22px;
+    padding: 18px 20px;
     box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
   }
-  .zss-modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-  .zss-modal-head h3 { margin: 0; font-size: 1.04rem; font-weight: 900; color: #0f172a; }
-  .zss-tex-box {
-    background: #f0f9ff;
-    border: 1px solid #bae6fd;
-    border-radius: 9px;
-    padding: 8px 10px;
-    margin: 8px 0;
-    text-align: center;
-  }
-  .zss-toast {
-    position: fixed;
-    top: 18px;
-    left: 50%;
-    transform: translateX(-50%) translateY(-14px);
-    background: #0f172a;
-    color: #ffffff;
-    padding: 9px 18px;
-    border-radius: 10px;
-    font-size: 0.84rem;
-    font-weight: 800;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.2s, transform 0.2s;
-    z-index: 9800;
-  }
-  .zss-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-  .zss-toast.ok { background: #059669; }
-  .zss-toast.err { background: #dc2626; }
+  .nm-modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .nm-modal-head h3 { margin: 0; font-size: 1.04rem; font-weight: 900; color: #059669; }
+  .nm-modal p { font-size: 0.84rem; line-height: 1.62; color: #334155; margin: 0 0 10px; word-break: keep-all; }
 
   @media (max-width: 900px) {
-    .game-z-score-survival {
-      height: auto;
-      max-height: none;
-      overflow: visible;
-      overflow-x: hidden;
-      padding: 8px;
-      gap: 8px;
-    }
-    .zss-main { grid-template-columns: 1fr; }
-    .zss-canvas-box { height: 230px; min-height: 220px; }
-    .zss-compare { grid-template-columns: 1fr; }
+    .nm-app { height: auto; max-height: none; overflow: visible; overflow-x: hidden; padding: 8px; }
+    .nm-tab { font-size: 0.73rem; padding: 5px 6px; }
+    .nm-main { grid-template-columns: 1fr; }
+    .nm-canvas-wrap { height: 270px; }
+    .nm-side { overflow-y: visible; }
   }
 </style>
 
@@ -305,721 +185,408 @@
   'use strict';
 
   var APP_ID = 'z-score-survival';
-  var APP_TITLE = '정규분포 z점수 서바이벌';
 
-  var ZTABLE = [
-    { z: 1.28, tail: 10 },
-    { z: 1.645, tail: 5 },
-    { z: 1.96, tail: 2.5 },
-    { z: 2.58, tail: 0.5 }
-  ];
-  var SCENARIOS = [
-    { name: '화산재 확산', axis: '안전 고도 지수' },
-    { name: '홍수 범람', axis: '제방 안전 지수' },
-    { name: '태풍 상륙', axis: '구조물 안전 지수' },
-    { name: '지진 진동', axis: '지반 안정 지수' },
-    { name: '한파 급습', axis: '대피소 보온 지수' }
-  ];
-
-  var state = {
-    host: null,
-    root: null,
-    canvas: null,
-    ctx: null,
-    difficulty: 'normal',
-    round: 1,
-    totalRounds: 5,
-    lives: 3,
-    score: 0,
-    combo: 0,
-    problem: null,
-    phase: 'calc',
-    calcTries: 0,
-    hintUsed: false,
-    selX: null,
-    timer: null,
-    timeLeft: 45,
-    finalScore: 0,
-    ro: null,
-    keyHandler: null,
-    toastTid: null
-  };
-
-  function q(sel) { return state.root ? state.root.querySelector(sel) : null; }
-  function showToast(msg, type) {
-    var el = q('#zss-toast');
-    if (!el) return;
-    el.textContent = msg;
-    el.className = 'zss-toast show' + (type ? ' ' + type : '');
-    if (state.toastTid) clearTimeout(state.toastTid);
-    state.toastTid = setTimeout(function () { el.className = 'zss-toast'; }, 2200);
-  }
-  function renderLatex(tex, el, displayMode) {
+  function renderTex(el, tex) {
     if (!el) return;
     if (window.katex && typeof window.katex.render === 'function') {
-      try {
-        window.katex.render(tex, el, { throwOnError: false, displayMode: !!displayMode });
-        return;
-      } catch (e) {}
+      try { window.katex.render(tex, el, { throwOnError: false }); return; } catch (e) {}
     }
     el.textContent = tex;
   }
-  function syncRunnerScore(val) {
-    if (typeof window.setRunnerScore === 'function') {
-      try { window.setRunnerScore(Math.max(0, Math.round(val))); } catch (e) {}
+
+  function erf(x) {
+    var s = x >= 0 ? 1 : -1;
+    x = Math.abs(x);
+    var t = 1 / (1 + 0.3275911 * x);
+    var y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+    return s * y;
+  }
+  function normCdf(z) { return 0.5 * (1 + erf(z / Math.SQRT2)); }
+  function normPdf(x, mu, sd) { return (1 / (sd * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * Math.pow((x - mu) / sd, 2)); }
+  function logFact(n) { var r = 0; for (var i = 2; i <= n; i++) r += Math.log(i); return r; }
+  function binomP(n, k, p) {
+    return Math.exp(logFact(n) - logFact(k) - logFact(n - k) + k * Math.log(p) + (n - k) * Math.log(1 - p));
+  }
+  function randNormal() {
+    var u = Math.max(1e-9, Math.random()), v = Math.random();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+
+  var POPS = {
+    uniform: { lbl: '균등', mu: 0.5, sd: 1 / Math.sqrt(12), sample: function () { return Math.random(); } },
+    exp: { lbl: '지수(치우침)', mu: 0.3, sd: 0.22, sample: function () { return Math.min(1, -0.25 * Math.log(Math.max(1e-9, Math.random()))); } },
+    ushape: { lbl: 'U자(양봉)', mu: 0.5, sd: 0.35, sample: function () { var t = Math.random(); return t < 0.5 ? Math.pow(t * 2, 2.2) * 0.45 : 1 - Math.pow((1 - t) * 2, 2.2) * 0.45; } },
+    dice: { lbl: '주사위', mu: 0.5, sd: 0.34, sample: function () { return (Math.floor(Math.random() * 6)) / 5; } }
+  };
+
+  var S = {
+    host: null, root: null, canvas: null, ctx: null,
+    tab: 'normal', // normal | b2n | clt | ci
+    mu: 50, sd: 10, za: 40, zb: 65,
+    bn: 25, bp: 0.5,
+    popKey: 'exp', cltN: 30, cltSamples: [],
+    ciType: 'mean', ciLevel: 95, ciN: 30, ciTrueMu: 50, ciTrueP: 0.6, ciList: [],
+    keyHandler: null, ro: null, rafId: null, busy: false
+  };
+
+  function q(sel) { return S.root ? S.root.querySelector(sel) : null; }
+
+  function drawCltSamples(cnt) {
+    var pop = POPS[S.popKey];
+    for (var i = 0; i < cnt; i++) {
+      var sum = 0;
+      for (var j = 0; j < S.cltN; j++) sum += pop.sample();
+      S.cltSamples.push(sum / S.cltN);
     }
+    if (S.cltSamples.length > 6000) S.cltSamples = S.cltSamples.slice(-6000);
+    updateSide(); scheduleDraw();
   }
 
-  function diffConfig() {
-    if (state.difficulty === 'easy') return { rounds: 5, time: 60, tableFree: true, types: ['upper', 'lower'] };
-    if (state.difficulty === 'hard') return { rounds: 6, time: 35, tableFree: false, types: ['upper', 'lower', 'tails', 'center', 'compare', 'compare'] };
-    return { rounds: 5, time: 45, tableFree: false, types: ['upper', 'lower', 'tails', 'center'] };
-  }
-
-  function buildHTML() {
-    return '' +
-      '<div class="game-z-score-survival" id="zss-root">' +
-        '<header class="zss-header">' +
-          '<h2 class="zss-title">🚨 정규분포 z점수 서바이벌</h2>' +
-          '<div class="zss-stats">' +
-            '<span class="zss-stat">라운드 <b id="zss-round">1/5</b></span>' +
-            '<span class="zss-stat">점수 <b id="zss-score">0</b></span>' +
-            '<span class="zss-stat">생명 <b id="zss-lives">❤️❤️❤️</b></span>' +
-            '<span class="zss-stat">콤보 <b id="zss-combo">0</b></span>' +
-            '<span class="zss-stat">시간 <b id="zss-time">45</b></span>' +
-          '</div>' +
-          '<button type="button" class="zss-btn" id="zss-guide-btn">📖 게임 방법</button>' +
-        '</header>' +
-
-        '<div class="zss-main">' +
-          '<section class="zss-left">' +
-            '<div class="zss-top-row">' +
-              '<div class="zss-diff-group">' +
-                '<button type="button" class="zss-btn" data-diff="easy">쉬움</button>' +
-                '<button type="button" class="zss-btn active" data-diff="normal">보통</button>' +
-                '<button type="button" class="zss-btn" data-diff="hard">도전</button>' +
-              '</div>' +
-              '<span style="font-size:0.75rem;color:#64748b;font-weight:700;">1단계 경계 계산 → 2단계 그래프 클릭 대피</span>' +
-            '</div>' +
-
-            '<div class="zss-mission" id="zss-mission"></div>' +
-
-            '<div class="zss-compare" id="zss-compare">' +
-              '<button type="button" class="zss-compare-btn" id="zss-comp-a"></button>' +
-              '<button type="button" class="zss-compare-btn" id="zss-comp-b"></button>' +
-            '</div>' +
-
-            '<div class="zss-card zss-canvas-card">' +
-              '<div class="zss-canvas-box"><canvas id="zss-canvas"></canvas></div>' +
-            '</div>' +
-          '</section>' +
-
-          '<section class="zss-right">' +
-            '<div class="zss-card" id="zss-calc-card">' +
-              '<h3 class="zss-section-title" id="zss-calc-label">1단계 — 안전 경계 X값 계산</h3>' +
-              '<div class="zss-input-row">' +
-                '<input type="number" step="0.01" class="zss-input" id="zss-input" placeholder="경계 X값 입력">' +
-                '<button type="button" class="zss-btn zss-btn-primary" id="zss-check">경계 확인</button>' +
-              '</div>' +
-              '<div class="zss-msg" id="zss-calc-msg"></div>' +
-              '<div class="zss-sel" id="zss-sel-info">2단계 — 경계 확인 후 그래프를 클릭해 대피 위치를 고르세요.</div>' +
-            '</div>' +
-
-            '<div class="zss-card zss-table-card">' +
-              '<h3 class="zss-section-title" style="margin:0;color:#b45309;">📊 표준정규분포 핵심표</h3>' +
-              '<div class="zss-table-wrap masked" id="zss-table-wrap">' +
-                '<table class="zss-table">' +
-                  '<thead><tr><th>z</th><th>위쪽 꼬리 확률 P(Z ≥ z)</th></tr></thead>' +
-                  '<tbody>' +
-                    '<tr><td>1.28</td><td>10%</td></tr>' +
-                    '<tr><td>1.645</td><td>5%</td></tr>' +
-                    '<tr><td>1.96</td><td>2.5%</td></tr>' +
-                    '<tr><td>2.58</td><td>0.5%</td></tr>' +
-                  '</tbody>' +
-                '</table>' +
-                '<div class="zss-table-overlay">' +
-                  '<button type="button" class="zss-btn zss-btn-primary" id="zss-hint">📊 z표 공개 (−10P)</button>' +
-                '</div>' +
-              '</div>' +
-            '</div>' +
-
-            '<div class="zss-card zss-result-card">' +
-              '<h3 class="zss-section-title" style="margin:0;">라운드 상태 및 결과</h3>' +
-              '<div class="zss-result-body" id="zss-result-body">1단계 경계를 구한 뒤 안전 지대를 클릭하고 [🚨 대피!]를 누르세요.</div>' +
-              '<div class="zss-action-row">' +
-                '<button type="button" class="zss-btn zss-btn-green" id="zss-evac" disabled>🚨 대피!</button>' +
-                '<button type="button" class="zss-btn zss-btn-primary" id="zss-next" disabled>다음 라운드 ▶</button>' +
-              '</div>' +
-            '</div>' +
-          '</section>' +
-        '</div>' +
-
-        '<div class="zss-modal" id="zss-guide-modal">' +
-          '<div class="zss-modal-box">' +
-            '<div class="zss-modal-head">' +
-              '<h3>📖 정규분포 z점수 서바이벌 안내</h3>' +
-              '<button type="button" class="zss-btn" id="zss-guide-x" aria-label="닫기">✕</button>' +
-            '</div>' +
-            '<div class="zss-tex-box" id="zss-tex-formula"></div>' +
-            '<ul style="font-size:0.85rem;color:#334155;padding-left:18px;margin:8px 0 12px;line-height:1.65;">' +
-              '<li><strong>1단계</strong>: 안전 기준(상위·하위·양쪽 극단·중앙)에 맞는 경계 X값을 계산합니다. (오차 ±0.5 허용, 첫 시도 +10P)</li>' +
-              '<li><strong>2단계</strong>: 그래프를 클릭해 대피 위치를 선택하고 <strong>[🚨 대피!]</strong>를 누릅니다.</li>' +
-              '<li><strong>도전 모드</strong>: 서로 다른 정규분포를 따르는 대피소 A·B의 z값을 비교하는 라운드가 포함됩니다.</li>' +
-              '<li>종료 시 남은 생명 1개당 +20P가 합산되어 명예의 전당에 등록됩니다.</li>' +
-            '</ul>' +
-            '<button type="button" class="zss-btn zss-btn-primary" id="zss-guide-close" style="width:100%;padding:9px;">확인</button>' +
-          '</div>' +
-        '</div>' +
-
-        '<div class="zss-toast" id="zss-toast"></div>' +
-      '</div>';
-  }
-
-  function genCompare() {
-    for (var i = 0; i < 40; i++) {
-      var mk = function () {
-        var mu = 40 + 5 * Math.floor(Math.random() * 7);
-        var sigma = 5 + Math.floor(Math.random() * 8);
-        var zr = Math.round((Math.random() * 4 - 1.5) * 100) / 100;
-        var x = Math.round((mu + zr * sigma) * 10) / 10;
-        return { mu: mu, sigma: sigma, x: x, z: Math.round(((x - mu) / sigma) * 100) / 100 };
-      };
-      var A = mk(), B = mk();
-      if (Math.abs(A.z - B.z) >= 0.25) return { type: 'compare', A: A, B: B, answer: A.z > B.z ? 'A' : 'B' };
-    }
-    return { type: 'compare', A: { mu: 50, sigma: 10, x: 66, z: 1.6 }, B: { mu: 60, sigma: 5, x: 64, z: 0.8 }, answer: 'A' };
-  }
-
-  function genProblem(cfg) {
-    var type = cfg.types[Math.floor(Math.random() * cfg.types.length)];
-    if (type === 'compare') return genCompare();
-    var sc = SCENARIOS[Math.floor(Math.random() * SCENARIOS.length)];
-    var entry = ZTABLE[Math.floor(Math.random() * ZTABLE.length)];
-    var mu = 30 + 5 * Math.floor(Math.random() * 11);
-    var sigma = 4 + Math.floor(Math.random() * 9);
-    var bHigh = mu + entry.z * sigma, bLow = mu - entry.z * sigma;
-    return { type: type, sc: sc, mu: mu, sigma: sigma, zc: entry.z, k: entry.tail, bHigh: bHigh, bLow: bLow, expected: type === 'lower' ? bLow : bHigh };
-  }
-
-  function stopTimer() {
-    if (state.timer) { clearInterval(state.timer); state.timer = null; }
-  }
-  function updateTimeView() {
-    var el = q('#zss-time');
-    if (!el) return;
-    el.textContent = String(Math.max(0, state.timeLeft));
-    el.className = state.timeLeft <= 10 ? 'warn' : '';
-  }
-  function startTimer() {
-    stopTimer();
-    updateTimeView();
-    state.timer = setInterval(function () {
-      state.timeLeft--;
-      updateTimeView();
-      if (state.timeLeft <= 0) {
-        stopTimer();
-        if (state.phase !== 'result') {
-          state.lives = Math.max(0, state.lives - 1);
-          state.combo = 0;
-          state.phase = 'result';
-          updateStats();
-          showRoundResult(false, '⏰ 시간 초과', answerDetail(), 0);
-          showToast('시간 초과로 생명이 감소했습니다.', 'err');
-        }
+  function drawCI20() {
+    var z = S.ciLevel === 99 ? 2.576 : 1.96;
+    S.ciList = [];
+    for (var i = 0; i < 20; i++) {
+      if (S.ciType === 'mean') {
+        var sd = 12;
+        var xbar = S.ciTrueMu + randNormal() * (sd / Math.sqrt(S.ciN));
+        var me = z * (sd / Math.sqrt(S.ciN));
+        S.ciList.push({ est: xbar, lo: xbar - me, hi: xbar + me, ok: S.ciTrueMu >= xbar - me && S.ciTrueMu <= xbar + me });
+      } else {
+        var okC = 0;
+        for (var j = 0; j < S.ciN; j++) if (Math.random() < S.ciTrueP) okC++;
+        var phat = okC / S.ciN;
+        var meP = z * Math.sqrt(Math.max(0.001, phat * (1 - phat)) / S.ciN);
+        S.ciList.push({ est: phat, lo: phat - meP, hi: phat + meP, ok: S.ciTrueP >= phat - meP && S.ciTrueP <= phat + meP });
       }
-    }, 1000);
+    }
+    updateSide(); scheduleDraw();
   }
 
-  function answerDetail() {
-    var P = state.problem;
-    if (!P) return '';
-    var f = function (n) { return (Math.round(n * 100) / 100).toString(); };
-    if (P.type === 'compare') return 'A: z=' + P.A.z + ' / B: z=' + P.B.z + ' → 정답 <strong>대피소 ' + P.answer + '</strong>';
-    if (P.type === 'upper') return '안전 경계: X ≥ ' + f(P.bHigh) + ' (z ≥ ' + P.zc + ')';
-    if (P.type === 'lower') return '안전 경계: X ≤ ' + f(P.bLow) + ' (z ≤ −' + P.zc + ')';
-    if (P.type === 'tails') return '안전 경계: X ≤ ' + f(P.bLow) + ' 또는 X ≥ ' + f(P.bHigh) + ' (|z| ≥ ' + P.zc + ')';
-    return '안전 경계: ' + f(P.bLow) + ' ≤ X ≤ ' + f(P.bHigh) + ' (|z| ≤ ' + P.zc + ')';
+  function scheduleDraw() {
+    if (S.busy) return;
+    S.busy = true;
+    S.rafId = requestAnimationFrame(function () { S.busy = false; draw(); });
   }
 
-  function updateStats() {
-    q('#zss-round').textContent = state.round + '/' + state.totalRounds;
-    q('#zss-score').textContent = String(state.score);
-    q('#zss-lives').textContent = state.lives > 0 ? '❤️'.repeat(state.lives) : '💀';
-    q('#zss-combo').textContent = String(state.combo);
-    updateTimeView();
-    syncRunnerScore(state.score);
-  }
-
-  function syncDiffButtons() {
-    state.root.querySelectorAll('[data-diff]').forEach(function (b) {
-      b.classList.toggle('active', b.getAttribute('data-diff') === state.difficulty);
-    });
-  }
-
-  function drawCurve() {
-    var cv = state.canvas;
-    if (!cv || !cv.parentElement || !state.problem) return;
-    var W = Math.max(260, cv.parentElement.clientWidth);
-    var H = Math.max(200, cv.parentElement.clientHeight);
+  function draw() {
+    if (!S.canvas || !S.ctx) return;
+    var wrap = q('#nm-canvas-wrap');
+    var w = Math.max(260, wrap.clientWidth);
+    var h = Math.max(220, wrap.clientHeight);
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
-      cv.width = Math.round(W * dpr);
-      cv.height = Math.round(H * dpr);
+    if (S.canvas.width !== Math.floor(w * dpr) || S.canvas.height !== Math.floor(h * dpr)) {
+      S.canvas.width = Math.floor(w * dpr); S.canvas.height = Math.floor(h * dpr);
     }
-    var ctx = state.ctx;
+    var ctx = S.ctx;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = '#fcfdff';
-    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
 
-    var P = state.problem;
-    var isComp = P.type === 'compare';
-    var mu = isComp ? 0 : P.mu;
-    var sigma = isComp ? 1 : P.sigma;
-    var lo = mu - 4 * sigma, hi = mu + 4 * sigma;
-    var pad = 32, baseY = H - 38, peakH = Math.max(90, H - 80);
-    var toPx = function (x) { return pad + ((x - lo) / (hi - lo)) * (W - pad * 2); };
-    var pdfY = function (x) { return baseY - Math.exp(-0.5 * Math.pow((x - mu) / sigma, 2)) * peakH; };
+    var padL = 42, padR = 20, padT = 26, padB = 34;
+    var gw = w - padL - padR, gh = h - padT - padB;
 
-    if (state.phase === 'result' && !isComp) {
-      var shade = function (x1, x2) {
-        ctx.beginPath();
-        ctx.moveTo(toPx(x1), baseY);
-        var step = (hi - lo) / 240;
-        for (var x = x1; x <= x2; x += step) ctx.lineTo(toPx(x), pdfY(x));
-        ctx.lineTo(toPx(x2), pdfY(x2));
-        ctx.lineTo(toPx(x2), baseY);
-        ctx.closePath();
-        ctx.fillStyle = 'rgba(5,150,105,0.22)';
-        ctx.fill();
-      };
-      if (P.type === 'upper') shade(P.bHigh, hi);
-      else if (P.type === 'lower') shade(lo, P.bLow);
-      else if (P.type === 'tails') { shade(lo, P.bLow); shade(P.bHigh, hi); }
-      else shade(P.bLow, P.bHigh);
-    }
+    if (S.tab === 'normal') {
+      var xMin = S.mu - 4 * S.sd, xMax = S.mu + 4 * S.sd;
+      var a = Math.min(S.za, S.zb), b = Math.max(S.za, S.zb);
+      var maxY = normPdf(S.mu, S.mu, S.sd) * 1.15;
+      var toX = function (x) { return padL + ((x - xMin) / (xMax - xMin)) * gw; };
+      var toY = function (y) { return h - padB - (y / maxY) * gh; };
 
-    ctx.strokeStyle = '#cbd5e1';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(pad - 6, baseY); ctx.lineTo(W - pad + 6, baseY); ctx.stroke();
+      ctx.fillStyle = 'rgba(5, 150, 105, 0.25)';
+      ctx.beginPath(); ctx.moveTo(toX(Math.max(a, xMin)), toY(0));
+      for (var i = 0; i <= 100; i++) { var xv = Math.max(a, xMin) + (Math.min(b, xMax) - Math.max(a, xMin)) * (i / 100); ctx.lineTo(toX(xv), toY(normPdf(xv, S.mu, S.sd))); }
+      ctx.lineTo(toX(Math.min(b, xMax)), toY(0)); ctx.closePath(); ctx.fill();
 
-    ctx.beginPath();
-    for (var i = 0; i <= 240; i++) {
-      var xi = lo + (i / 240) * (hi - lo);
-      if (i === 0) ctx.moveTo(toPx(xi), pdfY(xi)); else ctx.lineTo(toPx(xi), pdfY(xi));
-    }
-    ctx.strokeStyle = '#0284c7';
-    ctx.lineWidth = 2.6;
-    ctx.stroke();
+      ctx.strokeStyle = '#059669'; ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (var m = 0; m <= 160; m++) { var xm = xMin + (xMax - xMin) * (m / 160); if (m === 0) ctx.moveTo(toX(xm), toY(normPdf(xm, S.mu, S.sd))); else ctx.lineTo(toX(xm), toY(normPdf(xm, S.mu, S.sd))); }
+      ctx.stroke();
 
-    ctx.font = '700 11px sans-serif';
-    ctx.textAlign = 'center';
-    for (var kk = -3; kk <= 3; kk++) {
-      var xk = mu + kk * sigma, px = toPx(xk);
-      ctx.strokeStyle = '#94a3b8';
-      ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(px, baseY); ctx.lineTo(px, baseY + 5); ctx.stroke();
-      ctx.fillStyle = '#64748b';
-      ctx.fillText(isComp ? (kk === 0 ? 'z=0' : String(kk)) : String(Math.round(xk * 10) / 10), px, baseY + 18);
-    }
-
-    if (!isComp && (state.phase === 'map' || state.phase === 'result')) {
-      var bounds = P.type === 'upper' ? [P.bHigh] : (P.type === 'lower' ? [P.bLow] : [P.bLow, P.bHigh]);
-      ctx.setLineDash([6, 4]);
-      ctx.strokeStyle = '#d97706';
-      ctx.lineWidth = 2;
-      bounds.forEach(function (bx) {
-        var bpx = toPx(bx);
-        ctx.beginPath(); ctx.moveTo(bpx, baseY); ctx.lineTo(bpx, baseY - peakH - 8); ctx.stroke();
-        ctx.fillStyle = '#b45309';
-        ctx.font = '800 11px sans-serif';
-        ctx.fillText(String(Math.round(bx * 100) / 100), bpx, baseY - peakH - 14);
+      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(padL, h - padB); ctx.lineTo(w - padR, h - padB); ctx.stroke();
+      [-3, -2, -1, 0, 1, 2, 3].forEach(function (z) {
+        var x = S.mu + z * S.sd;
+        ctx.strokeStyle = z === 0 ? '#0284c7' : '#e2e8f0'; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(toX(x), padT); ctx.lineTo(toX(x), h - padB); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = '#475569'; ctx.font = (w < 420 ? '700 9px' : '700 10px') + ' Pretendard, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(w < 420 ? Math.round(x) + '' : Math.round(x) + ' (' + (z >= 0 ? '+' : '') + z + 'σ)', toX(x), h - padB + 16);
       });
-      ctx.setLineDash([]);
-    }
+    } else if (S.tab === 'b2n') {
+      var n = S.bn, p = S.bp, muB = n * p, sdB = Math.sqrt(n * p * (1 - p));
+      var ps = [];
+      for (var k = 0; k <= n; k++) ps.push(binomP(n, k, p));
+      var maxP = Math.max(0.05, Math.max.apply(null, ps) * 1.18, normPdf(muB, muB, sdB) * 1.18);
+      var stepW = gw / (n + 1);
+      for (var j = 0; j <= n; j++) {
+        var bh = (ps[j] / maxP) * gh;
+        ctx.fillStyle = 'rgba(2, 132, 199, 0.35)';
+        ctx.fillRect(padL + j * stepW + 1, h - padB - bh, Math.max(1.5, stepW - 2), bh);
+      }
+      ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      for (var qx = 0; qx <= 180; qx++) {
+        var xvB = (qx / 180) * n;
+        var yvB = normPdf(xvB, muB, sdB);
+        var pxB = padL + (xvB + 0.5) * stepW, pyB = h - padB - (yvB / maxP) * gh;
+        if (qx === 0) ctx.moveTo(pxB, pyB); else ctx.lineTo(pxB, pyB);
+      }
+      ctx.stroke();
+      ctx.strokeStyle = '#cbd5e1'; ctx.beginPath(); ctx.moveTo(padL, h - padB); ctx.lineTo(w - padR, h - padB); ctx.stroke();
+      ctx.fillStyle = '#0f172a'; ctx.font = '800 12px Pretendard, sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText('파랑 막대: 이항분포 B(' + n + ', ' + p.toFixed(2) + ')  |  빨강 곡선: 정규분포 N(' + muB.toFixed(1) + ', ' + sdB.toFixed(1) + '²)', padL, padT - 8);
+    } else if (S.tab === 'clt') {
+      var halfH = (h - 54) / 2;
+      // 상단: 모집단 분포 (비정규!)
+      ctx.fillStyle = '#475569'; ctx.font = '800 12px Pretendard, sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText('상단: 원래 모집단 분포 (' + POPS[S.popKey].lbl + ') — 정규분포가 아니어도 됩니다!', padL, 18);
+      var popBins = new Array(20).fill(0);
+      for (var si = 0; si < 400; si++) {
+        var bi = Math.min(19, Math.max(0, Math.floor(POPS[S.popKey].sample() * 20)));
+        popBins[bi]++;
+      }
+      var maxPB = Math.max.apply(null, popBins) || 1;
+      for (var pb = 0; pb < 20; pb++) {
+        var bhP = (popBins[pb] / maxPB) * (halfH - 18);
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(padL + pb * (gw / 20) + 1, 24 + (halfH - 18) - bhP, gw / 20 - 2, bhP);
+      }
 
-    if (!isComp && state.selX !== null) {
-      var sx = toPx(state.selX);
-      var col = state.phase === 'result' ? (isSafe(state.selX) ? '#059669' : '#dc2626') : '#0284c7';
-      ctx.beginPath(); ctx.arc(sx, baseY, 8, 0, Math.PI * 2);
-      ctx.fillStyle = col; ctx.fill();
-      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = col; ctx.font = '800 11px sans-serif';
-      ctx.fillText('내 위치 ' + state.selX, sx, baseY + 32);
-    }
+      // 하단: 표본평균 히스토그램
+      var top2 = halfH + 34;
+      ctx.fillStyle = '#059669';
+      ctx.fillText('하단: 표본평균 X̄ 히스토그램 (n=' + S.cltN + ', 누적 ' + S.cltSamples.length + '회) → 종 모양 수렴!', padL, top2 - 6);
+      var bins = new Array(28).fill(0);
+      S.cltSamples.forEach(function (v) { var idx = Math.min(27, Math.max(0, Math.floor(v * 28))); bins[idx]++; });
+      var maxCB = Math.max(1, Math.max.apply(null, bins));
+      for (var cb = 0; cb < 28; cb++) {
+        var bhC = (bins[cb] / maxCB) * (halfH - 22);
+        ctx.fillStyle = 'rgba(5, 150, 105, 0.72)';
+        ctx.fillRect(padL + cb * (gw / 28) + 1, h - 22 - bhC, gw / 28 - 2, bhC);
+      }
+      ctx.strokeStyle = '#cbd5e1'; ctx.beginPath(); ctx.moveTo(padL, h - 22); ctx.lineTo(w - padR, h - 22); ctx.stroke();
+    } else {
+      // 모평균/모비율 신뢰구간 20개 막대
+      var isMean = S.ciType === 'mean';
+      var trueV = isMean ? S.ciTrueMu : S.ciTrueP;
+      var xLo = isMean ? 35 : 0.2, xHi = isMean ? 65 : 1.0;
+      var toXCI = function (v) { return padL + ((v - xLo) / (xHi - xLo)) * gw; };
+      ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 2.4; ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.moveTo(toXCI(trueV), padT); ctx.lineTo(toXCI(trueV), h - padB); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#0284c7'; ctx.font = '900 11px Pretendard, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(isMean ? '실제 모평균 μ=' + trueV : '실제 모비율 p=' + trueV.toFixed(2), toXCI(trueV), padT - 8);
 
-    if (isComp && state.phase === 'result') {
-      [{ z: P.A.z, label: 'A', color: '#7c3aed' }, { z: P.B.z, label: 'B', color: '#0284c7' }].forEach(function (mk) {
-        var cz = Math.max(lo + 0.15, Math.min(hi - 0.15, mk.z));
-        var mx = toPx(cz), my = pdfY(cz);
-        ctx.beginPath(); ctx.arc(mx, my, 7, 0, Math.PI * 2);
-        ctx.fillStyle = mk.color; ctx.fill();
-        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
-        ctx.fillStyle = mk.color; ctx.font = '800 12px sans-serif';
-        ctx.fillText(mk.label + ' (z=' + mk.z + ')', mx, my - 12);
+      S.ciList.forEach(function (item, idx) {
+        var y = padT + 10 + idx * ((gh - 12) / Math.max(1, S.ciList.length));
+        ctx.strokeStyle = item.ok ? '#059669' : '#dc2626';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath(); ctx.moveTo(toXCI(item.lo), y); ctx.lineTo(toXCI(item.hi), y); ctx.stroke();
+        ctx.fillStyle = item.ok ? '#059669' : '#dc2626';
+        ctx.beginPath(); ctx.arc(toXCI(item.est), y, 4, 0, Math.PI * 2); ctx.fill();
       });
     }
   }
 
-  function isSafe(x) {
-    var P = state.problem;
-    var z = (x - P.mu) / P.sigma;
-    var eps = 1e-8;
-    if (P.type === 'upper') return z >= P.zc - eps;
-    if (P.type === 'lower') return z <= -P.zc + eps;
-    if (P.type === 'tails') return Math.abs(z) >= P.zc - eps;
-    return Math.abs(z) <= P.zc + eps;
-  }
-
-  function showRoundResult(ok, title, detail, gained) {
-    var body = q('#zss-result-body');
-    body.innerHTML =
-      '<div style="font-size:0.98rem;font-weight:900;color:' + (ok ? '#059669' : '#dc2626') + ';margin-bottom:3px;">' + title + ' (+' + gained + 'P)</div>' +
-      '<div>' + detail + '</div>';
-    var nextBtn = q('#zss-next');
-    nextBtn.disabled = false;
-    nextBtn.textContent = (state.lives <= 0 || state.round >= state.totalRounds) ? '🏁 최종 결과 등록' : '다음 라운드 ▶';
-    q('#zss-evac').disabled = true;
-    drawCurve();
-  }
-
-  function newRound() {
-    var cfg = diffConfig();
-    stopTimer();
-    state.problem = genProblem(cfg);
-    var P = state.problem;
-    var isComp = P.type === 'compare';
-    state.phase = isComp ? 'compare' : 'calc';
-    state.calcTries = 0;
-    state.hintUsed = false;
-    state.selX = null;
-    state.timeLeft = cfg.time;
-
-    q('#zss-input').value = '';
-    q('#zss-input').disabled = isComp;
-    q('#zss-check').disabled = isComp;
-    q('#zss-calc-msg').textContent = '';
-    q('#zss-sel-info').textContent = isComp ? '상단 대피소 A·B 중 z값이 더 큰 곳을 선택하세요.' : '2단계 — 경계 확인 후 그래프를 클릭해 대피 위치를 고르세요.';
-    q('#zss-evac').disabled = true;
-    q('#zss-next').disabled = true;
-    q('#zss-next').textContent = '다음 라운드 ▶';
-    q('#zss-result-body').textContent = isComp ? '두 대피소의 표준화 점수 z를 비교해 선택하세요.' : '1단계 경계를 구한 뒤 안전 지대를 클릭하고 [🚨 대피!]를 누르세요.';
-    q('#zss-calc-label').textContent = P.type === 'lower'
-      ? '1단계 — 왼쪽 경계 계산: X = μ − z·σ'
-      : '1단계 — 오른쪽 경계 계산: X = μ + z·σ';
-
-    var wrap = q('#zss-table-wrap');
-    wrap.classList.toggle('masked', !cfg.tableFree);
-    q('#zss-hint').disabled = false;
-
-    var comp = q('#zss-compare');
-    comp.classList.toggle('show', isComp);
-    if (isComp) {
-      q('#zss-mission').innerHTML = '🚨 <strong>이중 재난!</strong> 서로 다른 정규분포를 따르는 두 대피소 중 <strong>z값이 더 큰</strong> 안전한 곳을 선택하세요.';
-      q('#zss-comp-a').innerHTML = '<strong>대피소 A</strong> · N(' + P.A.mu + ', ' + P.A.sigma + '²)<br>현재 점수: <strong>' + P.A.x + '</strong>';
-      q('#zss-comp-b').innerHTML = '<strong>대피소 B</strong> · N(' + P.B.mu + ', ' + P.B.sigma + '²)<br>현재 점수: <strong>' + P.B.x + '</strong>';
-      q('#zss-comp-a').disabled = false;
-      q('#zss-comp-b').disabled = false;
+  function updateSide() {
+    var box = q('#nm-side');
+    if (!box) return;
+    if (S.tab === 'normal') {
+      var a = Math.min(S.za, S.zb), b = Math.max(S.za, S.zb);
+      var z1 = (a - S.mu) / S.sd, z2 = (b - S.mu) / S.sd;
+      var prob = normCdf(z2) - normCdf(z1);
+      box.innerHTML =
+        '<div class="nm-eq" id="nm-eq1"></div>' +
+        '<div class="nm-kpi-grid">' +
+        '  <div class="nm-kpi"><div class="nm-kpi-lbl">구간 확률</div><div class="nm-kpi-val">' + (prob * 100).toFixed(2) + '%</div></div>' +
+        '  <div class="nm-kpi"><div class="nm-kpi-lbl">Z 구간</div><div class="nm-kpi-val blue">' + z1.toFixed(2) + ' ~ ' + z2.toFixed(2) + '</div></div>' +
+        '</div>' +
+        '<div class="nm-field"><div class="nm-field-top"><span>평균 μ</span><b>' + S.mu + '</b></div><input type="range" id="nm-mu" min="20" max="80" step="1" value="' + S.mu + '"></div>' +
+        '<div class="nm-field"><div class="nm-field-top"><span>표준편차 σ</span><b>' + S.sd + '</b></div><input type="range" id="nm-sd" min="4" max="18" step="1" value="' + S.sd + '"></div>' +
+        '<div class="nm-field"><div class="nm-field-top"><span>하한 a</span><b>' + S.za + '</b></div><input type="range" id="nm-za" min="0" max="100" step="1" value="' + S.za + '"></div>' +
+        '<div class="nm-field"><div class="nm-field-top"><span>상한 b</span><b>' + S.zb + '</b></div><input type="range" id="nm-zb" min="0" max="100" step="1" value="' + S.zb + '"></div>' +
+        '<div class="nm-note"><b>68-95-99.7 법칙</b>: 평균 ±1σ 안에 약 68%, ±2σ 안에 95%, ±3σ 안에 99.7%가 모여 있습니다.</div>';
+      renderTex(q('#nm-eq1'), 'Z = \\frac{X - \\mu}{\\sigma} \\sim N(0, 1)');
+      q('#nm-mu').addEventListener('input', function () { S.mu = parseFloat(this.value); updateSide(); scheduleDraw(); });
+      q('#nm-sd').addEventListener('input', function () { S.sd = parseFloat(this.value); updateSide(); scheduleDraw(); });
+      q('#nm-za').addEventListener('input', function () { S.za = parseFloat(this.value); updateSide(); scheduleDraw(); });
+      q('#nm-zb').addEventListener('input', function () { S.zb = parseFloat(this.value); updateSide(); scheduleDraw(); });
+    } else if (S.tab === 'b2n') {
+      var np = S.bn * S.bp, nq = S.bn * (1 - S.bp);
+      var ok = np >= 5 && nq >= 5;
+      box.innerHTML =
+        '<div class="nm-eq" id="nm-eq2"></div>' +
+        '<div><span class="nm-badge ' + (ok ? 'ok' : 'warn') + '">' + (ok ? '✅ np≥5 & nq≥5 근사 조건 충족!' : '⚠️ 근사 조건 미충족 (n을 키우세요)') + '</span></div>' +
+        '<div class="nm-kpi-grid">' +
+        '  <div class="nm-kpi"><div class="nm-kpi-lbl">np (성공 기대)</div><div class="nm-kpi-val">' + np.toFixed(1) + '</div></div>' +
+        '  <div class="nm-kpi"><div class="nm-kpi-lbl">nq (실패 기대)</div><div class="nm-kpi-val blue">' + nq.toFixed(1) + '</div></div>' +
+        '</div>' +
+        '<div class="nm-field"><div class="nm-field-top"><span>시행 횟수 n</span><b>' + S.bn + '</b></div><input type="range" id="nm-bn" min="5" max="100" step="1" value="' + S.bn + '"></div>' +
+        '<div class="nm-field"><div class="nm-field-top"><span>성공 확률 p</span><b>' + S.bp.toFixed(2) + '</b></div><input type="range" id="nm-bp" min="0.1" max="0.9" step="0.05" value="' + S.bp + '"></div>' +
+        '<div class="nm-note">p가 0이나 1에 치우쳐 있어도 <b>n이 충분히 커지면(np≥5, nq≥5)</b> 이항분포는 정규분포 N(np, npq)에 놀라울 만큼 가까워집니다.</div>';
+      renderTex(q('#nm-eq2'), 'B(n, p) \\xrightarrow{n\\text{ 큼}} N(np,\\; np(1-p))');
+      q('#nm-bn').addEventListener('input', function () { S.bn = parseInt(this.value, 10); updateSide(); scheduleDraw(); });
+      q('#nm-bp').addEventListener('input', function () { S.bp = parseFloat(this.value); updateSide(); scheduleDraw(); });
+    } else if (S.tab === 'clt') {
+      box.innerHTML =
+        '<div class="nm-eq" id="nm-eq3"></div>' +
+        '<div class="nm-row">' + Object.keys(POPS).map(function (k) {
+          return '<button type="button" class="nm-btn' + (S.popKey === k ? ' active' : '') + '" data-pop="' + k + '">' + POPS[k].lbl + '</button>';
+        }).join('') + '</div>' +
+        '<div class="nm-row">' + [1, 2, 5, 10, 30, 50].map(function (n) {
+          return '<button type="button" class="nm-btn' + (S.cltN === n ? ' b' : '') + '" data-cn="' + n + '">n=' + n + '</button>';
+        }).join('') + '</div>' +
+        '<div class="nm-row">' +
+        '  <button type="button" class="nm-btn active" id="nm-clt-100">+100회 추출</button>' +
+        '  <button type="button" class="nm-btn b" id="nm-clt-1000">+1000회 추출</button>' +
+        '  <button type="button" class="nm-btn" id="nm-clt-rst">↺ 초기화</button>' +
+        '</div>' +
+        '<div class="nm-note"><b>중심극한정리(CLT)</b>: 원래 모집단이 치우쳐 있거나 U자여도, 크기 n이 충분히 큰 표본을 뽑아 <b>표본평균 X̄</b>의 분포를 그리면 항상 정규분포가 됩니다!</div>';
+      renderTex(q('#nm-eq3'), '\\bar{X} \\sim N\\!\\left(\\mu,\\; \\frac{\\sigma^2}{n}\\right)');
+      box.querySelectorAll('[data-pop]').forEach(function (b) {
+        b.addEventListener('click', function () { S.popKey = b.dataset.pop; S.cltSamples = []; drawCltSamples(200); });
+      });
+      box.querySelectorAll('[data-cn]').forEach(function (b) {
+        b.addEventListener('click', function () { S.cltN = parseInt(b.dataset.cn, 10); S.cltSamples = []; drawCltSamples(200); });
+      });
+      q('#nm-clt-100').addEventListener('click', function () { drawCltSamples(100); });
+      q('#nm-clt-1000').addEventListener('click', function () { drawCltSamples(1000); });
+      q('#nm-clt-rst').addEventListener('click', function () { S.cltSamples = []; updateSide(); scheduleDraw(); });
     } else {
-      var cond = P.type === 'upper' ? '<strong>상위 ' + P.k + '%</strong> 지점만 안전'
-        : P.type === 'lower' ? '<strong>하위 ' + P.k + '%</strong> 지점만 안전'
-        : P.type === 'tails' ? '<strong>양쪽 극단 ' + P.k + '%씩</strong>만 안전 (오른쪽 경계 입력)'
-        : '<strong>중앙 ' + (100 - 2 * P.k) + '%</strong> 지대만 안전 (오른쪽 경계 입력)';
-      q('#zss-mission').innerHTML = '🚨 <strong>' + P.sc.name + '</strong> · ' + P.sc.axis + ' <strong>N(' + P.mu + ', ' + P.sigma + '²)</strong> — ' + cond;
+      var hitCnt = S.ciList.filter(function (c) { return c.ok; }).length;
+      box.innerHTML =
+        '<div class="nm-row">' +
+        '  <button type="button" class="nm-btn' + (S.ciType === 'mean' ? ' active' : '') + '" data-cit="mean">모평균 μ 추정</button>' +
+        '  <button type="button" class="nm-btn' + (S.ciType === 'prop' ? ' active' : '') + '" data-cit="prop">모비율 p 추정</button>' +
+        '</div>' +
+        '<div class="nm-row">' +
+        '  <button type="button" class="nm-btn' + (S.ciLevel === 95 ? ' b' : '') + '" data-cil="95">95% 신뢰도</button>' +
+        '  <button type="button" class="nm-btn' + (S.ciLevel === 99 ? ' b' : '') + '" data-cil="99">99% 신뢰도</button>' +
+        '</div>' +
+        '<div class="nm-eq" id="nm-eq4"></div>' +
+        '<div class="nm-kpi-grid">' +
+        '  <div class="nm-kpi"><div class="nm-kpi-lbl">모수 포함 구간</div><div class="nm-kpi-val">' + hitCnt + ' / ' + S.ciList.length + '</div></div>' +
+        '  <div class="nm-kpi"><div class="nm-kpi-lbl">포함 비율</div><div class="nm-kpi-val blue">' + (S.ciList.length ? Math.round((hitCnt / S.ciList.length) * 100) : 0) + '%</div></div>' +
+        '</div>' +
+        '<div class="nm-field"><div class="nm-field-top"><span>표본 크기 n</span><b>' + S.ciN + '</b></div><input type="range" id="nm-ci-n" min="10" max="150" step="10" value="' + S.ciN + '"></div>' +
+        '<button type="button" class="nm-btn active" id="nm-ci-draw" style="width:100%;padding:8px;">▶ 20개 표본 신뢰구간 새로 추출</button>' +
+        '<div class="nm-note">초록 막대는 실제 모수(파란 점선)를 포함하고, 빨강 막대는 빗나간 구간입니다. <b>n이 클수록 구간이 좁아지고</b>, <b>신뢰도가 높을수록 구간이 넓어집니다.</b></div>';
+      renderTex(q('#nm-eq4'), S.ciType === 'mean'
+        ? '\\bar{x} - z\\frac{\\sigma}{\\sqrt{n}} \\le \\mu \\le \\bar{x} + z\\frac{\\sigma}{\\sqrt{n}}'
+        : '\\hat{p} - z\\sqrt{\\frac{\\hat{p}\\hat{q}}{n}} \\le p \\le \\hat{p} + z\\sqrt{\\frac{\\hat{p}\\hat{q}}{n}}');
+      box.querySelectorAll('[data-cit]').forEach(function (b) { b.addEventListener('click', function () { S.ciType = b.dataset.cit; drawCI20(); }); });
+      box.querySelectorAll('[data-cil]').forEach(function (b) { b.addEventListener('click', function () { S.ciLevel = parseInt(b.dataset.cil, 10); drawCI20(); }); });
+      q('#nm-ci-n').addEventListener('input', function () { S.ciN = parseInt(this.value, 10); drawCI20(); });
+      q('#nm-ci-draw').addEventListener('click', drawCI20);
     }
-
-    syncDiffButtons();
-    updateStats();
-    drawCurve();
-    startTimer();
-    pushRemoteState();
   }
 
-  function resetGame() {
-    var cfg = diffConfig();
-    stopTimer();
-    state.round = 1;
-    state.totalRounds = cfg.rounds;
-    state.lives = 3;
-    state.score = 0;
-    state.combo = 0;
-    state.finalScore = 0;
-    syncDiffButtons();
-    newRound();
-  }
+  var App = {
+    mount: function (container) {
+      var host = typeof container === 'string' ? document.querySelector(container) : container;
+      if (!host || host === document.body) host = document.getElementById('mathlab-view') || document.body;
+      host.style.padding = '0'; host.style.maxWidth = '100%';
+      S.host = host;
 
-  function checkBoundary(valOverride) {
-    var P = state.problem;
-    if (!P || P.type === 'compare' || state.phase !== 'calc') return;
-    var val = typeof valOverride === 'number' ? valOverride : parseFloat(q('#zss-input').value);
-    if (isNaN(val)) { showToast('경계 X값을 숫자로 입력해 주세요.', 'err'); return; }
-    if (Math.abs(val - P.expected) <= 0.5) {
-      if (state.calcTries === 0) {
-        state.score += 10;
-        showToast('정답! +10P — 그래프를 클릭해 대피하세요.', 'ok');
-      } else {
-        showToast('경계 통과! 그래프를 클릭해 대피하세요.', 'ok');
+      host.innerHTML =
+        '<div class="nm-app" id="nm-root">' +
+        '  <header class="nm-header">' +
+        '    <div><h2 class="nm-title">🔔 정규분포 탄생과 통계적 추정 실험실</h2><div class="nm-sub">표준화(Z) · 이항→정규 근사 · 중심극한정리(CLT) · 모평균·모비율 추정</div></div>' +
+        '    <button type="button" class="nm-btn guide" id="nm-guide-btn">📖 원리 정리</button>' +
+        '  </header>' +
+        '  <div class="nm-tabs">' +
+        '    <button type="button" class="nm-tab active" data-tab="normal">🔔 정규분포 & Z</button>' +
+        '    <button type="button" class="nm-tab" data-tab="b2n">📊 이항 → 정규분포</button>' +
+        '    <button type="button" class="nm-tab" data-tab="clt">🧪 중심극한정리 (CLT)</button>' +
+        '    <button type="button" class="nm-tab" data-tab="ci">📏 모평균·모비율 추정</button>' +
+        '  </div>' +
+        '  <div class="nm-main">' +
+        '    <section class="nm-card"><div class="nm-canvas-wrap" id="nm-canvas-wrap"><canvas id="nm-canvas"></canvas></div></section>' +
+        '    <aside class="nm-card nm-side" id="nm-side"></aside>' +
+        '  </div>' +
+        '  <div class="nm-modal-overlay" id="nm-guide-modal" role="dialog" aria-modal="true">' +
+        '    <div class="nm-modal">' +
+        '      <div class="nm-modal-head"><h3>📖 왜 세상에는 정규분포가 많을까?</h3><button type="button" class="nm-btn" id="nm-guide-x">✕</button></div>' +
+        '      <p>• <b>이항→정규</b>: 독립 시행을 충분히 많이 반복하면(np≥5, nq≥5) 종 모양 곡선에 수렴합니다.<br>• <b>중심극한정리(CLT)</b>: 원래 모집단이 비정규여도 크기 n인 표본평균 X̄의 분포는 정규분포가 됩니다.<br>• <b>신뢰구간</b>: 95% 신뢰구간은 100번 추출 시 약 95번이 실제 모수(μ, p)를 포함한다는 뜻입니다.</p>' +
+        '      <button type="button" class="nm-btn active" id="nm-guide-ok" style="width:100%;padding:9px;">확인</button>' +
+        '    </div>' +
+        '  </div>' +
+        '</div>';
+
+      S.root = host.querySelector('#nm-root');
+      S.canvas = q('#nm-canvas');
+      S.ctx = S.canvas.getContext('2d');
+
+      S.root.querySelectorAll('.nm-tab').forEach(function (b) {
+        b.addEventListener('click', function () {
+          S.tab = b.dataset.tab;
+          S.root.querySelectorAll('.nm-tab').forEach(function (x) { x.classList.toggle('active', x === b); });
+          if (S.tab === 'clt' && S.cltSamples.length === 0) drawCltSamples(300);
+          else if (S.tab === 'ci' && S.ciList.length === 0) drawCI20();
+          else { updateSide(); scheduleDraw(); }
+        });
+      });
+
+      var gm = q('#nm-guide-modal');
+      var closeM = function () { gm.classList.remove('show'); };
+      q('#nm-guide-btn').addEventListener('click', function () { gm.classList.add('show'); });
+      q('#nm-guide-x').addEventListener('click', closeM);
+      q('#nm-guide-ok').addEventListener('click', closeM);
+      gm.addEventListener('click', function (e) { if (e.target === gm) closeM(); });
+
+      if (S.keyHandler) window.removeEventListener('keydown', S.keyHandler);
+      S.keyHandler = function (e) { if (e.key === 'Escape') closeM(); };
+      window.addEventListener('keydown', S.keyHandler);
+
+      if (S.ro) { S.ro.disconnect(); S.ro = null; }
+      if (typeof ResizeObserver !== 'undefined') {
+        S.ro = new ResizeObserver(function () { scheduleDraw(); });
+        S.ro.observe(q('#nm-canvas-wrap'));
       }
-      q('#zss-calc-msg').textContent = '경계 확인 완료: ' + (Math.round(P.expected * 100) / 100);
-      state.phase = 'map';
-      q('#zss-input').disabled = true;
-      q('#zss-check').disabled = true;
-      updateStats();
-      drawCurve();
-    } else {
-      state.calcTries++;
-      if (state.calcTries >= 2) {
-        q('#zss-calc-msg').textContent = '경계 공개: ' + (Math.round(P.expected * 100) / 100) + ' (z=' + (P.type === 'lower' ? '−' : '') + P.zc + ')';
-        showToast('2회 오답으로 경계가 공개되었습니다.', 'err');
-        state.phase = 'map';
-        q('#zss-input').disabled = true;
-        q('#zss-check').disabled = true;
-        drawCurve();
-      } else {
-        showToast('다시 계산해 보세요. z = (X − μ) / σ', 'err');
-      }
-    }
-  }
 
-  function handleCanvasPick(clientX) {
-    var P = state.problem;
-    if (!P || P.type === 'compare') return;
-    if (state.phase === 'calc') { showToast('먼저 1단계 경계 확인을 완료해 주세요.', 'err'); return; }
-    if (state.phase !== 'map') return;
-    var rect = state.canvas.getBoundingClientRect();
-    var pad = 32;
-    var t = Math.max(0, Math.min(1, (clientX - rect.left - pad) / Math.max(1, rect.width - pad * 2)));
-    var lo = P.mu - 4 * P.sigma, hi = P.mu + 4 * P.sigma;
-    state.selX = Math.round((lo + t * (hi - lo)) * 10) / 10;
-    q('#zss-sel-info').textContent = '선택한 대피 위치: X = ' + state.selX + ' — [🚨 대피!]를 누르세요.';
-    q('#zss-evac').disabled = false;
-    drawCurve();
-  }
-
-  function evacuate() {
-    var P = state.problem;
-    if (!P || P.type === 'compare' || state.phase !== 'map' || state.selX === null) return;
-    stopTimer();
-    state.phase = 'result';
-    var z = Math.round(((state.selX - P.mu) / P.sigma) * 100) / 100;
-    if (isSafe(state.selX)) {
-      var tb = Math.floor(Math.max(0, state.timeLeft) / 5);
-      var gained = 100 + state.combo * 10 + tb;
-      state.score += gained;
-      state.combo++;
-      showRoundResult(true, '🎉 생존 성공', '내 위치 X=' + state.selX + ' (z=' + z + ')<br>' + answerDetail(), gained);
-    } else {
-      state.lives = Math.max(0, state.lives - 1);
-      state.combo = 0;
-      showRoundResult(false, '💥 위험 지대', '내 위치 X=' + state.selX + ' (z=' + z + ')<br>' + answerDetail(), 0);
-    }
-    updateStats();
-  }
-
-  function chooseShelter(pick) {
-    var P = state.problem;
-    if (!P || P.type !== 'compare' || state.phase !== 'compare') return;
-    stopTimer();
-    state.phase = 'result';
-    q('#zss-comp-a').disabled = true;
-    q('#zss-comp-b').disabled = true;
-    if (pick === P.answer) {
-      var tb = Math.floor(Math.max(0, state.timeLeft) / 5);
-      var gained = 100 + state.combo * 10 + tb;
-      state.score += gained;
-      state.combo++;
-      showRoundResult(true, '🎉 안전한 선택', answerDetail(), gained);
-    } else {
-      state.lives = Math.max(0, state.lives - 1);
-      state.combo = 0;
-      showRoundResult(false, '💥 위험한 선택', answerDetail(), 0);
-    }
-    updateStats();
-  }
-
-  function revealTable() {
-    var cfg = diffConfig();
-    if (cfg.tableFree || state.hintUsed || state.phase === 'result') return;
-    state.hintUsed = true;
-    state.score = Math.max(0, state.score - 10);
-    q('#zss-table-wrap').classList.remove('masked');
-    q('#zss-hint').disabled = true;
-    showToast('표준정규분포표 공개 (−10P)');
-    updateStats();
-  }
-
-  function nextRound() {
-    if (state.phase !== 'result') return;
-    if (state.lives <= 0 || state.round >= state.totalRounds) {
-      state.finalScore = state.score + state.lives * 20;
-      syncRunnerScore(state.finalScore);
-      if (typeof window.showRankingModal === 'function') {
+      if (window.MathLabRemote && typeof window.MathLabRemote.registerAdapter === 'function') {
         try {
-          window.showRankingModal(APP_ID, state.finalScore, { title: '🏆 ' + APP_TITLE + ' · 명예의 전당' });
+          window.MathLabRemote.registerAdapter(APP_ID, {
+            mode: 'slider', title: '정규분포 표준편차 σ',
+            onInput: function (payload) {
+              if (!payload || payload.type !== 'slider') return;
+              S.sd = Math.max(4, Math.min(18, Math.round(Number(payload.value) || 10)));
+              updateSide(); scheduleDraw();
+            }
+          });
+          window.MathLabRemote.pushState({ mode: 'slider', min: 4, max: 18, step: 1, value: S.sd, label: '표준편차 σ', prompt: '슬라이더로 분포의 퍼짐을 조절하세요.' }, true);
         } catch (e) {}
       }
-      resetGame();
-      return;
+
+      updateSide();
+      scheduleDraw();
+    },
+    destroy: function () {
+      if (S.rafId) { cancelAnimationFrame(S.rafId); S.rafId = null; }
+      if (S.ro) { S.ro.disconnect(); S.ro = null; }
+      if (S.keyHandler) { window.removeEventListener('keydown', S.keyHandler); S.keyHandler = null; }
+      if (S.host) S.host.innerHTML = '';
+      S.host = null; S.root = null;
     }
-    state.round++;
-    newRound();
-  }
+  };
 
-  function closeModal() {
-    var m = q('#zss-guide-modal');
-    if (m) m.classList.remove('show');
-  }
-
-  function registerRemote() {
-    if (!window.MathLabRemote || typeof window.MathLabRemote.registerAdapter !== 'function') return;
-    try {
-      window.MathLabRemote.registerAdapter({
-        appId: APP_ID,
-        title: APP_TITLE,
-        mode: 'keypad',
-        getState: function () {
-          return {
-            prompt: state.problem && state.problem.type === 'compare'
-              ? '대피소 A와 B 중 z값이 더 큰 곳을 선택하세요.'
-              : '안전 경계 X값을 입력해 전송하세요.',
-            actions: [
-              { id: 'compA', label: '대피소 A' },
-              { id: 'compB', label: '대피소 B' },
-              { id: 'table', label: 'z표 공개' }
-            ],
-            status: 'R' + state.round + '/' + state.totalRounds + ' · ' + state.score + '점'
-          };
-        },
-        onInput: function (payload) {
-          if (!payload) return;
-          if (payload.action === 'compA') chooseShelter('A');
-          else if (payload.action === 'compB') chooseShelter('B');
-          else if (payload.action === 'table') revealTable();
-          else if (payload.value != null) {
-            var num = parseFloat(payload.value);
-            if (!isNaN(num)) {
-              q('#zss-input').value = String(num);
-              checkBoundary(num);
-            }
-          }
-        }
-      });
-    } catch (e) {}
-  }
-
-  function pushRemoteState() {
-    if (window.MathLabRemote && typeof window.MathLabRemote.pushState === 'function') {
-      try {
-        window.MathLabRemote.pushState({
-          status: 'R' + state.round + '/' + state.totalRounds + ' · ' + state.score + '점'
-        }, true);
-      } catch (e) {}
-    }
-  }
-
-  function bindEvents() {
-    state.root.querySelectorAll('[data-diff]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        state.difficulty = btn.getAttribute('data-diff');
-        resetGame();
-      });
-    });
-
-    q('#zss-check').addEventListener('click', function () { checkBoundary(); });
-    q('#zss-input').addEventListener('keydown', function (e) { if (e.key === 'Enter') checkBoundary(); });
-    q('#zss-evac').addEventListener('click', evacuate);
-    q('#zss-next').addEventListener('click', nextRound);
-    q('#zss-hint').addEventListener('click', revealTable);
-    q('#zss-comp-a').addEventListener('click', function () { chooseShelter('A'); });
-    q('#zss-comp-b').addEventListener('click', function () { chooseShelter('B'); });
-
-    state.canvas.addEventListener('click', function (e) { handleCanvasPick(e.clientX); });
-    state.canvas.addEventListener('touchend', function (e) {
-      e.preventDefault();
-      if (e.changedTouches && e.changedTouches[0]) handleCanvasPick(e.changedTouches[0].clientX);
-    }, { passive: false });
-
-    q('#zss-guide-btn').addEventListener('click', function () {
-      renderLatex('z = \\frac{X - \\mu}{\\sigma}, \\qquad X = \\mu \\pm z\\,\\sigma', q('#zss-tex-formula'), true);
-      q('#zss-guide-modal').classList.add('show');
-    });
-    q('#zss-guide-x').addEventListener('click', closeModal);
-    q('#zss-guide-close').addEventListener('click', closeModal);
-    q('#zss-guide-modal').addEventListener('click', function (e) { if (e.target === this) closeModal(); });
-
-    state.keyHandler = function (ev) { if (ev.key === 'Escape') closeModal(); };
-    document.addEventListener('keydown', state.keyHandler);
-
-    if (typeof ResizeObserver !== 'undefined') {
-      var box = q('.zss-canvas-box');
-      if (box) {
-        state.ro = new ResizeObserver(function () { drawCurve(); });
-        state.ro.observe(box);
+  function reg() {
+    if (window.MathLabGames && typeof window.MathLabGames.register === 'function') {
+      if (!window.MathLabGames.get || !window.MathLabGames.get(APP_ID)) {
+        try {
+          window.MathLabGames.register({
+            id: APP_ID, title: '정규분포 탄생과 통계적 추정 실험실', icon: '🔔', sourceType: 'new',
+            players: '1인', isMultiplayer: false,
+            mount: function (c) { App.mount(c); }, reset: function () { S.tab = 'normal'; updateSide(); scheduleDraw(); },
+            destroy: function () { App.destroy(); },
+            goHome: function () { App.destroy(); if (window.LegacyBridge) window.LegacyBridge.backHome(); }
+          });
+        } catch (e) {}
       }
     }
   }
-
-  function mount(container) {
-    var host = container || document.getElementById('mathlab-view') || document.getElementById('new-root');
-    if (!host || !(host instanceof HTMLElement)) {
-      host = document.getElementById('z-score-survival-force-host');
-      if (!host) { host = document.createElement('div'); host.id = 'z-score-survival-force-host'; document.body.appendChild(host); }
-    }
-    host.style.display = '';
-    host.style.visibility = 'visible';
-    host.style.opacity = '1';
-    host.style.padding = '0';
-    host.style.maxWidth = '100%';
-
-    state.host = host;
-    state.difficulty = 'normal';
-    host.innerHTML = buildHTML();
-    state.root = host.querySelector('#zss-root');
-    state.canvas = q('#zss-canvas');
-    state.ctx = state.canvas ? state.canvas.getContext('2d') : null;
-    bindEvents();
-    resetGame();
-    registerRemote();
-  }
-
-  function destroy() {
-    stopTimer();
-    if (state.ro) { try { state.ro.disconnect(); } catch (e) {} state.ro = null; }
-    if (state.keyHandler) { document.removeEventListener('keydown', state.keyHandler); state.keyHandler = null; }
-    if (state.toastTid) { clearTimeout(state.toastTid); state.toastTid = null; }
-    closeModal();
-    if (state.host) { try { state.host.innerHTML = ''; } catch (e) {} }
-    state.host = null;
-    state.root = null;
-    state.canvas = null;
-    state.ctx = null;
-  }
-
-  var ZScoreSurvival = { mount: mount, resetGame: resetGame, destroy: destroy };
-
-  function registerApp() {
-    if (typeof window.MathLabGames === 'undefined' || typeof window.MathLabGames.register !== 'function') return;
-    try {
-      if (typeof window.MathLabGames.get === 'function' && window.MathLabGames.get(APP_ID)) return;
-      window.MathLabGames.register({
-        id: APP_ID,
-        title: APP_TITLE,
-        icon: '🚨',
-        sourceType: 'new',
-        players: '1인',
-        isMultiplayer: false,
-        mount: function (c) { ZScoreSurvival.mount(c); },
-        reset: function () { ZScoreSurvival.resetGame(); },
-        destroy: function () { ZScoreSurvival.destroy(); }
-      });
-    } catch (e) {}
-  }
-
-  registerApp();
-  window.addEventListener('DOMContentLoaded', registerApp);
-  setTimeout(registerApp, 100);
-  setTimeout(registerApp, 500);
-
-  window.ZScoreSurvival = ZScoreSurvival;
+  reg();
+  window.addEventListener('DOMContentLoaded', reg);
+  setTimeout(reg, 100);
+  setTimeout(reg, 400);
+  window.NormalCltLab = App;
+  window.initZScoreSurvival = function () { reg(); if (window.MathLabGames && window.MathLabGames.mount) { try { window.MathLabGames.mount(APP_ID); return; } catch (e) {} } App.mount(document.getElementById('mathlab-view')); };
 })();
 </script>

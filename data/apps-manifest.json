@@ -4441,23 +4441,26 @@
     {
       "id": "z-score-survival",
       "launchId": "z-score-survival",
-      "title": "정규분포 z점수 서바이벌",
-      "icon": "🚨",
-      "appType": "game",
-      "curriculumRole": "game",
+      "title": "정규분포 탄생과 통계적 추정 실험실",
+      "icon": "🔔",
+      "appType": "concept",
+      "curriculumRole": "concept",
       "curriculumBand": "high",
       "curriculumSchool": "고등학교",
       "curriculumSubject": "확률과 통계",
       "curriculumUnit": "통계",
       "gradeLevel": "고등",
-      "summary": "z값 계산으로 정규분포 재난에서 안전 지대로 대피하는 생존 게임",
-      "description": "z값을 계산해 정규분포 재난에서 안전 지대로 대피하는 생존 게임",
+      "summary": "표준화(Z)·이항분포의 정규근사·중심극한정리(CLT)·모평균/모비율 신뢰구간 추정을 실험하는 개념 앱",
+      "description": "게임 요소를 제거하고 정규분포의 성질(68-95-99.7%), np≥5·nq≥5 정규근사, 중심극한정리(비정규 모집단의 표본평균 수렴), 모평균·모비율 20개 신뢰구간 추출을 탐구하는 앱입니다.",
       "concepts": [
-        "표준정규분포",
-        "표준화",
-        "z값",
         "정규분포",
-        "확률계산"
+        "표준화(Z)",
+        "이항분포 정규근사",
+        "중심극한정리(CLT)",
+        "표본평균",
+        "모평균 추정",
+        "모비율 추정",
+        "신뢰구간"
       ],
       "useCases": [
         "확률·통계 단원 적용",
@@ -4487,12 +4490,12 @@
       "fileName": "games_z_score_survival.html",
       "path": "apps/games/games_z_score_survival.html",
       "order": 101,
-      "needsReadyGate": true
+      "hideRanking": true
     },
     {
       "id": "stats-concept-lab",
       "launchId": "stats-concept-lab",
-      "title": "통계 개념 탐구실",
+      "title": "확률분포 탐구 실험실 (이산·연속확률변수)",
       "icon": "📈",
       "appType": "concept",
       "curriculumRole": "concept",
@@ -4501,8 +4504,8 @@
       "curriculumSubject": "확률과 통계",
       "curriculumUnit": "통계",
       "gradeLevel": "고등",
-      "summary": "표준화·정규근사·표본평균·표본분산·신뢰구간을 시뮬레이션으로 직접 확인하는 통계 개념 탐구 앱",
-      "description": "표준화·정규근사·표본평균·n−1·신뢰구간을 시뮬레이션으로 확인하는 통계 개념 탐구 앱",
+      "summary": "이산확률변수·E(X)·V(X)·이항분포·연속확률변수 넓이·표본분산 자유도(n−1)를 탐구하는 개념 실험실",
+      "description": "게임 요소를 제외하고 이산확률변수, 이항분포 B(n,p), 연속확률변수(확률밀도함수 넓이), 표본분산 n−1의 불편성 시뮬레이션에 집중한 개념 탐구 앱입니다.",
       "concepts": [
         "표준화",
         "표준정규분포",

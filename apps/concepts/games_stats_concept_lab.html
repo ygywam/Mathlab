@@ -1,12 +1,7 @@
-<!--
-  수학 실험실 Gen-3.5 교과 개념 앱: 통계 개념 탐구실 (games_stats_concept_lab.html)
-  - id: stats-concept-lab / 아이콘: 📈
-  - 유형: 교과 개념 (명예의 전당 미사용)
-  - 5개 통계 핵심 모듈 (표준화·정규근사·표본평균·표본분산 n-1·신뢰구간 추정) · HiDPI Canvas · KaTeX · QR 허브 v2
--->
 <style>
-  .app-stats-concept-lab, .app-stats-concept-lab * { box-sizing: border-box; }
-  .app-stats-concept-lab {
+  /* Gen-3.5 수학실험실 [교과개념] 확률분포 탐구 실험실 (이산·연속확률변수) · 게임 요소 없음 · 라이트모드 · 무스크롤 */
+  .pd-app, .pd-app * { box-sizing: border-box; }
+  .pd-app {
     width: 100%;
     max-width: 1360px;
     margin: 0 auto;
@@ -19,325 +14,172 @@
     padding: 8px 12px;
     background: #f8fafc;
     color: #0f172a;
-    font-family: 'Pretendard', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Noto Sans KR', system-ui, sans-serif;
   }
-  .scl-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
+
+  .pd-header {
     background: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 12px;
     padding: 6px 12px;
-    flex-shrink: 0;
-  }
-  .scl-title {
-    margin: 0;
-    font-size: 1.12rem;
-    font-weight: 900;
-    color: #0f172a;
     display: flex;
     align-items: center;
-    gap: 7px;
-    white-space: nowrap;
-  }
-  .scl-subtitle {
-    margin: 1px 0 0;
-    font-size: 0.75rem;
-    color: #64748b;
-    font-weight: 600;
-  }
-  .scl-header-actions {
-    display: flex;
-    gap: 6px;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
     flex-shrink: 0;
   }
-  .scl-btn {
-    border: 1px solid #cbd5e1;
-    background: #ffffff;
-    color: #1e293b;
-    border-radius: 9px;
-    padding: 6px 11px;
-    font-size: 0.8rem;
-    font-weight: 800;
-    cursor: pointer;
-    line-height: 1.2;
-    transition: background 0.14s, transform 0.1s;
-    white-space: nowrap;
-  }
-  .scl-btn:hover { background: #f1f5f9; }
-  .scl-btn:active { transform: scale(0.97); }
-  .scl-btn-primary { background: #0284c7; border-color: #0284c7; color: #ffffff; }
-  .scl-btn-primary:hover { background: #0369a1; }
-  .scl-btn-green { background: #059669; border-color: #059669; color: #ffffff; }
-  .scl-btn-green:hover { background: #047857; }
-  .scl-btn.active { background: #e0f2fe; border-color: #0284c7; color: #0369a1; }
+  .pd-title { margin: 0; font-size: 1.06rem; font-weight: 900; color: #0284c7; white-space: nowrap; }
+  .pd-sub { font-size: 0.74rem; font-weight: 700; color: #64748b; }
 
-  .scl-tabs {
+  .pd-tabs {
     display: flex;
     gap: 5px;
+    flex-wrap: wrap;
     background: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 11px;
     padding: 4px;
     flex-shrink: 0;
-    overflow-x: auto;
   }
-  .scl-tab-btn {
-    flex: 1;
+  .pd-tab {
+    flex: 1 1 auto;
     border: none;
     background: transparent;
-    color: #64748b;
+    color: #475569;
     border-radius: 8px;
-    padding: 6px 8px;
+    padding: 6px 9px;
     font-size: 0.8rem;
     font-weight: 800;
     cursor: pointer;
     white-space: nowrap;
-    transition: background 0.14s, color 0.14s;
   }
-  .scl-tab-btn.active {
-    background: #0284c7;
-    color: #ffffff;
-    box-shadow: 0 2px 6px rgba(2, 132, 199, 0.24);
-  }
+  .pd-tab:hover { background: #f1f5f9; }
+  .pd-tab.active { background: #0284c7; color: #ffffff; box-shadow: 0 2px 6px rgba(2, 132, 199, 0.22); }
 
-  .scl-main {
-    display: grid;
-    grid-template-columns: 1.45fr 1fr;
-    gap: 8px;
+  .pd-btn {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .pd-btn:hover { background: #e2e8f0; }
+  .pd-btn.active { background: #0284c7; border-color: #0369a1; color: #ffffff; }
+  .pd-btn.g { background: #059669; border-color: #047857; color: #ffffff; }
+  .pd-btn.guide { background: #fffbeb; border-color: #fde68a; color: #b45309; }
+
+  .pd-main {
     flex: 1;
     min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1.42fr) minmax(320px, 0.88fr);
+    gap: 8px;
   }
-  .scl-card {
+  .pd-card {
     background: #ffffff;
     border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 9px 11px;
+    border-radius: 14px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
     min-width: 0;
-  }
-  .scl-left {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    min-height: 0;
-  }
-  .scl-canvas-card {
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .scl-canvas-box {
-    flex: 1;
-    min-height: 220px;
-    position: relative;
-  }
-  .scl-canvas-box canvas {
-    width: 100%;
-    height: 100%;
-    display: block;
-    border-radius: 9px;
-    background: #fcfdff;
-    border: 1px solid #e8edf5;
-  }
-  .scl-readout {
-    background: #f0f9ff;
-    border: 1px solid #bae6fd;
-    border-radius: 9px;
-    padding: 7px 10px;
-    font-size: 0.8rem;
-    line-height: 1.45;
-    color: #0f172a;
-    flex-shrink: 0;
-  }
-  .scl-readout strong { color: #0369a1; }
-  .scl-badge {
-    display: inline-block;
-    border-radius: 999px;
-    padding: 1px 7px;
-    font-size: 0.7rem;
-    font-weight: 800;
-  }
-  .scl-badge.ok { background: #d1fae5; color: #047857; }
-  .scl-badge.warn { background: #fee2e2; color: #b91c1c; }
-
-  .scl-right {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
     min-height: 0;
     overflow: hidden;
   }
-  .scl-section-title {
-    margin: 0 0 6px;
-    font-size: 0.82rem;
-    font-weight: 900;
-    color: #1e293b;
+  .pd-canvas-wrap {
+    flex: 1;
+    min-height: 220px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #ffffff;
+    overflow: hidden;
+    position: relative;
   }
-  .scl-controls-body {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+  #pd-canvas { width: 100%; height: 100%; display: block; }
+  .pd-side { overflow-y: auto; }
+  .pd-eq {
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    border-radius: 10px;
+    padding: 7px 10px;
+    text-align: center;
+    font-size: 0.88rem;
+    overflow-x: auto;
+    flex-shrink: 0;
   }
-  .scl-field {
+  .pd-kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; flex-shrink: 0; }
+  .pd-kpi {
     background: #f8fafc;
     border: 1px solid #e2e8f0;
     border-radius: 9px;
-    padding: 5px 9px;
-  }
-  .scl-field-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 2px;
-    font-size: 0.75rem;
-    font-weight: 800;
-    color: #334155;
-  }
-  .scl-val { color: #0284c7; font-weight: 900; }
-  .scl-field input[type='range'] {
-    width: 100%;
-    accent-color: #0284c7;
-    display: block;
-    margin: 0;
-    cursor: pointer;
-    touch-action: none;
-  }
-  .scl-inline-row {
-    display: flex;
-    gap: 6px;
-    align-items: center;
-    flex-wrap: wrap;
-  }
-  .scl-select {
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    padding: 5px 8px;
-    font-size: 0.8rem;
-    font-weight: 800;
-    background: #ffffff;
-    color: #0f172a;
-  }
-  .scl-formula-card {
-    border-left: 4px solid #7c3aed;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .scl-formula-box {
-    background: #f5f3ff;
-    border: 1px solid #ddd6fe;
-    border-radius: 8px;
-    padding: 7px 10px;
+    padding: 6px 8px;
     text-align: center;
-    overflow-x: auto;
   }
-  .scl-concept-desc {
-    margin: 0;
+  .pd-kpi-lbl { font-size: 0.7rem; font-weight: 800; color: #64748b; }
+  .pd-kpi-val { font-size: 1rem; font-weight: 900; color: #0284c7; font-variant-numeric: tabular-nums; }
+  .pd-kpi-val.green { color: #059669; }
+  .pd-kpi-val.orange { color: #d97706; }
+
+  .pd-field {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    padding: 6px 9px;
+    flex-shrink: 0;
+  }
+  .pd-field-top { display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 800; color: #334155; margin-bottom: 2px; }
+  .pd-field-top b { color: #0284c7; }
+  .pd-field input[type="range"] { width: 100%; accent-color: #0284c7; cursor: pointer; margin: 0; }
+
+  .pd-row { display: flex; gap: 5px; flex-wrap: wrap; flex-shrink: 0; }
+  .pd-note {
+    background: #f8fafc;
+    border-left: 4px solid #0284c7;
+    border-radius: 0 8px 8px 0;
+    padding: 7px 10px;
     font-size: 0.78rem;
+    line-height: 1.5;
     color: #334155;
-    line-height: 1.48;
-  }
-  .scl-quest-card {
-    background: #fffbeb;
-    border: 1px solid #fde68a;
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-  .scl-quest-card h4 {
-    margin: 0 0 4px;
-    font-size: 0.8rem;
-    font-weight: 900;
-    color: #b45309;
-  }
-  .scl-quest-card ul {
-    margin: 0;
-    padding-left: 16px;
-    font-size: 0.76rem;
-    color: #451a03;
-    line-height: 1.48;
+    word-break: keep-all;
+    flex-shrink: 0;
   }
 
-  .scl-modal {
+  .pd-modal-overlay {
     display: none;
     position: fixed;
     inset: 0;
     background: rgba(15, 23, 42, 0.48);
-    z-index: 9400;
+    backdrop-filter: blur(3px);
     align-items: center;
     justify-content: center;
     padding: 16px;
-    backdrop-filter: blur(3px);
+    z-index: 9999;
   }
-  .scl-modal.show { display: flex; }
-  .scl-modal-box {
+  .pd-modal-overlay.show { display: flex; }
+  .pd-modal {
     background: #ffffff;
     border-radius: 16px;
-    padding: 18px 20px;
-    max-width: 560px;
+    max-width: 520px;
     width: 100%;
-    max-height: 85vh;
-    overflow-y: auto;
+    padding: 18px 20px;
     box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
   }
-  .scl-modal-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 10px;
-  }
-  .scl-modal-head h3 { margin: 0; font-size: 1.04rem; font-weight: 900; color: #0f172a; }
-  .scl-modal-box textarea {
-    width: 100%;
-    min-height: 160px;
-    border: 1px solid #cbd5e1;
-    border-radius: 10px;
-    padding: 10px 12px;
-    font-size: 0.88rem;
-    font-family: inherit;
-    background: #f8fafc;
-    color: #0f172a;
-    resize: vertical;
-  }
-  .scl-toast {
-    position: fixed;
-    left: 50%;
-    bottom: 22px;
-    transform: translateX(-50%) translateY(14px);
-    background: #0f172a;
-    color: #ffffff;
-    border-radius: 10px;
-    padding: 8px 16px;
-    font-size: 0.84rem;
-    font-weight: 800;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.2s, transform 0.2s;
-    z-index: 9800;
-  }
-  .scl-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-  .scl-toast.ok { background: #059669; }
+  .pd-modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .pd-modal-head h3 { margin: 0; font-size: 1.04rem; font-weight: 900; color: #0284c7; }
+  .pd-modal p { font-size: 0.84rem; line-height: 1.6; color: #334155; margin: 0 0 10px; word-break: keep-all; }
 
   @media (max-width: 900px) {
-    .app-stats-concept-lab {
-      height: auto;
-      max-height: none;
-      overflow: visible;
-      overflow-x: hidden;
-      padding: 8px;
-      gap: 8px;
-    }
-    .scl-header { flex-wrap: wrap; }
-    .scl-tabs { flex-wrap: wrap; overflow-x: visible; gap: 4px; padding: 4px; }
-    .scl-tab-btn { flex: 1 1 calc(33.33% - 4px); padding: 6px 4px; font-size: 0.72rem; white-space: normal; line-height: 1.25; word-break: keep-all; }
-    .scl-main { grid-template-columns: 1fr; }
-    .scl-canvas-box { height: 240px; min-height: 220px; }
+    .pd-app { height: auto; max-height: none; overflow: visible; overflow-x: hidden; padding: 8px; }
+    .pd-tab { font-size: 0.74rem; padding: 5px 7px; }
+    .pd-main { grid-template-columns: 1fr; }
+    .pd-canvas-wrap { height: 245px; }
+    .pd-side { overflow-y: visible; }
   }
 </style>
 
@@ -346,933 +188,403 @@
   'use strict';
 
   var APP_ID = 'stats-concept-lab';
-  var APP_TITLE = '통계 개념 탐구실';
 
-  var TABS = [
-    { id: 'std', label: '① 표준화' },
-    { id: 'binom', label: '② 이항 정규근사' },
-    { id: 'clt', label: '③ 표본평균 분포' },
-    { id: 'nvar', label: '④ 표본분산 n−1' },
-    { id: 'est', label: '⑤ 신뢰구간 추정' }
-  ];
-
-  var CONCEPTS = {
-    std: {
-      title: '표준화: N(μ, σ²) → N(0, 1)',
-      tex: 'Z = \\frac{X - \\mu}{\\sigma}, \\quad P(X \\le x) = P(Z \\le z)',
-      desc: '관측값이 평균에서 표준편차의 몇 배 떨어져 있는지 변환합니다. 변환 전후의 넓이(확률)는 그대로 보존됩니다.',
-      quests: [
-        'X를 고정하고 σ를 키우면 z값은 어떻게 변할까요?',
-        '평균·단위가 다른 두 시험 점수를 비교할 때 왜 표준화를 쓸까요?',
-        'P(Z ≤ 1.96) ≈ 0.975가 되는 X를 μ와 σ로 나타내 보세요.'
-      ]
-    },
-    binom: {
-      title: '이항분포의 정규근사',
-      tex: 'B(n, p) \\approx N(np,\\, np(1-p)), \\quad z = \\frac{k + 0.5 - np}{\\sqrt{np(1-p)}}',
-      desc: 'np ≥ 5, n(1−p) ≥ 5이면 이항분포 막대가 정규분포 곡선에 가까워지며, 연속성 보정(+0.5)으로 오차가 줄어듭니다.',
-      quests: [
-        'n을 크게 늘리면 막대와 보라색 정규곡선은 어떻게 가까워질까요?',
-        'p = 0.5일 때와 p = 0.1일 때의 대칭성을 비교해 보세요.',
-        '연속성 보정 적용 전후의 오차 차이는 언제 커질까요?'
-      ]
-    },
-    clt: {
-      title: '표본평균의 분포와 표준오차',
-      tex: '\\bar{X} \\sim N\\!\\left(\\mu,\\, \\frac{\\sigma^2}{n}\\right), \\quad \\sigma(\\bar{X}) = \\frac{\\sigma}{\\sqrt{n}}',
-      desc: '크기 n인 표본의 평균을 반복 추출하면 극단값이 상쇄되어 분포의 폭이 √n에 반비례해 좁아집니다.',
-      quests: [
-        'n을 4배로 늘리면 표준오차는 몇 배가 될까요?',
-        '표본평균 분포가 모집단 분포보다 좁은 이유를 말해 보세요.',
-        'n = 1일 때 표본평균의 분포는 무엇과 같을까요?'
-      ]
-    },
-    nvar: {
-      title: '표본분산은 왜 n−1로 나눌까?',
-      tex: '\\mathbb{E}\\!\\left[\\sum (X_i - \\bar{X})^2\\right] = (n-1)\\sigma^2 \\;\\Rightarrow\\; \\mathbb{E}[S^2] = \\sigma^2',
-      desc: '표본평균으로 편차를 재면 제곱합이 작아집니다. n−1로 나눠야 모분산 σ²의 불편추정량이 됩니다.',
-      quests: [
-        'SS/n 평균은 σ² = 100보다 항상 작게 나타날까요?',
-        'n이 커질수록 SS/n과 SS/(n−1)의 차이는 어떻게 변할까요?',
-        '모평균 μ를 직접 안다면 n으로 나눠도 되는 이유는?'
-      ]
-    },
-    est: {
-      title: '모평균 · 모비율 신뢰구간 추정',
-      tex: '\\bar{x} \\pm z\\frac{\\sigma}{\\sqrt{n}}, \\qquad \\hat{p} \\pm z\\sqrt{\\frac{\\hat{p}(1-\\hat{p})}{n}}',
-      desc: '신뢰도 95%는 같은 방식으로 구간을 반복 생성할 때 약 95%가 참값을 포함한다는 뜻입니다.',
-      quests: [
-        'n을 4배 늘리면 신뢰구간 길이는 어떻게 변할까요?',
-        '신뢰도를 99%로 높이면 구간 길이와 빗나간 개수는 어떻게 달라질까요?',
-        '구간이 참값을 포함할 확률과 신뢰도의 의미를 구분해 보세요.'
-      ]
-    }
-  };
-
-  var ZCONF = { 90: 1.645, 95: 1.96, 99: 2.576 };
-  var LOGF = null;
-
-  function logFact(n) {
-    if (!LOGF) {
-      LOGF = [0];
-      for (var i = 1; i <= 500; i++) LOGF[i] = LOGF[i - 1] + Math.log(i);
-    }
-    return LOGF[n];
-  }
-  function randn() {
-    var u = 0, v = 0;
-    while (u === 0) u = Math.random();
-    while (v === 0) v = Math.random();
-    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
-  }
-  function normPdf(x, mu, s) {
-    return Math.exp(-0.5 * Math.pow((x - mu) / s, 2)) / (s * Math.sqrt(2 * Math.PI));
-  }
-  function stdCdf(z) {
-    var t = 1 / (1 + 0.2316419 * Math.abs(z));
-    var d = 0.3989422804014327 * Math.exp(-z * z / 2);
-    var p = d * t * (0.319381530 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
-    return z >= 0 ? 1 - p : p;
-  }
-  function binomPmf(n, k, p) {
-    if (k < 0 || k > n) return 0;
-    if (p <= 0) return k === 0 ? 1 : 0;
-    if (p >= 1) return k === n ? 1 : 0;
-    return Math.exp(logFact(n) - logFact(k) - logFact(n - k) + k * Math.log(p) + (n - k) * Math.log(1 - p));
-  }
-  function binomCdf(n, k, p) {
-    var s = 0;
-    for (var i = 0; i <= k; i++) s += binomPmf(n, i, p);
-    return Math.min(1, s);
-  }
-
-  var state = {
-    host: null,
-    root: null,
-    tab: 'std',
-    std: { mu: 60, sigma: 10, x: 75 },
-    binom: { n: 30, p: 0.3, k: 10 },
-    clt: { mu: 50, sigma: 12, n: 16, means: null },
-    nvar: { n: 5, result: null },
-    est: { mode: 'mean', n: 100, conf: 95, sim: null },
-    ro: null,
-    keyHandler: null,
-    toastTid: null
-  };
-
-  function q(sel) { return state.root ? state.root.querySelector(sel) : null; }
-  function renderLatex(tex, el, displayMode) {
+  function renderTex(el, tex, display) {
     if (!el) return;
     if (window.katex && typeof window.katex.render === 'function') {
-      try {
-        window.katex.render(tex, el, { throwOnError: false, displayMode: !!displayMode });
-        return;
-      } catch (e) {}
+      try { window.katex.render(tex, el, { throwOnError: false, displayMode: !!display }); return; } catch (e) {}
     }
     el.textContent = tex;
   }
-  function showToast(msg, type) {
-    var el = q('#scl-toast');
-    if (!el) return;
-    el.textContent = msg;
-    el.className = 'scl-toast show' + (type ? ' ' + type : '');
-    if (state.toastTid) clearTimeout(state.toastTid);
-    state.toastTid = setTimeout(function () { el.className = 'scl-toast'; }, 2000);
+
+  function comb(n, k) {
+    if (k < 0 || k > n) return 0;
+    if (k > n - k) k = n - k;
+    var r = 1;
+    for (var i = 1; i <= k; i++) r = r * (n - i + 1) / i;
+    return r;
   }
 
-  function buildHTML() {
-    var tabBtns = TABS.map(function (t) {
-      return '<button type="button" class="scl-tab-btn' + (t.id === 'std' ? ' active' : '') + '" data-tab="' + t.id + '">' + t.label + '</button>';
-    }).join('');
+  var PRESETS = {
+    dice: { label: '공정한 주사위', xs: [1, 2, 3, 4, 5, 6], ws: [1, 1, 1, 1, 1, 1] },
+    coin3: { label: '동전 3개 앞면', xs: [0, 1, 2, 3], ws: [1, 3, 3, 1] },
+    biased: { label: '편향 주사위', xs: [1, 2, 3, 4, 5, 6], ws: [1, 1, 2, 3, 5, 8] },
+    ev: { label: '기대값 비교', xs: [0, 1, 2, 5, 10], ws: [4, 3, 2, 1, 1] }
+  };
 
-    return '' +
-      '<div class="app-stats-concept-lab" id="scl-root">' +
-        '<header class="scl-header">' +
-          '<div>' +
-            '<h2 class="scl-title">📈 통계 개념 탐구실</h2>' +
-            '<p class="scl-subtitle">표준화·정규근사·표본평균·n−1·신뢰구간을 시뮬레이션으로 탐구합니다.</p>' +
-          '</div>' +
-          '<div class="scl-header-actions">' +
-            '<button type="button" class="scl-btn" id="scl-note-btn">📝 정리 노트</button>' +
-            '<button type="button" class="scl-btn" id="scl-guide-btn">📖 사용 방법</button>' +
-          '</div>' +
-        '</header>' +
+  var S = {
+    host: null, root: null, canvas: null, ctx: null,
+    tab: 'discrete', // discrete | binomial | continuous | dof
+    preset: 'dice',
+    xs: [1, 2, 3, 4, 5, 6],
+    ws: [1, 1, 1, 1, 1, 1],
+    linA: 2, linB: 1,
+    bn: 16, bp: 0.5, bk1: 5, bk2: 11,
+    contType: 'uniform', ca: 0.2, cb: 0.7,
+    dofN: 4, dofTrials: 0, dofSumN: 0, dofSumN1: 0, dofPopVar: 4,
+    keyHandler: null, ro: null, rafId: null
+  };
 
-        '<nav class="scl-tabs">' + tabBtns + '</nav>' +
+  function q(sel) { return S.root ? S.root.querySelector(sel) : null; }
 
-        '<div class="scl-main">' +
-          '<section class="scl-left">' +
-            '<div class="scl-card scl-canvas-card">' +
-              '<div class="scl-canvas-box"><canvas id="scl-canvas"></canvas></div>' +
-            '</div>' +
-            '<div class="scl-readout" id="scl-readout"></div>' +
-          '</section>' +
-
-          '<section class="scl-right">' +
-            '<div class="scl-card">' +
-              '<h3 class="scl-section-title">매개변수 조작 및 실험</h3>' +
-              '<div class="scl-controls-body" id="scl-ctrl-std">' +
-                '<div class="scl-field"><div class="scl-field-top"><label for="scl-std-mu">μ (평균)</label><span class="scl-val" id="v-std-mu">60</span></div><input type="range" id="scl-std-mu" min="0" max="100" step="5" value="60"></div>' +
-                '<div class="scl-field"><div class="scl-field-top"><label for="scl-std-sigma">σ (표준편차)</label><span class="scl-val" id="v-std-sigma">10</span></div><input type="range" id="scl-std-sigma" min="4" max="20" step="1" value="10"></div>' +
-                '<div class="scl-field"><div class="scl-field-top"><label for="scl-std-x">X (관측값)</label><span class="scl-val" id="v-std-x">75</span></div><input type="range" id="scl-std-x" min="0" max="140" step="1" value="75"></div>' +
-              '</div>' +
-
-              '<div class="scl-controls-body" id="scl-ctrl-binom" style="display:none;">' +
-                '<div class="scl-field"><div class="scl-field-top"><label for="scl-binom-n">n (시행 횟수)</label><span class="scl-val" id="v-binom-n">30</span></div><input type="range" id="scl-binom-n" min="10" max="200" step="5" value="30"></div>' +
-                '<div class="scl-field"><div class="scl-field-top"><label for="scl-binom-p">p (성공 확률)</label><span class="scl-val" id="v-binom-p">0.30</span></div><input type="range" id="scl-binom-p" min="0.05" max="0.95" step="0.05" value="0.3"></div>' +
-                '<div class="scl-field"><div class="scl-field-top"><label for="scl-binom-k">k (P(X ≤ k))</label><span class="scl-val" id="v-binom-k">10</span></div><input type="range" id="scl-binom-k" min="0" max="30" step="1" value="10"></div>' +
-              '</div>' +
-
-              '<div class="scl-controls-body" id="scl-ctrl-clt" style="display:none;">' +
-                '<div class="scl-field"><div class="scl-field-top"><label for="scl-clt-mu">μ (모평균)</label><span class="scl-val" id="v-clt-mu">50</span></div><input type="range" id="scl-clt-mu" min="30" max="70" step="1" value="50"></div>' +
-                '<div class="scl-field"><div class="scl-field-top"><label for="scl-clt-sigma">σ (모표준편차)</label><span class="scl-val" id="v-clt-sigma">12</span></div><input type="range" id="scl-clt-sigma" min="5" max="20" step="1" value="12"></div>' +
-                '<div class="scl-field"><div class="scl-field-top"><label for="scl-clt-n">n (표본 크기)</label><span class="scl-val" id="v-clt-n">16</span></div><input type="range" id="scl-clt-n" min="1" max="100" step="1" value="16"></div>' +
-                '<button type="button" class="scl-btn scl-btn-primary" id="scl-clt-run" style="width:100%;padding:8px;">🎲 표본평균 1,000개 추출</button>' +
-              '</div>' +
-
-              '<div class="scl-controls-body" id="scl-ctrl-nvar" style="display:none;">' +
-                '<div class="scl-field"><div class="scl-field-top"><label for="scl-nvar-n">n (표본 크기)</label><span class="scl-val" id="v-nvar-n">5</span></div><input type="range" id="scl-nvar-n" min="2" max="20" step="1" value="5"></div>' +
-                '<button type="button" class="scl-btn scl-btn-primary" id="scl-nvar-run" style="width:100%;padding:8px;">🔁 5,000회 반복 실험</button>' +
-              '</div>' +
-
-              '<div class="scl-controls-body" id="scl-ctrl-est" style="display:none;">' +
-                '<div class="scl-inline-row">' +
-                  '<button type="button" class="scl-btn active" id="scl-est-mean" style="flex:1;">모평균</button>' +
-                  '<button type="button" class="scl-btn" id="scl-est-prop" style="flex:1;">모비율</button>' +
-                  '<select class="scl-select" id="scl-est-conf"><option value="90">90%</option><option value="95" selected>95%</option><option value="99">99%</option></select>' +
-                '</div>' +
-                '<div class="scl-field"><div class="scl-field-top"><label for="scl-est-n">n (표본 크기)</label><span class="scl-val" id="v-est-n">100</span></div><input type="range" id="scl-est-n" min="10" max="400" step="10" value="100"></div>' +
-                '<button type="button" class="scl-btn scl-btn-primary" id="scl-est-run" style="width:100%;padding:8px;">📏 신뢰구간 100개 만들기</button>' +
-              '</div>' +
-            '</div>' +
-
-            '<div class="scl-card scl-formula-card">' +
-              '<h3 class="scl-section-title" id="scl-concept-title" style="color:#6d28d9;margin:0;">표준화: N(μ, σ²) → N(0, 1)</h3>' +
-              '<div class="scl-formula-box" id="scl-concept-tex"></div>' +
-              '<p class="scl-concept-desc" id="scl-concept-desc"></p>' +
-            '</div>' +
-
-            '<div class="scl-card scl-quest-card">' +
-              '<h4>🔎 탐구 포인트</h4>' +
-              '<ul id="scl-quest-list"></ul>' +
-            '</div>' +
-          '</section>' +
-        '</div>' +
-
-        '<div class="scl-modal" id="scl-guide-modal">' +
-          '<div class="scl-modal-box">' +
-            '<div class="scl-modal-head">' +
-              '<h3>📖 통계 개념 탐구실 사용 방법</h3>' +
-              '<button type="button" class="scl-btn" id="scl-guide-x" aria-label="닫기">✕</button>' +
-            '</div>' +
-            '<p style="font-size:0.86rem;margin:0 0 8px;">통계 핵심 개념 5가지를 시뮬레이션으로 직접 확인하는 교과 탐구 앱입니다.</p>' +
-            '<ul style="font-size:0.84rem;color:#334155;padding-left:18px;margin:0 0 12px;line-height:1.65;">' +
-              '<li><strong>① 표준화</strong>: 정규분포 N(μ, σ²)이 N(0, 1)로 변환되며 넓이(확률)가 보존되는 과정을 확인합니다.</li>' +
-              '<li><strong>② 이항 정규근사</strong>: B(n, p) 막대와 정규곡선, 연속성 보정 오차를 비교합니다.</li>' +
-              '<li><strong>③ 표본평균 분포</strong>: 1,000개 표본평균 히스토그램을 이론 곡선과 겹쳐 봅니다.</li>' +
-              '<li><strong>④ 표본분산 n−1</strong>: 5,000회 반복으로 n과 n−1 나눗셈의 편향을 비교합니다.</li>' +
-              '<li><strong>⑤ 신뢰구간 추정</strong>: 신뢰구간 100개를 생성해 포함률과 오차율을 확인합니다.</li>' +
-            '</ul>' +
-            '<button type="button" class="scl-btn scl-btn-primary" id="scl-guide-close" style="width:100%;padding:9px;">확인</button>' +
-          '</div>' +
-        '</div>' +
-
-        '<div class="scl-modal" id="scl-note-modal">' +
-          '<div class="scl-modal-box">' +
-            '<div class="scl-modal-head">' +
-              '<h3 id="scl-note-title">📝 나의 정리 노트</h3>' +
-              '<button type="button" class="scl-btn" id="scl-note-x" aria-label="닫기">✕</button>' +
-            '</div>' +
-            '<textarea id="scl-note-ta" placeholder="알게 된 성질과 탐구 결과를 기록하세요. (이 브라우저에만 저장됩니다)"></textarea>' +
-            '<div style="display:flex;gap:8px;margin-top:10px;">' +
-              '<button type="button" class="scl-btn scl-btn-green" id="scl-note-save" style="flex:1;padding:9px;">💾 저장</button>' +
-              '<button type="button" class="scl-btn" id="scl-note-close" style="flex:1;padding:9px;">닫기</button>' +
-            '</div>' +
-          '</div>' +
-        '</div>' +
-
-        '<div class="scl-toast" id="scl-toast"></div>' +
-      '</div>';
+  function normProbs(ws) {
+    var sum = ws.reduce(function (a, b) { return a + Math.max(0, b); }, 0) || 1;
+    return ws.map(function (w) { return Math.max(0, w) / sum; });
   }
 
-  function getMetrics() {
-    var cv = q('#scl-canvas');
-    if (!cv || !cv.parentElement) return null;
-    var W = Math.max(280, cv.parentElement.clientWidth);
-    var H = Math.max(210, cv.parentElement.clientHeight);
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
-      cv.width = Math.round(W * dpr);
-      cv.height = Math.round(H * dpr);
-    }
-    var ctx = cv.getContext('2d');
-    if (!ctx) return null;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    return { ctx: ctx, W: W, H: H };
+  function pdfVal(type, x) {
+    if (x < 0 || x > 1) return 0;
+    if (type === 'uniform') return 1;
+    if (type === 'tri') return x <= 0.5 ? 4 * x : 4 * (1 - x);
+    // bell (truncated beta-like 30*x^2*(1-x)^2)
+    return 30 * x * x * (1 - x) * (1 - x);
+  }
+  function integratePdf(type, a, b) {
+    if (b <= a) return 0;
+    var steps = 200, dx = (b - a) / steps, s = 0;
+    for (var i = 0; i < steps; i++) s += pdfVal(type, a + (i + 0.5) * dx) * dx;
+    return s;
   }
 
-  function drawStd() {
-    var m = getMetrics(); if (!m) return;
-    var ctx = m.ctx, W = m.W, H = m.H;
-    ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = '#fcfdff';
-    ctx.fillRect(0, 0, W, H);
-    var s = state.std;
-    var z = (s.x - s.mu) / s.sigma;
-    var baseY = H - 34;
-    var peakH = Math.max(80, H - 86);
-    var half = (W - 72) / 2;
-
-    function drawOne(x0, mu, sigma, marker, markerTxt, color, title) {
-      var lo = mu - 4 * sigma, hi = mu + 4 * sigma;
-      var toPx = function (x) { return x0 + ((x - lo) / (hi - lo)) * half; };
-      var pdfY = function (x) { return baseY - (normPdf(x, mu, sigma) / normPdf(mu, mu, sigma)) * peakH; };
-      var mk = Math.max(lo, Math.min(hi, marker));
-
-      ctx.beginPath();
-      ctx.moveTo(toPx(lo), baseY);
-      for (var i = 0; i <= 160; i++) {
-        var x = lo + (i / 160) * (mk - lo);
-        ctx.lineTo(toPx(x), pdfY(x));
-      }
-      ctx.lineTo(toPx(mk), baseY);
-      ctx.closePath();
-      ctx.fillStyle = color === '#0284c7' ? 'rgba(2,132,199,0.18)' : 'rgba(124,58,237,0.18)';
-      ctx.fill();
-
-      ctx.strokeStyle = '#cbd5e1';
-      ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.moveTo(x0, baseY); ctx.lineTo(x0 + half, baseY); ctx.stroke();
-
-      ctx.beginPath();
-      for (var j = 0; j <= 180; j++) {
-        var xj = lo + (j / 180) * (hi - lo);
-        if (j === 0) ctx.moveTo(toPx(xj), pdfY(xj)); else ctx.lineTo(toPx(xj), pdfY(xj));
-      }
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 2.4;
-      ctx.stroke();
-
-      ctx.font = '700 11px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#64748b';
-      [-2, 0, 2].forEach(function (kk) {
-        var xv = mu + kk * sigma;
-        var px = toPx(xv);
-        ctx.fillText(String(Math.round(xv * 10) / 10), px, baseY + 16);
-      });
-
-      ctx.setLineDash([5, 4]);
-      ctx.strokeStyle = '#d97706';
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(toPx(mk), baseY); ctx.lineTo(toPx(mk), baseY - peakH - 6); ctx.stroke();
-      ctx.setLineDash([]);
-
-      ctx.fillStyle = '#b45309';
-      ctx.font = '800 11px sans-serif';
-      ctx.fillText(markerTxt, toPx(mk), baseY - peakH - 12);
-
-      ctx.fillStyle = '#1e293b';
-      ctx.font = '800 12px sans-serif';
-      ctx.fillText(title, x0 + half / 2, 18);
-    }
-
-    drawOne(18, s.mu, s.sigma, s.x, 'X=' + s.x, '#0284c7', 'N(' + s.mu + ', ' + s.sigma + '²)');
-    drawOne(54 + half, 0, 1, z, 'z=' + z.toFixed(2), '#7c3aed', 'N(0, 1)');
-
-    ctx.fillStyle = '#7c3aed';
-    ctx.font = '900 18px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('→', W / 2, H / 2 - 4);
-    ctx.font = '800 10px sans-serif';
-    ctx.fillText('표준화', W / 2, H / 2 + 12);
-
-    var pr = stdCdf(z);
-    q('#scl-readout').innerHTML =
-      'z = (' + s.x + ' − ' + s.mu + ') / ' + s.sigma + ' = <strong>' + z.toFixed(2) + '</strong> &nbsp;|&nbsp; ' +
-      'P(X ≤ ' + s.x + ') = P(Z ≤ ' + z.toFixed(2) + ') = <strong>' + (pr * 100).toFixed(2) + '%</strong> (두 색칠 넓이 동일)';
-  }
-
-  function drawBinom() {
-    var m = getMetrics(); if (!m) return;
-    var ctx = m.ctx, W = m.W, H = m.H;
-    ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = '#fcfdff';
-    ctx.fillRect(0, 0, W, H);
-
-    var s = state.binom;
-    var mu = s.n * s.p, v = s.n * s.p * (1 - s.p), sd = Math.sqrt(v);
-    var lo = Math.max(0, Math.floor(mu - 4 * sd));
-    var hi = Math.min(s.n, Math.ceil(mu + 4 * sd));
-    var count = hi - lo + 1;
-    var padL = 34, padR = 16, baseY = H - 32, peakH = Math.max(80, H - 72);
-    var plotW = W - padL - padR, bw = plotW / count;
-    var pmf = [], maxP = 0;
-    for (var k = lo; k <= hi; k++) {
-      var val = binomPmf(s.n, k, s.p);
-      pmf.push(val);
-      if (val > maxP) maxP = val;
-    }
-    if (maxP <= 0) maxP = 1;
-
-    for (var i = 0; i < count; i++) {
-      var kk = lo + i;
-      var bh = (pmf[i] / maxP) * peakH;
-      ctx.fillStyle = kk <= s.k ? 'rgba(2,132,199,0.78)' : 'rgba(148,163,184,0.42)';
-      ctx.fillRect(padL + i * bw + 0.5, baseY - bh, Math.max(1, bw - 1), bh);
-    }
-
-    ctx.beginPath();
-    for (var j = 0; j <= 200; j++) {
-      var x = (lo - 0.5) + (j / 200) * count;
-      var y = baseY - (normPdf(x, mu, sd) / maxP) * peakH;
-      var px = padL + ((x - (lo - 0.5)) / count) * plotW;
-      if (j === 0) ctx.moveTo(px, y); else ctx.lineTo(px, y);
-    }
-    ctx.strokeStyle = '#7c3aed';
-    ctx.lineWidth = 2.4;
-    ctx.stroke();
-
-    ctx.strokeStyle = '#cbd5e1';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.moveTo(padL - 4, baseY); ctx.lineTo(W - padR + 4, baseY); ctx.stroke();
-
-    ctx.font = '700 11px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#64748b';
-    var step = Math.max(1, Math.round(count / 7));
-    for (var t = lo; t <= hi; t += step) ctx.fillText(String(t), padL + (t - lo + 0.5) * bw, baseY + 16);
-
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#1e293b';
-    ctx.font = '800 12px sans-serif';
-    ctx.fillText('막대: B(' + s.n + ', ' + s.p.toFixed(2) + ')  ·  곡선: N(' + mu.toFixed(1) + ', ' + v.toFixed(1) + ')', padL, 18);
-
-    var exact = binomCdf(s.n, s.k, s.p);
-    var apCC = stdCdf((s.k + 0.5 - mu) / sd);
-    var apNo = stdCdf((s.k - mu) / sd);
-    var okNp = mu >= 5, okNq = s.n * (1 - s.p) >= 5;
-    q('#scl-readout').innerHTML =
-      '<span class="scl-badge ' + (okNp ? 'ok' : 'warn') + '">np=' + mu.toFixed(1) + (okNp ? '≥5' : '<5') + '</span> ' +
-      '<span class="scl-badge ' + (okNq ? 'ok' : 'warn') + '">nq=' + (s.n * (1 - s.p)).toFixed(1) + (okNq ? '≥5' : '<5') + '</span> &nbsp;' +
-      '정확값 <strong>' + exact.toFixed(4) + '</strong> | 보정O <strong>' + apCC.toFixed(4) + '</strong> (오차 ' + Math.abs(exact - apCC).toFixed(4) + ') | 보정X ' + apNo.toFixed(4);
-  }
-
-  function runClt() {
-    var s = state.clt;
-    var means = [];
-    for (var i = 0; i < 1000; i++) {
+  function runDofSim(trials) {
+    var n = S.dofN;
+    // 모집단: 균등[0, 6.928] => 모분산 = 4.0 정확히
+    var popMax = Math.sqrt(12 * S.dofPopVar);
+    for (var t = 0; t < trials; t++) {
+      var arr = [];
       var sum = 0;
-      for (var j = 0; j < s.n; j++) sum += s.mu + s.sigma * randn();
-      means.push(sum / s.n);
+      for (var i = 0; i < n; i++) { var v = Math.random() * popMax; arr.push(v); sum += v; }
+      var mean = sum / n;
+      var sq = 0;
+      for (var j = 0; j < n; j++) sq += (arr[j] - mean) * (arr[j] - mean);
+      S.dofSumN += sq / n;
+      S.dofSumN1 += sq / (n - 1);
+      S.dofTrials++;
     }
-    s.means = means;
-    drawClt();
-    pushRemoteState();
+    updateSide();
+    scheduleDraw();
   }
 
-  function drawClt() {
-    var m = getMetrics(); if (!m) return;
-    var ctx = m.ctx, W = m.W, H = m.H;
-    ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = '#fcfdff';
-    ctx.fillRect(0, 0, W, H);
+  function scheduleDraw() {
+    if (stateBusy) return;
+    stateBusy = true;
+    S.rafId = requestAnimationFrame(function () { stateBusy = false; draw(); });
+  }
+  var stateBusy = false;
 
-    var s = state.clt;
-    var se = s.sigma / Math.sqrt(s.n);
-    var lo = s.mu - 4.2 * se, hi = s.mu + 4.2 * se;
-    var padL = 32, padR = 16, baseY = H - 32, peakH = Math.max(80, H - 72);
-    var plotW = W - padL - padR;
-    var toPx = function (x) { return padL + ((x - lo) / (hi - lo)) * plotW; };
-    var scaleMax = normPdf(s.mu, s.mu, se);
-    var bars = null, binW = 0;
+  function draw() {
+    if (!S.canvas || !S.ctx) return;
+    var wrap = q('#pd-canvas-wrap');
+    var w = Math.max(260, wrap.clientWidth);
+    var h = Math.max(200, wrap.clientHeight);
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (S.canvas.width !== Math.floor(w * dpr) || S.canvas.height !== Math.floor(h * dpr)) {
+      S.canvas.width = Math.floor(w * dpr); S.canvas.height = Math.floor(h * dpr);
+    }
+    var ctx = S.ctx;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
 
-    if (s.means) {
-      var B = 32;
-      binW = (hi - lo) / B;
-      var cnt = new Array(B).fill(0);
-      s.means.forEach(function (v) {
-        var bi = Math.floor((v - lo) / binW);
-        if (bi >= 0 && bi < B) cnt[bi]++;
+    var padL = 46, padR = 20, padT = 26, padB = 34;
+    var gw = w - padL - padR, gh = h - padT - padB;
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, h - padB); ctx.lineTo(w - padR, h - padB); ctx.stroke();
+
+    if (S.tab === 'discrete') {
+      var ps = normProbs(S.ws);
+      var maxP = Math.max(0.25, Math.max.apply(null, ps) * 1.2);
+      var bw = gw / ps.length * 0.68;
+      var ex = 0;
+      ps.forEach(function (p, i) {
+        ex += S.xs[i] * p;
+        var cx = padL + (i + 0.5) * (gw / ps.length);
+        var bh = (p / maxP) * gh;
+        ctx.fillStyle = '#38bdf8'; ctx.fillRect(cx - bw / 2, h - padB - bh, bw, bh);
+        ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 1.5; ctx.strokeRect(cx - bw / 2, h - padB - bh, bw, bh);
+        ctx.fillStyle = '#0f172a'; ctx.font = '800 11px Pretendard, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(String(S.xs[i]), cx, h - padB + 16);
+        ctx.fillStyle = '#0369a1';
+        ctx.fillText((p * 100).toFixed(1) + '%', cx, h - padB - bh - 6);
       });
-      bars = cnt.map(function (c) { return c / (s.means.length * binW); });
-      var bMax = Math.max.apply(null, bars);
-      if (bMax > scaleMax) scaleMax = bMax;
-    }
-    var yOf = function (d) { return baseY - (d / scaleMax) * peakH; };
-
-    if (bars) {
-      ctx.fillStyle = 'rgba(2,132,199,0.42)';
-      bars.forEach(function (d, i) {
-        var x1 = toPx(lo + i * binW), x2 = toPx(lo + (i + 1) * binW);
-        ctx.fillRect(x1 + 0.5, yOf(d), Math.max(1, x2 - x1 - 1), baseY - yOf(d));
-      });
-    }
-
-    ctx.strokeStyle = '#cbd5e1';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.moveTo(padL - 4, baseY); ctx.lineTo(W - padR + 4, baseY); ctx.stroke();
-
-    ctx.beginPath();
-    for (var i = 0; i <= 200; i++) {
-      var x = lo + (i / 200) * (hi - lo);
-      if (i === 0) ctx.moveTo(toPx(x), yOf(normPdf(x, s.mu, se)));
-      else ctx.lineTo(toPx(x), yOf(normPdf(x, s.mu, se)));
-    }
-    ctx.strokeStyle = '#7c3aed';
-    ctx.lineWidth = 2.4;
-    ctx.stroke();
-
-    ctx.font = '700 11px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#64748b';
-    [-4, -2, 0, 2, 4].forEach(function (kk) {
-      var xv = s.mu + kk * se;
-      ctx.fillText(xv.toFixed(1), toPx(xv), baseY + 16);
-    });
-
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#1e293b';
-    ctx.font = '800 12px sans-serif';
-    ctx.fillText((bars ? '히스토그램: 1,000개 표본평균  ·  ' : '') + '이론 곡선 N(' + s.mu + ', ' + (se * se).toFixed(2) + ')', padL, 18);
-
-    var html = '이론 표준오차 σ/√n = <strong>' + se.toFixed(3) + '</strong>';
-    if (s.means) {
-      var mean = s.means.reduce(function (a, b) { return a + b; }, 0) / s.means.length;
-      var sdv = Math.sqrt(s.means.reduce(function (a, b) { return a + (b - mean) * (b - mean); }, 0) / (s.means.length - 1));
-      html += ' &nbsp;|&nbsp; 표본 1,000개 평균 <strong>' + mean.toFixed(3) + '</strong> · 표준편차 <strong>' + sdv.toFixed(3) + '</strong>';
-    } else {
-      html += ' &nbsp;|&nbsp; 우측 [표본평균 1,000개 추출]을 눌러 이론 곡선과 비교하세요.';
-    }
-    q('#scl-readout').innerHTML = html;
-  }
-
-  function runNvar() {
-    var n = state.nvar.n;
-    var sumB = 0, sumU = 0;
-    for (var r = 0; r < 5000; r++) {
-      var xs = [], s = 0;
-      for (var i = 0; i < n; i++) {
-        var v = 50 + 10 * randn();
-        xs.push(v); s += v;
-      }
-      var mean = s / n, ss = 0;
-      for (var j = 0; j < n; j++) ss += (xs[j] - mean) * (xs[j] - mean);
-      sumB += ss / n;
-      sumU += ss / (n - 1);
-    }
-    state.nvar.result = { biased: sumB / 5000, unbiased: sumU / 5000 };
-    drawNvar();
-    pushRemoteState();
-  }
-
-  function drawNvar() {
-    var m = getMetrics(); if (!m) return;
-    var ctx = m.ctx, W = m.W, H = m.H;
-    ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = '#fcfdff';
-    ctx.fillRect(0, 0, W, H);
-
-    var s = state.nvar, r = s.result;
-    var theory = 100 * (s.n - 1) / s.n;
-    var items = [
-      { label: '모분산 σ²', val: 100, color: '#64748b', solid: true },
-      { label: 'SS / n' + (r ? ' (실험)' : ' (이론)'), val: r ? r.biased : theory, color: '#dc2626', solid: !!r },
-      { label: 'SS / (n−1)' + (r ? ' (실험)' : ' (이론)'), val: r ? r.unbiased : 100, color: '#059669', solid: !!r }
-    ];
-    var padL = 44, baseY = H - 40, peakH = Math.max(80, H - 84), yMax = 120;
-    var colW = (W - padL - 20) / 3, bw = Math.min(110, colW - 28);
-
-    items.forEach(function (it, i) {
-      var cx = padL + (i + 0.5) * colW;
-      var h = (Math.min(yMax, it.val) / yMax) * peakH;
-      ctx.globalAlpha = it.solid ? 1 : 0.42;
-      ctx.fillStyle = it.color;
-      ctx.fillRect(cx - bw / 2, baseY - h, bw, h);
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = '#0f172a';
-      ctx.font = '800 13px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(it.val.toFixed(1), cx, baseY - h - 8);
-      ctx.fillStyle = '#475569';
-      ctx.font = '700 12px sans-serif';
-      ctx.fillText(it.label, cx, baseY + 18);
-    });
-
-    var yS = baseY - (100 / yMax) * peakH;
-    ctx.setLineDash([6, 4]);
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.moveTo(padL - 18, yS); ctx.lineTo(W - 14, yS); ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.strokeStyle = '#cbd5e1';
-    ctx.beginPath(); ctx.moveTo(padL - 18, baseY); ctx.lineTo(W - 14, baseY); ctx.stroke();
-
-    if (r) {
-      q('#scl-readout').innerHTML =
-        '5,000회 실험 결과 (n=' + s.n + '): SS/n = <strong>' + r.biased.toFixed(2) + '</strong> (과소평가 ' + (100 - r.biased).toFixed(1) + ') &nbsp;|&nbsp; SS/(n−1) = <strong>' + r.unbiased.toFixed(2) + '</strong> (σ²=100 일치)';
-    } else {
-      q('#scl-readout').innerHTML =
-        '이론 예측 (σ²=100, n=' + s.n + '): E[SS/n] = <strong>' + theory.toFixed(1) + '</strong>, E[SS/(n−1)] = <strong>100.0</strong> — [5,000회 반복 실험]을 실행해 보세요.';
-    }
-  }
-
-  function runEst() {
-    var s = state.est;
-    var z = ZCONF[s.conf];
-    var truth = s.mode === 'mean' ? 50 : 0.4;
-    var cis = [], miss = 0;
-    for (var i = 0; i < 100; i++) {
-      var lo, hi;
-      if (s.mode === 'mean') {
-        var sum = 0;
-        for (var j = 0; j < s.n; j++) sum += 50 + 10 * randn();
-        var xbar = sum / s.n;
-        var half = z * 10 / Math.sqrt(s.n);
-        lo = xbar - half; hi = xbar + half;
-      } else {
-        var hit = 0;
-        for (var k = 0; k < s.n; k++) if (Math.random() < 0.4) hit++;
-        var ph = hit / s.n;
-        var hp = z * Math.sqrt(Math.max(0.0001, ph * (1 - ph)) / s.n);
-        lo = ph - hp; hi = ph + hp;
-      }
-      var ok = truth >= lo && truth <= hi;
-      if (!ok) miss++;
-      cis.push({ lo: lo, hi: hi, ok: ok });
-    }
-    s.sim = { truth: truth, cis: cis, miss: miss };
-    drawEst();
-    pushRemoteState();
-  }
-
-  function drawEst() {
-    var m = getMetrics(); if (!m) return;
-    var ctx = m.ctx, W = m.W, H = m.H;
-    ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = '#fcfdff';
-    ctx.fillRect(0, 0, W, H);
-
-    var s = state.est, sim = s.sim;
-    var z = ZCONF[s.conf];
-    if (!sim) {
-      ctx.fillStyle = '#64748b';
-      ctx.font = '700 13px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('우측 [신뢰구간 100개 만들기] 버튼을 눌러 시뮬레이션을 실행하세요.', W / 2, H / 2);
-      q('#scl-readout').innerHTML =
-        (s.mode === 'mean' ? '모평균(m=50, σ=10)' : '모비율(p=0.40)') + ' · 신뢰도 <strong>' + s.conf + '%</strong> (z=' + z + ') · n=' + s.n;
-      return;
-    }
-
-    var ylo = Infinity, yhi = -Infinity;
-    sim.cis.forEach(function (c) {
-      if (c.lo < ylo) ylo = c.lo;
-      if (c.hi > yhi) yhi = c.hi;
-    });
-    var padY = (yhi - ylo) * 0.1 || 1;
-    ylo -= padY; yhi += padY;
-    var padL = 44, padR = 14, padT = 24, padB = 18;
-    var toY = function (v) { return padT + (1 - (v - ylo) / (yhi - ylo)) * (H - padT - padB); };
-    var stepX = (W - padL - padR) / sim.cis.length;
-
-    sim.cis.forEach(function (c, i) {
-      var x = padL + (i + 0.5) * stepX;
-      ctx.strokeStyle = c.ok ? '#059669' : '#dc2626';
-      ctx.lineWidth = c.ok ? 1.8 : 2.6;
-      ctx.beginPath();
-      ctx.moveTo(x, toY(c.lo));
-      ctx.lineTo(x, toY(c.hi));
-      ctx.stroke();
-    });
-
-    var ty = toY(sim.truth);
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 1.6;
-    ctx.setLineDash([5, 4]);
-    ctx.beginPath(); ctx.moveTo(padL, ty); ctx.lineTo(W - padR, ty); ctx.stroke();
-    ctx.setLineDash([]);
-
-    ctx.fillStyle = '#0f172a';
-    ctx.font = '800 11px sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText('참값 ' + sim.truth, padL + 4, ty - 6);
-
-    ctx.fillStyle = '#475569';
-    ctx.font = '700 10px sans-serif';
-    ctx.textAlign = 'right';
-    ctx.fillText(yhi.toFixed(s.mode === 'mean' ? 1 : 2), padL - 5, padT + 6);
-    ctx.fillText(ylo.toFixed(s.mode === 'mean' ? 1 : 2), padL - 5, H - padB);
-
-    q('#scl-readout').innerHTML =
-      '100개 중 포함 <strong style="color:#059669;">' + (100 - sim.miss) + '개</strong> · 빗나감 <strong style="color:#dc2626;">' + sim.miss + '개</strong> (이론 오차율 ' + (100 - s.conf) + '%)';
-  }
-
-  function refreshCurrent() {
-    if (state.tab === 'std') drawStd();
-    else if (state.tab === 'binom') drawBinom();
-    else if (state.tab === 'clt') drawClt();
-    else if (state.tab === 'nvar') drawNvar();
-    else if (state.tab === 'est') drawEst();
-  }
-
-  function switchTab(id) {
-    state.tab = id;
-    state.root.querySelectorAll('.scl-tab-btn').forEach(function (b) {
-      b.classList.toggle('active', b.getAttribute('data-tab') === id);
-    });
-    TABS.forEach(function (t) {
-      var el = q('#scl-ctrl-' + t.id);
-      if (el) el.style.display = t.id === id ? 'flex' : 'none';
-    });
-    var c = CONCEPTS[id];
-    q('#scl-concept-title').textContent = c.title;
-    renderLatex(c.tex, q('#scl-concept-tex'), true);
-    q('#scl-concept-desc').textContent = c.desc;
-    q('#scl-quest-list').innerHTML = c.quests.map(function (qs) { return '<li>' + qs + '</li>'; }).join('');
-    refreshCurrent();
-    pushRemoteState();
-  }
-
-  function closeModals() {
-    var g = q('#scl-guide-modal'); if (g) g.classList.remove('show');
-    var n = q('#scl-note-modal'); if (n) n.classList.remove('show');
-  }
-
-  function openNoteModal() {
-    var key = 'scl_note_' + state.tab;
-    var tabObj = TABS.find(function (t) { return t.id === state.tab; });
-    q('#scl-note-title').textContent = '📝 정리 노트 — ' + (tabObj ? tabObj.label : '');
-    try { q('#scl-note-ta').value = localStorage.getItem(key) || ''; } catch (e) { q('#scl-note-ta').value = ''; }
-    q('#scl-note-modal').classList.add('show');
-  }
-
-  function saveNote() {
-    var key = 'scl_note_' + state.tab;
-    try {
-      localStorage.setItem(key, q('#scl-note-ta').value || '');
-      showToast('노트가 저장되었습니다.', 'ok');
-    } catch (e) {
-      showToast('저장 공간에 접근할 수 없습니다.');
-    }
-  }
-
-  function registerRemote() {
-    if (!window.MathLabRemote || typeof window.MathLabRemote.registerAdapter !== 'function') return;
-    try {
-      window.MathLabRemote.registerAdapter({
-        appId: APP_ID,
-        title: APP_TITLE,
-        mode: 'slider',
-        getState: function () {
-          var cfg = state.tab === 'std' ? { min: 0, max: 140, step: 1, val: state.std.x, lbl: 'X=' + state.std.x }
-            : state.tab === 'binom' ? { min: 10, max: 200, step: 5, val: state.binom.n, lbl: 'n=' + state.binom.n }
-            : state.tab === 'clt' ? { min: 1, max: 100, step: 1, val: state.clt.n, lbl: 'n=' + state.clt.n }
-            : state.tab === 'nvar' ? { min: 2, max: 20, step: 1, val: state.nvar.n, lbl: 'n=' + state.nvar.n }
-            : { min: 10, max: 400, step: 10, val: state.est.n, lbl: 'n=' + state.est.n };
-          return {
-            prompt: '현재 탭 매개변수를 조절하거나 시뮬레이션을 실행하세요.',
-            min: cfg.min,
-            max: cfg.max,
-            step: cfg.step,
-            value: cfg.val,
-            label: cfg.lbl,
-            actions: [
-              { id: 'run', label: '🎲 시뮬레이션 실행' },
-              { id: 'nextTab', label: '다음 탭 →' }
-            ],
-            status: '탭: ' + state.tab + ' · ' + cfg.lbl
-          };
-        },
-        onInput: function (payload) {
-          if (!payload) return;
-          if (payload.action === 'run') {
-            if (state.tab === 'clt') runClt();
-            else if (state.tab === 'nvar') runNvar();
-            else if (state.tab === 'est') runEst();
-          } else if (payload.action === 'nextTab') {
-            var idx = TABS.findIndex(function (t) { return t.id === state.tab; });
-            switchTab(TABS[(idx + 1) % TABS.length].id);
-          } else if (payload.type === 'slider' || typeof payload.value === 'number') {
-            var v = Number(payload.value);
-            if (state.tab === 'std') {
-              state.std.x = Math.max(0, Math.min(140, Math.round(v)));
-              q('#scl-std-x').value = String(state.std.x);
-              q('#v-std-x').textContent = String(state.std.x);
-            } else if (state.tab === 'binom') {
-              state.binom.n = Math.max(10, Math.min(200, Math.round(v)));
-              q('#scl-binom-n').value = String(state.binom.n);
-              q('#v-binom-n').textContent = String(state.binom.n);
-              var kSl = q('#scl-binom-k');
-              kSl.max = String(state.binom.n);
-              if (state.binom.k > state.binom.n) { state.binom.k = state.binom.n; kSl.value = String(state.binom.k); q('#v-binom-k').textContent = String(state.binom.k); }
-            } else if (state.tab === 'clt') {
-              state.clt.n = Math.max(1, Math.min(100, Math.round(v)));
-              state.clt.means = null;
-              q('#scl-clt-n').value = String(state.clt.n);
-              q('#v-clt-n').textContent = String(state.clt.n);
-            } else if (state.tab === 'nvar') {
-              state.nvar.n = Math.max(2, Math.min(20, Math.round(v)));
-              state.nvar.result = null;
-              q('#scl-nvar-n').value = String(state.nvar.n);
-              q('#v-nvar-n').textContent = String(state.nvar.n);
-            } else {
-              state.est.n = Math.max(10, Math.min(400, Math.round(v)));
-              state.est.sim = null;
-              q('#scl-est-n').value = String(state.est.n);
-              q('#v-est-n').textContent = String(state.est.n);
-            }
-            refreshCurrent();
-            pushRemoteState();
-          }
+      // 평균 E(X) 표시
+      var xMin = S.xs[0], xMax = S.xs[S.xs.length - 1];
+      var exPos = padL + ((ex - xMin) / Math.max(1, xMax - xMin)) * gw * ((ps.length - 1) / ps.length) + gw / ps.length * 0.5;
+      ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(exPos, padT); ctx.lineTo(exPos, h - padB); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#dc2626'; ctx.fillText('E(X)=' + ex.toFixed(2), exPos, padT - 8);
+    } else if (S.tab === 'binomial') {
+      var n = S.bn, p = S.bp;
+      var bProbs = [];
+      for (var k = 0; k <= n; k++) bProbs.push(comb(n, k) * Math.pow(p, k) * Math.pow(1 - p, n - k));
+      var maxB = Math.max(0.1, Math.max.apply(null, bProbs) * 1.18);
+      var kLo = Math.min(S.bk1, S.bk2), kHi = Math.max(S.bk1, S.bk2);
+      var stepW = gw / (n + 1);
+      for (var j = 0; j <= n; j++) {
+        var bhB = (bProbs[j] / maxB) * gh;
+        var inR = j >= kLo && j <= kHi;
+        ctx.fillStyle = inR ? '#0ea5e9' : '#e2e8f0';
+        ctx.fillRect(padL + j * stepW + 1, h - padB - bhB, Math.max(2, stepW - 2), bhB);
+        if (n <= 20 || j % 5 === 0) {
+          ctx.fillStyle = '#475569'; ctx.font = '700 10px Pretendard, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(String(j), padL + (j + 0.5) * stepW, h - padB + 15);
         }
-      });
-    } catch (e) {}
-  }
-
-  function pushRemoteState() {
-    if (window.MathLabRemote && typeof window.MathLabRemote.pushState === 'function') {
-      try {
-        window.MathLabRemote.pushState({ status: '탭: ' + state.tab }, true);
-      } catch (e) {}
-    }
-  }
-
-  function bindEvents() {
-    state.root.querySelectorAll('.scl-tab-btn').forEach(function (btn) {
-      btn.addEventListener('click', function () { switchTab(btn.getAttribute('data-tab')); });
-    });
-
-    q('#scl-guide-btn').addEventListener('click', function () { q('#scl-guide-modal').classList.add('show'); });
-    q('#scl-guide-x').addEventListener('click', closeModals);
-    q('#scl-guide-close').addEventListener('click', closeModals);
-    q('#scl-guide-modal').addEventListener('click', function (e) { if (e.target === this) closeModals(); });
-
-    q('#scl-note-btn').addEventListener('click', openNoteModal);
-    q('#scl-note-x').addEventListener('click', closeModals);
-    q('#scl-note-close').addEventListener('click', closeModals);
-    q('#scl-note-save').addEventListener('click', saveNote);
-    q('#scl-note-modal').addEventListener('click', function (e) { if (e.target === this) closeModals(); });
-
-    // Tab 1
-    q('#scl-std-mu').addEventListener('input', function () { state.std.mu = Number(this.value); q('#v-std-mu').textContent = this.value; drawStd(); });
-    q('#scl-std-sigma').addEventListener('input', function () { state.std.sigma = Number(this.value); q('#v-std-sigma').textContent = this.value; drawStd(); });
-    q('#scl-std-x').addEventListener('input', function () { state.std.x = Number(this.value); q('#v-std-x').textContent = this.value; drawStd(); pushRemoteState(); });
-
-    // Tab 2 (DOM-stable max update for k)
-    q('#scl-binom-n').addEventListener('input', function () {
-      state.binom.n = Number(this.value);
-      q('#v-binom-n').textContent = this.value;
-      var kSl = q('#scl-binom-k');
-      kSl.max = String(state.binom.n);
-      if (state.binom.k > state.binom.n) {
-        state.binom.k = state.binom.n;
-        kSl.value = String(state.binom.k);
-        q('#v-binom-k').textContent = String(state.binom.k);
       }
-      drawBinom();
-    });
-    q('#scl-binom-p').addEventListener('input', function () { state.binom.p = Number(this.value); q('#v-binom-p').textContent = state.binom.p.toFixed(2); drawBinom(); });
-    q('#scl-binom-k').addEventListener('input', function () { state.binom.k = Number(this.value); q('#v-binom-k').textContent = this.value; drawBinom(); });
+      ctx.fillStyle = '#0369a1'; ctx.font = '800 12px Pretendard, sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText('B(' + n + ', ' + p.toFixed(2) + ') · 선택 구간 [' + kLo + ', ' + kHi + ']', padL + 6, padT - 8);
+    } else if (S.tab === 'continuous') {
+      var a = Math.min(S.ca, S.cb), b = Math.max(S.ca, S.cb);
+      var maxY = S.contType === 'uniform' ? 1.5 : 2.3;
+      var toX = function (x) { return padL + x * gw; };
+      var toY = function (y) { return h - padB - (y / maxY) * gh; };
+      // 색칠 면적 P(a <= X <= b)
+      ctx.fillStyle = 'rgba(14, 165, 233, 0.28)';
+      ctx.beginPath(); ctx.moveTo(toX(a), toY(0));
+      for (var i = 0; i <= 100; i++) { var xv = a + (b - a) * (i / 100); ctx.lineTo(toX(xv), toY(pdfVal(S.contType, xv))); }
+      ctx.lineTo(toX(b), toY(0)); ctx.closePath(); ctx.fill();
+      // PDF 곡선
+      ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (var m = 0; m <= 160; m++) { var xm = m / 160; if (m === 0) ctx.moveTo(toX(xm), toY(pdfVal(S.contType, xm))); else ctx.lineTo(toX(xm), toY(pdfVal(S.contType, xm))); }
+      ctx.stroke();
+      ctx.fillStyle = '#0f172a'; ctx.font = '800 11px Pretendard, sans-serif'; ctx.textAlign = 'center';
+      [0, 0.25, 0.5, 0.75, 1].forEach(function (tk) { ctx.fillText(tk.toFixed(2), toX(tk), h - padB + 16); });
+      ctx.fillStyle = '#0369a1';
+      ctx.fillText('넓이 = P(' + a.toFixed(2) + ' ≤ X ≤ ' + b.toFixed(2) + ') = ' + integratePdf(S.contType, a, b).toFixed(3), padL + gw / 2, padT - 8);
+    } else {
+      // 자유도 n vs n-1 막대 비교
+      var avgN = S.dofTrials ? S.dofSumN / S.dofTrials : 0;
+      var avgN1 = S.dofTrials ? S.dofSumN1 / S.dofTrials : 0;
+      var maxV = Math.max(5.5, avgN1 * 1.25);
+      var bars = [
+        { lbl: 'n으로 나눔 (편향)', v: avgN, c: '#f97316' },
+        { lbl: 'n−1로 나눔 (불편)', v: avgN1, c: '#10b981' },
+        { lbl: '실제 모분산 σ²', v: S.dofPopVar, c: '#0284c7' }
+      ];
+      bars.forEach(function (bObj, idx) {
+        var cx = padL + (idx + 0.5) * (gw / 3);
+        var bwD = Math.min(90, gw / 4.5);
+        var bhD = (bObj.v / maxV) * gh;
+        ctx.fillStyle = bObj.c; ctx.fillRect(cx - bwD / 2, h - padB - bhD, bwD, bhD);
+        ctx.fillStyle = '#0f172a'; ctx.font = '800 11px Pretendard, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(bObj.lbl, cx, h - padB + 16);
+        ctx.fillText(bObj.v.toFixed(3), cx, h - padB - bhD - 8);
+      });
+      var refY = h - padB - (S.dofPopVar / maxV) * gh;
+      ctx.strokeStyle = '#0284c7'; ctx.setLineDash([6, 4]); ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(padL, refY); ctx.lineTo(w - padR, refY); ctx.stroke(); ctx.setLineDash([]);
+    }
+  }
 
-    // Tab 3
-    q('#scl-clt-mu').addEventListener('input', function () { state.clt.mu = Number(this.value); state.clt.means = null; q('#v-clt-mu').textContent = this.value; drawClt(); });
-    q('#scl-clt-sigma').addEventListener('input', function () { state.clt.sigma = Number(this.value); state.clt.means = null; q('#v-clt-sigma').textContent = this.value; drawClt(); });
-    q('#scl-clt-n').addEventListener('input', function () { state.clt.n = Number(this.value); state.clt.means = null; q('#v-clt-n').textContent = this.value; drawClt(); });
-    q('#scl-clt-run').addEventListener('click', runClt);
+  function updateSide() {
+    var box = q('#pd-side');
+    if (!box) return;
+    if (S.tab === 'discrete') {
+      var ps = normProbs(S.ws);
+      var ex = 0, ex2 = 0;
+      ps.forEach(function (p, i) { ex += S.xs[i] * p; ex2 += S.xs[i] * S.xs[i] * p; });
+      var vx = Math.max(0, ex2 - ex * ex);
+      var ey = S.linA * ex + S.linB;
+      var vy = S.linA * S.linA * vx;
+      box.innerHTML =
+        '<div class="pd-row">' + Object.keys(PRESETS).map(function (k) {
+          return '<button type="button" class="pd-btn' + (S.preset === k ? ' active' : '') + '" data-pre="' + k + '">' + PRESETS[k].label + '</button>';
+        }).join('') + '</div>' +
+        '<div class="pd-eq" id="pd-eq1"></div>' +
+        '<div class="pd-kpi-grid">' +
+        '  <div class="pd-kpi"><div class="pd-kpi-lbl">평균 E(X)</div><div class="pd-kpi-val">' + ex.toFixed(3) + '</div></div>' +
+        '  <div class="pd-kpi"><div class="pd-kpi-lbl">분산 V(X)</div><div class="pd-kpi-val orange">' + vx.toFixed(3) + '</div></div>' +
+        '  <div class="pd-kpi"><div class="pd-kpi-lbl">E(' + S.linA + 'X+' + S.linB + ')</div><div class="pd-kpi-val green">' + ey.toFixed(3) + '</div></div>' +
+        '  <div class="pd-kpi"><div class="pd-kpi-lbl">V(' + S.linA + 'X+' + S.linB + ')</div><div class="pd-kpi-val green">' + vy.toFixed(3) + '</div></div>' +
+        '</div>' +
+        '<div class="pd-field"><div class="pd-field-top"><span>선형변환 기울기 a</span><b>' + S.linA + '</b></div><input type="range" id="pd-lin-a" min="-3" max="4" step="0.5" value="' + S.linA + '"></div>' +
+        '<div class="pd-field"><div class="pd-field-top"><span>선형변환 평행이동 b</span><b>' + S.linB + '</b></div><input type="range" id="pd-lin-b" min="-5" max="5" step="1" value="' + S.linB + '"></div>' +
+        '<div class="pd-note">모든 확률의 합은 항상 1이며, <b>E(aX+b)=aE(X)+b</b>, <b>V(aX+b)=a²V(X)</b>가 성립합니다.</div>';
+      renderTex(q('#pd-eq1'), 'V(X) = E(X^2) - \\{E(X)\\}^2 = ' + vx.toFixed(2) + ',\\quad \\sigma(X) = ' + Math.sqrt(vx).toFixed(2), false);
+      box.querySelectorAll('[data-pre]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          S.preset = b.dataset.pre;
+          S.xs = PRESETS[S.preset].xs.slice();
+          S.ws = PRESETS[S.preset].ws.slice();
+          updateSide(); scheduleDraw();
+        });
+      });
+      q('#pd-lin-a').addEventListener('input', function () { S.linA = parseFloat(this.value); updateSide(); });
+      q('#pd-lin-b').addEventListener('input', function () { S.linB = parseFloat(this.value); updateSide(); });
+    } else if (S.tab === 'binomial') {
+      var kLo = Math.min(S.bk1, S.bk2), kHi = Math.max(S.bk1, S.bk2);
+      var rangeP = 0;
+      for (var k = kLo; k <= kHi; k++) rangeP += comb(S.bn, k) * Math.pow(S.bp, k) * Math.pow(1 - S.bp, S.bn - k);
+      box.innerHTML =
+        '<div class="pd-eq" id="pd-eq2"></div>' +
+        '<div class="pd-kpi-grid">' +
+        '  <div class="pd-kpi"><div class="pd-kpi-lbl">선택 구간 확률</div><div class="pd-kpi-val green">' + (rangeP * 100).toFixed(2) + '%</div></div>' +
+        '  <div class="pd-kpi"><div class="pd-kpi-lbl">기대값 E(X)=np</div><div class="pd-kpi-val">' + (S.bn * S.bp).toFixed(2) + '</div></div>' +
+        '  <div class="pd-kpi"><div class="pd-kpi-lbl">분산 V(X)=npq</div><div class="pd-kpi-val orange">' + (S.bn * S.bp * (1 - S.bp)).toFixed(2) + '</div></div>' +
+        '  <div class="pd-kpi"><div class="pd-kpi-lbl">표준편차 σ</div><div class="pd-kpi-val">' + Math.sqrt(S.bn * S.bp * (1 - S.bp)).toFixed(2) + '</div></div>' +
+        '</div>' +
+        '<div class="pd-field"><div class="pd-field-top"><span>시행 횟수 n</span><b>' + S.bn + '</b></div><input type="range" id="pd-bn" min="2" max="40" step="1" value="' + S.bn + '"></div>' +
+        '<div class="pd-field"><div class="pd-field-top"><span>성공 확률 p</span><b>' + S.bp.toFixed(2) + '</b></div><input type="range" id="pd-bp" min="0.05" max="0.95" step="0.05" value="' + S.bp + '"></div>' +
+        '<div class="pd-field"><div class="pd-field-top"><span>구간 하한 k₁</span><b>' + S.bk1 + '</b></div><input type="range" id="pd-bk1" min="0" max="' + S.bn + '" step="1" value="' + Math.min(S.bk1, S.bn) + '"></div>' +
+        '<div class="pd-field"><div class="pd-field-top"><span>구간 상한 k₂</span><b>' + S.bk2 + '</b></div><input type="range" id="pd-bk2" min="0" max="' + S.bn + '" step="1" value="' + Math.min(S.bk2, S.bn) + '"></div>' +
+        '<div class="pd-note">n이 커질수록 이항분포가 종 모양에 가까워지는 과정은 <b>정규분포 탄생과 통계적 추정 실험실</b>에서 정규곡선과 겹쳐 직접 확인할 수 있습니다.</div>';
+      renderTex(q('#pd-eq2'), 'P(X=k) = {}_{' + S.bn + '}C_k\\, p^k (1-p)^{' + S.bn + '-k}', false);
+      q('#pd-bn').addEventListener('input', function () { S.bn = parseInt(this.value, 10); S.bk1 = Math.min(S.bk1, S.bn); S.bk2 = Math.min(S.bk2, S.bn); updateSide(); scheduleDraw(); });
+      q('#pd-bp').addEventListener('input', function () { S.bp = parseFloat(this.value); updateSide(); scheduleDraw(); });
+      q('#pd-bk1').addEventListener('input', function () { S.bk1 = parseInt(this.value, 10); updateSide(); scheduleDraw(); });
+      q('#pd-bk2').addEventListener('input', function () { S.bk2 = parseInt(this.value, 10); updateSide(); scheduleDraw(); });
+    } else if (S.tab === 'continuous') {
+      var ca = Math.min(S.ca, S.cb), cb = Math.max(S.ca, S.cb);
+      var area = integratePdf(S.contType, ca, cb);
+      box.innerHTML =
+        '<div class="pd-row">' +
+        '  <button type="button" class="pd-btn' + (S.contType === 'uniform' ? ' active' : '') + '" data-ct="uniform">균등(직사각형)</button>' +
+        '  <button type="button" class="pd-btn' + (S.contType === 'tri' ? ' active' : '') + '" data-ct="tri">삼각형</button>' +
+        '  <button type="button" class="pd-btn' + (S.contType === 'bell' ? ' active' : '') + '" data-ct="bell">종모양</button>' +
+        '</div>' +
+        '<div class="pd-eq" id="pd-eq3"></div>' +
+        '<div class="pd-kpi-grid">' +
+        '  <div class="pd-kpi"><div class="pd-kpi-lbl">구간 확률 (넓이)</div><div class="pd-kpi-val green">' + (area * 100).toFixed(2) + '%</div></div>' +
+        '  <div class="pd-kpi"><div class="pd-kpi-lbl">한 점 확률 P(X=c)</div><div class="pd-kpi-val">0 (선분 넓이 0)</div></div>' +
+        '</div>' +
+        '<div class="pd-field"><div class="pd-field-top"><span>구간 시작 a</span><b>' + ca.toFixed(2) + '</b></div><input type="range" id="pd-ca" min="0" max="1" step="0.02" value="' + S.ca + '"></div>' +
+        '<div class="pd-field"><div class="pd-field-top"><span>구간 끝 b</span><b>' + cb.toFixed(2) + '</b></div><input type="range" id="pd-cb" min="0" max="1" step="0.02" value="' + S.cb + '"></div>' +
+        '<div class="pd-note">연속확률변수에서는 전체 넓이가 1이고, <b>구간 아래의 넓이</b>가 곧 확률입니다. 그래서 한 점의 확률은 항상 0입니다.</div>';
+      renderTex(q('#pd-eq3'), 'P(a \\le X \\le b) = \\int_{' + ca.toFixed(2) + '}^{' + cb.toFixed(2) + '} f(x)\\,dx = ' + area.toFixed(3), false);
+      box.querySelectorAll('[data-ct]').forEach(function (b) {
+        b.addEventListener('click', function () { S.contType = b.dataset.ct; updateSide(); scheduleDraw(); });
+      });
+      q('#pd-ca').addEventListener('input', function () { S.ca = parseFloat(this.value); updateSide(); scheduleDraw(); });
+      q('#pd-cb').addEventListener('input', function () { S.cb = parseFloat(this.value); updateSide(); scheduleDraw(); });
+    } else {
+      var aN = S.dofTrials ? S.dofSumN / S.dofTrials : 0;
+      var aN1 = S.dofTrials ? S.dofSumN1 / S.dofTrials : 0;
+      box.innerHTML =
+        '<div class="pd-eq" id="pd-eq4"></div>' +
+        '<div class="pd-kpi-grid">' +
+        '  <div class="pd-kpi"><div class="pd-kpi-lbl">누적 표본 수</div><div class="pd-kpi-val">' + S.dofTrials + '</div></div>' +
+        '  <div class="pd-kpi"><div class="pd-kpi-lbl">실제 모분산 σ²</div><div class="pd-kpi-val">' + S.dofPopVar.toFixed(2) + '</div></div>' +
+        '  <div class="pd-kpi"><div class="pd-kpi-lbl">n으로 나눈 평균</div><div class="pd-kpi-val orange">' + aN.toFixed(3) + '</div></div>' +
+        '  <div class="pd-kpi"><div class="pd-kpi-lbl">n−1로 나눈 평균</div><div class="pd-kpi-val green">' + aN1.toFixed(3) + '</div></div>' +
+        '</div>' +
+        '<div class="pd-field"><div class="pd-field-top"><span>표본 크기 n</span><b>' + S.dofN + '</b></div><input type="range" id="pd-dof-n" min="2" max="20" step="1" value="' + S.dofN + '"></div>' +
+        '<div class="pd-row">' +
+        '  <button type="button" class="pd-btn g" id="pd-dof-200">▶ 표본 200회 추출</button>' +
+        '  <button type="button" class="pd-btn" id="pd-dof-rst">↺ 초기화</button>' +
+        '</div>' +
+        '<div class="pd-note">표본평균을 쓰면 편차의 합이 0이라는 제약으로 자유도가 <b>n−1</b>이 됩니다. 그래서 n으로 나누면 실제 모분산보다 항상 작게(편향) 추정됩니다.</div>';
+      renderTex(q('#pd-eq4'), 's^2 = \\frac{1}{n-1}\\sum_{i=1}^{n}(x_i - \\bar{x})^2 \\;\\Rightarrow\\; E(s^2) = \\sigma^2', false);
+      q('#pd-dof-n').addEventListener('input', function () { S.dofN = parseInt(this.value, 10); S.dofTrials = 0; S.dofSumN = 0; S.dofSumN1 = 0; updateSide(); scheduleDraw(); });
+      q('#pd-dof-200').addEventListener('click', function () { runDofSim(200); });
+      q('#pd-dof-rst').addEventListener('click', function () { S.dofTrials = 0; S.dofSumN = 0; S.dofSumN1 = 0; updateSide(); scheduleDraw(); });
+    }
+  }
 
-    // Tab 4
-    q('#scl-nvar-n').addEventListener('input', function () { state.nvar.n = Number(this.value); state.nvar.result = null; q('#v-nvar-n').textContent = this.value; drawNvar(); });
-    q('#scl-nvar-run').addEventListener('click', runNvar);
+  var App = {
+    mount: function (container) {
+      var host = typeof container === 'string' ? document.querySelector(container) : container;
+      if (!host || host === document.body) host = document.getElementById('mathlab-view') || document.body;
+      host.style.padding = '0'; host.style.maxWidth = '100%';
+      S.host = host;
 
-    // Tab 5
-    q('#scl-est-mean').addEventListener('click', function () {
-      state.est.mode = 'mean'; state.est.sim = null;
-      q('#scl-est-mean').classList.add('active');
-      q('#scl-est-prop').classList.remove('active');
-      drawEst();
-    });
-    q('#scl-est-prop').addEventListener('click', function () {
-      state.est.mode = 'prop'; state.est.sim = null;
-      q('#scl-est-prop').classList.add('active');
-      q('#scl-est-mean').classList.remove('active');
-      drawEst();
-    });
-    q('#scl-est-n').addEventListener('input', function () { state.est.n = Number(this.value); state.est.sim = null; q('#v-est-n').textContent = this.value; drawEst(); });
-    q('#scl-est-conf').addEventListener('change', function () { state.est.conf = Number(this.value); state.est.sim = null; drawEst(); });
-    q('#scl-est-run').addEventListener('click', runEst);
+      host.innerHTML =
+        '<div class="pd-app" id="pd-root">' +
+        '  <header class="pd-header">' +
+        '    <div><h2 class="pd-title">📈 확률분포 탐구 실험실 (이산·연속확률변수)</h2><div class="pd-sub">확률질량함수 · 이항분포 · 확률밀도함수 · 표본분산 자유도(n−1)</div></div>' +
+        '    <button type="button" class="pd-btn guide" id="pd-guide-btn">📖 개념 정리</button>' +
+        '  </header>' +
+        '  <div class="pd-tabs">' +
+        '    <button type="button" class="pd-tab active" data-tab="discrete">🎲 이산확률변수 & E(X)·V(X)</button>' +
+        '    <button type="button" class="pd-tab" data-tab="binomial">🎯 이항분포 B(n,p)</button>' +
+        '    <button type="button" class="pd-tab" data-tab="continuous">📐 연속확률변수 & 넓이</button>' +
+        '    <button type="button" class="pd-tab" data-tab="dof">🔬 표본분산과 n−1</button>' +
+        '  </div>' +
+        '  <div class="pd-main">' +
+        '    <section class="pd-card"><div class="pd-canvas-wrap" id="pd-canvas-wrap"><canvas id="pd-canvas"></canvas></div></section>' +
+        '    <aside class="pd-card pd-side" id="pd-side"></aside>' +
+        '  </div>' +
+        '  <div class="pd-modal-overlay" id="pd-guide-modal" role="dialog" aria-modal="true">' +
+        '    <div class="pd-modal">' +
+        '      <div class="pd-modal-head"><h3>📖 확률분포 핵심 정리</h3><button type="button" class="pd-btn" id="pd-guide-x">✕</button></div>' +
+        '      <p>• <b>이산확률변수</b>: 셀 수 있는 값에 확률을 대응시키며 모든 확률의 합은 1입니다.<br>• <b>연속확률변수</b>: 확률밀도함수 곡선 아래 <b>구간 넓이</b>가 확률이고 한 점의 확률은 0입니다.<br>• <b>표본분산 n−1</b>: 표본평균을 사용하므로 자유도가 n−1이 되어 불편추정량이 됩니다.</p>' +
+        '      <button type="button" class="pd-btn active" id="pd-guide-ok" style="width:100%;padding:9px;">확인</button>' +
+        '    </div>' +
+        '  </div>' +
+        '</div>';
 
-    state.keyHandler = function (ev) { if (ev.key === 'Escape') closeModals(); };
-    document.addEventListener('keydown', state.keyHandler);
+      S.root = host.querySelector('#pd-root');
+      S.canvas = q('#pd-canvas');
+      S.ctx = S.canvas.getContext('2d');
 
-    if (typeof ResizeObserver !== 'undefined') {
-      var box = q('.scl-canvas-box');
-      if (box) {
-        state.ro = new ResizeObserver(function () { refreshCurrent(); });
-        state.ro.observe(box);
+      S.root.querySelectorAll('.pd-tab').forEach(function (b) {
+        b.addEventListener('click', function () {
+          S.tab = b.dataset.tab;
+          S.root.querySelectorAll('.pd-tab').forEach(function (x) { x.classList.toggle('active', x === b); });
+          updateSide(); scheduleDraw();
+        });
+      });
+
+      var gm = q('#pd-guide-modal');
+      var closeM = function () { gm.classList.remove('show'); };
+      q('#pd-guide-btn').addEventListener('click', function () { gm.classList.add('show'); });
+      q('#pd-guide-x').addEventListener('click', closeM);
+      q('#pd-guide-ok').addEventListener('click', closeM);
+      gm.addEventListener('click', function (e) { if (e.target === gm) closeM(); });
+
+      if (S.keyHandler) window.removeEventListener('keydown', S.keyHandler);
+      S.keyHandler = function (e) { if (e.key === 'Escape') closeM(); };
+      window.addEventListener('keydown', S.keyHandler);
+
+      if (S.ro) { S.ro.disconnect(); S.ro = null; }
+      if (typeof ResizeObserver !== 'undefined') {
+        S.ro = new ResizeObserver(function () { scheduleDraw(); });
+        S.ro.observe(q('#pd-canvas-wrap'));
+      }
+
+      if (window.MathLabRemote && typeof window.MathLabRemote.registerAdapter === 'function') {
+        try {
+          window.MathLabRemote.registerAdapter(APP_ID, {
+            mode: 'slider', title: '확률분포 파라미터 조작',
+            onInput: function (payload) {
+              if (!payload || payload.type !== 'slider') return;
+              if (S.tab === 'binomial') { S.bp = Math.max(0.05, Math.min(0.95, Number(payload.value) || 0.5)); updateSide(); scheduleDraw(); }
+            }
+          });
+          window.MathLabRemote.pushState({ mode: 'slider', min: 0.05, max: 0.95, step: 0.05, value: S.bp, label: '성공 확률 p', prompt: '이항분포 성공 확률 p를 조절하세요.' }, true);
+        } catch (e) {}
+      }
+
+      updateSide();
+      scheduleDraw();
+    },
+    destroy: function () {
+      if (S.rafId) { cancelAnimationFrame(S.rafId); S.rafId = null; }
+      if (S.ro) { S.ro.disconnect(); S.ro = null; }
+      if (S.keyHandler) { window.removeEventListener('keydown', S.keyHandler); S.keyHandler = null; }
+      if (S.host) S.host.innerHTML = '';
+      S.host = null; S.root = null;
+    }
+  };
+
+  function reg() {
+    if (window.MathLabGames && typeof window.MathLabGames.register === 'function') {
+      if (!window.MathLabGames.get || !window.MathLabGames.get(APP_ID)) {
+        try {
+          window.MathLabGames.register({
+            id: APP_ID, title: '확률분포 탐구 실험실 (이산·연속확률변수)', icon: '📈', sourceType: 'new',
+            players: '1인', isMultiplayer: false,
+            mount: function (c) { App.mount(c); }, reset: function () { S.tab = 'discrete'; updateSide(); scheduleDraw(); },
+            destroy: function () { App.destroy(); },
+            goHome: function () { App.destroy(); if (window.LegacyBridge) window.LegacyBridge.backHome(); }
+          });
+        } catch (e) {}
       }
     }
   }
-
-  function mount(container) {
-    var host = container || document.getElementById('mathlab-view') || document.getElementById('new-root');
-    if (!host || !(host instanceof HTMLElement)) {
-      host = document.getElementById('stats-concept-lab-force-host');
-      if (!host) { host = document.createElement('div'); host.id = 'stats-concept-lab-force-host'; document.body.appendChild(host); }
-    }
-    host.style.display = '';
-    host.style.visibility = 'visible';
-    host.style.opacity = '1';
-    host.style.padding = '0';
-    host.style.maxWidth = '100%';
-
-    state.host = host;
-    state.tab = 'std';
-    state.clt.means = null;
-    state.nvar.result = null;
-    state.est.sim = null;
-    host.innerHTML = buildHTML();
-    state.root = host.querySelector('#scl-root');
-    bindEvents();
-    switchTab('std');
-    registerRemote();
-  }
-
-  function destroy() {
-    if (state.ro) { try { state.ro.disconnect(); } catch (e) {} state.ro = null; }
-    if (state.keyHandler) { document.removeEventListener('keydown', state.keyHandler); state.keyHandler = null; }
-    if (state.toastTid) { clearTimeout(state.toastTid); state.toastTid = null; }
-    closeModals();
-    if (state.host) { try { state.host.innerHTML = ''; } catch (e) {} }
-    state.host = null;
-    state.root = null;
-  }
-
-  var StatsLab = { mount: mount, resetGame: function () { switchTab('std'); }, destroy: destroy };
-
-  function registerApp() {
-    if (typeof window.MathLabGames === 'undefined' || typeof window.MathLabGames.register !== 'function') return;
-    try {
-      if (typeof window.MathLabGames.get === 'function' && window.MathLabGames.get(APP_ID)) return;
-      window.MathLabGames.register({
-        id: APP_ID,
-        title: APP_TITLE,
-        icon: '📈',
-        sourceType: 'new',
-        players: '1인',
-        isMultiplayer: false,
-        mount: function (c) { StatsLab.mount(c); },
-        reset: function () { StatsLab.resetGame(); },
-        destroy: function () { StatsLab.destroy(); }
-      });
-    } catch (e) {}
-  }
-
-  registerApp();
-  window.addEventListener('DOMContentLoaded', registerApp);
-  setTimeout(registerApp, 100);
-  setTimeout(registerApp, 500);
-
-  window.StatsLab = StatsLab;
+  reg();
+  window.addEventListener('DOMContentLoaded', reg);
+  setTimeout(reg, 100);
+  setTimeout(reg, 400);
+  window.StatsConceptLab = App;
+  window.initStatsConceptLab = function () { reg(); if (window.MathLabGames && window.MathLabGames.mount) { try { window.MathLabGames.mount(APP_ID); return; } catch (e) {} } App.mount(document.getElementById('mathlab-view')); };
 })();
 </script>

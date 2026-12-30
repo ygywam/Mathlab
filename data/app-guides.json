@@ -951,28 +951,28 @@
   ],
   "stats-concept-lab": [
     {
-      "selector": ".scl-tabs",
-      "title": "📈 1. 5개 통계 핵심 모듈 전환",
-      "body": "표준화·이항 정규근사·표본평균 분포·표본분산 n−1·신뢰구간 추정 5개 탭을 오가며 통계 개념을 시각화합니다.",
+      "selector": ".pd-tabs",
+      "title": "1. 4개 확률분포 탐구 탭",
+      "body": "이산확률변수, 이항분포 B(n,p), 연속확률변수 넓이, 표본분산 n−1 탭을 전환해 학습하세요.",
       "noteColor": "yellow"
     },
     {
-      "selector": "#scl-canvas",
-      "title": "📊 2. 실시간 그래프 & 넓이 비교",
-      "body": "슬라이더를 조절하거나 시뮬레이션 버튼을 누르면 분포 곡선, 막대, 100개 신뢰구간이 즉시 갱신됩니다.",
+      "selector": "#pd-canvas-wrap",
+      "title": "2. 실시간 그래프 & 넓이",
+      "body": "기대값 기준선, 선택 구간 막대, 확률밀도함수 아래 넓이를 실시간으로 확인합니다.",
       "noteColor": "sky"
     },
     {
-      "selector": "#scl-concept-tex",
-      "title": "📐 3. 핵심 공식 & 탐구 포인트",
-      "body": "우측 수식 카드와 탐구 포인트 질문을 통해 각 개념의 성질과 오개념을 함께 정리해 보세요.",
+      "selector": "#pd-side",
+      "title": "3. 파라미터 & 시뮬레이션 조작",
+      "body": "프리셋과 슬라이더로 분포를 바꾸거나 [표본 200회 추출]로 n vs n−1 차이를 실험하세요.",
       "noteColor": "mint"
     },
     {
-      "selector": "#scl-note-btn",
-      "title": "📝 4. 탭별 정리 노트",
-      "body": "[📝 정리 노트]를 열어 각 탭에서 알게 된 내용을 기록할 수 있습니다. (브라우저에 안전하게 보관)",
-      "noteColor": "peach"
+      "selector": "#pd-guide-btn",
+      "title": "4. 확률분포 개념 정리",
+      "body": "상단 [개념 정리] 버튼으로 이산·연속·자유도 핵심을 확인하고 Escape로 닫습니다.",
+      "noteColor": "pink"
     }
   ],
   "data-center-spy": [
@@ -1003,28 +1003,28 @@
   ],
   "z-score-survival": [
     {
-      "selector": "#zss-mission",
-      "title": "🚨 1. 재난 미션 & 안전 기준 확인",
-      "body": "정규분포 N(μ, σ²)와 안전 기준(상위·하위·양쪽 극단·중앙)을 읽고 1단계 경계 X값을 계산하세요.",
+      "selector": ".nm-tabs",
+      "title": "1. 정규분포·CLT·추정 4개 탭",
+      "body": "표준화(Z), 이항→정규 근사, 중심극한정리(CLT), 모평균·모비율 추정을 순서대로 탐구하세요.",
       "noteColor": "yellow"
     },
     {
-      "selector": "#zss-input",
-      "title": "⌨️ 2. 경계 X값 입력 & z표 활용",
-      "body": "X = μ ± z·σ로 경계를 입력하고 [경계 확인]을 누릅니다. 보통·도전 모드에서는 [z표 공개 (−10P)]를 활용할 수 있습니다.",
+      "selector": "#nm-canvas-wrap",
+      "title": "2. 수렴 과정 & 신뢰구간 시각화",
+      "body": "비정규 모집단에서 추출한 표본평균이 정규분포에 수렴하는 모습과 신뢰구간 20개를 확인합니다.",
       "noteColor": "sky"
     },
     {
-      "selector": "#zss-canvas",
-      "title": "📍 3. 그래프 클릭으로 대피 위치 선택",
-      "body": "경계 확인 후 정규분포 곡선 위의 안전한 지점을 클릭하고 [🚨 대피!] 버튼을 눌러 생존에 도전하세요.",
+      "selector": "#nm-side",
+      "title": "3. 표본 크기 n & 신뢰도 실험",
+      "body": "n과 신뢰도(95%/99%)를 바꾸며 근사 조건(np≥5, nq≥5)과 구간 폭의 변화를 비교하세요.",
       "noteColor": "mint"
     },
     {
-      "selector": "#zss-guide-btn",
-      "title": "🏆 4. 도전 모드 & 명예의 전당",
-      "body": "도전 모드에는 두 대피소의 z값을 비교하는 문제가 출제됩니다. 완주 시 남은 생명 보너스를 더해 순위에 등록됩니다.",
-      "noteColor": "peach"
+      "selector": "#nm-guide-btn",
+      "title": "4. 정규분포 원리 정리",
+      "body": "상단 [원리 정리] 모달로 핵심 개념을 정리하고 Escape로 닫습니다.",
+      "noteColor": "pink"
     }
   ],
   "net-master": [
