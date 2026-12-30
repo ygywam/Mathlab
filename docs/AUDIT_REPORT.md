@@ -279,3 +279,40 @@
 - **`prisoners-dilemma-ai` (죄수의 딜레마 AI 대전)**: 외부 CDN 3종 제거, 3탭(HiDPI 누적 점수 그래프+보수 행렬 하이라이트 / 할인인자 `δ` 실험실 / 6대 전략 20라운드 리그+실생활 4선), `Escape` 모달, `hideRanking: true`, QR `choice` (`C`/`D`) (**PASS**).
 - **`matching-pennies` (동전 맞추기 게임이론)**: 외부 CDN 3종 제거, 3탭(0합 대결+50% 수렴 그래프 / 2D 안장점 히트맵+슬라이더 / 실생활 4선), 4슬라이드 KaTeX `Escape` 모달, `hideRanking: true`, QR `choice` (`H`/`T`) (**PASS**).
 - **`pigeonhole-fruit` (비둘기집 원리)**: 외부 CDN 3종 제거, `AbacusEduApp`→`PigeonholeApp` 정리, 3탭(최악 배치+`S_min` 계산기 / 동적 귀류법+시각 다이어그램 / 정삼각형 5점·램지 수 `R(3,3)=6` 인터랙티브 5선), 문제 1·4·5 원시 LaTeX(`\lceil`, `S_{min}`) 전량 직접 KaTeX 전환, `Escape` 모달, `hideRanking: true`, QR `choice` (**PASS**).
+
+---
+
+## Wave 6 실측 감사 결과 (초·중등 수와 연산·대수 게임 18개 앱, 2026-12-30)
+
+2-에이전트 병렬 감사(`http://127.0.0.1:4188/frame/app-runner.html?app=<id>&autostart=1`, 데스크톱 `1280×800` Fit OFF/ON · 모바일 `390×844` · 정적 사전 스캔 병행)를 완료했습니다.
+
+| 앱 ID | 앱 이름 | 정적 신호 (`ext`/`pop`/`dark`) | 콘솔/네트워크 | 등급 | 주요 발견 결함 및 개편 방향 |
+| --- | --- | --- | --- | --- | --- |
+| `multiplication-countdown` | 구구단 카운트다운 | `0` / `3` / `21` | `0` / `0` | **C** | **다크 테마**, `confirm`/`alert` 3건, 내부 가이드 `곱셈 문제(aimesb)` 오탈자 및 `Escape` 미지원, 게임오버 내부 정산 모달 |
+| `kenken` | 켄켄 퍼즐 | `0` / `0` / `14` | `0` / `0` | **C** | **다크 테마**, 모바일 `390px`에서 `지우기` 세로 줄바꿈·버튼 넘침, 하단 액션 버튼 배치 불량 |
+| `operator-sniper` | 연산자 블라인드 스나이퍼 | `0` / `0` / `29` | `0` / `0` | **C** | **다크 테마**, 데스크톱 난이도 버튼 줄바꿈(`쉬움 (2\n개)`, `도전 (속\n사+괄호)`), 가이드 모달 `Escape` 미지원 |
+| `prime-hunter` | 소수 헌터 | `0` / `0` / `4` | `0` / `0` | **C** | **전체 다크 테마(`#0b1120`)**, 가이드 모달 `Escape` 미지원 |
+| `pi-runner` | 원주율 타이핑 러너 | `0` / `0` / `15` | `0` / `0` | **C** | **전체 다크 테마**, Fit OFF 세로 스크롤로 하단 키패드 잘림, 가이드 모달 `Escape` 미지원 |
+| `change-tycoon` | 거스름돈 타이쿤 | `0` / `0` / `0` | `0` / `0` | **B** | `도전(품절)` 중간 줄바꿈, 품절 도장·`50원`/`10원` 겹침, 가이드 모달 `Escape` 미지원 |
+| `fraction-pizza-tycoon` | 분수 피자 타이쿤 | `0` / `0` / `0` | `0` / `0` | **B** | 조각 버튼 중간 줄바꿈(`1조\n각`..`6조\n각`), 가이드 아코디언만 존재 |
+| `factor-multiple-chain` | 약수 배수 체인 | `0` / `1` / `0` | `0` / `0` | **B** | `alert` 1건, Fit OFF 좌측 정렬 및 세로 스크롤, 가이드 모달 `Escape` 미지원 |
+| `number-countdown` | 넘버 카운트다운 | `1` / `0` / `0` | `0` / `0` | **B** | 외부 Google Fonts(`Pretendard`) 1건, 가이드 모달 `Escape` 미지원 |
+| `prime-factorization-hunter` | 소인수분해 헌터 | `0` / `1` / `1` | `0` / `0` | **B** | `alert` 1건, 캔버스 다크 네이비(`#0f172a`), Fit OFF 하단 잘림, 모바일 토스트가 2P UI 가림·`Escape` 미지원 |
+| `equation-seesaw` | 방정식 시소 밸런스 | `0` / `1` / `6` | `0` / `0` | **B** | `alert` 1건, Fit OFF 하단 `양변 동일 연산` 잘림, 가이드 모달 `Escape` 미지원 |
+| `fake-coin-detective` | 가짜 동전 찾기 | `0` / `1` / `0` | `0` / `0` | **B** | `confirm` 1건, `보통(12개)`에서 1~8번 동전만 노출, 모바일 `난이도:` 세로 줄바꿈, Fit OFF 잘림, `Escape` 미지원 |
+| `comparison-scale-battle` | 크기 비교 저울 배틀 | `0` / `0` / `0` | `0` / `0` | **B** | Fit OFF 세로 스크롤·버튼 줄바꿈, 기운 저울 카드가 설명 배너와 소폭 겹침, `Escape` 미지원 |
+| `absolute-value-runner` | 절댓값 수직선 러너 | `0` / `0` / `0` | `0` / `0` | **B** | Fit OFF 하단 버튼 잘림, 모바일 모달 제목(`러\n너`) 줄바꿈·이중 스크롤, `Escape` 미지원 |
+| `zero-trip` | 정수 탈출 | `0` / `0` / `0` | `0` / `0` | **B** | Fit OFF 하단 격자·버튼 잘림, 인라인 규칙만 존재(모달/QR/가이드 보강 필요) |
+| `factor-breaker` | 다항식 인수분해 브레이커 | `0` / `0` / `0` | `0` / `0` | **B** | 가이드 모달 내부 스크롤로 닫기 버튼 가려짐, `Escape` 미지원 |
+| `make-10` | 텐 메이커 | `0` / `0` / `0` | `0` / `0` | **A** | 라이트·동작 양호, 모바일 힌트 버튼 2줄 줄바꿈(모달/QR/가이드 보강 예정) |
+| `eratosthenes-sieve` | 에라토스테네스의 체 정화 | `0` / `0` / `3` | `0` / `0` | **A** | 라이트·동작 양호, Fit OFF 소폭 스크롤·모바일 버튼 2줄 줄바꿈(모달/QR/가이드 보강 예정) |
+
+### Wave 6 요약 통계 및 개편 배치
+- **실측 완료**: 18개 앱 — **콘솔 에러 0건 (18/18)**, **네트워크 에러 0건 (18/18)**
+- **등급 분포**: `A` 2건 / `B` 11건 / `C` 5건 / `D` 0건
+- **공통 결함**: 18개 앱 전부 QR(`MathLabRemote`) 미연동, 17개 앱 `data/app-guides.json` 미등록, 가이드 모달이 있는 앱 전량 `Escape` 닫기 미지원, 대다수 앱 `setRunnerScore` 누락(구 `submitRanking` 의존).
+- **개편 배치**:
+  1. **Wave 6 Batch 1 (C등급 5종)**: `multiplication-countdown`, `kenken`, `operator-sniper`, `prime-hunter`, `pi-runner`
+  2. **Wave 6 Batch 2 (초등 B등급 4종)**: `change-tycoon`, `fraction-pizza-tycoon`, `factor-multiple-chain`, `number-countdown`
+  3. **Wave 6 Batch 3 (중등 대수·추론 B등급 4종)**: `prime-factorization-hunter`, `equation-seesaw`, `fake-coin-detective`, `comparison-scale-battle`
+  4. **Wave 6 Batch 4 (잔여 B·A등급 5종)**: `absolute-value-runner`, `zero-trip`, `factor-breaker`, `make-10`, `eratosthenes-sieve`

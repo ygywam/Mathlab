@@ -73,3 +73,4 @@
 - [x] 128개 전 앱 공통 **Ready · Set · Go! 시작 대기 화면(Start Gate)** 구현 완료(`?v=3.8`, 조기 타이머/실행 원천 차단·`multiplication-countdown`/`sequence-racing`/`log-scale-voyage`/`card-master` 4/4 실측 PASS·0 에러·모바일 0 오버플로)
 - [x] Wave 4 Batch 2(`taylor-series`·`intersection-sniper`·`sine-surfing`) 3종 Gen-3.5 개편·실측 검증 완료(외부 CDN 제거·1:1 정사각 격자·라이트 주간 파도 캔버스·`#ca2-modal`/`sin_line` 버그 수정·0 콘솔/네트워크 에러·Fit OFF/ON 무스크롤·모바일 0 오버플로·QR 허브 v2)
 - [x] Wave 5(AI·게임이론·경제수학·탐구 10개 앱) Batch 1~3 전량 개편 완료(**Wave 5 10/10**, 최종 Batch 3: `prisoners-dilemma-ai`·`matching-pennies`·`pigeonhole-fruit` — 외부 CDN 0건·직접 KaTeX·`hideRanking: true`·`Escape` 모달·QR `choice`·Fit OFF/ON 무스크롤·모바일 0 오버플로·실측 3/3 PASS)
+- [x] Wave 6(초·중등 수와 연산·대수 18개 앱) 정적 사전 스캔 및 2-에이전트 병렬 실측 감사 완료(`docs/AUDIT_REPORT.md`, `A:2 / B:11 / C:5 / D:0`, Batch 1~4 개편 순서 확정)
