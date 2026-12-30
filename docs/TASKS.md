@@ -58,3 +58,5 @@
 - [x] 55단계: `유리함수 점근선 탐구 해부학`(`asymptote-escape`) → `유리·무리함수 실험실`(`rational-irrational-functions`) 탐구 중심 통합(총 126개 앱) 및 별칭 리다이렉트·실검증 PASS
 - [x] 56단계: Ready·Set·Go 게이트를 즉시 카운트다운 14개 게임 전용으로 축소(`app-bridge.js?v=4.1`), `minesweeper` 빈 화면 버그 수정·개편, `make24` UI 전면 재구축, Wave 5 Batch 2(`econ-math-life`, `econ-func-market`, `econ-seq-finance`, `dijkstra-delivery`) 개편·실검증 PASS
 - [x] 57단계: `로마 숫자 퍼즐`(`roman-puzzle`) 라이트 양피지 테마 및 로마↔아라비아 양방향(7기호 조립·분해 해설) 학습 개편·실검증 PASS
+- [x] 58단계: Phase A — `삼각비 높이 탐정`(3D 현장 관찰·스스로 식 세우기) 및 `순열 조합 카드 마스터`(3D 몬스터 배틀·포획 도감, `pokeball.jpg` 404 해소) 개편·실검증 PASS
+- [x] 59단계: Phase B — `함수 그래프 러너`(60fps 3월드 서핑 러너·실시간/정밀 설계) 및 `미분계수 접선 슈터`(1:1 정사각 좌표계·락온 레이저 아케이드) 전면 재설계·실검증 PASS

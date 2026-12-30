@@ -1748,5 +1748,57 @@
       "body": "상단 [가이드] 모달은 Escape로 닫을 수 있으며, QR 리모컨으로 유형을 선택할 수 있습니다.",
       "noteColor": "pink"
     }
+  ],
+  "graph-runner": [
+    {
+      "selector": ".gr-ctrlbar",
+      "title": "1. 3개 함수 월드 & 플레이 모드",
+      "body": "일차함수·이차함수·사인파 월드와 [실시간 러너]/[정밀 설계] 모드를 전환하세요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": "#gr-canvas",
+      "title": "2. 60fps 좌표평면 서핑",
+      "body": "서퍼가 함수의 접선 기울기에 맞춰 기울어지며 달립니다. 초록 게이트와 코인을 통과하세요.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": "#gr-sliders",
+      "title": "3. 계수 슬라이더 & 미세 조절",
+      "body": "슬라이더, −/+ 버튼, 또는 키보드 ↑↓ 키로 그래프 모양을 실시간 변형할 수 있습니다.",
+      "noteColor": "mint"
+    },
+    {
+      "selector": "#gr-guide-btn",
+      "title": "4. 게임 방법 & QR 연동",
+      "body": "상단 [방법] 모달은 Escape로 닫으며, QR 리모컨으로도 그래프를 조작할 수 있습니다.",
+      "noteColor": "pink"
+    }
+  ],
+  "tangent-shooter": [
+    {
+      "selector": "#ts-canvas",
+      "title": "1. 1:1 정사각 접선 레이저 & LOCK-ON",
+      "body": "가로·세로 동일한 1:1 비율에서 접선 레이저가 드론에 닿으면 초록 LOCK-ON이 켜집니다.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": ".ts-side",
+      "title": "2. 직접 조준 / 자동 순찰 & 좌·우향 발사",
+      "body": "캔버스 드래그·슬라이더·←→ 키로 포탑 위치를 움직이고 좌향/우향 발사 방향을 고르세요.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": "#ts-fire-btn",
+      "title": "3. 접선 방향 사격 (Space)",
+      "body": "발사 버튼을 누르면 곡선의 접선 벡터 방향으로 플라즈마 탄환이 정확히 날아갑니다.",
+      "noteColor": "mint"
+    },
+    {
+      "selector": "#ts-guide-btn",
+      "title": "4. 특수 드론 규칙",
+      "body": "보통·도전 모드에서는 f'=0(극값), f'>0(증가구간) 조건에 맞춰 발사해야 명중합니다.",
+      "noteColor": "pink"
+    }
   ]
 }

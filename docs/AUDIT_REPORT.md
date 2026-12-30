@@ -261,3 +261,9 @@
 - **메이크 24 전면 재구축 (`make24`)**: GAS 미정의 CSS/내부 홈/`eval`/`prompt` 제거, 4장 트럼프 카드 UI, 안전한 사칙연산 파서, 백스페이스(`⌫ 지우기`), AI 대결, `Escape` 모달, QR 리모컨 연동(실측 PASS).
 - **Wave 5 Batch 2 4종 (`econ-math-life`, `econ-func-market`, `econ-seq-finance`, `dijkstra-delivery`)**: 외부 CDN·내부 홈 버튼 제거, `**경계 꼭짓점**`·raw `$...$` → 직접 KaTeX, 데스크톱 무스크롤·모바일 `keep-all`, `dijkstra-delivery` 하단 토스트·`✕`/`Escape` 모달·QR 연동, 경제수학 3종(`econ-func-market`, `econ-seq-finance`, `econ-calc-opt`) 하단 중복 마운트 가드 수정(실측 4/4 PASS).
 - **로마 숫자 퍼즐 양방향 개편 (`roman-puzzle`)**: 라이트 양피지 테마, `로마→아라비아`(0~9 키패드) / `아라비아→로마`(7기호 `M·D·C·L·X·V·I` 직접 조립 + 규칙 위반 진단) / `혼합 도전`, 매 문제 자릿수 분해 해설, `Escape` 모달, QR 연동(실측 PASS).
+
+### 핵심 4대 수학 게임 고도화 (Phase A·B, 2026-12-30)
+- **`trig-detective` (삼각비 높이 탐정)**: `3D 현장 관찰`(드래그 회전 입체 건물·직각삼각형·레이저 시선) / `관측자 시점` / `2D 측량 도면` 3뷰 HiDPI Canvas + 기본 **`✏️ 스스로 식 세우기`** 3슬롯 빌더(기준 값·삼각비 연산·눈높이 보정, 첫 시도 +20 보너스) + `Escape` 모달 + QR `keypad` (**PASS**, 0 에러).
+- **`card-master` (순열 조합 카드 마스터)**: 외부 이미지(`pokeball.jpg` 404) 완전 제거, 밝은 야외 **3D 몬스터 배틀 필드**(입체 음영 몬스터 6종, 3D 에너지 카드 발사, 파티클 폭발, 캡처볼 포획, 도감 수집) + `nPr`/`nCr` 2단계 공격 + `Escape` 모달 + QR `choice` (**PASS**, 0 에러).
+- **`graph-runner` (함수 그래프 러너)**: 60fps 라이트 좌표평면 서핑 러너 전면 재설계 — **3개 함수 월드**(일차·이차·사인파), **2개 모드**(`실시간 러너`/`정밀 설계`), KaTeX 수식 HUD, 기울기 서퍼·레이저 게이트·좌표 코인, `Escape` 모달 + QR `slider` (**PASS**, 0 에러).
+- **`tangent-shooter` (미분계수 접선 슈터)**: **1:1 정사각 좌표계** 물리 교정(접선 레이저와 탄환 벡터 100% 일치), `직접 조준`/`자동 순찰`, `좌향`/`우향` 발사, 초록 **LOCK-ON**, 혜성 꼬리 플라즈마 탄환, 특수 드론(`f'=0`/`f'>0`), `Escape` 모달 + QR `slider` (**PASS**, 0 에러).
