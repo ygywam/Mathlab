@@ -72,3 +72,4 @@
 - [x] 128개 앱 전수 리뷰(`d32152f`) P1·P2 8개 앱 최소 수정 완료(모바일 `390px` 넘침 3종·`card-master` 404 인라인 SVG·모바일 탭 2종·자동 포커스 경고 2종, 8/8 실측 PASS)
 - [x] 128개 전 앱 공통 **Ready · Set · Go! 시작 대기 화면(Start Gate)** 구현 완료(`?v=3.8`, 조기 타이머/실행 원천 차단·`multiplication-countdown`/`sequence-racing`/`log-scale-voyage`/`card-master` 4/4 실측 PASS·0 에러·모바일 0 오버플로)
 - [x] Wave 4 Batch 2(`taylor-series`·`intersection-sniper`·`sine-surfing`) 3종 Gen-3.5 개편·실측 검증 완료(외부 CDN 제거·1:1 정사각 격자·라이트 주간 파도 캔버스·`#ca2-modal`/`sin_line` 버그 수정·0 콘솔/네트워크 에러·Fit OFF/ON 무스크롤·모바일 0 오버플로·QR 허브 v2)
+- [x] Wave 5(AI·게임이론·경제수학·탐구 10개 앱) Batch 1~3 전량 개편 완료(**Wave 5 10/10**, 최종 Batch 3: `prisoners-dilemma-ai`·`matching-pennies`·`pigeonhole-fruit` — 외부 CDN 0건·직접 KaTeX·`hideRanking: true`·`Escape` 모달·QR `choice`·Fit OFF/ON 무스크롤·모바일 0 오버플로·실측 3/3 PASS)

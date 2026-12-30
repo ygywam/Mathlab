@@ -1,655 +1,1060 @@
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;700;800;900&display=swap');
-@import url('https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css');
+  /* Gen-3.5 수학실험실 [교과개념] 비둘기집 원리 (무스크롤 · 최악 배치 · 시각적 귀류법 · 정삼각형/램지 인터랙티브 Canvas) */
+  .pf-app, .pf-app * { box-sizing: border-box; }
+  .pf-app {
+    width: 100%;
+    max-width: 1380px;
+    margin: 0 auto;
+    height: calc(100vh - 14px);
+    max-height: calc(100vh - 14px);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 12px;
+    background: #f8fafc;
+    color: #0f172a;
+    font-family: -apple-system, BlinkMacSystemFont, 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif;
+  }
 
-.pf-edu, .pf-edu * { box-sizing: border-box; }
-.pf-edu {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 20px 22px 28px;
-  font-family: 'Pretendard', system-ui, sans-serif;
-  background: #f8fafc;
-  color: #0f172a;
-  border-radius: 20px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.04);
-}
+  .pf-header {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 6px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  .pf-title { margin: 0; font-size: 1.06rem; font-weight: 900; color: #0284c7; display: flex; align-items: center; gap: 6px; }
+  .pf-sub { font-size: 0.74rem; font-weight: 700; color: #64748b; }
 
-/* Header */
-.pf-edu .h {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  background: #ffffff;
-  padding: 16px 22px;
-  border-radius: 16px;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.02);
-  margin-bottom: 16px;
-}
-.pf-edu .t {
-  font-size: 1.35rem;
-  font-weight: 900;
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #0284c7;
-}
-.pf-edu .sub-title {
-  font-size: 0.88rem;
-  color: #64748b;
-  font-weight: 700;
-}
+  .pf-tabs {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+    padding: 4px;
+    flex-shrink: 0;
+  }
+  .pf-tab {
+    flex: 1 1 160px;
+    border: none;
+    background: transparent;
+    color: #475569;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    cursor: pointer;
+    word-break: keep-all;
+  }
+  .pf-tab:hover { background: #f1f5f9; }
+  .pf-tab.active { background: #0284c7; color: #ffffff; box-shadow: 0 2px 6px rgba(2, 132, 199, 0.24); }
 
-/* Nav Tabs */
-.pf-edu .nav-tabs {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 16px;
-  background: #ffffff;
-  padding: 6px;
-  border-radius: 14px;
-  border: 1px solid #e2e8f0;
-}
-.pf-edu .tab-btn {
-  flex: 1;
-  padding: 12px 14px;
-  border: none;
-  border-radius: 10px;
-  font-size: 0.98rem;
-  font-weight: 800;
-  cursor: pointer;
-  background: transparent;
-  color: #64748b;
-  transition: all 0.2s;
-  text-align: center;
-}
-.pf-edu .tab-btn.active {
-  background: #0ea5e9;
-  color: #ffffff;
-  box-shadow: 0 4px 12px rgba(14,165,233,0.25);
-}
+  .pf-btn {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #1e293b;
+    border-radius: 8px;
+    padding: 5px 9px;
+    font-size: 0.76rem;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .pf-btn:hover { background: #e2e8f0; }
+  .pf-btn.active { background: #0284c7; border-color: #0369a1; color: #ffffff; }
+  .pf-btn.primary { background: #0284c7; border-color: #0369a1; color: #ffffff; }
+  .pf-btn.green { background: #059669; border-color: #047857; color: #ffffff; }
+  .pf-btn.guide { background: #fffbeb; border-color: #fde68a; color: #b45309; }
 
-/* Card & Box */
-.pf-edu .card {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 16px;
-  padding: 20px;
-  margin-bottom: 16px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.01);
-}
-.pf-edu .card-title {
-  font-size: 1.15rem;
-  font-weight: 900;
-  color: #0f172a;
-  margin-top: 0;
-  margin-bottom: 12px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  border-bottom: 2px solid #f1f5f9;
-  padding-bottom: 10px;
-}
+  .pf-panel {
+    flex: 1;
+    min-height: 0;
+    display: none;
+  }
+  .pf-panel.active {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(310px, 0.9fr);
+    gap: 8px;
+  }
 
-/* Buttons & Inputs */
-.pf-edu .btn {
-  border: 1px solid #cbd5e1;
-  background: #ffffff;
-  color: #1e293b;
-  border-radius: 10px;
-  padding: 10px 16px;
-  font-weight: 800;
-  cursor: pointer;
-  font-size: 0.92rem;
-  transition: all 0.15s;
-}
-.pf-edu .btn:hover { background: #f1f5f9; border-color: #94a3b8; }
-.pf-edu .btn.p { background: #0284c7; border-color: #0284c7; color: #fff; box-shadow: 0 3px 0 #0369a1; }
-.pf-edu .btn.g { background: #059669; border-color: #059669; color: #fff; box-shadow: 0 3px 0 #047857; }
-.pf-edu .btn.p:active, .pf-edu .btn.g:active { transform: translateY(2px); box-shadow: none; }
+  .pf-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 13px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .pf-card-title {
+    margin: 0;
+    font-size: 0.89rem;
+    font-weight: 900;
+    color: #0f172a;
+    border-bottom: 1.5px solid #f1f5f9;
+    padding-bottom: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-shrink: 0;
+  }
 
-/* Control Row */
-.pf-edu .control-group {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  flex-wrap: wrap;
-  background: #f8fafc;
-  padding: 14px 18px;
-  border-radius: 12px;
-  border: 1px solid #e2e8f0;
-  margin-bottom: 16px;
-}
-.pf-edu .control-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 800;
-  font-size: 0.95rem;
-}
-.pf-edu .num-input {
-  width: 70px;
-  padding: 6px 10px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  font-size: 1rem;
-  font-weight: 800;
-  text-align: center;
-  outline: none;
-}
+  .pf-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; flex-shrink: 0; }
 
-/* Boxes & Holes */
-.pf-edu .boxes-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-  gap: 12px;
-  margin-top: 14px;
-}
-.pf-edu .hole {
-  min-height: 120px;
-  border: 2px dashed #cbd5e1;
-  border-radius: 14px;
-  padding: 12px;
-  text-align: center;
-  cursor: pointer;
-  background: #ffffff;
-  transition: all 0.2s;
-}
-.pf-edu .hole:hover { border-color: #0284c7; background: #f0f9ff; transform: translateY(-2px); }
-.pf-edu .hole.hot { border-color: #ef4444; background: #fef2f2; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.15); }
-.pf-edu .fruits-display { font-size: 1.4rem; line-height: 1.4; min-height: 2.4em; word-break: break-all; margin-top: 6px; }
+  .pf-ctrl-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .pf-ctrl-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    padding: 6px 9px;
+    font-size: 0.77rem;
+    font-weight: 800;
+  }
+  .pf-ctrl-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 3px; }
+  .pf-num {
+    width: 52px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 2px 5px;
+    text-align: center;
+    font-weight: 900;
+    font-size: 0.8rem;
+  }
+  .pf-ctrl-box input[type="range"] { width: 100%; accent-color: #0284c7; }
 
-/* Formula Cards */
-.pf-edu .math-card {
-  background: #f0f9ff;
-  border: 1px solid #bae6fd;
-  border-radius: 14px;
-  padding: 16px;
-  margin-bottom: 14px;
-  line-height: 1.7;
-}
-.pf-edu .math-latex {
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: #0369a1;
-  background: #ffffff;
-  padding: 10px 14px;
-  border-radius: 10px;
-  border: 1px solid #e0f2fe;
-  display: inline-block;
-  margin: 6px 0;
-}
+  .pf-boxes {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+    align-content: start;
+    gap: 7px;
+    padding: 2px;
+  }
+  .pf-hole {
+    min-height: 92px;
+    border: 2px dashed #cbd5e1;
+    border-radius: 11px;
+    padding: 7px;
+    text-align: center;
+    cursor: pointer;
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .pf-hole:hover { border-color: #0284c7; background: #f0f9ff; }
+  .pf-hole.hot { border-style: solid; border-color: #ef4444; background: #fef2f2; }
+  .pf-fruits { font-size: 1.15rem; line-height: 1.25; word-break: break-all; min-height: 1.6em; }
 
-/* Problem Cards */
-.pf-edu .prob-card {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
-  padding: 18px;
-  margin-bottom: 16px;
-  transition: border-color 0.2s;
-}
-.pf-edu .prob-card:hover { border-color: #0ea5e9; }
-.pf-edu .prob-badge {
-  display: inline-block;
-  background: #e0f2fe;
-  color: #0369a1;
-  padding: 4px 10px;
-  border-radius: 8px;
-  font-weight: 800;
-  font-size: 0.85rem;
-  margin-bottom: 8px;
-}
-.pf-edu .prob-question {
-  font-size: 1.05rem;
-  font-weight: 800;
-  color: #0f172a;
-  line-height: 1.6;
-  margin-bottom: 12px;
-}
-.pf-edu .prob-solution {
-  display: none;
-  background: #f8fafc;
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
-  padding: 14px;
-  margin-top: 12px;
-  font-size: 0.95rem;
-  line-height: 1.65;
-  color: #334155;
-}
-.pf-edu .prob-solution.show { display: block; }
+  .pf-note {
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    border-radius: 10px;
+    padding: 8px 11px;
+    font-size: 0.79rem;
+    line-height: 1.54;
+    color: #1e293b;
+  }
+  .pf-note.amber { background: #fefce8; border-color: #fde047; }
+  .pf-note.green { background: #f0fdf4; border-color: #bbf7d0; }
+  .pf-math-line {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 6px 10px;
+    margin-top: 5px;
+    text-align: center;
+    overflow-x: auto;
+  }
 
-/* Modal */
-.pf-edu .modal { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: none; align-items: center; justify-content: center; z-index: 9400; padding: 14px; backdrop-filter: blur(4px); }
-.pf-edu .modal.on { display: flex; }
-.pf-edu .modal .mbox { background: #fff; border-radius: 18px; max-width: 580px; width: 100%; padding: 22px; max-height: 88vh; overflow: auto; box-shadow: 0 20px 50px rgba(15,23,42,0.3); }
-.pf-edu .modal-close-btn { position: absolute; top: 16px; right: 16px; width: 32px; height: 32px; border-radius: 50%; background: #f1f5f9; border: none; font-weight: 900; cursor: pointer; }
+  .pf-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-right: 2px;
+  }
+
+  .pf-canvas-wrap {
+    flex: 1;
+    min-height: 200px;
+    position: relative;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .pf-canvas-wrap canvas { display: block; width: 100%; height: 100%; cursor: pointer; }
+
+  .pf-prob-list { display: flex; flex-wrap: wrap; gap: 5px; flex-shrink: 0; }
+  .pf-sol {
+    display: none;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    padding: 9px 11px;
+    font-size: 0.8rem;
+    line-height: 1.6;
+    color: #334155;
+  }
+  .pf-sol.on { display: block; }
+
+  .pf-cap-bar {
+    height: 18px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    overflow: hidden;
+    display: flex;
+    margin-top: 5px;
+  }
+  .pf-cap-base { background: #0284c7; height: 100%; transition: width 0.2s; }
+  .pf-cap-over { background: #ef4444; height: 100%; transition: width 0.2s; }
+
+  /* Modal */
+  .pf-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9400;
+    padding: 14px;
+    backdrop-filter: blur(3px);
+  }
+  .pf-modal.on { display: flex; }
+  .pf-mbox {
+    position: relative;
+    background: #ffffff;
+    border-radius: 16px;
+    max-width: 560px;
+    width: 100%;
+    padding: 20px 22px;
+    max-height: 86vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+  }
+  .pf-mclose {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    font-weight: 900;
+    cursor: pointer;
+  }
+
+  @media (max-width: 860px) {
+    .pf-app {
+      height: auto;
+      max-height: none;
+      overflow: visible;
+      overflow-x: hidden;
+      padding: 8px;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    .pf-panel.active { grid-template-columns: 1fr; }
+    .pf-ctrl-grid { grid-template-columns: 1fr; }
+    .pf-tab { flex: 1 1 auto; padding: 6px 8px; font-size: 0.74rem; }
+    .pf-canvas-wrap { min-height: 240px; }
+    .pf-boxes { max-height: 280px; }
+  }
 </style>
 
-<!-- KaTeX Script -->
-<script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
-
 <script>
-(function(){
-'use strict';
-var APP_ID = 'pigeonhole-fruit';
-var APP_TITLE = '비둘기집 원리 (Pigeonhole Principle)';
-var ICON = '🍎';
-var FORCE = 'pigeonhole-fruit-force-host';
+(function () {
+  'use strict';
+  var APP_ID = 'pigeonhole-fruit';
+  var APP_TITLE = '비둘기집 원리';
+  var ICON = '🍎';
+  var FORCE = 'pigeonhole-fruit-force-host';
+  var EMO = ['🍎', '🍊', '🍋', '🍇', '🍓', '🍒', '🥝', '🍑'];
 
-var EMO = ['🍎','🍊','🍋','🍇','🍓','🍒','🥝','🍑'];
-
-var S = {
-  host: null,
-  activeTab: 'sim', // 'sim', 'math', 'prob'
-  n: 4, // 박스 개수
-  fruits: 5, // 총 과일 개수
-  left: 5,
-  bins: [0, 0, 0, 0],
-  guidePage: 0
-};
-
-function $(id) { return document.getElementById(id); }
-
-function renderMath(latex, container) {
-  if (typeof katex !== 'undefined' && container) {
-    try {
-      katex.render(latex, container, { throwOnError: false });
-      return;
-    } catch(e){}
-  }
-  if (container) container.textContent = latex;
-}
-
-function updateMathElements() {
-  document.querySelectorAll('.math-tex').forEach(function(el) {
-    var tex = el.getAttribute('data-tex');
-    if (tex) renderMath(tex, el);
-  });
-}
-
-var AbacusEduApp = {
-  mount: function(container) {
-    var host = null;
-    if (typeof container === 'string') { try { host = document.querySelector(container); } catch(e){} }
-    else if (container instanceof HTMLElement) host = container;
-    if (!host && window.MathLabUtils && window.MathLabUtils.getMountContainer) {
-      try { host = window.MathLabUtils.getMountContainer(container); } catch(e){}
+  var PROBLEMS = [
+    {
+      id: 0,
+      short: '1. 13명 생일 달',
+      tag: '생일과 달력 원리',
+      title: '문제 1: 13명의 학생 중 같은 달에 태어난 학생',
+      q: '13명의 학생이 한 교실에 있을 때, 태어난 달이 같은 학생이 적어도 2명 이상 존재함을 비둘기집 원리로 설명하시오.',
+      sol: '• <b>상자:</b> 1년의 12개월 (<span class="math-tex" data-tex="n = 12"></span>)<br>' +
+           '• <b>비둘기:</b> 학생 13명 (<span class="math-tex" data-tex="S = 13"></span>)<br>' +
+           '• <span class="math-tex" data-tex="13 > 12"></span>이므로 적어도 한 달에는 <span class="math-tex" data-tex="\\lceil 13/12 \\rceil = 2"></span>명 이상이 반드시 겹칩니다.'
+    },
+    {
+      id: 1,
+      short: '2. 정삼각형 5개의 점',
+      tag: '기하학 응용',
+      title: '문제 2: 한 변이 2인 정삼각형 내부의 5개의 점',
+      q: '한 변의 길이가 2인 정삼각형 내부에 임의로 5개의 점을 찍을 때, 거리가 1 이하인 두 점이 반드시 존재함을 증명하시오.',
+      sol: '• 각 변의 중점을 이어 <b>한 변이 1인 작은 정삼각형 4개</b>로 나눕니다 (<span class="math-tex" data-tex="n = 4"></span>).<br>' +
+           '• 점은 5개 (<span class="math-tex" data-tex="S = 5"></span>)이므로 적어도 하나의 작은 삼각형에 <span class="math-tex" data-tex="\\lceil 5/4 \\rceil = 2"></span>개 이상이 들어갑니다.<br>' +
+           '• 한 변이 1인 정삼각형 내부 두 점의 거리는 항상 <b>1 이하</b>입니다.'
+    },
+    {
+      id: 2,
+      short: '3. 합이 11인 수 쌍',
+      tag: '정수론 응용',
+      title: '문제 3: {1,…,10}에서 6개를 고를 때 합이 11인 쌍',
+      q: '1부터 10까지의 자연수 중 서로 다른 6개를 고르면, 두 수의 합이 11이 되는 쌍이 적어도 하나 존재함을 보이시오.',
+      sol: '• 합이 11이 되는 5개의 상자를 만듭니다: <span class="math-tex" data-tex="\\{1,10\\},\\{2,9\\},\\{3,8\\},\\{4,7\\},\\{5,6\\}"></span> (<span class="math-tex" data-tex="n = 5"></span>).<br>' +
+           '• 6개 (<span class="math-tex" data-tex="S = 6"></span>)를 고르면 적어도 한 상자에서 두 수를 모두 뽑게 되어 합이 11인 쌍이 생깁니다.'
+    },
+    {
+      id: 3,
+      short: '4. 서랍 속 양말',
+      tag: '최악 보장 공식',
+      title: '문제 4: 어두운 서랍에서 같은 색 양말 한 켤레 뽑기',
+      q: '검은 양말 10짝과 흰 양말 10짝이 섞여 있습니다. 보지 않고 같은 색 한 켤레(2짝)를 확실히 얻으려면 최소 몇 짝을 꺼내야 할까요?',
+      sol: '• <b>색상 상자:</b> 2가지 (<span class="math-tex" data-tex="n = 2"></span>), <b>목표:</b> 같은 색 <span class="math-tex" data-tex="k = 2"></span>짝<br>' +
+           '• 공식: <span class="math-tex" data-tex="S_{\\min} = n(k - 1) + 1 = 2(2 - 1) + 1 = 3"></span>짝<br>' +
+           '• 최악의 경우 2짝이 서로 다른 색(검1, 흰1)이고, 3번째 양말이 반드시 짝을 이룹니다.'
+    },
+    {
+      id: 4,
+      short: '5. 램지 수 R(3,3)=6',
+      tag: '그래프론 (램지 이론)',
+      title: '문제 5: 6명의 모임과 서로 아는·모르는 3명',
+      q: '6명이 모이면 서로 모두 아는 3명(파랑 삼각형) 또는 서로 모두 모르는 3명(빨강 삼각형)이 반드시 존재함을 보이시오.',
+      sol: '• 한 사람 A에서 나머지 5명에게 이어진 선을 두 색(아는/모르는) 상자에 나눕니다 (<span class="math-tex" data-tex="n = 2, S = 5"></span>).<br>' +
+           '• 적어도 한 색 선이 <span class="math-tex" data-tex="\\lceil 5/2 \\rceil = 3"></span>개 이상 나옵니다.<br>' +
+           '• 연결된 3명(B,C,D) 중 같은 색 선이 하나라도 있으면 A와 함께 삼각형 완성, 모두 반대 색이면 B-C-D가 단색 삼각형을 이룹니다.'
     }
-    if (!host || !(host instanceof HTMLElement)) host = document.getElementById('mathlab-view') || document.getElementById('new-root');
-    
-    if (!host || !(host instanceof HTMLElement) || host === document.body) {
-      host = document.getElementById(FORCE);
-      if (!host) { host = document.createElement('div'); host.id = FORCE; document.body.appendChild(host); }
-    }
-    
-    var footerEl = document.querySelector('footer,#footer,.app-footer');
-    if (footerEl && host && typeof host.compareDocumentPosition === 'function' && (host.compareDocumentPosition(footerEl) & Node.DOCUMENT_POSITION_PRECEDING)) {
-      try { footerEl.parentNode.insertBefore(host, footerEl); } catch(e){}
-    }
-    
-    host.style.display = ''; host.style.visibility = 'visible'; host.style.opacity = '1';
-    
-    S.host = host;
-    host.innerHTML = this.renderChrome();
-    this.bindEvents();
-    this.resetSim();
-    updateMathElements();
-  },
+  ];
 
-  renderChrome: function() {
-    var h = '';
-    h += '<div class="pf-edu" id="pf-edu-root">';
-    h += '  <div class="h">';
-    h += '    <div>';
-    h += '      <h2 class="t">' + ICON + ' ' + APP_TITLE + '</h2>';
-    h += '      <div class="sub-title">수학적 논리 추론 및 귀류법·조합론 탐구 학습 모듈</div>';
-    h += '    </div>';
-    h += '    <button type="button" class="btn" id="pf-btn-guide">📖 교과 개요</button>';
-    h += '  </div>';
+  var S = {
+    host: null,
+    root: null,
+    activeTab: 'sim',
+    n: 4,
+    fruits: 5,
+    left: 5,
+    bins: [0, 0, 0, 0],
+    targetK: 2,
+    probIdx: 1, // default to interactive equilateral triangle
+    triPts: [],
+    k6Edges: [],
+    ro: null,
+    rafId: null,
+    keyHandler: null
+  };
 
-    /* Navigation Tabs */
-    h += '  <div class="nav-tabs">';
-    h += '    <button type="button" class="tab-btn active" data-tab="sim">1. 💡 시뮬레이터 & 최악 배치</button>';
-    h += '    <button type="button" class="tab-btn" data-tab="math">2. 📐 수학적 정증 & 수식 (LaTeX)</button>';
-    h += '    <button type="button" class="tab-btn" data-tab="prob">3. 🧩 실전 응용 문제 (5선)</button>';
-    h += '  </div>';
+  function q(sel) { return S.root ? S.root.querySelector(sel) : null; }
 
-    /* TAB 1: Simulator */
-    h += '  <div id="tab-sec-sim">';
-    h += '    <div class="card">';
-    h += '      <div class="card-title">🍎 과일 - 박스 분배 실험실</div>';
-    h += '      <div class="control-group">';
-    h += '        <div class="control-item">';
-    h += '          <span>박스 개수 (<span class="math-tex" data-tex="n"></span>):</span>';
-    h += '          <input type="number" id="inp-n" class="num-input" min="2" max="10" value="' + S.n + '">';
-    h += '        </div>';
-    h += '        <div class="control-item">';
-    h += '          <span>과일 개수 (<span class="math-tex" data-tex="S"></span>):</span>';
-    h += '          <input type="number" id="inp-fruits" class="num-input" min="1" max="30" value="' + S.fruits + '">';
-    h += '        </div>';
-    h += '        <button type="button" class="btn p" id="btn-apply-sim">조건 적용</button>';
-    h += '        <button type="button" class="btn g" id="btn-worst-sim">⚖ 최악(골고루) 배치 시뮬레이션</button>';
-    h += '      </div>';
-
-    h += '      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">';
-    h += '        <span style="font-weight:800; color:#475569;">남은 과일: <b id="lbl-left" style="color:#0284c7;">' + S.left + '</b>개</span>';
-    h += '        <button type="button" class="btn" id="btn-reset-sim">🔄 과일 회수</button>';
-    h += '      </div>';
-
-    h += '      <div class="boxes-grid" id="boxes-container"></div>';
-
-    h += '      <div class="math-card" style="margin-top:16px;">';
-    h += '        <div style="font-weight:900; color:#0369a1; margin-bottom:6px;">📊 라이브 데이터 분석</div>';
-    h += '        <div>• 평균 과일 수: <span class="math-tex" data-tex="\\mu = \\frac{S}{n}"></span> = <b id="lbl-avg">0</b>개</div>';
-    h += '        <div>• 보장되는 최소 최대 개수: <span class="math-tex" data-tex="k = \\lceil \\frac{S}{n} \\rceil"></span> = <b id="lbl-ceil">0</b>개</div>';
-    h += '        <div id="lbl-analysis-msg" style="margin-top:6px; font-weight:800; color:#0f172a;"></div>';
-    h += '      </div>';
-    h += '    </div>';
-    h += '  </div>';
-
-    /* TAB 2: Mathematical Proof & Formulas */
-    h += '  <div id="tab-sec-math" style="display:none;">';
-    h += '    <div class="card">';
-    h += '      <div class="card-title">📐 비둘기집 원리의 수학적 정의 및 증명</div>';
-    
-    h += '      <div class="math-card">';
-    h += '        <div style="font-weight:900; font-size:1.05rem; color:#0369a1;">1. 기본 정리 (Basic Form)</div>';
-    h += '        <p><span class="math-tex" data-tex="n"></span>개의 비둘기집에 <span class="math-tex" data-tex="n+1"></span>마리 이상의 비둘기가 들어간다면, 적어도 하나의 비둘기집에는 <b>2마리 이상</b>의 비둘기가 들어있다.</p>';
-    h += '        <div class="math-latex"><span class="math-tex" data-tex="S > n \\implies \\exists \\text{ box containing } \\ge 2 \\text{ items}"></span></div>';
-    h += '      </div>';
-
-    h += '      <div class="math-card">';
-    h += '        <div style="font-weight:900; font-size:1.05rem; color:#0369a1;">2. 일반화 정리 (Generalized Form)</div>';
-    h += '        <p><span class="math-tex" data-tex="S"></span>개의 물건을 <span class="math-tex" data-tex="n"></span>개의 상자에 나누어 넣을 때, 적어도 하나의 상자에는 <b>다음 값 이상의 물건</b>이 들어간다:</p>';
-    h += '        <div class="math-latex"><span class="math-tex" data-tex="k = \\left\\lceil \\frac{S}{n} \\right\\rceil"></span></div>';
-    h += '        <p style="margin-top:8px;">반대로, 한 상자에 적어도 <span class="math-tex" data-tex="k"></span>개의 물건이 들어감을 <b>100% 보장</b>하기 위한 최소 물건의 개수 <span class="math-tex" data-tex="S_{\\min}"></span>은 다음과 같다:</p>';
-    h += '        <div class="math-latex"><span class="math-tex" data-tex="S_{\\min} = n(k - 1) + 1"></span></div>';
-    h += '      </div>';
-
-    h += '      <div class="math-card" style="background:#fefce8; border-color:#fde047;">';
-    h += '        <div style="font-weight:900; font-size:1.05rem; color:#854d0e;">3. 귀류법(Proof by Contradiction)에 의한 증명</div>';
-    h += '        <p><b>[명제]</b> <span class="math-tex" data-tex="S"></span>개의 물건을 <span class="math-tex" data-tex="n"></span>개의 상자에 넣을 때, 모든 상자에 들어간 물건의 개수가 <span class="math-tex" data-tex="k-1"></span>개 이하라고 가정하자.</p>';
-    h += '        <p>그러면 상자에 들어간 총 물건의 개수의 합 <span class="math-tex" data-tex="S_{total}"></span>은 다음과 같다:</p>';
-    h += '        <div class="math-latex" style="color:#854d0e;"><span class="math-tex" data-tex="S_{total} \\le n \\times (k - 1)"></span></div>';
-    h += '        <p>그러나 실제 물건의 개수는 <span class="math-tex" data-tex="S \\ge n(k-1)+1"></span> 이므로 <span class="math-tex" data-tex="S_{total} < S"></span> 가 되어 모순(Contradiction)이 발생한다.</p>';
-    h += '        <p>따라서 <b>적어도 하나의 상자에는 <span class="math-tex" data-tex="k"></span>개 이상의 물건이 존재해야 함</b>이 증명된다. <span class="math-tex" data-tex="\\blacksquare"></span></p>';
-    h += '      </div>';
-    h += '    </div>';
-    h += '  </div>';
-
-    /* TAB 3: Advanced Applied Problems */
-    h += '  <div id="tab-sec-prob" style="display:none;">';
-    h += '    <div class="card">';
-    h += '      <div class="card-title">🧩 실전 심화 응용 문제 (경시대회 및 수학적 추론)</div>';
-
-    var problems = [
-      {
-        id: 1,
-        tag: "생일과 달력 원리",
-        title: "문제 1: 13명의 학생 중 같은 달에 태어난 학생",
-        q: "13명의 학생이 한 교실에 모여 있을 때, 이들 중 태어난 달(Month)이 같은 학생이 적어도 2명 이상 존재함을 비둘기집 원리로 설명하시오.",
-        sol: "<b>[풀이 및 해설]</b><br>• <b>상자(n):</b> 1년의 12개 달 (n = 12)<br>• <b>비둘기(S):</b> 학생 13명 (S = 13)<br>13 > 12 이므로, 비둘기집 원리에 의해 13명의 학생 중 적어도 2명은 반드시 같은 달에 태어났습니다. (\\lceil 13/12 \\rceil = 2)"
-      },
-      {
-        id: 2,
-        tag: "기하학 응용",
-        title: "문제 2: 정삼각형 내부의 5개의 점",
-        q: "한 변의 길이가 2인 정삼각형 내부에 임의로 5개의 점을 찍을 때, 거리가 1 이하인 두 점이 적어도 한 쌍 존재함을 증명하시오.",
-        sol: "<b>[풀이 및 해설]</b><br>• 정삼각형의 각 변의 중점을 이어 <b>한 변의 길이가 1인 소형 정삼각형 4개</b>로 분할합니다. (상자 n = 4)<br>• 찍은 점은 총 5개입니다. (비둘기 S = 5)<br>• 5 > 4 이므로, 비둘기집 원리에 의해 4개의 소형 정삼각형 중 적어도 하나에는 2개 이상의 점이 포함됩니다.<br>• 한 변의 길이가 1인 정삼각형 내부의 두 점 사이의 거리는 최대 1이므로, <b>거리가 1 이하인 두 점이 반드시 존재</b>합니다."
-      },
-      {
-        id: 3,
-        tag: "정수론 응용",
-        title: "문제 3: 합이 11이 되는 자연수 쌍",
-        q: "집합 {1, 2, 3, 4, 5, 6, 7, 8, 9, 10} 에서 서로 다른 6개의 수를 임의로 선택할 때, 두 수의 합이 11이 되는 쌍이 적어도 하나 존재함을 증명하시오.",
-        sol: "<b>[풀이 및 해설]</b><br>• 합이 11이 되는 숫자 쌍으로 상자를 만듭니다:<br>  {1, 10}, {2, 9}, {3, 8}, {4, 7}, {5, 6} ➔ 총 5개의 상자 (n = 5)<br>• 선택하는 수의 개수 S = 6<br>• 6 > 5 이므로 비둘기집 원리에 의해 5개의 쌍 상자 중 적어도 하나에서는 <b>두 숫자가 모두 선택</b>됩니다.<br>• 따라서 합이 11이 되는 두 수의 쌍이 반드시 존재합니다."
-      },
-      {
-        id: 4,
-        tag: "조합 선택 응용",
-        title: "문제 4: 서랍 속의 양말 짝 맞추기",
-        q: "검은색 양말 10짝과 흰색 양말 10짝이 어두운 서랍 속에 섞여 있다. 불을 켜지 않고 양말을 꺼낼 때, 같은 색 양말 한 켤레(2짝)를 반드시 얻기 위해 꺼내야 하는 최소 양말 짝 수는?",
-        sol: "<b>[풀이 및 해설]</b><br>• <b>상자(n):</b> 양말의 색상 2가지 (검은색, 흰색) ➔ n = 2<br>• <b>목표(k):</b> 같은 색 2짝 ➔ k = 2<br>• 공식 S_{min} = n(k-1) + 1 = 2 × (2 - 1) + 1 = <b>3짝</b><br>• 처음 2짝이 서로 다른 색(검1, 흰1)이 나오는 것이 최악의 상태이며, 3번째 양말을 뽑는 순간 반드시 검은색 또는 흰색 중 하나와 짝이 이루어집니다."
-      },
-      {
-        id: 5,
-        tag: "그래프론 (램지 이론)",
-        title: "문제 5: 6명의 모임과 친분 관계 (Ramsey R(3,3)=6)",
-        q: "6명이 모인 모임에서는 '서로 모두 아는 3명'이 존재하거나 '서로 모두 모르는 3명'이 적어도 한 그룹은 반드시 존재함을 비둘기집 원리로 설명하시오.",
-        sol: "<b>[풀이 및 해설]</b><br>• 한 사람 A를 기준으로 나머지 5명을 두 그룹(아는 사람 그룹, 모르는 사람 그룹)으로 분할합니다. (상자 n = 2)<br>• 5명 > 2 이므로 비둘기집 원리에 의해 A와 [아는 사람 3명 이상] 또는 [모르는 사람 3명 이상]이 존재합니다. (\\lceil 5/2 \\rceil = 3)<br>• 만약 A와 아는 3명(B, C, D)이 있다면, 이들 중 두 사람이 서로 아는 순간 그 두 사람과 A는 '모두 아는 3명'이 됩니다. 만약 B, C, D 3명이 모두 서로 모른다면 '모두 모르는 3명'이 완성됩니다.<br>• 따라서 6명의 모임에서는 어느 경우든 조건이 100% 성립합니다."
+  function renderMathAll() {
+    if (!S.root) return;
+    S.root.querySelectorAll('.math-tex').forEach(function (el) {
+      var tex = el.getAttribute('data-tex');
+      var disp = el.getAttribute('data-display') === 'true';
+      if (!tex) return;
+      if (window.katex && typeof window.katex.render === 'function') {
+        try {
+          window.katex.render(tex, el, { throwOnError: false, displayMode: disp });
+          return;
+        } catch (e) {}
       }
-    ];
-
-    problems.forEach(function(p) {
-      h += '<div class="prob-card">';
-      h += '  <span class="prob-badge">' + p.tag + '</span>';
-      h += '  <div class="prob-question">' + p.title + '</div>';
-      h += '  <div style="line-height:1.6; color:#334155; margin-bottom:10px;">' + p.q + '</div>';
-      h += '  <button type="button" class="btn p btn-show-sol" data-id="' + p.id + '">💡 정답 및 해설 보기</button>';
-      h += '  <div class="prob-solution" id="sol-' + p.id + '">' + p.sol + '</div>';
-      h += '</div>';
+      el.textContent = tex;
     });
+  }
 
-    h += '  </div>';
-    h += '  </div>';
-
-    /* Modal Guide */
-    h += '<div class="modal" id="pf-modal">';
-    h += '  <div class="mbox" style="position:relative;">';
-    h += '    <button type="button" class="modal-close-btn" id="modal-close-x">✕</button>';
-    h += '    <h3 style="color:#0284c7; font-weight:900;">🎓 비둘기집 원리 교과 학습 모듈</h3>';
-    h += '    <p>본 학습 앱은 <b>비둘기집 원리(Pigeonhole Principle)</b>의 직관적 시뮬레이션부터 귀류법 증명, 그리고 경시대회 스타일의 고난도 응용 문제까지 단계별로 습득하도록 설계되었습니다.</p>';
-    h += '    <ul style="line-height:1.7;">';
-    h += '      <li><b>1단계:</b> 과일과 상자를 직접 조작하며 [최악 균등 배치] 시 올림 함수 <span class="math-tex" data-tex="\\lceil S/n \\rceil"></span>의 적용을 확인합니다.</li>';
-    h += '      <li><b>2단계:</b> LaTeX 수식으로 정리된 일반화 정리와 귀류법 증명 과정을 완벽히 이해합니다.</li>';
-    h += '      <li><b>3단계:</b> 생일 문제, 기하학 분할, 램지 이론 등 고난도 실전 문제를 해설과 함께 풀어봅니다.</li>';
-    h += '    </ul>';
-    h += '    <button type="button" class="btn p" id="modal-close-btn" style="width:100%; margin-top:14px; padding:12px;">학습 시작하기</button>';
-    h += '  </div>';
-    h += '</div>';
-
-    h += '</div>';
-    return h;
-  },
-
-  bindEvents: function() {
-    var _this = this;
-    var root = S.host.querySelector('#pf-edu-root');
-
-    /* Tabs */
-    root.querySelectorAll('.tab-btn').forEach(function(btn) {
-      btn.onclick = function() {
-        root.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.remove('active'); });
-        this.classList.add('active');
-        S.activeTab = this.getAttribute('data-tab');
-
-        root.querySelector('#tab-sec-sim').style.display = (S.activeTab === 'sim') ? 'block' : 'none';
-        root.querySelector('#tab-sec-math').style.display = (S.activeTab === 'math') ? 'block' : 'none';
-        root.querySelector('#tab-sec-prob').style.display = (S.activeTab === 'prob') ? 'block' : 'none';
-        
-        updateMathElements();
-      };
-    });
-
-    /* Sim Controls */
-    root.querySelector('#btn-apply-sim').onclick = function() {
-      var nVal = parseInt(root.querySelector('#inp-n').value) || 4;
-      var fVal = parseInt(root.querySelector('#inp-fruits').value) || 5;
-      S.n = Math.max(2, Math.min(10, nVal));
-      S.fruits = Math.max(1, Math.min(40, fVal));
-      _this.resetSim();
-    };
-
-    root.querySelector('#btn-worst-sim').onclick = function() {
-      _this.runWorstSim();
-    };
-
-    root.querySelector('#btn-reset-sim').onclick = function() {
-      _this.resetSim();
-    };
-
-    /* Guide Modal */
-    root.querySelector('#pf-btn-guide').onclick = function() {
-      root.querySelector('#pf-modal').classList.add('on');
-      updateMathElements();
-    };
-    root.querySelector('#modal-close-x').onclick = function() { root.querySelector('#pf-modal').classList.remove('on'); };
-    root.querySelector('#modal-close-btn').onclick = function() { root.querySelector('#pf-modal').classList.remove('on'); };
-
-    /* Problem Solutions */
-    root.querySelectorAll('.btn-show-sol').forEach(function(btn) {
-      btn.onclick = function() {
-        var pid = this.getAttribute('data-id');
-        var solEl = root.querySelector('#sol-' + pid);
-        if(solEl) {
-          solEl.classList.toggle('show');
-          this.textContent = solEl.classList.contains('show') ? '🙈 해설 닫기' : '💡 정답 및 해설 보기';
-          updateMathElements();
-        }
-      };
-    });
-  },
-
-  resetSim: function() {
-    S.bins = [];
-    for(var i=0; i<S.n; i++) S.bins.push(0);
-    S.left = S.fruits;
-    this.renderSimUI();
-  },
-
-  runWorstSim: function() {
-    // Fill evenly as much as possible
-    S.bins = [];
-    for(var i=0; i<S.n; i++) S.bins.push(0);
-    S.left = S.fruits;
-
-    var idx = 0;
-    while(S.left > 0) {
-      S.bins[idx]++;
-      S.left--;
-      idx = (idx + 1) % S.n;
+  function randomTriPts() {
+    var pts = [];
+    for (var i = 0; i < 5; i++) {
+      var r1 = Math.sqrt(Math.random());
+      var r2 = Math.random();
+      var u = 1 - r1, v = r1 * (1 - r2), w = r1 * r2;
+      // Equilateral vertices in logical coords: A(0,0), B(2,0), C(1, sqrt3)
+      pts.push({
+        x: u * 0 + v * 2 + w * 1,
+        y: u * 0 + v * 0 + w * Math.sqrt(3)
+      });
     }
-    this.renderSimUI();
-  },
+    S.triPts = pts;
+  }
 
-  putFruit: function(binIdx) {
-    if(S.left <= 0) return;
-    S.bins[binIdx]++;
-    S.left--;
-    this.renderSimUI();
-  },
+  function randomK6() {
+    var arr = [];
+    for (var i = 0; i < 6; i++) {
+      for (var j = i + 1; j < 6; j++) {
+        arr.push(Math.random() < 0.5 ? 0 : 1); // 0=blue, 1=red
+      }
+    }
+    S.k6Edges = arr;
+  }
 
-  renderSimUI: function() {
-    var _this = this;
-    var root = S.host.querySelector('#pf-edu-root');
-    var container = root.querySelector('#boxes-container');
-    container.innerHTML = '';
+  function k6Idx(i, j) {
+    if (i > j) { var t = i; i = j; j = t; }
+    var idx = 0;
+    for (var a = 0; a < i; a++) idx += (5 - a);
+    return idx + (j - i - 1);
+  }
 
+  function findMonoTriangle() {
+    for (var i = 0; i < 6; i++) {
+      for (var j = i + 1; j < 6; j++) {
+        for (var k = j + 1; k < 6; k++) {
+          var c1 = S.k6Edges[k6Idx(i, j)];
+          var c2 = S.k6Edges[k6Idx(j, k)];
+          var c3 = S.k6Edges[k6Idx(i, k)];
+          if (c1 === c2 && c2 === c3) return [i, j, k, c1];
+        }
+      }
+    }
+    return null;
+  }
+
+  function scheduleDraw() {
+    if (S.rafId) return;
+    S.rafId = requestAnimationFrame(function () {
+      S.rafId = null;
+      if (S.activeTab === 'math') drawProofCanvas();
+      if (S.activeTab === 'prob') drawProbCanvas();
+    });
+  }
+
+  function drawProofCanvas() {
+    var cv = q('#pf-proof-canvas');
+    var wrap = q('#pf-proof-wrap');
+    if (!cv || !wrap) return;
+    var rect = wrap.getBoundingClientRect();
+    if (rect.width < 20 || rect.height < 20) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(rect.width * dpr);
+    cv.height = Math.round(rect.height * dpr);
+    var ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    var w = rect.width, h = rect.height;
+    ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+
+    var n = S.n;
+    var k = Math.ceil(S.fruits / n);
+    var base = Math.max(0, k - 1);
+    var overflow = S.fruits - n * base;
+    var maxStack = Math.max(2, k);
+
+    var padL = 34, padR = 20, padT = 36, padB = 38;
+    var pw = w - padL - padR, ph = h - padT - padB;
+    var slotW = pw / n;
+    var boxW = Math.min(54, slotW * 0.72);
+    var cellH = Math.min(44, ph / maxStack);
+
+    // Threshold dashed line at k-1
+    var threshY = h - padB - base * cellH;
+    ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(padL - 8, threshY); ctx.lineTo(w - padR, threshY); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = '#dc2626'; ctx.font = '800 11px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText('모두 ' + base + '개 이하 가정 한계선 (최대 ' + (n * base) + '개)', padL, Math.max(16, threshY - 8));
+
+    var rem = overflow;
+    for (var i = 0; i < n; i++) {
+      var cx = padL + i * slotW + slotW / 2;
+      var bx = cx - boxW / 2;
+      for (var r = 0; r < base; r++) {
+        var by = h - padB - (r + 1) * cellH + 2;
+        ctx.fillStyle = '#bae6fd';
+        ctx.strokeStyle = '#0284c7';
+        ctx.lineWidth = 1.3;
+        ctx.fillRect(bx, by, boxW, cellH - 4);
+        ctx.strokeRect(bx, by, boxW, cellH - 4);
+      }
+      if (rem > 0) {
+        var oy = h - padB - (base + 1) * cellH + 2;
+        ctx.fillStyle = '#fecaca';
+        ctx.strokeStyle = '#dc2626';
+        ctx.lineWidth = 2;
+        ctx.fillRect(bx, oy, boxW, cellH - 4);
+        ctx.strokeRect(bx, oy, boxW, cellH - 4);
+        ctx.fillStyle = '#991b1b'; ctx.font = '900 11px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('+1', cx, oy + (cellH - 4) / 2 + 4);
+        rem--;
+      }
+      ctx.fillStyle = '#475569'; ctx.font = '800 10px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('상자 ' + (i + 1), cx, h - 18);
+    }
+
+    ctx.fillStyle = '#0f172a'; ctx.font = '800 11.5px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('남은 넘침 ' + Math.max(0, overflow) + '개가 한계선(k-1=' + base + ')을 돌파 → 최소 한 상자 ' + k + '개 이상!', w / 2, h - 4);
+  }
+
+  function drawProbCanvas() {
+    var cv = q('#pf-prob-canvas');
+    var wrap = q('#pf-prob-wrap');
+    if (!cv || !wrap) return;
+    var rect = wrap.getBoundingClientRect();
+    if (rect.width < 20 || rect.height < 20) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(rect.width * dpr);
+    cv.height = Math.round(rect.height * dpr);
+    var ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    var w = rect.width, h = rect.height;
+    ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+
+    if (S.probIdx === 1) {
+      // Equilateral triangle side=2 divided into 4 sub-triangles
+      var side = Math.min(w - 50, (h - 60) / (Math.sqrt(3) / 2));
+      var triH = side * Math.sqrt(3) / 2;
+      var ox = (w - side) / 2, oy = (h + triH) / 2 + 6;
+      function px(x) { return ox + (x / 2) * side; }
+      function py(y) { return oy - (y / 2) * side; }
+
+      var A = [0, 0], B = [2, 0], C = [1, Math.sqrt(3)];
+      var mAB = [1, 0], mBC = [1.5, Math.sqrt(3) / 2], mCA = [0.5, Math.sqrt(3) / 2];
+
+      var fills = ['#e0f2fe', '#fef9c3', '#dcfce7', '#fce7f3'];
+      var subs = [[A, mAB, mCA], [mAB, B, mBC], [mCA, mBC, C], [mAB, mBC, mCA]];
+      subs.forEach(function (t, i) {
+        ctx.beginPath();
+        ctx.moveTo(px(t[0][0]), py(t[0][1]));
+        ctx.lineTo(px(t[1][0]), py(t[1][1]));
+        ctx.lineTo(px(t[2][0]), py(t[2][1]));
+        ctx.closePath();
+        ctx.fillStyle = fills[i]; ctx.fill();
+        ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.2; ctx.stroke();
+      });
+
+      // Closest pair
+      var bestI = 0, bestJ = 1, bestD = 999;
+      for (var i = 0; i < S.triPts.length; i++) {
+        for (var j = i + 1; j < S.triPts.length; j++) {
+          var d = Math.hypot(S.triPts[i].x - S.triPts[j].x, S.triPts[i].y - S.triPts[j].y);
+          if (d < bestD) { bestD = d; bestI = i; bestJ = j; }
+        }
+      }
+
+      var p1 = S.triPts[bestI], p2 = S.triPts[bestJ];
+      ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(px(p1.x), py(p1.y)); ctx.lineTo(px(p2.x), py(p2.y)); ctx.stroke();
+
+      S.triPts.forEach(function (pt, idx) {
+        var isHit = (idx === bestI || idx === bestJ);
+        ctx.fillStyle = isHit ? '#dc2626' : '#0284c7';
+        ctx.beginPath(); ctx.arc(px(pt.x), py(pt.y), isHit ? 7 : 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.stroke();
+      });
+
+      ctx.fillStyle = '#0f172a'; ctx.font = '800 11.5px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('최소 두 점 거리 = ' + bestD.toFixed(3) + ' (항상 ≤ 1.000!)', w / 2, 18);
+    } else if (S.probIdx === 4) {
+      // K6 Ramsey 2-coloring
+      var cx = w / 2, cy = h / 2 + 6;
+      var rad = Math.min(w, h) * 0.36;
+      var verts = [];
+      for (var i = 0; i < 6; i++) {
+        var ang = -Math.PI / 2 + (i * Math.PI * 2) / 6;
+        verts.push([cx + Math.cos(ang) * rad, cy + Math.sin(ang) * rad]);
+      }
+      var tri = findMonoTriangle();
+      for (var a = 0; a < 6; a++) {
+        for (var b = a + 1; b < 6; b++) {
+          var col = S.k6Edges[k6Idx(a, b)];
+          var inTri = tri && tri.slice(0, 3).indexOf(a) !== -1 && tri.slice(0, 3).indexOf(b) !== -1;
+          ctx.strokeStyle = col === 0 ? (inTri ? '#0284c7' : '#93c5fd') : (inTri ? '#dc2626' : '#fca5a5');
+          ctx.lineWidth = inTri ? 4 : 1.6;
+          ctx.beginPath(); ctx.moveTo(verts[a][0], verts[a][1]); ctx.lineTo(verts[b][0], verts[b][1]); ctx.stroke();
+        }
+      }
+      verts.forEach(function (v, idx) {
+        var inTri = tri && tri.slice(0, 3).indexOf(idx) !== -1;
+        ctx.fillStyle = inTri ? '#0f172a' : '#ffffff';
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(v[0], v[1], 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = inTri ? '#ffffff' : '#0f172a';
+        ctx.font = '800 11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(String.fromCharCode(65 + idx), v[0], v[1] + 1);
+      });
+      ctx.fillStyle = tri && tri[3] === 0 ? '#0369a1' : '#b91c1c';
+      ctx.font = '800 11.5px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(tri ? ('단색 삼각형 발견: ' + tri.slice(0, 3).map(function (i) { return String.fromCharCode(65 + i); }).join('-') + (tri[3] === 0 ? ' (파랑: 모두 앎)' : ' (빨강: 모두 모름)')) : '탐색 중', w / 2, 16);
+    } else if (S.probIdx === 0) {
+      // 12 months + 13 students
+      var cols = 4, rows = 3, pad = 16;
+      var cw = (w - pad * 2) / cols, ch = (h - 46) / rows;
+      for (var m = 0; m < 12; m++) {
+        var mx = pad + (m % cols) * cw + 4;
+        var my = 32 + Math.floor(m / cols) * ch + 4;
+        ctx.fillStyle = m === 2 ? '#fef2f2' : '#ffffff';
+        ctx.strokeStyle = m === 2 ? '#ef4444' : '#cbd5e1';
+        ctx.lineWidth = m === 2 ? 2 : 1;
+        ctx.fillRect(mx, my, cw - 8, ch - 8);
+        ctx.strokeRect(mx, my, cw - 8, ch - 8);
+        ctx.fillStyle = '#334155'; ctx.font = '800 10.5px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText((m + 1) + '월', mx + (cw - 8) / 2, my + 14);
+        ctx.font = '16px sans-serif';
+        ctx.fillText(m === 2 ? '👤 👤' : '👤', mx + (cw - 8) / 2, my + (ch - 8) * 0.65);
+      }
+      ctx.fillStyle = '#b91c1c'; ctx.font = '800 11.5px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('12개월 상자에 13명 배치 → 적어도 한 달에 2명 이상!', w / 2, 16);
+    } else if (S.probIdx === 2) {
+      // 5 pairs summing to 11
+      var pairs = [[1, 10], [2, 9], [3, 8], [4, 7], [5, 6]];
+      var bw = (w - 30) / 5;
+      pairs.forEach(function (pr, i) {
+        var bx = 15 + i * bw + 4, by = 52;
+        var hit = (i === 1);
+        ctx.fillStyle = hit ? '#fef2f2' : '#ffffff';
+        ctx.strokeStyle = hit ? '#ef4444' : '#cbd5e1';
+        ctx.lineWidth = hit ? 2.2 : 1.2;
+        ctx.fillRect(bx, by, bw - 8, h - 90);
+        ctx.strokeRect(bx, by, bw - 8, h - 90);
+        ctx.fillStyle = '#0f172a'; ctx.font = '900 12px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('{' + pr[0] + ',' + pr[1] + '}', bx + (bw - 8) / 2, by + 20);
+        ctx.fillStyle = hit ? '#dc2626' : '#0284c7';
+        ctx.font = '900 13px sans-serif';
+        ctx.fillText(hit ? '● ' + pr[0] + '  ● ' + pr[1] : '● ' + pr[0], bx + (bw - 8) / 2, by + (h - 90) * 0.56);
+      });
+      ctx.fillStyle = '#0f172a'; ctx.font = '800 11.5px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('5개 쌍 상자에서 6개 선택 → 반드시 한 상자 완성 (2+9=11)', w / 2, 24);
+    } else {
+      // Socks
+      var cx = w / 2;
+      ctx.fillStyle = '#1e293b'; ctx.font = '800 12px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('색상 상자 n=2 (검정, 흰색) · 목표 k=2짝 → 최소 3짝', cx, 24);
+      var labels = [['1번째: 검정', '#1e293b'], ['2번째: 흰색', '#f8fafc'], ['3번째: 짝 완성!', '#ef4444']];
+      labels.forEach(function (it, i) {
+        var bx = w * (0.2 + i * 0.3);
+        ctx.fillStyle = it[1];
+        ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(bx, h * 0.55, 28, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#0f172a'; ctx.font = '800 11px sans-serif';
+        ctx.fillText(it[0], bx, h * 0.55 + 46);
+      });
+    }
+  }
+
+  function updateAnalysis() {
     var ceilVal = Math.ceil(S.fruits / S.n);
     var avgVal = (S.fruits / S.n).toFixed(2);
+    q('#pf-left').textContent = String(S.left);
+    q('#pf-avg').textContent = avgVal;
+    q('#pf-ceil').textContent = String(ceilVal);
 
-    S.bins.forEach(function(count, idx) {
-      var d = document.createElement('div');
-      d.className = 'hole' + (count >= ceilVal && ceilVal > 1 ? ' hot' : '');
-      var fruitStr = '';
-      for(var f=0; f<count; f++) fruitStr += EMO[f % EMO.length];
-      d.innerHTML = '<div style="font-weight:900; font-size:0.85rem; color:#475569;">박스 ' + (idx + 1) + '</div>' +
-                    '<div class="fruits-display">' + (fruitStr || '·') + '</div>' +
-                    '<div style="font-size:0.88rem; font-weight:800; color:#0284c7; margin-top:4px;">' + count + '개 담김</div>';
-      d.onclick = function() { _this.putFruit(idx); };
-      container.appendChild(d);
-    });
+    var sMin = S.n * (S.targetK - 1) + 1;
+    q('#pf-k-val').textContent = String(S.targetK);
+    q('#pf-smin-val').textContent = sMin + '개';
+    q('#pf-cap-base').style.width = (((sMin - 1) / sMin) * 100).toFixed(1) + '%';
+    q('#pf-cap-over').style.width = ((1 / sMin) * 100).toFixed(1) + '%';
+    q('#pf-cap-desc').textContent = S.n + '상자 × (' + S.targetK + '−1) = ' + (sMin - 1) + '개까지 버티지만 +1개째에 반드시 ' + S.targetK + '개 이상 발생!';
 
-    root.querySelector('#lbl-left').textContent = S.left;
-    root.querySelector('#lbl-avg').textContent = avgVal;
-    root.querySelector('#lbl-ceil').textContent = ceilVal;
-
-    var hasCeil = S.bins.some(function(c){ return c >= ceilVal; });
-    var msgEl = root.querySelector('#lbl-analysis-msg');
-    
-    if(S.left === 0) {
-      if(hasCeil) {
-        msgEl.innerHTML = '✅ <b>원리 성립 확정!</b> 모든 과일을 배치한 결과, 적어도 하나의 박스에 <b>' + ceilVal + '개 이상</b>의 과일이 담겼습니다.';
-        msgEl.style.color = '#059669';
-      } else {
-        msgEl.innerHTML = '⏳ 아직 모든 과일이 배치되지 않았습니다.';
-        msgEl.style.color = '#475569';
-      }
+    var maxBin = Math.max.apply(null, S.bins);
+    var msg = q('#pf-analysis-msg');
+    if (S.left === 0 && maxBin >= ceilVal) {
+      msg.innerHTML = '✅ 원리 성립! 최대 상자에 <b>' + maxBin + '개</b> (보장 하한 ' + ceilVal + '개 이상)';
+      msg.style.color = '#047857';
     } else {
-      msgEl.innerHTML = '👉 남은 과일(' + S.left + '개)을 박스에 넣어보거나 [⚖ 최악 배치 시뮬레이션]을 눌러보세요.';
-      msgEl.style.color = '#0284c7';
+      msg.textContent = '남은 과일 ' + S.left + '개를 상자에 넣거나 [최악 배치]를 눌러보세요.';
+      msg.style.color = '#0369a1';
     }
-  },
 
-  destroy: function() {
-    if(S.host) S.host.innerHTML = '';
-    S.host = null;
+    // Dynamic math substitution text on tab 2
+    var dyn = q('#pf-dyn-proof');
+    if (dyn) {
+      dyn.innerHTML = '현재 값: <b>n = ' + S.n + '</b>, <b>S = ' + S.fruits + '</b>, <b>k = ' + ceilVal + '</b><br>' +
+        '모든 상자가 최대 <b>' + (ceilVal - 1) + '개</b>라면 총합 ≤ <b>' + (S.n * (ceilVal - 1)) + '개</b> &lt; ' + S.fruits + '개 → <b>모순!</b>';
+    }
+    scheduleDraw();
   }
-};
 
-function goHome() {
-  if(S.host) S.host.innerHTML = '';
-  if (typeof window.LegacyBridge !== 'undefined' && typeof window.LegacyBridge.backHome === 'function') {
-    window.LegacyBridge.backHome();
-  } else if (typeof window.MathLabGames !== 'undefined' && window.MathLabGames.goHome) {
-    window.MathLabGames.goHome();
-  } else {
-    window.location.reload();
-  }
-}
-
-function reg() {
-  if (typeof window.MathLabGames === 'undefined' || typeof window.MathLabGames.register !== 'function') return;
-  try {
-    if (window.MathLabGames.get && window.MathLabGames.get(APP_ID)) return;
-    window.MathLabGames.register({
-      id: APP_ID,
-      title: APP_TITLE,
-      icon: ICON,
-      sourceType: 'new',
-      players: '1인',
-      isMultiplayer: false,
-      mount: function(c, x) { AbacusEduApp.mount(c, x); },
-      reset: function() { AbacusEduApp.resetSim(); },
-      destroy: function() { AbacusEduApp.destroy(); },
-      goHome: function() { goHome(); }
+  function renderBoxes() {
+    var box = q('#pf-boxes');
+    var ceilVal = Math.ceil(S.fruits / S.n);
+    box.innerHTML = '';
+    S.bins.forEach(function (cnt, idx) {
+      var d = document.createElement('div');
+      d.className = 'pf-hole' + (cnt >= ceilVal && S.fruits > 0 ? ' hot' : '');
+      var fs = '';
+      for (var f = 0; f < Math.min(cnt, 14); f++) fs += EMO[f % EMO.length];
+      if (cnt > 14) fs += '…';
+      d.innerHTML =
+        '<div style="font-size:0.75rem;font-weight:900;color:#475569;">상자 ' + (idx + 1) + '</div>' +
+        '<div class="pf-fruits">' + (fs || '·') + '</div>' +
+        '<div style="font-size:0.8rem;font-weight:900;color:' + (cnt >= ceilVal ? '#dc2626' : '#0284c7') + ';">' + cnt + '개</div>';
+      d.onclick = function () {
+        if (S.left <= 0) return;
+        S.bins[idx]++; S.left--;
+        renderBoxes(); updateAnalysis();
+      };
+      box.appendChild(d);
     });
-  } catch (e) {
-    console.warn(APP_ID + ' reg', e);
   }
-}
 
-reg();
-window.addEventListener('DOMContentLoaded', reg);
-setTimeout(reg, 100);
-setTimeout(reg, 500);
+  function resetSim() {
+    S.bins = [];
+    for (var i = 0; i < S.n; i++) S.bins.push(0);
+    S.left = S.fruits;
+    if (q('#pf-inp-n')) q('#pf-inp-n').value = String(S.n);
+    if (q('#pf-sl-n')) q('#pf-sl-n').value = String(S.n);
+    if (q('#pf-inp-s')) q('#pf-inp-s').value = String(S.fruits);
+    if (q('#pf-sl-s')) q('#pf-sl-s').value = String(S.fruits);
+    renderBoxes();
+    updateAnalysis();
+  }
 
-window.PigeonholeFruit = {
-  mount: function(c) { AbacusEduApp.mount(c); },
-  resetGame: function() { AbacusEduApp.resetSim(); },
-  destroy: function() { AbacusEduApp.destroy(); },
-  goHome: goHome
-};
-
-window.initPigeonholeFruit = function() {
-  reg();
-  try {
-    if (window.LegacyBridge) {
-      window.LegacyBridge.hideAllLegacySections();
-      if (window.LegacyBridge.showNewRoot) window.LegacyBridge.showNewRoot();
+  function runWorst() {
+    S.bins = [];
+    for (var i = 0; i < S.n; i++) S.bins.push(0);
+    S.left = S.fruits;
+    var idx = 0;
+    while (S.left > 0) {
+      S.bins[idx]++; S.left--; idx = (idx + 1) % S.n;
     }
-  } catch (e) {}
-  if (window.MathLabGames && window.MathLabGames.mount) {
-    try { window.MathLabGames.mount(APP_ID); return; } catch (e) {}
+    renderBoxes(); updateAnalysis();
   }
-  AbacusEduApp.mount(document.getElementById('mathlab-view'));
-};
 
-window.launchPigeonholeFruit = window.initPigeonholeFruit;
+  function runRand() {
+    S.bins = [];
+    for (var i = 0; i < S.n; i++) S.bins.push(0);
+    S.left = S.fruits;
+    while (S.left > 0) {
+      S.bins[Math.floor(Math.random() * S.n)]++; S.left--;
+    }
+    renderBoxes(); updateAnalysis();
+  }
+
+  function selectProblem(idx) {
+    S.probIdx = idx;
+    S.root.querySelectorAll('.pf-prob-btn').forEach(function (b) {
+      b.classList.toggle('active', parseInt(b.getAttribute('data-idx'), 10) === idx);
+    });
+    var p = PROBLEMS[idx];
+    q('#pf-prob-tag').textContent = p.tag;
+    q('#pf-prob-title').textContent = p.title;
+    q('#pf-prob-q').textContent = p.q;
+    q('#pf-prob-sol').innerHTML = p.sol;
+    q('#pf-prob-sol').classList.remove('on');
+    q('#pf-prob-sol-btn').textContent = '정답 및 해설 보기';
+    q('#pf-prob-reroll').style.display = (idx === 1 || idx === 4) ? '' : 'none';
+    renderMathAll();
+    scheduleDraw();
+  }
+
+  function openModal() { q('#pf-modal').classList.add('on'); renderMathAll(); }
+  function closeModal() { var m = q('#pf-modal'); if (m) m.classList.remove('on'); }
+
+  function buildHTML() {
+    var probBtns = PROBLEMS.map(function (p) {
+      return '<button type="button" class="pf-btn pf-prob-btn' + (p.id === S.probIdx ? ' active' : '') + '" data-idx="' + p.id + '">' + p.short + '</button>';
+    }).join('');
+
+    return '' +
+      '<div class="pf-app" id="pf-app-root">' +
+        '<div class="pf-header">' +
+          '<div>' +
+            '<h2 class="pf-title">' + ICON + ' ' + APP_TITLE + '</h2>' +
+            '<div class="pf-sub">최악 배치 시뮬레이션 · 일반화 귀류법 증명 · 기하/램지 응용 탐구</div>' +
+          '</div>' +
+          '<button type="button" class="pf-btn guide" id="pf-guide-btn">📖 교과 개요</button>' +
+        '</div>' +
+
+        '<div class="pf-tabs">' +
+          '<button type="button" class="pf-tab active" data-tab="sim">1. 과일·상자 최악 배치</button>' +
+          '<button type="button" class="pf-tab" data-tab="math">2. 일반화 정리 &amp; 귀류법</button>' +
+          '<button type="button" class="pf-tab" data-tab="prob">3. 실전 응용 탐구 5선</button>' +
+        '</div>' +
+
+        /* TAB 1 */
+        '<div class="pf-panel active" id="pf-panel-sim">' +
+          '<div class="pf-card">' +
+            '<div class="pf-ctrl-grid">' +
+              '<div class="pf-ctrl-box">' +
+                '<div class="pf-ctrl-top"><span>상자 개수 (<span class="math-tex" data-tex="n"></span>)</span><input type="number" id="pf-inp-n" class="pf-num" min="2" max="10" value="' + S.n + '"></div>' +
+                '<input type="range" id="pf-sl-n" min="2" max="10" value="' + S.n + '">' +
+              '</div>' +
+              '<div class="pf-ctrl-box">' +
+                '<div class="pf-ctrl-top"><span>과일 개수 (<span class="math-tex" data-tex="S"></span>)</span><input type="number" id="pf-inp-s" class="pf-num" min="1" max="36" value="' + S.fruits + '"></div>' +
+                '<input type="range" id="pf-sl-s" min="1" max="36" value="' + S.fruits + '">' +
+              '</div>' +
+            '</div>' +
+            '<div class="pf-row">' +
+              '<button type="button" class="pf-btn pf-preset" data-n="4" data-s="5">기본 4/5</button>' +
+              '<button type="button" class="pf-btn pf-preset" data-n="10" data-s="11">최소2개 10/11</button>' +
+              '<button type="button" class="pf-btn pf-preset" data-n="5" data-s="11">일반화 5/11</button>' +
+              '<button type="button" class="pf-btn pf-preset" data-n="3" data-s="10">최소4개 3/10</button>' +
+              '<span style="margin-left:auto;font-size:0.78rem;font-weight:800;color:#475569;">남은 과일: <b id="pf-left" style="color:#0284c7;">5</b>개</span>' +
+            '</div>' +
+            '<div class="pf-row">' +
+              '<button type="button" class="pf-btn green" id="pf-btn-worst">⚖ 최악(균등) 배치</button>' +
+              '<button type="button" class="pf-btn primary" id="pf-btn-rand">🎲 무작위 배치</button>' +
+              '<button type="button" class="pf-btn" id="pf-btn-reset">🔄 회수</button>' +
+            '</div>' +
+            '<div class="pf-boxes" id="pf-boxes"></div>' +
+          '</div>' +
+
+          '<div class="pf-card">' +
+            '<h3 class="pf-card-title">라이브 수학 분석 &amp; <span class="math-tex" data-tex="S_{\\min}"></span> 계산기</h3>' +
+            '<div class="pf-scroll">' +
+              '<div class="pf-note">' +
+                '<div>• 평균 과일 수: <span class="math-tex" data-tex="\\mu = \\frac{S}{n}"></span> = <b id="pf-avg">1.25</b>개</div>' +
+                '<div style="margin-top:4px;">• 보장 최소 최대 개수: <span class="math-tex" data-tex="k = \\lceil \\frac{S}{n} \\rceil"></span> = <b id="pf-ceil" style="color:#dc2626;">2</b>개</div>' +
+                '<div id="pf-analysis-msg" style="margin-top:6px;font-weight:800;font-size:0.78rem;"></div>' +
+              '</div>' +
+              '<div class="pf-note amber">' +
+                '<div style="display:flex;justify-content:space-between;font-weight:900;"><span>목표 개수 <span class="math-tex" data-tex="k"></span></span><span id="pf-k-val">2</span></div>' +
+                '<input type="range" id="pf-sl-k" min="2" max="6" value="2" style="width:100%;accent-color:#d97706;margin:4px 0;">' +
+                '<div>100% 보장 최소 과일: <span class="math-tex" data-tex="S_{\\min} = n(k-1)+1"></span> = <b id="pf-smin-val" style="color:#b45309;">5개</b></div>' +
+                '<div class="pf-cap-bar"><div class="pf-cap-base" id="pf-cap-base"></div><div class="pf-cap-over" id="pf-cap-over"></div></div>' +
+                '<div id="pf-cap-desc" style="font-size:0.73rem;color:#78350f;font-weight:700;margin-top:4px;"></div>' +
+              '</div>' +
+              '<div class="pf-note green">' +
+                '<b>실험 팁</b><br>상자를 직접 클릭하면 과일을 1개씩 담을 수 있습니다. <b>[최악 배치]</b>로 최대한 골고루 나눠도 빨간 테두리 상자가 반드시 나타납니다.' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+
+        /* TAB 2 */
+        '<div class="pf-panel" id="pf-panel-math">' +
+          '<div class="pf-card">' +
+            '<h3 class="pf-card-title">일반화 정리 &amp; 귀류법 증명</h3>' +
+            '<div class="pf-scroll">' +
+              '<div class="pf-note">' +
+                '<b>1. 기본 정리</b><div class="pf-math-line"><span class="math-tex" data-tex="S > n \\implies \\exists\\text{ 상자 with } \\ge 2\\text{개}"></span></div>' +
+              '</div>' +
+              '<div class="pf-note">' +
+                '<b>2. 일반화 정리</b><div class="pf-math-line"><span class="math-tex" data-tex="k = \\left\\lceil \\frac{S}{n} \\right\\rceil, \\quad S_{\\min} = n(k-1)+1"></span></div>' +
+              '</div>' +
+              '<div class="pf-note amber">' +
+                '<b>3. 귀류법 (Proof by Contradiction)</b><br>' +
+                '모든 상자의 개수가 <span class="math-tex" data-tex="k-1"></span>개 이하라고 가정하면:' +
+                '<div class="pf-math-line"><span class="math-tex" data-tex="S_{\\text{total}} \\le n(k-1) < S \\quad (\\text{모순!})"></span></div>' +
+                '<div id="pf-dyn-proof" style="margin-top:4px;font-size:0.78rem;color:#78350f;"></div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="pf-card">' +
+            '<h3 class="pf-card-title">시각적 귀류법 다이어그램</h3>' +
+            '<div class="pf-canvas-wrap" id="pf-proof-wrap"><canvas id="pf-proof-canvas"></canvas></div>' +
+          '</div>' +
+        '</div>' +
+
+        /* TAB 3 */
+        '<div class="pf-panel" id="pf-panel-prob">' +
+          '<div class="pf-card">' +
+            '<div class="pf-prob-list">' + probBtns + '</div>' +
+            '<div class="pf-canvas-wrap" id="pf-prob-wrap"><canvas id="pf-prob-canvas"></canvas></div>' +
+            '<div class="pf-row"><button type="button" class="pf-btn primary" id="pf-prob-reroll">🎲 새 무작위 배치</button></div>' +
+          '</div>' +
+          '<div class="pf-card">' +
+            '<h3 class="pf-card-title"><span id="pf-prob-tag">기하학 응용</span></h3>' +
+            '<div class="pf-scroll">' +
+              '<div style="font-size:0.95rem;font-weight:900;color:#0f172a;" id="pf-prob-title"></div>' +
+              '<div style="font-size:0.84rem;line-height:1.6;color:#334155;" id="pf-prob-q"></div>' +
+              '<button type="button" class="pf-btn primary" id="pf-prob-sol-btn" style="align-self:flex-start;">정답 및 해설 보기</button>' +
+              '<div class="pf-sol" id="pf-prob-sol"></div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="pf-modal" id="pf-modal">' +
+          '<div class="pf-mbox">' +
+            '<button type="button" class="pf-mclose" id="pf-mclose" aria-label="닫기">✕</button>' +
+            '<h3 style="margin:0 0 10px;color:#0284c7;font-weight:900;">🎓 비둘기집 원리 탐구 가이드</h3>' +
+            '<ul style="font-size:0.86rem;line-height:1.7;color:#334155;padding-left:18px;">' +
+              '<li><b>1탭:</b> 상자 수 <span class="math-tex" data-tex="n"></span>과 과일 수 <span class="math-tex" data-tex="S"></span>를 조절하며 최악(균등) 배치를 체험합니다.</li>' +
+              '<li><b>2탭:</b> 현재 수치에 맞춘 귀류법 다이어그램으로 <span class="math-tex" data-tex="n(k-1)+1"></span>을 이해합니다.</li>' +
+              '<li><b>3탭:</b> 정삼각형 5개 점, 램지 수 <span class="math-tex" data-tex="R(3,3)=6"></span> 등 5가지 응용 문제를 직접 무작위 배치해 검증합니다.</li>' +
+            '</ul>' +
+            '<button type="button" class="pf-btn primary" id="pf-modal-ok" style="width:100%;margin-top:10px;padding:9px;">닫기</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  var App = {
+    mount: function (container) {
+      var host = null;
+      if (typeof container === 'string') { try { host = document.querySelector(container); } catch (e) {} }
+      else if (container instanceof HTMLElement) host = container;
+      if (!host && window.MathLabUtils && window.MathLabUtils.getMountContainer) {
+        try { host = window.MathLabUtils.getMountContainer(container); } catch (e) {}
+      }
+      if (!host || !(host instanceof HTMLElement)) host = document.getElementById('mathlab-view') || document.getElementById('new-root');
+      if (!host || !(host instanceof HTMLElement) || host === document.body) {
+        host = document.getElementById(FORCE);
+        if (!host) { host = document.createElement('div'); host.id = FORCE; document.body.appendChild(host); }
+      }
+      host.style.display = ''; host.style.visibility = 'visible'; host.style.opacity = '1';
+      host.style.padding = '0'; host.style.maxWidth = '100%';
+      S.host = host;
+      if (!S.triPts.length) randomTriPts();
+      if (!S.k6Edges.length) randomK6();
+      host.innerHTML = buildHTML();
+      S.root = host.querySelector('#pf-app-root');
+
+      S.root.querySelectorAll('.pf-tab').forEach(function (btn) {
+        btn.onclick = function () {
+          S.activeTab = this.getAttribute('data-tab');
+          S.root.querySelectorAll('.pf-tab').forEach(function (b) { b.classList.remove('active'); });
+          this.classList.add('active');
+          ['sim', 'math', 'prob'].forEach(function (t) {
+            var p = q('#pf-panel-' + t);
+            if (p) p.classList.toggle('active', t === S.activeTab);
+          });
+          renderMathAll();
+          scheduleDraw();
+        };
+      });
+
+      function setN(v) { S.n = Math.max(2, Math.min(10, parseInt(v, 10) || 4)); resetSim(); }
+      function setS(v) { S.fruits = Math.max(1, Math.min(36, parseInt(v, 10) || 5)); resetSim(); }
+      q('#pf-inp-n').onchange = function () { setN(this.value); };
+      q('#pf-sl-n').oninput = function () { setN(this.value); };
+      q('#pf-inp-s').onchange = function () { setS(this.value); };
+      q('#pf-sl-s').oninput = function () { setS(this.value); };
+      q('#pf-sl-k').oninput = function () { S.targetK = parseInt(this.value, 10) || 2; updateAnalysis(); };
+
+      S.root.querySelectorAll('.pf-preset').forEach(function (b) {
+        b.onclick = function () {
+          S.n = Math.min(10, parseInt(this.getAttribute('data-n'), 10));
+          S.fruits = Math.min(36, parseInt(this.getAttribute('data-s'), 10));
+          runWorst();
+        };
+      });
+      q('#pf-btn-worst').onclick = runWorst;
+      q('#pf-btn-rand').onclick = runRand;
+      q('#pf-btn-reset').onclick = resetSim;
+
+      S.root.querySelectorAll('.pf-prob-btn').forEach(function (b) {
+        b.onclick = function () { selectProblem(parseInt(this.getAttribute('data-idx'), 10)); };
+      });
+      q('#pf-prob-sol-btn').onclick = function () {
+        var el = q('#pf-prob-sol');
+        el.classList.toggle('on');
+        this.textContent = el.classList.contains('on') ? '해설 닫기' : '정답 및 해설 보기';
+        renderMathAll();
+      };
+      q('#pf-prob-reroll').onclick = function () {
+        if (S.probIdx === 1) randomTriPts();
+        else if (S.probIdx === 4) randomK6();
+        scheduleDraw();
+      };
+
+      q('#pf-guide-btn').onclick = openModal;
+      q('#pf-mclose').onclick = closeModal;
+      q('#pf-modal-ok').onclick = closeModal;
+      q('#pf-modal').onclick = function (e) { if (e.target === this) closeModal(); };
+      if (S.keyHandler) window.removeEventListener('keydown', S.keyHandler);
+      S.keyHandler = function (e) { if (e.key === 'Escape') closeModal(); };
+      window.addEventListener('keydown', S.keyHandler);
+
+      if (S.ro) { S.ro.disconnect(); S.ro = null; }
+      if (typeof ResizeObserver !== 'undefined') {
+        S.ro = new ResizeObserver(function () { scheduleDraw(); });
+        S.ro.observe(q('#pf-proof-wrap'));
+        S.ro.observe(q('#pf-prob-wrap'));
+      }
+
+      if (window.MathLabRemote && typeof window.MathLabRemote.registerAdapter === 'function') {
+        try {
+          window.MathLabRemote.registerAdapter(APP_ID, {
+            mode: 'choice',
+            title: '비둘기집 배치 조작',
+            onInput: function (payload) {
+              if (!payload) return;
+              if (payload.value === 'worst') runWorst();
+              else if (payload.value === 'rand') runRand();
+              else if (payload.value === 'reset') resetSim();
+              else if (payload.value === 'add_even' && S.left > 0) {
+                var minIdx = 0;
+                for (var i = 1; i < S.bins.length; i++) if (S.bins[i] < S.bins[minIdx]) minIdx = i;
+                S.bins[minIdx]++; S.left--;
+                renderBoxes(); updateAnalysis();
+              }
+            }
+          });
+          window.MathLabRemote.pushState({
+            mode: 'choice',
+            prompt: '과일-상자 비둘기집 원리를 조작해 보세요.',
+            choices: [
+              { label: '🍎 +1 균등 넣기', value: 'add_even' },
+              { label: '⚖ 최악 배치', value: 'worst' },
+              { label: '🎲 무작위 배치', value: 'rand' },
+              { label: '🔄 초기화', value: 'reset' }
+            ]
+          }, true);
+        } catch (e) {}
+      }
+
+      resetSim();
+      selectProblem(S.probIdx);
+      renderMathAll();
+    },
+    reset: resetSim,
+    destroy: function () {
+      if (S.rafId) { cancelAnimationFrame(S.rafId); S.rafId = null; }
+      if (S.ro) { S.ro.disconnect(); S.ro = null; }
+      if (S.keyHandler) { window.removeEventListener('keydown', S.keyHandler); S.keyHandler = null; }
+      if (S.host) S.host.innerHTML = '';
+      S.host = null; S.root = null;
+    }
+  };
+
+  function reg() {
+    if (!window.MathLabGames || typeof window.MathLabGames.register !== 'function') return;
+    if (window.MathLabGames.get && window.MathLabGames.get(APP_ID)) return;
+    try {
+      window.MathLabGames.register({
+        id: APP_ID,
+        title: APP_TITLE,
+        icon: ICON,
+        sourceType: 'new',
+        players: '1인',
+        isMultiplayer: false,
+        hideRanking: true,
+        mount: function (c) { App.mount(c); },
+        reset: function () { App.reset(); },
+        destroy: function () { App.destroy(); }
+      });
+    } catch (e) {}
+  }
+
+  reg();
+  window.addEventListener('DOMContentLoaded', reg);
+  setTimeout(reg, 100);
+  setTimeout(reg, 500);
+
+  window.PigeonholeFruit = {
+    mount: function (c) { App.mount(c); },
+    resetGame: function () { App.reset(); },
+    destroy: function () { App.destroy(); }
+  };
+  window.initPigeonholeFruit = function () {
+    reg();
+    if (window.MathLabGames && window.MathLabGames.mount) {
+      try { window.MathLabGames.mount(APP_ID); return; } catch (e) {}
+    }
+    App.mount(document.getElementById('mathlab-view'));
+  };
+  window.launchPigeonholeFruit = window.initPigeonholeFruit;
 })();
 </script>

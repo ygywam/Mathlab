@@ -62,3 +62,4 @@
 - [x] 59단계: Phase B — `함수 그래프 러너`(60fps 3월드 서핑 러너·실시간/정밀 설계) 및 `미분계수 접선 슈터`(1:1 정사각 좌표계·락온 레이저 아케이드) 전면 재설계·실검증 PASS
 - [x] 60단계: `확률분포 탐구 실험실`(`stats-concept-lab`) & `정규분포 탄생과 통계적 추정 실험실`(`z-score-survival`) 역할 분리·게임 요소 제거·실검증 PASS
 - [x] 61단계: `경사하강법 3D 탐구실`(3인칭·1인칭·방향도함수 컴퍼스) 강화 및 신규 `푸리에 급수 & 테일러 비교 실험실`(`fourier-series`, 총 127개 앱) 개발·실검증 PASS
+- [x] 62단계: Wave 5 Batch 3(`prisoners-dilemma-ai`·`matching-pennies`·`pigeonhole-fruit`) Gen-3.5 개편 완료 — **Wave 5 10/10 마무리** (외부 CDN 0건·직접 KaTeX·누적/수렴 그래프·2D 안장점 히트맵·시각적 귀류법·정삼각형/램지 인터랙티브 캔버스·`hideRanking: true`·`Escape` 모달·QR `choice` 허브 v2·실측 3/3 PASS)

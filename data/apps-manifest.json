@@ -4895,7 +4895,7 @@
       "curriculumSubject": "수학1",
       "curriculumUnit": "경우의 수 · 논리",
       "gradeLevel": "초5~중3",
-      "summary": "시뮬레이션, LaTeX 수식, 귀류법 증명 및 5가지 응용 문제로 비둘기집 원리를 탐구하는 교과 앱",
+      "summary": "최악 배치 시뮬레이션, 시각적 귀류법, 정삼각형·램지 수 인터랙티브 5선으로 비둘기집 원리를 탐구하는 교과 앱",
       "description": "LaTeX 수식을 활용한 일반화 정리 n(k-1)+1 및 귀류법 증명, 최악 배치 시뮬레이션과 5가지 실전 응용 문제(기하학·정수론·램지 수)를 통합 학습합니다.",
       "concepts": [
         "비둘기집원리",
@@ -4931,7 +4931,8 @@
       ],
       "fileName": "games_pigeonhole_fruit.html",
       "path": "apps/concepts/games_pigeonhole_fruit.html",
-      "order": 110
+      "order": 110,
+      "hideRanking": true
     },
     {
       "id": "prisoners-dilemma-ai",
@@ -4945,7 +4946,7 @@
       "curriculumSubject": "인공지능수학",
       "curriculumUnit": "기댓값 · 게임이론 입문",
       "gradeLevel": "고2/고3",
-      "summary": "협력·배반 전략으로 AI와 반복 대결하며 내쉬 균형을 체험하는 게임",
+      "summary": "보수 행렬·누적 점수 그래프·할인인자(δ) 실험·6대 전략 리그로 반복 죄수의 딜레마를 탐구하는 교과 앱",
       "description": "보수 행렬 R=3,T=5,S=0,P=1 기준. Tit-for-Tat 등 AI와 반복 죄수의 딜레마를 플레이합니다.",
       "concepts": [
         "게임이론",
@@ -4978,7 +4979,8 @@
       ],
       "fileName": "games_prisoners_dilemma_ai.html",
       "path": "apps/concepts/games_prisoners_dilemma_ai.html",
-      "order": 111
+      "order": 111,
+      "hideRanking": true
     },
     {
       "id": "random-walk-stock",
@@ -5042,7 +5044,7 @@
       "curriculumSubject": "수학과제 탐구",
       "curriculumUnit": "게임이론",
       "gradeLevel": "중3~고3",
-      "summary": "0합 동전 대결 시뮬레이터와 KaTeX 수식을 통해 혼합 전략 내쉬 균형(p*=0.5)을 탐구하는 교과 개념 앱",
+      "summary": "0합 대결 수렴 그래프와 2D 안장점 히트맵으로 혼합 전략 내쉬 균형(p*=q*=0.5)을 탐구하는 교과 앱",
       "description": "일치형·불일치형 역할 대결, 0합 게임 보수 행렬 및 기댓값 방정식 E=(2p-1)(2q-1), 승부차기·세무조사 등 4가지 실생활 사례를 학습합니다.",
       "concepts": [
         "matchingpennies",
@@ -5077,7 +5079,8 @@
       ],
       "fileName": "games_matching_pennies.html",
       "path": "apps/concepts/games_matching_pennies.html",
-      "order": 113
+      "order": 113,
+      "hideRanking": true
     },
     {
       "id": "bayes-bag-detective",

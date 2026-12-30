@@ -1826,5 +1826,83 @@
       "body": "국소 미분 근사(테일러)와 전역 주기 분해(푸리에)의 차이를 모달로 정리했습니다.",
       "noteColor": "pink"
     }
+  ],
+  "prisoners-dilemma-ai": [
+    {
+      "selector": ".pd-tabs",
+      "title": "1. 3단계 게임이론 탐구 탭",
+      "body": "AI 반복 대결, 보수 행렬·할인인자(δ), 6대 전략 리그·실생활 응용을 전환하세요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": "#pd-chart-wrap",
+      "title": "2. 누적 점수 & 기준선 그래프",
+      "body": "상호 협력(3n)·상호 배반(n) 기준선 대비 나와 AI의 누적 점수 추이를 비교합니다.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": "#pd-btn-c",
+      "title": "3. 협력·배반 선택 (QR 지원)",
+      "body": "협력(C)·배반(D) 또는 10회 TFT 자동 진행을 눌러 전략 반응을 관찰하세요.",
+      "noteColor": "mint"
+    },
+    {
+      "selector": "#pd-guide-btn",
+      "title": "4. 개념 요약 모달",
+      "body": "보수 조건과 1회성/반복 게임 내쉬 균형 핵심을 3장 슬라이드로 확인합니다.",
+      "noteColor": "pink"
+    }
+  ],
+  "matching-pennies": [
+    {
+      "selector": ".mp-tabs",
+      "title": "1. 3가지 혼합 전략 탐구 탭",
+      "body": "0합 대결 수렴 그래프, 2D 안장점 히트맵, 실생활 4선을 오가며 학습하세요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": "#mp-coin-h",
+      "title": "2. 앞면·뒷면 대결 (QR 지원)",
+      "body": "일치형·불일치형 역할과 적응형 AI를 선택해 동전 대결을 진행합니다.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": "#mp-conv-wrap",
+      "title": "3. 혼합 확률 50% 수렴 그래프",
+      "body": "내 앞면(p)과 AI 앞면(q) 비율이 균형선(50%)을 중심으로 어떻게 움직이는지 확인하세요.",
+      "noteColor": "mint"
+    },
+    {
+      "selector": "#mp-guide-btn",
+      "title": "4. 개념 슬라이드 안내",
+      "body": "순수 전략 균형 부재와 무차별 원리 공식을 KaTeX 슬라이드로 정리했습니다.",
+      "noteColor": "pink"
+    }
+  ],
+  "pigeonhole-fruit": [
+    {
+      "selector": ".pf-tabs",
+      "title": "1. 3단계 비둘기집 탐구 탭",
+      "body": "과일·상자 최악 배치, 시각적 귀류법 증명, 실전 응용 5선을 전환하세요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": "#pf-boxes",
+      "title": "2. 상자 직접 채우기 (QR 지원)",
+      "body": "상자를 클릭해 과일을 담거나 [최악 배치]로 골고루 분배해도 빨간 상자가 남는지 확인하세요.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": "#pf-btn-worst",
+      "title": "3. 최악·무작위 배치 실험",
+      "body": "균등 배치와 무작위 배치를 비교하며 올림 함수 ⌈S/n⌉의 의미를 체험합니다.",
+      "noteColor": "mint"
+    },
+    {
+      "selector": "#pf-guide-btn",
+      "title": "4. 교과 개요 & 응용 캔버스",
+      "body": "3탭에서 정삼각형 5개 점과 램지 수 R(3,3)=6 그래프를 직접 무작위 배치해 보세요.",
+      "noteColor": "pink"
+    }
   ]
 }

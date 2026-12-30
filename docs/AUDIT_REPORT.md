@@ -273,3 +273,9 @@
 - **`z-score-survival` (정규분포 탄생과 통계적 추정 실험실)**: 게임 요소 완전 제거(`appType: concept`, `hideRanking: true`, `needsReadyGate` 해제), `정규분포 & Z`, `이항→정규근사(np≥5, nq≥5 배지)`, `중심극한정리(CLT)`, `모평균·모비율 20개 신뢰구간 추정` 4탭 개편 및 모바일 `390px` 축 라벨 겹침 해소 (**PASS**, 0 에러).
 - **`gradient-descent` (경사하강법 3D 탐구실)**: Painter 알고리즘 3D 음영 메쉬 + **`3인칭 3D 조감` / `1인칭 탐험가` / `2D 등고선`** 3뷰 + **`왜 기울기가 그래디언트(∇f)인가?`** 방향도함수 `D_u f` 컴퍼스·게이지 강화 (**PASS**, 0 에러).
 - **`fourier-series` (신규 — 푸리에 급수 & 테일러 비교 실험실, 총 127개 앱)**: `푸리에 급수 & 에피사이클`, `푸리에 vs 테일러 비교(RMSE)`, `나만의 파형 합성기` 3탭 및 KaTeX 원리 모달 구현 (**PASS**, 0 에러).
+
+### Wave 5 Batch 3 3종 완료 — Wave 5 10/10 마무리 (2026-12-30)
+- **검증 환경**: `http://127.0.0.1:4188`, 데스크톱 `1280×800` (Fit OFF & ON) & 모바일 `390×844` 실측 (**3/3 PASS**, 콘솔·네트워크 오류 0건, `#runner-rank-btn` 숨김, 원시 LaTeX 0건).
+- **`prisoners-dilemma-ai` (죄수의 딜레마 AI 대전)**: 외부 CDN 3종 제거, 3탭(HiDPI 누적 점수 그래프+보수 행렬 하이라이트 / 할인인자 `δ` 실험실 / 6대 전략 20라운드 리그+실생활 4선), `Escape` 모달, `hideRanking: true`, QR `choice` (`C`/`D`) (**PASS**).
+- **`matching-pennies` (동전 맞추기 게임이론)**: 외부 CDN 3종 제거, 3탭(0합 대결+50% 수렴 그래프 / 2D 안장점 히트맵+슬라이더 / 실생활 4선), 4슬라이드 KaTeX `Escape` 모달, `hideRanking: true`, QR `choice` (`H`/`T`) (**PASS**).
+- **`pigeonhole-fruit` (비둘기집 원리)**: 외부 CDN 3종 제거, `AbacusEduApp`→`PigeonholeApp` 정리, 3탭(최악 배치+`S_min` 계산기 / 동적 귀류법+시각 다이어그램 / 정삼각형 5점·램지 수 `R(3,3)=6` 인터랙티브 5선), 문제 1·4·5 원시 LaTeX(`\lceil`, `S_{min}`) 전량 직접 KaTeX 전환, `Escape` 모달, `hideRanking: true`, QR `choice` (**PASS**).
