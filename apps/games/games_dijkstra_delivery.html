@@ -499,7 +499,7 @@ const DijkstraDelivery = {
     if (typeof window.setRunnerScore === 'function') window.setRunnerScore(score);
     showToast('🏁 게임 종료! 최종 점수: ' + score + '점', 'ok');
     if (typeof window.showRankingModal === 'function') {
-      window.showRankingModal('dijkstra-delivery', { score: score, title: '🏆 다익스트라 택배 배달 · 명예의 전당' });
+      window.showRankingModal('dijkstra-delivery', score, { title: '🏆 다익스트라 택배 배달 · 명예의 전당' });
     }
   },
 

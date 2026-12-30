@@ -797,7 +797,7 @@
     if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
     syncRunnerScore(state.score);
     if (typeof window.showRankingModal === 'function') {
-      window.showRankingModal(APP_ID, { score: state.score, title: '🏆 삼각비 높이 탐정 · 명예의 전당' });
+      window.showRankingModal(APP_ID, state.score, { title: '🏆 삼각비 높이 탐정 · 명예의 전당' });
     }
   }
 

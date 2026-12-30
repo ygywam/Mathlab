@@ -283,6 +283,10 @@
 
   function showRankingModal(appId, score, options) {
     init();
+    if (score && typeof score === 'object') {
+      options = score;
+      score = score.score;
+    }
     const cleanAppId = normalizeAppId(appId);
     const isAsc = isAscMode(options);
     const numScore = Math.max(0, Number(score) || 0);

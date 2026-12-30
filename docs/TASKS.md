@@ -63,3 +63,4 @@
 - [x] 60단계: `확률분포 탐구 실험실`(`stats-concept-lab`) & `정규분포 탄생과 통계적 추정 실험실`(`z-score-survival`) 역할 분리·게임 요소 제거·실검증 PASS
 - [x] 61단계: `경사하강법 3D 탐구실`(3인칭·1인칭·방향도함수 컴퍼스) 강화 및 신규 `푸리에 급수 & 테일러 비교 실험실`(`fourier-series`, 총 127개 앱) 개발·실검증 PASS
 - [x] 62단계: Wave 5 Batch 3(`prisoners-dilemma-ai`·`matching-pennies`·`pigeonhole-fruit`) Gen-3.5 개편 완료 — **Wave 5 10/10 마무리** (외부 CDN 0건·직접 KaTeX·누적/수렴 그래프·2D 안장점 히트맵·시각적 귀류법·정삼각형/램지 인터랙티브 캔버스·`hideRanking: true`·`Escape` 모달·QR `choice` 허브 v2·실측 3/3 PASS)
+- [x] 63단계: `minesweeper` 등 8개 게임 명예의 전당 `0점` 등록 버그 수정(`showRankingModal(id, score, options)` 3인자 정합화 + `make24` ID 오타 교정 + `app-bridge.js?v=4.2`·`firebase-bridge.js?v=4.0` 객체 인자 방어 처리)·정적 전수 스캔 0건·실측 PASS

@@ -617,7 +617,7 @@
       if (this.state.score > 0 && typeof window.showRankingModal === 'function') {
         var self = this;
         this.timers.push(setTimeout(function () {
-          window.showRankingModal(APP_ID, { score: self.state.score, title: '🏛️ 로마 숫자 퍼즐 · 명예의 전당' });
+          window.showRankingModal(APP_ID, self.state.score, { title: '🏛️ 로마 숫자 퍼즐 · 명예의 전당' });
         }, 600));
       }
     },

@@ -456,7 +456,7 @@
   function showRank() {
     syncScore();
     if (typeof window.showRankingModal === 'function') {
-      window.showRankingModal(APP_ID, { score: S.score, title: '🏆 순열 조합 카드 마스터 · 명예의 전당' });
+      window.showRankingModal(APP_ID, S.score, { title: '🏆 순열 조합 카드 마스터 · 명예의 전당' });
     }
   }
 

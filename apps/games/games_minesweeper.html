@@ -371,6 +371,7 @@
     elapsedSeconds = 0;
     hintsUsed = 0;
     score = 0;
+    if (typeof window.setRunnerScore === 'function') window.setRunnerScore(0);
     stopTimer();
     if (hintTimer) { clearTimeout(hintTimer); hintTimer = null; }
 
@@ -587,7 +588,7 @@
       showToast('🎉 승리! 점수: ' + score + '점', 'success');
       if (typeof window.showRankingModal === 'function') {
         setTimeout(function () {
-          window.showRankingModal(APP_ID, { score: score, title: '🏆 마인스위퍼 리메이크 · 명예의 전당' });
+          window.showRankingModal(APP_ID, score, { title: '🏆 마인스위퍼 리메이크 · 명예의 전당' });
         }, 700);
       }
     } else {

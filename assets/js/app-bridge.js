@@ -400,16 +400,22 @@
       };
       window.showRankingModal = function(appId, score, options) {
         try {
+          let actualScore = score;
+          let actualOpts = options;
+          if (score && typeof score === 'object') {
+            actualScore = Number(score.score) || 0;
+            actualOpts = score;
+          }
           const targetId = resolveSafeId(appId);
-          const safeOpts = (options && typeof options === 'object')
-            ? options
+          const safeOpts = (actualOpts && typeof actualOpts === 'object')
+            ? actualOpts
             : { title: '🏆 ' + ${JSON.stringify(app.title || '')} + ' · 명예의 전당' };
           const mergedOpts = Object.assign({ appId: targetId }, safeOpts);
           if (window.parent && window.parent.__setRunnerScore) {
-            window.parent.__setRunnerScore(score, mergedOpts);
+            window.parent.__setRunnerScore(actualScore, mergedOpts);
           }
           if (window.parent && typeof window.parent.showRankingModal === 'function') {
-            window.parent.showRankingModal(targetId, score, safeOpts);
+            window.parent.showRankingModal(targetId, actualScore, safeOpts);
           }
         } catch(e) {}
       };

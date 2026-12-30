@@ -782,7 +782,7 @@
     if (this.mode === 'ai') msg = this.score > this.aiScore ? '🎉 승리! (' + this.score + ' : ' + this.aiScore + ')' : (this.score < this.aiScore ? '🤖 AI 승리 (' + this.score + ' : ' + this.aiScore + ')' : '🤝 무승부!');
     this.showToast(msg, 'success');
     if (typeof window.showRankingModal === 'function') {
-      window.showRankingModal('make-24', { score: this.score, title: '🏆 메이크 24 · 명예의 전당' });
+      window.showRankingModal('make24', this.score, { title: '🏆 메이크 24 · 명예의 전당' });
     }
   };
 

@@ -417,7 +417,7 @@
             if (S.hits >= DIFF[S.diff].hits) {
               if (S.round >= 5) {
                 syncScore();
-                if (typeof window.showRankingModal === 'function') window.showRankingModal(APP_ID, { score: S.score, title: '🏆 미분계수 접선 슈터 · 명예의 전당' });
+                if (typeof window.showRankingModal === 'function') window.showRankingModal(APP_ID, S.score, { title: '🏆 미분계수 접선 슈터 · 명예의 전당' });
                 S.round = 1; S.score = 0; S.combo = 0;
               } else { S.round++; }
               nextRound();

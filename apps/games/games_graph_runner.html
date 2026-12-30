@@ -448,7 +448,7 @@
             g.hit = true; S.lives--; S.combo = 0; updateHUD();
             if (S.lives <= 0) {
               S.running = false;
-              if (typeof window.showRankingModal === 'function') window.showRankingModal(APP_ID, { score: S.score, title: '🏆 함수 그래프 러너 · 명예의 전당' });
+              if (typeof window.showRankingModal === 'function') window.showRankingModal(APP_ID, S.score, { title: '🏆 함수 그래프 러너 · 명예의 전당' });
             }
           } else {
             S.score += 80; updateHUD();
