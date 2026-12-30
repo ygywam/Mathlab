@@ -237,3 +237,10 @@
   1. **Wave 5 Batch 1 (C등급 2종 + 핵심 3D 1종 + 공용 명예의 전당 Escape)**: `econ-calc-opt`, `binary-defense`, `gradient-descent`
   2. **Wave 5 Batch 2 (경제수학 3종 + 최단경로 1종)**: `econ-math-life`, `econ-func-market`, `econ-seq-finance`, `dijkstra-delivery`
   3. **Wave 5 Batch 3 (게임이론·비둘기집 마무리 3종)**: `prisoners-dilemma-ai`, `matching-pennies`, `pigeonhole-fruit`
+
+### Wave 5 Batch 1 3종 완료 (2026-12-30)
+- **검증 환경**: `http://127.0.0.1:4188`, 데스크톱 `1280×800` & 모바일 `390×844` 실측 (**3/3 PASS**, 콘솔·네트워크 오류 0건).
+- **`econ-calc-opt`**: 외부 KaTeX CDN 3종 및 내부 `#ecoBtnHome` 제거, Tab 1(`1-1`·`1-2`)·Tab 2·Tab 5 raw `$...$` 및 깨진 이스케이프(`₩rac`/`♂arepsilon`)를 직접 `katex.render`로 교체, 데스크톱 `100vh-14px` 무스크롤·모바일 가로 넘침 0, QR `slider` 어댑터 등록, `hideRanking: true`, 4단계 포스트잇 가이드 추가.
+- **`binary-defense`**: Gen-3.5 라이트모드 전면 재구축, 내부 홈/하단 명예의 전당 제거, `setRunnerScore`/`showRankingModal` 연동, 1P/2P 데스크톱 무스크롤 & 모바일 2P 세로 스택 가로 넘침 0, `📖 게임 방법` `Escape` 닫기, QR `keypad` 어댑터 등록, 요약·4단계 가이드 보강.
+- **`gradient-descent`**: 외부 KaTeX CDN 제거, `2D 등고선 + 1D 단면` & 드래그 회전 `3D 입체 지형` 탭, `ResizeObserver` `rAF`, 8방향 패드·자동 시연, 4장 `📖 개념·증명 슬라이드` KaTeX 및 `Escape` 닫기, 데스크톱 무스크롤 & 모바일 가로 넘침 0, QR `slider` 어댑터 등록, `hideRanking: true`, 4단계 가이드 갱신.
+- **공용 `assets/js/firebase-bridge.js` (`?v=3.9`)**: `showRankingModal`에 `Escape` 키 닫기 및 `closeModal()` 리스너 정리 추가(실측 PASS).

@@ -1225,7 +1225,7 @@
       "curriculumSubject": "인공지능수학",
       "curriculumUnit": "자료의 표현",
       "gradeLevel": "중학교",
-      "summary": "",
+      "summary": "다가오는 2진수 몬스터를 10진수로 빠르게 변환해 성을 지키는 1~2인 진법 타임어택 게임",
       "description": "다가오는 2진수 몬스터를 10진수로 변환해 막아내는 진법 타임어택 게임",
       "concepts": [
         "2진수",
@@ -4841,7 +4841,8 @@
       ],
       "fileName": "games_gradient_descent.html",
       "path": "apps/concepts/games_gradient_descent.html",
-      "order": 108
+      "order": 108,
+      "hideRanking": true
     },
     {
       "id": "dice-rect-connect",
@@ -5857,7 +5858,8 @@
       ],
       "fileName": "games_econ_calc_opt.html",
       "path": "apps/concepts/games_econ_calc_opt.html",
-      "order": 128
+      "order": 128,
+      "hideRanking": true
     },
     {
       "id": "prime-factorization-hunter",

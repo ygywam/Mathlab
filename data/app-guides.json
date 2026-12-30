@@ -275,16 +275,28 @@
   ],
   "gradient-descent": [
     {
-      "selector": "#gd-root canvas",
-      "title": "⛰️ 1. 등고선 지형에서 최저점 탈출하기",
-      "body": "현재 위치에서 기울기(그래디언트)가 가장 가파른 내리막 방향을 보고, 적절한 보폭(학습률)을 골라 골짜기 최솟값을 찾아가세요.",
+      "selector": "#gd-canvas",
+      "title": "1. 2D 등고선·3D 입체 지형 탐색",
+      "body": "현재 위치의 등고선과 3D 지형을 드래그해 보며 기울기가 가장 가파른 내리막 방향을 찾습니다.",
       "noteColor": "yellow"
     },
     {
-      "selector": "#gd-math-btn",
-      "title": "📐 2. 경사하강법 수식 원리 확인",
-      "body": "학습률이 너무 크면 발산하고 너무 작으면 느려지는 이유와 갱신 수식을 펼쳐서 확인할 수 있습니다.",
+      "selector": "#gd-lr-sl",
+      "title": "2. 학습률(보폭) 슬라이더",
+      "body": "학습률 η가 너무 작으면 수렴이 느리고, 너무 크면 골짜기를 건너뛰어 발산합니다.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": "#gd-pad",
+      "title": "3. 8방향 이동 & 자동 하강",
+      "body": "방향 패드나 자동 데모로 최솟점을 추적하고, 점프 버튼으로 지역 최솟값 함정을 탈출해 보세요.",
       "noteColor": "mint"
+    },
+    {
+      "selector": "#gd-guide-btn",
+      "title": "4. 개념·증명 슬라이드",
+      "body": "그래디언트(-∇f)가 가장 가파른 하강 방향인 이유를 4장 슬라이드 모달(Escape로 닫기)로 정리했습니다.",
+      "noteColor": "pink"
     }
   ],
   "kkomantle": [
@@ -1496,6 +1508,58 @@
       "selector": "#flcBtnOpenGuide",
       "title": "4. 수식 작성 가이드",
       "body": "절댓값, 분수식, 조각함수(? :) 입력 문법을 5단계 슬라이드로 안내합니다.",
+      "noteColor": "pink"
+    }
+  ],
+  "econ-calc-opt": [
+    {
+      "selector": ".eco-nav-tabs",
+      "title": "1. 5개 탐구 탭 전환",
+      "body": "미분 기초와 한계 개념, 이윤 극대화(MR=MC), 가격탄력성, 12문항 풀이, 공식 요약을 탭으로 오가며 학습합니다.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": "#eco-chart-deriv-tangent",
+      "title": "2. 평균변화율 vs 한계비용 그래프",
+      "body": "기준 생산량 q와 증분 h를 바꾸어 할선이 접선(한계비용 MC)에 수렴하는 과정을 관찰하세요.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": "#eco-slider-eval-x",
+      "title": "3. 한계함수 실시간 슬라이더",
+      "body": "슬라이더(또는 자동 재생·QR 리모컨)로 변수 q·x를 움직여 MC, MU, MP 값을 즉시 계산합니다.",
+      "noteColor": "mint"
+    },
+    {
+      "selector": "#eco-tab-deriv .eco-alert-box",
+      "title": "4. 평균과 한계의 구분",
+      "body": "평균비용 AC=C(q)/q와 한계비용 MC=C'(q)를 혼동하지 않도록 핵심 공식을 비교하세요.",
+      "noteColor": "pink"
+    }
+  ],
+  "binary-defense": [
+    {
+      "selector": "#bd-mode-1p, #bd-start-btn",
+      "title": "1. 1~2인 모드 선택 & 시작",
+      "body": "1인 도전 또는 2인 전자칠판 대결 모드를 고르고 [게임 시작]을 누르면 2진수 몬스터가 내려옵니다.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": ".bd-lane",
+      "title": "2. 2진수 몬스터 요격",
+      "body": "몬스터에 적힌 2진수를 10진수로 변환해 성벽에 닿기 전에 처치하세요. [자리값 힌트]로 8·4·2·1 가중치를 볼 수 있습니다.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": ".bd-keypad",
+      "title": "3. 터치 키패드 & QR 리모컨",
+      "body": "숫자를 누르고 발사하거나 엔터 키로 입력합니다. 스마트폰 QR 리모컨 키패드로도 참여할 수 있습니다.",
+      "noteColor": "mint"
+    },
+    {
+      "selector": "#bd-guide-btn",
+      "title": "4. 게임 방법 & 진법 원리",
+      "body": "상단 [게임 방법] 버튼을 누르면 2진수→10진수 변환 공식과 규칙을 모달(Escape로 닫기)로 확인합니다.",
       "noteColor": "pink"
     }
   ]

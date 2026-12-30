@@ -339,8 +339,13 @@
     loadLeaderboard(cleanAppId, listEl, document, options);
 
     function closeModal() {
+      document.removeEventListener('keydown', onEscKey);
       overlay.remove();
     }
+    function onEscKey(e) {
+      if (e.key === 'Escape') closeModal();
+    }
+    document.addEventListener('keydown', onEscKey);
 
     overlay.addEventListener('click', e => {
       if (e.target === overlay) closeModal();
