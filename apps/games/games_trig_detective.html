@@ -1,14 +1,9 @@
-<!--
-  수학 실험실 Gen-3.5 수학 게임: 삼각비 높이 탐정 (games_trig_detective.html)
-  - id: trig-detective / 아이콘: 🔍
-  - 유형: 수학 게임 (명예의 전당 연동: APP_ID 격리 + setRunnerScore)
-  - 라이트 주간 측량 SVG · 중복 하단 랭킹 제거 · 삼각비 표 하이라이트 · KaTeX 모달 · 모바일 0 오버플로 · QR 허브 v2(keypad)
--->
 <style>
+  /* Gen-3.5 수학실험실 [수학게임] 삼각비 높이 탐정 (3D 공간 관찰 · 스스로 식 세우기 · 라이트모드 · 무스크롤) */
   .game-trig-detective, .game-trig-detective * { box-sizing: border-box; }
   .game-trig-detective {
     width: 100%;
-    max-width: 1360px;
+    max-width: 1380px;
     margin: 0 auto;
     height: calc(100vh - 14px);
     max-height: calc(100vh - 14px);
@@ -19,8 +14,9 @@
     padding: 8px 12px;
     background: #f8fafc;
     color: #0f172a;
-    font-family: 'Pretendard', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Noto Sans KR', system-ui, sans-serif;
   }
+
   .td-header {
     display: flex;
     align-items: center;
@@ -33,17 +29,18 @@
     flex-shrink: 0;
     flex-wrap: wrap;
   }
-  .td-title { margin: 0; font-size: 1.12rem; font-weight: 900; color: #0f172a; white-space: nowrap; }
-  .td-stats { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .td-title { margin: 0; font-size: 1.08rem; font-weight: 900; color: #0f172a; white-space: nowrap; }
+  .td-stats { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
   .td-stat {
     background: #f8fafc;
     border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    padding: 4px 8px;
-    font-size: 0.78rem;
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-size: 0.76rem;
     font-weight: 700;
     color: #64748b;
     white-space: nowrap;
+    font-variant-numeric: tabular-nums;
   }
   .td-stat b { color: #0284c7; font-weight: 900; }
   .td-stat b.warn { color: #dc2626; }
@@ -52,9 +49,9 @@
     border: 1px solid #cbd5e1;
     background: #ffffff;
     color: #1e293b;
-    border-radius: 9px;
-    padding: 7px 12px;
-    font-size: 0.8rem;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 0.78rem;
     font-weight: 800;
     cursor: pointer;
     line-height: 1.2;
@@ -70,10 +67,11 @@
   .td-btn.g:hover:not(:disabled) { background: #047857; }
   .td-btn.a { background: #d97706; border-color: #d97706; color: #ffffff; }
   .td-btn.active { background: #e0f2fe; border-color: #0284c7; color: #0369a1; }
+  .td-btn.guide { background: #fffbeb; border-color: #fde68a; color: #b45309; }
 
   .td-main {
     display: grid;
-    grid-template-columns: 1.32fr 1fr;
+    grid-template-columns: minmax(0, 1.32fr) minmax(350px, 1fr);
     gap: 8px;
     flex: 1;
     min-height: 0;
@@ -82,56 +80,110 @@
     background: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 12px;
-    padding: 9px 11px;
+    padding: 8px 10px;
     min-width: 0;
   }
-  .td-svg-card { display: flex; flex-direction: column; min-height: 0; }
-  .td-svg-box {
+  .td-view-card { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+  .td-view-bar { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; flex-shrink: 0; }
+  .td-view-group { display: flex; gap: 4px; flex-wrap: wrap; }
+  .td-canvas-wrap {
     flex: 1;
     min-height: 240px;
     border-radius: 10px;
     overflow: hidden;
     border: 1px solid #cbd5e1;
-    background: #e0f2fe;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    background: #dbeafe;
+    position: relative;
   }
-  .td-svg-box svg { width: 100%; height: 100%; display: block; }
+  #td-canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  #td-canvas:active { cursor: grabbing; }
+  .td-view-hint {
+    position: absolute;
+    bottom: 8px;
+    left: 10px;
+    pointer-events: none;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    padding: 2px 10px;
+    font-size: 0.71rem;
+    font-weight: 800;
+    color: #334155;
+  }
 
-  .td-right { display: flex; flex-direction: column; gap: 7px; min-height: 0; min-width: 0; overflow: hidden; }
-  .td-mode-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; flex-shrink: 0; }
+  .td-right {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 0;
+    min-width: 0;
+    overflow-y: auto;
+  }
+  .td-bar-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; flex-shrink: 0; }
+  .td-mode-row { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; flex-shrink: 0; }
+
   .td-case-card {
     background: #f0f9ff;
     border: 1px solid #bae6fd;
     border-left: 4px solid #0284c7;
     border-radius: 10px;
-    padding: 9px 11px;
+    padding: 8px 10px;
     flex-shrink: 0;
   }
-  .td-case-num { font-size: 0.72rem; font-weight: 900; color: #0369a1; }
-  .td-case-title { font-size: 0.96rem; font-weight: 900; color: #0f172a; margin: 2px 0 6px; }
-  .td-clue-list { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; color: #1e293b; }
+  .td-case-num { font-size: 0.7rem; font-weight: 900; color: #0369a1; }
+  .td-case-title { font-size: 0.92rem; font-weight: 900; color: #0f172a; margin: 1px 0 4px; }
+  .td-clue-list { display: flex; flex-direction: column; gap: 3px; font-size: 0.79rem; color: #1e293b; }
   .td-clue-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-  .td-tex-inline {
+
+  /* 스스로 식 세우기 빌더 */
+  .td-builder {
     background: #ffffff;
-    border: 1px solid #bae6fd;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .td-builder.ok { border-color: #10b981; background: #ecfdf5; }
+  .td-builder-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.76rem; font-weight: 900; color: #334155; }
+  .td-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .td-slot-group { display: flex; flex-direction: column; gap: 2px; }
+  .td-slot-lbl { font-size: 0.67rem; font-weight: 800; color: #64748b; }
+  .td-select {
+    width: 100%;
+    padding: 5px 4px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 7px;
+    background: #ffffff;
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: #0f172a;
+    outline: none;
+  }
+  .td-select:focus { border-color: #0284c7; }
+  .td-formula-preview {
+    background: #f8fafc;
+    border: 1px dashed #94a3b8;
     border-radius: 8px;
     padding: 5px 8px;
-    margin-top: 6px;
     text-align: center;
-    font-size: 0.86rem;
-    overflow-x: auto;
+    min-height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.88rem;
   }
 
   .td-input-row { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
   .td-input {
     flex: 1;
     min-width: 0;
-    padding: 9px 10px;
+    padding: 8px 10px;
     border: 2px solid #cbd5e1;
     border-radius: 9px;
-    font-size: 0.96rem;
+    font-size: 0.95rem;
     font-weight: 800;
     text-align: center;
     color: #0f172a;
@@ -142,22 +194,23 @@
 
   .td-feedback {
     flex: 1;
-    min-height: 54px;
+    min-height: 46px;
     background: #f8fafc;
     border: 1px solid #cbd5e1;
     border-radius: 10px;
-    padding: 9px 11px;
-    font-size: 0.82rem;
+    padding: 7px 10px;
+    font-size: 0.79rem;
     font-weight: 700;
-    line-height: 1.48;
+    line-height: 1.45;
     color: #334155;
     display: flex;
     align-items: center;
+    word-break: keep-all;
   }
   .td-feedback.ok { background: #ecfdf5; border-color: #86efac; color: #065f46; }
   .td-feedback.err { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
 
-  .td-bottom-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex-shrink: 0; }
+  .td-bottom-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; flex-shrink: 0; }
 
   .td-modal {
     display: none;
@@ -174,16 +227,16 @@
   .td-modal-box {
     background: #ffffff;
     border-radius: 16px;
-    max-width: 540px;
+    max-width: 520px;
     width: 100%;
     max-height: 85vh;
     overflow-y: auto;
-    padding: 20px 22px;
+    padding: 18px 20px;
     box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
   }
   .td-modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-  .td-modal-head h3 { margin: 0; font-size: 1.04rem; font-weight: 900; color: #0f172a; }
-  .td-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin: 8px 0 12px; }
+  .td-modal-head h3 { margin: 0; font-size: 1.02rem; font-weight: 900; color: #0f172a; }
+  .td-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin: 6px 0 12px; }
   .td-table th, .td-table td { border: 1px solid #e2e8f0; padding: 5px 8px; text-align: center; }
   .td-table th { background: #f1f5f9; font-weight: 800; color: #334155; }
   .td-table tr.hi td { background: #e0f2fe; font-weight: 900; color: #0369a1; }
@@ -195,10 +248,11 @@
       overflow: visible;
       overflow-x: hidden;
       padding: 8px;
-      gap: 8px;
+      gap: 7px;
     }
     .td-main { grid-template-columns: 1fr; }
-    .td-svg-box { height: 240px; min-height: 220px; }
+    .td-canvas-wrap { height: 270px; min-height: 250px; }
+    .td-right { overflow-y: visible; }
   }
 </style>
 
@@ -226,35 +280,36 @@
   ];
 
   var state = {
-    host: null,
-    root: null,
-    mode: 'EASY',
-    round: 1,
-    maxRounds: 10,
-    score: 0,
-    combo: 0,
-    lives: 3,
-    timeLeft: 60,
-    timerId: null,
-    solved: false,
-    currentCase: null,
-    keyHandler: null
+    host: null, root: null, canvas: null, ctx: null,
+    mode: 'EASY',          // EASY | NORMAL | HARD
+    studyMode: 'BUILD',    // BUILD (스스로 식 세우기) | FAST (빠른 계산)
+    viewMode: '3D',        // 3D | 2D | FPV
+    camYaw: -0.58,
+    camPitch: 0.30,
+    dragging: false, lastX: 0, lastY: 0,
+    round: 1, maxRounds: 10, score: 0, combo: 0, lives: 3,
+    timeLeft: 60, timerId: null,
+    formulaVerified: false, formulaFirstTry: true, hintShown: false,
+    solved: false, currentCase: null,
+    keyHandler: null, ro: null, rafId: null
   };
 
   function q(sel) { return state.root ? state.root.querySelector(sel) : null; }
   function renderLatex(tex, el, displayMode) {
     if (!el) return;
     if (window.katex && typeof window.katex.render === 'function') {
-      try {
-        window.katex.render(tex, el, { throwOnError: false, displayMode: !!displayMode });
-        return;
-      } catch (e) {}
+      try { window.katex.render(tex, el, { throwOnError: false, displayMode: !!displayMode }); return; } catch (e) {}
     }
     el.textContent = tex;
   }
-  function syncRunnerScore(val) {
+  function getTrig(deg) {
+    for (var i = 0; i < TRIG_TABLE.length; i++) if (TRIG_TABLE[i].deg === deg) return TRIG_TABLE[i];
+    var rad = deg * Math.PI / 180;
+    return { deg: deg, sin: Math.sin(rad), cos: Math.cos(rad), tan: Math.tan(rad) };
+  }
+  function syncRunnerScore(v) {
     if (typeof window.setRunnerScore === 'function') {
-      try { window.setRunnerScore(Math.max(0, Math.round(val))); } catch (e) {}
+      try { window.setRunnerScore(Math.max(0, Math.round(v))); } catch (e) {}
     }
   }
 
@@ -270,26 +325,60 @@
             '<span class="td-stat">콤보 <b id="td-combo">0</b></span>' +
             '<span class="td-stat" id="td-timer-wrap" style="display:none;">시간 <b id="td-time">60s</b></span>' +
           '</div>' +
-          '<button type="button" class="td-btn" id="td-guide-btn">📖 규칙 안내</button>' +
+          '<button type="button" class="td-btn guide" id="td-guide-btn">📖 규칙 안내</button>' +
         '</header>' +
 
         '<div class="td-main">' +
-          '<section class="td-card td-svg-card">' +
-            '<div class="td-svg-box"><svg id="td-svg" viewBox="0 0 500 340"></svg></div>' +
+          '<section class="td-card td-view-card">' +
+            '<div class="td-view-bar">' +
+              '<div class="td-view-group">' +
+                '<button type="button" class="td-btn active" data-view="3D">🏙️ 3D 현장 관찰</button>' +
+                '<button type="button" class="td-btn" data-view="FPV">🎯 관측자 시점</button>' +
+                '<button type="button" class="td-btn" data-view="2D">📐 2D 측량 도면</button>' +
+              '</div>' +
+              '<button type="button" class="td-btn" id="td-reset-cam">↺ 시점 초기화</button>' +
+            '</div>' +
+            '<div class="td-canvas-wrap" id="td-canvas-wrap">' +
+              '<canvas id="td-canvas"></canvas>' +
+              '<div class="td-view-hint" id="td-view-hint">드래그해서 3D 현장을 회전하며 직각삼각형을 찾아보세요</div>' +
+            '</div>' +
           '</section>' +
 
           '<section class="td-card td-right">' +
-            '<div class="td-mode-bar">' +
+            '<div class="td-bar-row">' +
               '<button type="button" class="td-btn active" data-mode="EASY">쉬움</button>' +
               '<button type="button" class="td-btn" data-mode="NORMAL">보통</button>' +
               '<button type="button" class="td-btn" data-mode="HARD">도전</button>' +
+            '</div>' +
+            '<div class="td-mode-row">' +
+              '<button type="button" class="td-btn active" data-study="BUILD">✏️ 스스로 식 세우기</button>' +
+              '<button type="button" class="td-btn" data-study="FAST">⚡ 빠른 계산</button>' +
             '</div>' +
 
             '<div class="td-case-card">' +
               '<div class="td-case-num" id="td-case-num">CASE #01</div>' +
               '<div class="td-case-title" id="td-case-title">사건 의뢰</div>' +
               '<div class="td-clue-list" id="td-clues"></div>' +
-              '<div class="td-tex-inline" id="td-case-tex"></div>' +
+            '</div>' +
+
+            '<div class="td-builder" id="td-builder">' +
+              '<div class="td-builder-head"><span>1단계: 알맞은 식을 직접 조립하세요 (+20 보너스)</span><span id="td-builder-status">미검증</span></div>' +
+              '<div class="td-slots">' +
+                '<div class="td-slot-group"><span class="td-slot-lbl">① 기준 값</span>' +
+                  '<select class="td-select" id="td-sel-base">' +
+                    '<option value="d">거리 d</option><option value="L">빗변 L</option><option value="h">높이 h</option>' +
+                  '</select></div>' +
+                '<div class="td-slot-group"><span class="td-slot-lbl">② 삼각비 연산</span>' +
+                  '<select class="td-select" id="td-sel-op">' +
+                    '<option value="mul_tan">× tan θ</option><option value="mul_sin">× sin θ</option><option value="mul_cos">× cos θ</option><option value="div_tan">÷ tan θ</option>' +
+                  '</select></div>' +
+                '<div class="td-slot-group"><span class="td-slot-lbl">③ 눈높이 보정</span>' +
+                  '<select class="td-select" id="td-sel-eye">' +
+                    '<option value="none">없음</option><option value="plus_h0">+ h₀</option><option value="minus_h0">− h₀</option>' +
+                  '</select></div>' +
+              '</div>' +
+              '<div class="td-formula-preview" id="td-formula-preview"></div>' +
+              '<button type="button" class="td-btn p" id="td-verify-eq">✅ 식 검증하기</button>' +
             '</div>' +
 
             '<div class="td-input-row">' +
@@ -297,38 +386,31 @@
               '<button type="button" class="td-btn g" id="td-submit-btn">해결 제출</button>' +
             '</div>' +
 
-            '<div class="td-feedback" id="td-feedback">삼각비 표를 참고해 높이나 거리를 계산해 보세요.</div>' +
+            '<div class="td-feedback" id="td-feedback">먼저 3D 현장을 둘러보고 1단계 식을 직접 세워 보세요!</div>' +
 
             '<div class="td-bottom-actions">' +
-              '<button type="button" class="td-btn p" id="td-table-btn">📊 삼각비 표 열기</button>' +
+              '<button type="button" class="td-btn p" id="td-table-btn">📊 삼각비 표</button>' +
+              '<button type="button" class="td-btn" id="td-hint-btn">💡 공식 힌트</button>' +
               '<button type="button" class="td-btn a" id="td-settle-btn">🏁 조기 정산</button>' +
             '</div>' +
           '</section>' +
         '</div>' +
 
-        '<div class="td-modal" id="td-guide-modal">' +
+        '<div class="td-modal" id="td-guide-modal" role="dialog" aria-modal="true">' +
           '<div class="td-modal-box">' +
-            '<div class="td-modal-head">' +
-              '<h3>📖 삼각비 높이 탐정 규칙</h3>' +
-              '<button type="button" class="td-btn" id="td-guide-x" aria-label="닫기">✕</button>' +
-            '</div>' +
-            '<div class="td-tex-inline" id="td-tex-guide" style="margin-bottom:10px;"></div>' +
-            '<ul style="font-size:0.85rem;color:#334155;padding-left:18px;margin:0 0 12px;line-height:1.65;">' +
-              '<li><strong>쉬움</strong>: 30°·45°·60° 기본 각도, 눈높이 0m.</li>' +
-              '<li><strong>보통</strong>: 15°~70° 앙각 + 측량 기구 눈높이 h₀ 보정 (±0.55m 허용).</li>' +
-              '<li><strong>도전</strong>: 60초 타임어택, 사다리 빗변(sin) 및 거리 역산(tan) 문제 출제.</li>' +
-              '<li><strong>조기 정산</strong>: 언제든 현재 점수를 명예의 전당에 등록할 수 있습니다.</li>' +
+            '<div class="td-modal-head"><h3>📖 삼각비 높이 탐정 규칙</h3><button type="button" class="td-btn" id="td-guide-x" aria-label="닫기">✕</button></div>' +
+            '<ul style="font-size:0.84rem;color:#334155;padding-left:18px;margin:0 0 12px;line-height:1.65;">' +
+              '<li><strong>3D 현장 관찰</strong>: 마우스/터치로 드래그해 입체 건물을 올려다보거나 측면에서 직각삼각형을 확인하세요.</li>' +
+              '<li><strong>스스로 식 세우기 (기본)</strong>: 기준 값·삼각비 연산·눈높이 보정 3가지를 골라 식을 먼저 검증합니다 (첫 시도 통과 시 <b>+20점</b>).</li>' +
+              '<li><strong>쉬움</strong>: 30°·45°·60° (눈높이 0m) / <strong>보통</strong>: 15°~70° + 눈높이 h₀ 보정 / <strong>도전</strong>: 60초 타임어택 + 빗변(sin)·거리 역산(÷ tan).</li>' +
             '</ul>' +
             '<button type="button" class="td-btn p" id="td-guide-close" style="width:100%;padding:9px;">확인</button>' +
           '</div>' +
         '</div>' +
 
-        '<div class="td-modal" id="td-table-modal">' +
-          '<div class="td-modal-box" style="max-width:460px;">' +
-            '<div class="td-modal-head">' +
-              '<h3>📊 삼각비 표 (소수 셋째 자리)</h3>' +
-              '<button type="button" class="td-btn" id="td-table-x" aria-label="닫기">✕</button>' +
-            '</div>' +
+        '<div class="td-modal" id="td-table-modal" role="dialog" aria-modal="true">' +
+          '<div class="td-modal-box" style="max-width:440px;">' +
+            '<div class="td-modal-head"><h3>📊 삼각비 표 (소수 셋째 자리)</h3><button type="button" class="td-btn" id="td-table-x" aria-label="닫기">✕</button></div>' +
             '<table class="td-table"><thead><tr><th>각도</th><th>sin</th><th>cos</th><th>tan</th></tr></thead><tbody id="td-table-body"></tbody></table>' +
             '<button type="button" class="td-btn p" id="td-table-close" style="width:100%;padding:9px;">닫기</button>' +
           '</div>' +
@@ -336,346 +418,542 @@
       '</div>';
   }
 
+  function makeCase() {
+    var names = ['시계탑', '등대', '방송 송신탑', '고대 오벨리스크', '아파트 동', '학교 본관'];
+    var name = names[Math.floor(Math.random() * names.length)];
+    var degPool = state.mode === 'EASY' ? [30, 45, 60] : [20, 25, 30, 35, 40, 45, 50, 55, 60, 65];
+    var deg = degPool[Math.floor(Math.random() * degPool.length)];
+    var tr = getTrig(deg);
+
+    if (state.mode === 'HARD' && Math.random() < 0.35) {
+      // 빗변(사다리) -> 높이: L * sin(θ)
+      var L = [10, 12, 16, 20, 24, 30][Math.floor(Math.random() * 6)];
+      var hS = L * tr.sin;
+      return {
+        kind: 'LADDER', title: name + ' 사다리 높이 측정', deg: deg, L: L, d: L * tr.cos, h0: 0, h: hS, ans: hS,
+        expBase: 'L', expOp: 'mul_sin', expEye: 'none',
+        hintTex: 'h = L \\cdot \\sin ' + deg + '^\\circ',
+        why: '빗변(L)을 알고 마주보는 높이(h)를 구할 때는 sin θ를 곱합니다.',
+        clues: [['사다리 길이 (빗변 L)', L + ' m'], ['지표와 이루는 각 (θ)', deg + '°'], ['구할 값', '닿은 높이 h (m)']]
+      };
+    }
+    if (state.mode === 'HARD' && Math.random() < 0.5) {
+      // 높이 -> 거리 역산: h / tan(θ)
+      var hK = [12, 15, 18, 20, 24, 30][Math.floor(Math.random() * 6)];
+      var dK = hK / tr.tan;
+      return {
+        kind: 'DIST', title: name + '까지 수평 거리 역산', deg: deg, d: dK, h0: 0, h: hK, ans: dK,
+        expBase: 'h', expOp: 'div_tan', expEye: 'none',
+        hintTex: 'd = \\frac{h}{\\tan ' + deg + '^\\circ}',
+        why: 'tan θ = 높이 / 거리 이므로 거리를 구하려면 높이를 tan θ로 나눕니다.',
+        clues: [['건물 높이 (h)', hK + ' m'], ['올려다본 앙각 (θ)', deg + '°'], ['구할 값', '수평 거리 d (m)']]
+      };
+    }
+    var d = [10, 12, 15, 20, 25, 30][Math.floor(Math.random() * 6)];
+    var h0 = state.mode === 'EASY' ? 0 : (Math.random() < 0.5 ? 1.5 : 2.0);
+    var totalH = d * tr.tan + h0;
+    return {
+      kind: 'HEIGHT', title: name + ' 높이 추론', deg: deg, d: d, h0: h0, h: totalH, ans: totalH,
+      expBase: 'd', expOp: 'mul_tan', expEye: h0 > 0 ? 'plus_h0' : 'none',
+      hintTex: h0 > 0 ? 'H = d \\cdot \\tan ' + deg + '^\\circ + h_0' : 'H = d \\cdot \\tan ' + deg + '^\\circ',
+      why: h0 > 0 ? '밑변 d에서 올라간 높이는 d·tan θ이며, 관측자 눈높이 h₀를 반드시 더해야 합니다.' : '밑변 d와 앙각 θ로 대변(높이)을 구하려면 tan θ를 곱합니다.',
+      clues: [['수평 거리 (d)', d + ' m'], ['올려다본 앙각 (θ)', deg + '°']].concat(h0 > 0 ? [['눈높이 (h₀)', h0.toFixed(1) + ' m']] : []).concat([['구할 값', '전체 높이 H (m)']])
+    };
+  }
+
+  function updateFormulaPreview() {
+    var b = q('#td-sel-base').value;
+    var op = q('#td-sel-op').value;
+    var eye = q('#td-sel-eye').value;
+    var deg = state.currentCase ? state.currentCase.deg : 45;
+    var lhs = state.currentCase && state.currentCase.kind === 'DIST' ? 'd' : 'H';
+    var baseTex = b === 'd' ? 'd' : (b === 'L' ? 'L' : 'h');
+    var mid = op === 'mul_tan' ? baseTex + ' \\cdot \\tan ' + deg + '^\\circ'
+      : (op === 'mul_sin' ? baseTex + ' \\cdot \\sin ' + deg + '^\\circ'
+      : (op === 'mul_cos' ? baseTex + ' \\cdot \\cos ' + deg + '^\\circ'
+      : '\\frac{' + baseTex + '}{\\tan ' + deg + '^\\circ}'));
+    var tail = eye === 'plus_h0' ? ' + h_0' : (eye === 'minus_h0' ? ' - h_0' : '');
+    renderLatex(lhs + ' = ' + mid + tail, q('#td-formula-preview'), false);
+  }
+
+  function loadRound() {
+    state.currentCase = makeCase();
+    state.solved = false;
+    state.formulaVerified = state.studyMode === 'FAST';
+    state.formulaFirstTry = true;
+    state.hintShown = false;
+
+    q('#td-case-num').textContent = 'CASE #' + String(state.round).padStart(2, '0');
+    q('#td-case-title').textContent = state.currentCase.title;
+    q('#td-clues').innerHTML = state.currentCase.clues.map(function (c) {
+      return '<div class="td-clue-row"><span>' + c[0] + '</span><b>' + c[1] + '</b></div>';
+    }).join('');
+
+    var builder = q('#td-builder');
+    builder.style.display = state.studyMode === 'BUILD' ? 'flex' : 'none';
+    builder.classList.remove('ok');
+    q('#td-builder-status').textContent = '미검증';
+    q('#td-verify-eq').disabled = false;
+    q('#td-sel-base').value = 'd';
+    q('#td-sel-op').value = 'mul_tan';
+    q('#td-sel-eye').value = 'none';
+    q('#td-ans-input').value = '';
+    q('#td-feedback').className = 'td-feedback';
+    q('#td-feedback').textContent = state.studyMode === 'BUILD'
+      ? '1단계에서 식을 직접 조립·검증한 뒤, 삼각비 표로 정답(m)을 계산하세요.'
+      : '단서와 삼각비 표를 참고해 정답(m)을 입력하세요. 필요하면 [💡 공식 힌트]를 누르세요.';
+    updateFormulaPreview();
+    updateUI();
+    scheduleDraw();
+  }
+
   function updateUI() {
     q('#td-round').textContent = state.round + '/' + state.maxRounds;
     q('#td-score').textContent = String(state.score);
     q('#td-lives').textContent = state.lives > 0 ? '❤️'.repeat(state.lives) : '💀';
     q('#td-combo').textContent = String(state.combo);
+    q('#td-timer-wrap').style.display = state.mode === 'HARD' ? 'inline-flex' : 'none';
     var tEl = q('#td-time');
-    if (tEl) {
-      tEl.textContent = Math.max(0, state.timeLeft) + 's';
-      tEl.className = state.timeLeft <= 10 ? 'warn' : '';
-    }
+    if (tEl) { tEl.textContent = Math.max(0, state.timeLeft) + 's'; tEl.className = state.timeLeft <= 10 ? 'warn' : ''; }
     syncRunnerScore(state.score);
   }
 
-  function renderTable() {
-    var tbody = q('#td-table-body');
-    if (!tbody || !state.currentCase) return;
-    tbody.innerHTML = TRIG_TABLE.map(function (row) {
-      var hi = row.deg === state.currentCase.deg;
-      return '<tr class="' + (hi ? 'hi' : '') + '"><td>' + row.deg + '°' + (hi ? ' ◀' : '') + '</td><td>' + row.sin.toFixed(3) + '</td><td>' + row.cos.toFixed(3) + '</td><td>' + row.tan.toFixed(3) + '</td></tr>';
-    }).join('');
+  function scheduleDraw() {
+    if (state.rafId) return;
+    state.rafId = requestAnimationFrame(function () { state.rafId = null; drawScene(); });
   }
 
-  function renderSVG(solvedText) {
-    var svg = q('#td-svg');
+  function drawScene() {
+    if (!state.canvas || !state.ctx || !state.currentCase) return;
+    var wrap = q('#td-canvas-wrap');
+    var w = Math.max(260, wrap.clientWidth);
+    var h = Math.max(220, wrap.clientHeight);
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (state.canvas.width !== Math.floor(w * dpr) || state.canvas.height !== Math.floor(h * dpr)) {
+      state.canvas.width = Math.floor(w * dpr);
+      state.canvas.height = Math.floor(h * dpr);
+    }
+    var ctx = state.ctx;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (state.viewMode === '2D') draw2D(ctx, w, h);
+    else draw3D(ctx, w, h, state.viewMode === 'FPV');
+  }
+
+  function draw2D(ctx, w, h) {
     var c = state.currentCase;
-    if (!svg || !c) return;
-    var groundY = 290, detX = 88, buildX = 352, bW = 92;
-    var bH = Math.min(220, Math.max(95, (c.type === 'TAN_REVERSE' ? c.targetHeight : c.answer) * 6.5));
-    var eyeY = c.eye > 0 ? groundY - 22 : groundY;
+    var sky = ctx.createLinearGradient(0, 0, 0, h * 0.78);
+    sky.addColorStop(0, '#bae6fd'); sky.addColorStop(1, '#f0f9ff');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#dcfce7'; ctx.fillRect(0, h * 0.78, w, h * 0.22);
+    ctx.strokeStyle = '#86efac'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, h * 0.78); ctx.lineTo(w, h * 0.78); ctx.stroke();
 
-    var windows = '';
-    for (var y = groundY - bH + 16; y < groundY - 26; y += 28) {
-      windows += '<rect x="' + (buildX + 16) + '" y="' + y + '" width="18" height="14" rx="2" fill="#fde68a" stroke="#d97706" stroke-width="1"/>';
-      windows += '<rect x="' + (buildX + 58) + '" y="' + y + '" width="18" height="14" rx="2" fill="#fde68a" stroke="#d97706" stroke-width="1"/>';
+    var groundY = h * 0.78;
+    var obsX = w * 0.16;
+    var bldX = w * 0.72;
+    var maxPxH = h * 0.60;
+    var ratio = Math.min(1, Math.max(0.28, (c.h / Math.max(c.d, 10)) * 0.55));
+    var bldH = Math.max(90, maxPxH * ratio);
+    var eyePx = c.h0 > 0 ? Math.min(34, bldH * 0.18) : 0;
+    var eyeY = groundY - eyePx;
+    var topY = groundY - bldH;
+
+    // 건물
+    ctx.fillStyle = '#64748b'; ctx.fillRect(bldX, topY, 64, bldH);
+    ctx.fillStyle = '#94a3b8'; ctx.fillRect(bldX + 6, topY + 6, 52, bldH - 6);
+    ctx.fillStyle = '#e0f2fe';
+    for (var wy = topY + 16; wy < groundY - 18; wy += 24) {
+      for (var wx = bldX + 12; wx < bldX + 52; wx += 18) ctx.fillRect(wx, wy, 10, 14);
     }
 
-    var dimLabel = c.type === 'TAN_HEIGHT'
-      ? '<text x="' + ((detX + buildX) / 2) + '" y="' + (eyeY + 20) + '" fill="#0369a1" font-size="14" font-weight="900" text-anchor="middle">d = ' + c.dist + ' m</text>'
-      : (c.type === 'SIN_HEIGHT'
-        ? '<text x="' + ((detX + buildX) / 2 - 14) + '" y="' + ((eyeY + groundY - bH) / 2 - 8) + '" fill="#b45309" font-size="14" font-weight="900">l = ' + c.hyp + ' m</text>'
-        : '<text x="' + (buildX + bW / 2) + '" y="' + (groundY - bH / 2) + '" fill="#047857" font-size="14" font-weight="900" text-anchor="middle">H = ' + c.targetHeight + ' m</text>');
+    // 삼각형 & 눈높이 선
+    if (c.h0 > 0) {
+      ctx.strokeStyle = '#64748b'; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(obsX, eyeY); ctx.lineTo(bldX, eyeY); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    ctx.fillStyle = 'rgba(2, 132, 199, 0.12)';
+    ctx.beginPath(); ctx.moveTo(obsX, eyeY); ctx.lineTo(bldX, eyeY); ctx.lineTo(bldX, topY); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(obsX, eyeY); ctx.lineTo(bldX, topY); ctx.stroke();
+    ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(bldX, topY); ctx.lineTo(bldX, groundY); ctx.stroke();
 
-    var eyeTag = c.eye > 0
-      ? '<line x1="' + (detX - 24) + '" y1="' + groundY + '" x2="' + (detX - 24) + '" y2="' + eyeY + '" stroke="#dc2626" stroke-width="2"/><text x="' + (detX - 28) + '" y="' + (groundY - 8) + '" fill="#dc2626" font-size="11" font-weight="800" text-anchor="end">h₀=' + c.eye + 'm</text>'
-      : '';
+    // 직각 기호
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.6;
+    ctx.strokeRect(bldX - 12, eyeY - 12, 12, 12);
 
-    var overlay = solvedText
-      ? '<g><rect x="95" y="24" width="310" height="58" rx="12" fill="rgba(255,255,255,0.95)" stroke="#059669" stroke-width="2.5"/><text x="250" y="48" fill="#059669" font-size="15" font-weight="900" text-anchor="middle">수사 해결 완료</text><text x="250" y="69" fill="#0f172a" font-size="13" font-weight="800" text-anchor="middle">' + solvedText + '</text></g>'
-      : '';
+    // 각도 호
+    ctx.strokeStyle = '#ea580c'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.arc(obsX, eyeY, 34, -Math.atan2(eyeY - topY, bldX - obsX), 0); ctx.stroke();
+    ctx.fillStyle = '#c2410c'; ctx.font = '800 13px Pretendard, sans-serif';
+    ctx.fillText('θ=' + c.deg + '°', obsX + 38, eyeY - 10);
 
-    svg.innerHTML =
-      '<defs><linearGradient id="tdSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#bae6fd"/><stop offset="100%" stop-color="#f0f9ff"/></linearGradient></defs>' +
-      '<rect x="0" y="0" width="500" height="340" fill="url(#tdSky)"/>' +
-      '<circle cx="430" cy="48" r="22" fill="#fde047" opacity="0.9"/>' +
-      '<rect x="0" y="' + groundY + '" width="500" height="50" fill="#cbd5e1"/>' +
-      '<line x1="0" y1="' + groundY + '" x2="500" y2="' + groundY + '" stroke="#64748b" stroke-width="2"/>' +
-      '<rect x="' + buildX + '" y="' + (groundY - bH) + '" width="' + bW + '" height="' + bH + '" fill="#e2e8f0" stroke="#0284c7" stroke-width="2.5"/>' +
-      windows +
-      '<circle cx="' + detX + '" cy="' + (eyeY - 10) + '" r="9" fill="#334155"/>' +
-      '<line x1="' + detX + '" y1="' + eyeY + '" x2="' + (detX - 11) + '" y2="' + groundY + '" stroke="#475569" stroke-width="2.5"/>' +
-      '<line x1="' + detX + '" y1="' + eyeY + '" x2="' + (detX + 11) + '" y2="' + groundY + '" stroke="#475569" stroke-width="2.5"/>' +
-      '<line x1="' + detX + '" y1="' + eyeY + '" x2="' + buildX + '" y2="' + eyeY + '" stroke="#64748b" stroke-dasharray="6 4" stroke-width="2"/>' +
-      '<line x1="' + detX + '" y1="' + eyeY + '" x2="' + buildX + '" y2="' + (groundY - bH) + '" stroke="#d97706" stroke-width="2.6"/>' +
-      '<line x1="' + buildX + '" y1="' + (groundY - bH) + '" x2="' + buildX + '" y2="' + eyeY + '" stroke="#059669" stroke-width="2.6" stroke-dasharray="4 3"/>' +
-      '<path d="M' + (detX + 42) + ',' + eyeY + ' A42,42 0 0,0 ' + (detX + 36) + ',' + (eyeY - 22) + '" fill="none" stroke="#d97706" stroke-width="2"/>' +
-      '<text x="' + (detX + 52) + '" y="' + (eyeY - 9) + '" fill="#b45309" font-size="13" font-weight="900">' + c.deg + '°</text>' +
-      dimLabel + eyeTag + overlay;
+    // 치수 라벨
+    ctx.fillStyle = '#0f172a'; ctx.textAlign = 'center';
+    ctx.fillText(c.kind === 'DIST' ? '거리 d = ?' : 'd = ' + Math.round(c.d) + 'm', (obsX + bldX) / 2, groundY + 18);
+    ctx.fillStyle = '#dc2626'; ctx.textAlign = 'left';
+    ctx.fillText(c.kind === 'DIST' ? 'h = ' + c.h + 'm' : '높이 = ?', bldX + 70, (topY + groundY) / 2);
+    if (c.kind === 'LADDER') {
+      ctx.fillStyle = '#0369a1'; ctx.textAlign = 'center';
+      ctx.fillText('빗변 L=' + c.L + 'm', (obsX + bldX) / 2 - 14, (eyeY + topY) / 2 - 10);
+    }
+    if (c.h0 > 0) {
+      ctx.fillStyle = '#0f766e'; ctx.textAlign = 'right';
+      ctx.fillText('h₀=' + c.h0.toFixed(1) + 'm', obsX - 8, (eyeY + groundY) / 2 + 4);
+    }
+    // 관측자
+    ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(obsX, eyeY - 2, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(obsX, eyeY + 3); ctx.lineTo(obsX, groundY); ctx.stroke();
   }
 
-  function nextRound() {
-    if (state.round > state.maxRounds || state.lives <= 0) {
-      finishAndRank();
-      return;
-    }
-    state.solved = false;
-    var inp = q('#td-ans-input');
-    inp.value = ''; inp.disabled = false;
-    var sub = q('#td-submit-btn');
-    sub.textContent = '해결 제출';
-    sub.className = 'td-btn g';
+  function draw3D(ctx, w, h, isFpv) {
+    var c = state.currentCase;
+    var sky = ctx.createLinearGradient(0, 0, 0, h * 0.62);
+    sky.addColorStop(0, '#7dd3fc'); sky.addColorStop(0.65, '#dbeafe'); sky.addColorStop(1, '#f8fafc');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
 
-    if (state.mode === 'EASY') {
-      var easy = [
-        { deg: 45, dist: 15, eye: 0, title: '시청각실 건물 높이' },
-        { deg: 45, dist: 24, eye: 0, title: '학교 대강당 탑 높이' },
-        { deg: 30, dist: 30, eye: 0, title: '송전탑 높이 측정' },
-        { deg: 60, dist: 10, eye: 0, title: '교정 나무 높이' }
-      ];
-      var it = easy[Math.floor(Math.random() * easy.length)];
-      var row = TRIG_TABLE.find(function (t) { return t.deg === it.deg; });
-      state.currentCase = { type: 'TAN_HEIGHT', deg: it.deg, dist: it.dist, eye: 0, title: it.title, row: row, answer: Math.round(it.dist * row.tan * 10) / 10 };
-    } else if (state.mode === 'NORMAL') {
-      var rN = TRIG_TABLE[Math.floor(Math.random() * TRIG_TABLE.length)];
-      var dist = 12 + Math.floor(Math.random() * 15);
-      var eye = Math.round((1.4 + Math.random() * 0.4) * 10) / 10;
-      state.currentCase = { type: 'TAN_HEIGHT', deg: rN.deg, dist: dist, eye: eye, title: '빌딩 타워 측량 #' + state.round, row: rN, answer: Math.round((dist * rN.tan + eye) * 10) / 10 };
-    } else {
-      var rH = TRIG_TABLE[1 + Math.floor(Math.random() * (TRIG_TABLE.length - 2))];
-      if (Math.random() < 0.5) {
-        var hyp = 10 + Math.floor(Math.random() * 12);
-        state.currentCase = { type: 'SIN_HEIGHT', deg: rH.deg, hyp: hyp, eye: 0, title: '사다리 높이 측정 #' + state.round, row: rH, answer: Math.round(hyp * rH.sin * 10) / 10 };
-      } else {
-        var th = 15 + Math.floor(Math.random() * 15);
-        state.currentCase = { type: 'TAN_REVERSE', deg: rH.deg, targetHeight: th, eye: 0, title: '거리 역산 사건 #' + state.round, row: rH, answer: Math.round((th / rH.tan) * 10) / 10 };
+    // 3D 원근 투영 파라미터
+    var yaw = isFpv ? 0.08 : state.camYaw;
+    var pitch = isFpv ? -0.14 : state.camPitch;
+    var distScale = 12;
+    var bldH = Math.max(4.5, Math.min(11, (c.h / Math.max(c.d, 8)) * 7));
+    var obsX = -distScale * 0.55;
+    var bldX = distScale * 0.42;
+    var eyeY = c.h0 > 0 ? 1.1 : 0.15;
+
+    var camPos = isFpv
+      ? { x: obsX - 0.8, y: eyeY + 0.5, z: 0.4 }
+      : { x: Math.sin(yaw) * Math.cos(pitch) * 21, y: 4.5 + Math.sin(pitch) * 14, z: Math.cos(yaw) * Math.cos(pitch) * 21 };
+    var target = isFpv ? { x: bldX, y: bldH * 0.48, z: 0 } : { x: 0, y: bldH * 0.36, z: 0 };
+
+    var fx = target.x - camPos.x, fy = target.y - camPos.y, fz = target.z - camPos.z;
+    var fl = Math.hypot(fx, fy, fz) || 1;
+    fx /= fl; fy /= fl; fz /= fl;
+    var rx = -fz, ry = 0, rz = fx;
+    var rl = Math.hypot(rx, rz) || 1; rx /= rl; rz /= rl;
+    var ux = ry * fz - rz * fy, uy = rz * fx - rx * fz, uz = rx * fy - ry * fx;
+    var fov = Math.min(w, h) * (isFpv ? 0.92 : 1.08);
+
+    function proj(x, y, z) {
+      var dx = x - camPos.x, dy = y - camPos.y, dz = z - camPos.z;
+      var cz = dx * fx + dy * fy + dz * fz;
+      if (cz < 0.5) return null;
+      var cx = dx * rx + dy * ry + dz * rz;
+      var cy = dx * ux + dy * uy + dz * uz;
+      return { x: w / 2 + (cx / cz) * fov, y: h * 0.52 - (cy / cz) * fov, z: cz };
+    }
+
+    function poly(pts, fill, stroke, lw) {
+      var ps = pts.map(function (p) { return proj(p[0], p[1], p[2]); });
+      if (ps.some(function (p) { return !p; })) return;
+      ctx.beginPath();
+      ctx.moveTo(ps[0].x, ps[0].y);
+      for (var i = 1; i < ps.length; i++) ctx.lineTo(ps[i].x, ps[i].y);
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); }
+    }
+
+    // 지표면 & 광장 격자
+    poly([[-18, 0, -14], [18, 0, -14], [18, 0, 14], [-18, 0, 14]], '#e2e8f0', '#cbd5e1', 1);
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1;
+    for (var gx = -16; gx <= 16; gx += 4) {
+      var a1 = proj(gx, 0, -12), a2 = proj(gx, 0, 12);
+      if (a1 && a2) { ctx.beginPath(); ctx.moveTo(a1.x, a1.y); ctx.lineTo(a2.x, a2.y); ctx.stroke(); }
+    }
+    for (var gz = -12; gz <= 12; gz += 4) {
+      var b1 = proj(-16, 0, gz), b2 = proj(16, 0, gz);
+      if (b1 && b2) { ctx.beginPath(); ctx.moveTo(b1.x, b1.y); ctx.lineTo(b2.x, b2.y); ctx.stroke(); }
+    }
+
+    // 입체 건물 그림자 & 본체
+    var bw = 1.65;
+    poly([[bldX, 0.01, -bw], [bldX + bw * 2.5, 0.01, -bw], [bldX + bw * 2.5, 0.01, bw + 1.8], [bldX, 0.01, bw]], 'rgba(15,23,42,0.14)', null, 0);
+    var bx0 = bldX, bx1 = bldX + bw * 2;
+    // 뒷면 / 옆면 / 정면 / 지붕
+    poly([[bx0, 0, -bw], [bx1, 0, -bw], [bx1, bldH, -bw], [bx0, bldH, -bw]], '#64748b', '#475569', 1);
+    poly([[bx1, 0, -bw], [bx1, 0, bw], [bx1, bldH, bw], [bx1, bldH, -bw]], '#475569', '#334155', 1);
+    poly([[bx0, 0, -bw], [bx0, 0, bw], [bx0, bldH, bw], [bx0, bldH, -bw]], '#94a3b8', '#475569', 1);
+    poly([[bx0, 0, bw], [bx1, 0, bw], [bx1, bldH, bw], [bx0, bldH, bw]], '#cbd5e1', '#64748b', 1.2);
+    poly([[bx0, bldH, -bw], [bx1, bldH, -bw], [bx1, bldH, bw], [bx0, bldH, bw]], '#e2e8f0', '#64748b', 1.2);
+
+    // 창문 디테일
+    for (var wy = 1; wy < bldH - 0.7; wy += 1.4) {
+      for (var wx = bx0 + 0.35; wx < bx1 - 0.5; wx += 0.9) {
+        poly([[wx, wy, bw + 0.02], [wx + 0.5, wy, bw + 0.02], [wx + 0.5, wy + 0.85, bw + 0.02], [wx, wy + 0.85, bw + 0.02]], '#bae6fd', '#64748b', 0.6);
+      }
+      for (var wz = -bw + 0.35; wz < bw - 0.5; wz += 0.9) {
+        poly([[bx0 - 0.02, wy, wz], [bx0 - 0.02, wy, wz + 0.5], [bx0 - 0.02, wy + 0.85, wz + 0.5], [bx0 - 0.02, wy + 0.85, wz]], '#7dd3fc', '#475569', 0.6);
       }
     }
 
-    var c = state.currentCase;
-    q('#td-case-num').textContent = 'CASE #' + String(state.round).padStart(2, '0');
-    q('#td-case-title').textContent = c.title;
-    if (c.type === 'TAN_HEIGHT') {
-      q('#td-clues').innerHTML =
-        '<div class="td-clue-row"><span>수평 거리 (d)</span><strong>' + c.dist + ' m</strong></div>' +
-        '<div class="td-clue-row"><span>앙각 (θ)</span><strong>' + c.deg + '°</strong></div>' +
-        '<div class="td-clue-row"><span>눈높이 (h₀)</span><strong>' + c.eye + ' m</strong></div>';
-      renderLatex('H = d\\tan(' + c.deg + '^\\circ)' + (c.eye > 0 ? ' + h_0' : ''), q('#td-case-tex'), false);
-    } else if (c.type === 'SIN_HEIGHT') {
-      q('#td-clues').innerHTML =
-        '<div class="td-clue-row"><span>사다리 빗변 (l)</span><strong>' + c.hyp + ' m</strong></div>' +
-        '<div class="td-clue-row"><span>지면 각도 (θ)</span><strong>' + c.deg + '°</strong></div>';
-      renderLatex('H = l\\sin(' + c.deg + '^\\circ)', q('#td-case-tex'), false);
-    } else {
-      q('#td-clues').innerHTML =
-        '<div class="td-clue-row"><span>건물 높이 (H)</span><strong>' + c.targetHeight + ' m</strong></div>' +
-        '<div class="td-clue-row"><span>앙각 (θ)</span><strong>' + c.deg + '°</strong></div>';
-      renderLatex('d = \\frac{H}{\\tan(' + c.deg + '^\\circ)}', q('#td-case-tex'), false);
+    // 3D 직각삼각형 단면 반투명 면
+    poly([[obsX, eyeY, 0], [bldX, eyeY, 0], [bldX, bldH, 0]], 'rgba(2, 132, 199, 0.18)', '#0284c7', 2);
+
+    // 레이저 시선 & 수평 거리 & 수직 높이
+    var pObsG = proj(obsX, 0, 0), pObsE = proj(obsX, eyeY, 0), pBldE = proj(bldX, eyeY, 0), pBldT = proj(bldX, bldH, 0), pBldG = proj(bldX, 0, 0);
+    if (pObsE && pBldT) {
+      ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(pObsE.x, pObsE.y); ctx.lineTo(pBldT.x, pBldT.y); ctx.stroke();
+    }
+    if (pObsE && pBldE) {
+      ctx.strokeStyle = '#0f766e'; ctx.lineWidth = 2.4; ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.moveTo(pObsE.x, pObsE.y); ctx.lineTo(pBldE.x, pBldE.y); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    if (pBldT && pBldG) {
+      ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(pBldT.x, pBldT.y); ctx.lineTo(pBldG.x, pBldG.y); ctx.stroke();
+    }
+    if (pObsG && pObsE && !isFpv) {
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(pObsG.x, pObsG.y); ctx.lineTo(pObsE.x, pObsE.y); ctx.stroke();
+      ctx.fillStyle = '#d97706'; ctx.beginPath(); ctx.arc(pObsE.x, pObsE.y, 6, 0, Math.PI * 2); ctx.fill();
     }
 
-    var fb = q('#td-feedback');
-    fb.className = 'td-feedback';
-    fb.textContent = '[📊 삼각비 표 열기]를 참고해 정답(m)을 입력하세요.';
-    renderSVG(null);
-    renderTable();
-    updateUI();
-    pushRemoteState();
+    // 3D 라벨
+    ctx.font = '800 12px Pretendard, sans-serif';
+    function tag(p, text, color) {
+      if (!p) return;
+      var tw = ctx.measureText(text).width;
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      ctx.fillRect(p.x - tw / 2 - 5, p.y - 11, tw + 10, 20);
+      ctx.strokeStyle = color; ctx.lineWidth = 1.2;
+      ctx.strokeRect(p.x - tw / 2 - 5, p.y - 11, tw + 10, 20);
+      ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(text, p.x, p.y - 1);
+    }
+    if (pObsE && pBldE) tag({ x: (pObsE.x + pBldE.x) / 2, y: (pObsE.y + pBldE.y) / 2 + 16 }, c.kind === 'DIST' ? 'd = ?' : 'd = ' + Math.round(c.d) + 'm', '#0f766e');
+    if (pBldT && pBldG) tag({ x: pBldT.x + 28, y: (pBldT.y + pBldG.y) / 2 }, c.kind === 'DIST' ? 'h = ' + c.h + 'm' : '높이 = ?', '#dc2626');
+    if (pObsE) tag({ x: pObsE.x + 30, y: pObsE.y - 22 }, 'θ = ' + c.deg + '°', '#ea580c');
+    if (c.kind === 'LADDER' && pObsE && pBldT) tag({ x: (pObsE.x + pBldT.x) / 2 - 12, y: (pObsE.y + pBldT.y) / 2 - 12 }, 'L = ' + c.L + 'm', '#0369a1');
   }
 
-  function submitOrNext(valOverride) {
-    if (state.solved) {
-      state.round++;
-      nextRound();
+  function verifyFormula() {
+    var c = state.currentCase;
+    var b = q('#td-sel-base').value, op = q('#td-sel-op').value, eye = q('#td-sel-eye').value;
+    var fb = q('#td-feedback');
+    if (b === c.expBase && op === c.expOp && eye === c.expEye) {
+      state.formulaVerified = true;
+      q('#td-builder').classList.add('ok');
+      q('#td-builder-status').textContent = '검증 완료 ✓';
+      q('#td-verify-eq').disabled = true;
+      if (state.formulaFirstTry) {
+        state.score += 20;
+        fb.className = 'td-feedback ok';
+        fb.textContent = '🎯 식 세우기 성공! (+20점 보너스) 이제 삼각비 표로 정답(m)을 계산하세요.';
+      } else {
+        fb.className = 'td-feedback ok';
+        fb.textContent = '✅ 올바른 식입니다! 이제 정답(m)을 계산해 제출하세요.';
+      }
+      updateUI();
+    } else {
+      state.formulaFirstTry = false;
+      fb.className = 'td-feedback err';
+      fb.textContent = '💡 다시 생각해 보세요: ' + c.why;
+    }
+  }
+
+  function submitAnswer() {
+    if (state.solved || !state.currentCase) return;
+    if (state.studyMode === 'BUILD' && !state.formulaVerified) {
+      q('#td-feedback').className = 'td-feedback err';
+      q('#td-feedback').textContent = '먼저 1단계 [✅ 식 검증하기]로 올바른 식을 완성해 주세요!';
       return;
     }
-    var inp = q('#td-ans-input');
-    var val = typeof valOverride === 'number' ? valOverride : parseFloat(inp.value);
-    var fb = q('#td-feedback');
-    if (isNaN(val)) {
-      fb.className = 'td-feedback err';
-      fb.textContent = '정답 숫자를 입력해 주세요.';
+    var raw = parseFloat(q('#td-ans-input').value);
+    if (!Number.isFinite(raw)) {
+      q('#td-feedback').className = 'td-feedback err';
+      q('#td-feedback').textContent = '숫자(m)를 입력해 주세요.';
       return;
     }
     var c = state.currentCase;
-    var tol = state.mode === 'EASY' ? 0.15 : 0.55;
-    if (Math.abs(val - c.answer) <= tol) {
+    var diff = Math.abs(raw - c.ans);
+    var tol = state.mode === 'EASY' ? 0.45 : 0.65;
+    if (diff <= tol) {
       state.solved = true;
       state.combo++;
-      var gain = 10 + (state.combo >= 3 ? 3 : 0);
-      state.score += gain;
-      inp.disabled = true;
-      var sub = q('#td-submit-btn');
-      sub.textContent = '다음 사건 ▶';
-      sub.className = 'td-btn p';
-      fb.className = 'td-feedback ok';
-      fb.textContent = '🎉 정답입니다! ' + c.answer + ' m (+' + gain + '점)';
-      var solvedTxt = c.type === 'TAN_HEIGHT'
-        ? c.dist + ' × ' + c.row.tan + (c.eye > 0 ? ' + ' + c.eye : '') + ' = ' + c.answer + 'm'
-        : (c.type === 'SIN_HEIGHT' ? c.hyp + ' × ' + c.row.sin + ' = ' + c.answer + 'm' : c.targetHeight + ' ÷ ' + c.row.tan + ' = ' + c.answer + 'm');
-      renderSVG(solvedTxt);
+      var pts = (state.mode === 'HARD' ? 120 : (state.mode === 'NORMAL' ? 100 : 80)) + Math.min(50, (state.combo - 1) * 10);
+      state.score += pts;
+      q('#td-feedback').className = 'td-feedback ok';
+      q('#td-feedback').textContent = '🎉 정답! (정확 값 ' + c.ans.toFixed(2) + 'm · +' + pts + '점)';
       updateUI();
+      setTimeout(function () {
+        if (state.round >= state.maxRounds) settle();
+        else { state.round++; loadRound(); }
+      }, 1300);
     } else {
       state.combo = 0;
-      state.score = Math.max(0, state.score - 5);
-      if (state.mode !== 'HARD') {
-        state.lives = Math.max(0, state.lives - 1);
-      }
-      fb.className = 'td-feedback err';
-      fb.textContent = '오답입니다 (−5점). 삼각비 표에서 ' + c.deg + '° 값을 다시 확인하세요.';
+      state.lives--;
+      q('#td-feedback').className = 'td-feedback err';
+      q('#td-feedback').textContent = '❌ 오답 (정답 약 ' + c.ans.toFixed(2) + 'm) · ' + c.why;
       updateUI();
-      if (state.lives <= 0) finishAndRank();
+      if (state.lives <= 0) setTimeout(settle, 1200);
     }
   }
 
-  function stopTimer() { if (state.timerId) { clearInterval(state.timerId); state.timerId = null; } }
-
-  function finishAndRank() {
-    stopTimer();
-    var finalScore = state.score;
-    syncRunnerScore(finalScore);
+  function settle() {
+    if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+    syncRunnerScore(state.score);
     if (typeof window.showRankingModal === 'function') {
-      try {
-        window.showRankingModal(APP_ID, finalScore, { title: '🏆 ' + APP_TITLE + ' · 명예의 전당' });
-      } catch (e) {}
+      window.showRankingModal(APP_ID, { score: state.score, title: '🏆 삼각비 높이 탐정 · 명예의 전당' });
     }
-    resetGame();
+  }
+
+  function openTable() {
+    var deg = state.currentCase ? state.currentCase.deg : -1;
+    q('#td-table-body').innerHTML = TRIG_TABLE.map(function (r) {
+      return '<tr' + (r.deg === deg ? ' class="hi"' : '') + '><td>' + r.deg + '°</td><td>' + r.sin.toFixed(3) + '</td><td>' + r.cos.toFixed(3) + '</td><td>' + r.tan.toFixed(3) + '</td></tr>';
+    }).join('');
+    q('#td-table-modal').classList.add('show');
   }
 
   function resetGame() {
-    stopTimer();
-    state.round = 1;
-    state.score = 0;
-    state.combo = 0;
-    state.lives = 3;
-    state.timeLeft = 60;
-    state.root.querySelectorAll('[data-mode]').forEach(function (b) {
-      b.classList.toggle('active', b.getAttribute('data-mode') === state.mode);
-    });
-    q('#td-timer-wrap').style.display = state.mode === 'HARD' ? '' : 'none';
+    if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+    state.round = 1; state.score = 0; state.combo = 0; state.lives = 3; state.timeLeft = 60;
     if (state.mode === 'HARD') {
       state.timerId = setInterval(function () {
         state.timeLeft--;
         updateUI();
-        if (state.timeLeft <= 0) finishAndRank();
+        if (state.timeLeft <= 0) { clearInterval(state.timerId); state.timerId = null; settle(); }
       }, 1000);
     }
-    nextRound();
+    loadRound();
   }
 
-  function closeModals() {
-    q('#td-guide-modal').classList.remove('show');
-    q('#td-table-modal').classList.remove('show');
-  }
+  var App = {
+    mount: function (container) {
+      var host = typeof container === 'string' ? document.querySelector(container) : container;
+      if (!host || host === document.body) host = document.getElementById('mathlab-view') || document.body;
+      host.style.padding = '0'; host.style.maxWidth = '100%';
+      state.host = host;
+      host.innerHTML = buildHTML();
+      state.root = host.querySelector('#td-root');
+      state.canvas = q('#td-canvas');
+      state.ctx = state.canvas.getContext('2d');
 
-  function registerRemote() {
-    if (!window.MathLabRemote || typeof window.MathLabRemote.registerAdapter !== 'function') return;
-    try {
-      window.MathLabRemote.registerAdapter({
-        appId: APP_ID,
-        title: APP_TITLE,
-        mode: 'keypad',
-        getState: function () {
-          return {
-            prompt: state.currentCase ? state.currentCase.title + ' — 정답(m)을 입력하세요.' : '정답을 입력하세요.',
-            actions: [{ id: 'table', label: '📊 삼각비 표' }],
-            status: 'CASE ' + state.round + '/' + state.maxRounds + ' · ' + state.score + '점'
-          };
-        },
-        onInput: function (payload) {
-          if (!payload) return;
-          if (payload.action === 'table') q('#td-table-modal').classList.add('show');
-          else if (payload.value != null) {
-            var num = parseFloat(payload.value);
-            if (!isNaN(num)) { q('#td-ans-input').value = String(num); submitOrNext(num); }
-          }
-        }
+      state.root.querySelectorAll('[data-view]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          state.viewMode = b.dataset.view;
+          state.root.querySelectorAll('[data-view]').forEach(function (x) { x.classList.toggle('active', x === b); });
+          q('#td-view-hint').textContent = state.viewMode === '2D' ? '정확한 직각삼각형 단면도' : (state.viewMode === 'FPV' ? '관측자 눈높이에서 건물을 올려다보는 시점' : '드래그해서 3D 현장을 회전하며 직각삼각형을 찾아보세요');
+          scheduleDraw();
+        });
       });
-    } catch (e) {}
-  }
-  function pushRemoteState() {
-    if (window.MathLabRemote && typeof window.MathLabRemote.pushState === 'function') {
-      try {
-        window.MathLabRemote.pushState({
-          status: 'CASE ' + state.round + '/' + state.maxRounds + ' · ' + state.score + '점'
-        }, true);
-      } catch (e) {}
+      q('#td-reset-cam').addEventListener('click', function () { state.camYaw = -0.58; state.camPitch = 0.30; scheduleDraw(); });
+      state.root.querySelectorAll('[data-mode]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          state.mode = b.dataset.mode;
+          state.root.querySelectorAll('[data-mode]').forEach(function (x) { x.classList.toggle('active', x === b); });
+          resetGame();
+        });
+      });
+      state.root.querySelectorAll('[data-study]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          state.studyMode = b.dataset.study;
+          state.root.querySelectorAll('[data-study]').forEach(function (x) { x.classList.toggle('active', x === b); });
+          loadRound();
+        });
+      });
+
+      ['#td-sel-base', '#td-sel-op', '#td-sel-eye'].forEach(function (s) { q(s).addEventListener('change', updateFormulaPreview); });
+      q('#td-verify-eq').addEventListener('click', verifyFormula);
+      q('#td-submit-btn').addEventListener('click', submitAnswer);
+      q('#td-ans-input').addEventListener('keydown', function (e) { if (e.key === 'Enter') submitAnswer(); });
+      q('#td-table-btn').addEventListener('click', openTable);
+      q('#td-hint-btn').addEventListener('click', function () {
+        if (!state.currentCase) return;
+        q('#td-feedback').className = 'td-feedback';
+        q('#td-feedback').textContent = '💡 힌트: ' + state.currentCase.why;
+      });
+      q('#td-settle-btn').addEventListener('click', settle);
+
+      var gm = q('#td-guide-modal'), tm = q('#td-table-modal');
+      var closeAll = function () { gm.classList.remove('show'); tm.classList.remove('show'); };
+      q('#td-guide-btn').addEventListener('click', function () { gm.classList.add('show'); });
+      q('#td-guide-x').addEventListener('click', closeAll);
+      q('#td-guide-close').addEventListener('click', closeAll);
+      q('#td-table-x').addEventListener('click', closeAll);
+      q('#td-table-close').addEventListener('click', closeAll);
+      gm.addEventListener('click', function (e) { if (e.target === gm) closeAll(); });
+      tm.addEventListener('click', function (e) { if (e.target === tm) closeAll(); });
+
+      if (state.keyHandler) window.removeEventListener('keydown', state.keyHandler);
+      state.keyHandler = function (e) { if (e.key === 'Escape') closeAll(); };
+      window.addEventListener('keydown', state.keyHandler);
+
+      // 3D 드래그 회전
+      state.canvas.addEventListener('pointerdown', function (e) {
+        if (state.viewMode !== '3D') return;
+        state.dragging = true; state.lastX = e.clientX; state.lastY = e.clientY;
+        try { state.canvas.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+      state.canvas.addEventListener('pointermove', function (e) {
+        if (!state.dragging || state.viewMode !== '3D') return;
+        state.camYaw -= (e.clientX - state.lastX) * 0.008;
+        state.camPitch = Math.max(0.05, Math.min(0.95, state.camPitch + (e.clientY - state.lastY) * 0.006));
+        state.lastX = e.clientX; state.lastY = e.clientY;
+        scheduleDraw();
+      });
+      var stopDrag = function () { state.dragging = false; };
+      state.canvas.addEventListener('pointerup', stopDrag);
+      state.canvas.addEventListener('pointercancel', stopDrag);
+
+      if (state.ro) { state.ro.disconnect(); state.ro = null; }
+      if (typeof ResizeObserver !== 'undefined') {
+        state.ro = new ResizeObserver(function () { scheduleDraw(); });
+        state.ro.observe(q('#td-canvas-wrap'));
+      }
+
+      if (window.MathLabRemote && typeof window.MathLabRemote.registerAdapter === 'function') {
+        try {
+          window.MathLabRemote.registerAdapter(APP_ID, {
+            mode: 'keypad',
+            title: '삼각비 정답 입력',
+            onInput: function (payload) {
+              if (!payload) return;
+              if (payload.type === 'keypad' && payload.value !== undefined) {
+                q('#td-ans-input').value = String(payload.value);
+                submitAnswer();
+              }
+            }
+          });
+          window.MathLabRemote.pushState({ mode: 'keypad', prompt: '계산한 높이/거리(m)를 입력하세요.' }, true);
+        } catch (e) {}
+      }
+
+      resetGame();
+    },
+    destroy: function () {
+      if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+      if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = null; }
+      if (state.ro) { state.ro.disconnect(); state.ro = null; }
+      if (state.keyHandler) { window.removeEventListener('keydown', state.keyHandler); state.keyHandler = null; }
+      if (state.host) state.host.innerHTML = '';
+      state.host = null; state.root = null;
+    }
+  };
+
+  function reg() {
+    if (window.MathLabGames && typeof window.MathLabGames.register === 'function') {
+      if (!window.MathLabGames.get || !window.MathLabGames.get(APP_ID)) {
+        try {
+          window.MathLabGames.register({
+            id: APP_ID, title: APP_TITLE, icon: '🔍', sourceType: 'new',
+            players: '1인', isMultiplayer: false,
+            mount: function (c) { App.mount(c); }, reset: resetGame, destroy: function () { App.destroy(); },
+            goHome: function () { App.destroy(); if (window.LegacyBridge) window.LegacyBridge.backHome(); }
+          });
+        } catch (e) {}
+      }
     }
   }
-
-  function bindEvents() {
-    state.root.querySelectorAll('[data-mode]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        state.mode = btn.getAttribute('data-mode');
-        resetGame();
-      });
-    });
-    q('#td-submit-btn').addEventListener('click', function () { submitOrNext(); });
-    q('#td-ans-input').addEventListener('keydown', function (e) { if (e.key === 'Enter') submitOrNext(); });
-    q('#td-settle-btn').addEventListener('click', finishAndRank);
-
-    q('#td-table-btn').addEventListener('click', function () { renderTable(); q('#td-table-modal').classList.add('show'); });
-    q('#td-table-x').addEventListener('click', closeModals);
-    q('#td-table-close').addEventListener('click', closeModals);
-    q('#td-table-modal').addEventListener('click', function (e) { if (e.target === this) closeModals(); });
-
-    q('#td-guide-btn').addEventListener('click', function () {
-      renderLatex('\\tan\\theta = \\frac{H - h_0}{d}, \\qquad \\sin\\theta = \\frac{H}{l}', q('#td-tex-guide'), true);
-      q('#td-guide-modal').classList.add('show');
-    });
-    q('#td-guide-x').addEventListener('click', closeModals);
-    q('#td-guide-close').addEventListener('click', closeModals);
-    q('#td-guide-modal').addEventListener('click', function (e) { if (e.target === this) closeModals(); });
-
-    state.keyHandler = function (ev) { if (ev.key === 'Escape') closeModals(); };
-    document.addEventListener('keydown', state.keyHandler);
-  }
-
-  function mount(container) {
-    var host = container || document.getElementById('mathlab-view') || document.getElementById('new-root');
-    if (!host || !(host instanceof HTMLElement)) {
-      host = document.getElementById('trig-detective-force-host');
-      if (!host) { host = document.createElement('div'); host.id = 'trig-detective-force-host'; document.body.appendChild(host); }
-    }
-    host.style.display = '';
-    host.style.visibility = 'visible';
-    host.style.opacity = '1';
-    host.style.padding = '0';
-    host.style.maxWidth = '100%';
-
-    state.host = host;
-    state.mode = 'EASY';
-    host.innerHTML = buildHTML();
-    state.root = host.querySelector('#td-root');
-    bindEvents();
-    resetGame();
-    registerRemote();
-  }
-
-  function destroy() {
-    stopTimer();
-    if (state.keyHandler) { document.removeEventListener('keydown', state.keyHandler); state.keyHandler = null; }
-    closeModals();
-    if (state.host) { try { state.host.innerHTML = ''; } catch (e) {} }
-    state.host = null;
-    state.root = null;
-  }
-
-  var TrigDetective = { mount: mount, resetGame: resetGame, destroy: destroy };
-
-  function registerApp() {
-    if (typeof window.MathLabGames === 'undefined' || typeof window.MathLabGames.register !== 'function') return;
-    try {
-      if (typeof window.MathLabGames.get === 'function' && window.MathLabGames.get(APP_ID)) return;
-      window.MathLabGames.register({
-        id: APP_ID,
-        title: APP_TITLE,
-        icon: '🔍',
-        sourceType: 'new',
-        players: '1인',
-        isMultiplayer: false,
-        mount: function (c) { TrigDetective.mount(c); },
-        reset: function () { TrigDetective.resetGame(); },
-        destroy: function () { TrigDetective.destroy(); }
-      });
-    } catch (e) {}
-  }
-
-  registerApp();
-  window.addEventListener('DOMContentLoaded', registerApp);
-  setTimeout(registerApp, 100);
-  setTimeout(registerApp, 500);
-
-  window.TrigDetective = TrigDetective;
+  reg();
+  window.addEventListener('DOMContentLoaded', reg);
+  setTimeout(reg, 100);
+  setTimeout(reg, 400);
+  window.TrigDetective = App;
+  window.initTrigDetective = function () { reg(); if (window.MathLabGames && window.MathLabGames.mount) { try { window.MathLabGames.mount(APP_ID); return; } catch (e) {} } App.mount(document.getElementById('mathlab-view')); };
 })();
 </script>

@@ -1133,28 +1133,28 @@
   ],
   "trig-detective": [
     {
-      "selector": "#td-svg",
-      "title": "🔍 1. 측량 현장 다이어그램",
-      "body": "수평 거리(d), 앙각(θ), 눈높이(h₀) 또는 사다리 빗변(l)을 그림에서 한눈에 파악하세요.",
+      "selector": ".td-view-bar",
+      "title": "1. 3D 현장 관찰 · 관측자 시점 · 2D 도면",
+      "body": "드래그로 3D 건물을 회전해 보거나 [관측자 시점], [2D 측량 도면]으로 직각삼각형을 확인하세요.",
       "noteColor": "yellow"
     },
     {
-      "selector": "#td-case-tex",
-      "title": "📐 2. 삼각비 공식 확인",
-      "body": "사건 유형에 맞는 tan/sin 공식을 적용해 높이 또는 수평 거리를 계산합니다.",
+      "selector": "#td-builder",
+      "title": "2. 1단계: 스스로 식 세우기 (+20 보너스)",
+      "body": "기준 값(d/L/h), 삼각비 연산(tan/sin/cos), 눈높이 보정을 직접 골라 식을 검증하세요.",
       "noteColor": "sky"
     },
     {
-      "selector": "#td-table-btn",
-      "title": "📊 3. 삼각비 표 & 정답 제출",
-      "body": "[📊 삼각비 표 열기]에서 현재 사건의 각도 행이 강조됩니다. 계산값을 입력해 [해결 제출]을 누르세요.",
+      "selector": "#td-ans-input",
+      "title": "3. 2단계: 정답(m) 계산 및 제출",
+      "body": "[삼각비 표]를 열어 현재 각도의 삼각비 값을 확인하고 높이나 거리를 계산하세요.",
       "noteColor": "mint"
     },
     {
-      "selector": "#td-settle-btn",
-      "title": "🏆 4. 도전 모드 & 명예의 전당",
-      "body": "도전 모드(60초·sin·역산)에 도전하고 [🏁 조기 정산] 또는 10사건 완주 후 순위를 등록하세요.",
-      "noteColor": "peach"
+      "selector": "#td-table-btn",
+      "title": "4. 삼각비 표 & 조기 정산",
+      "body": "언제든 삼각비 표(현재 각도 강조)와 조기 정산을 이용할 수 있습니다.",
+      "noteColor": "pink"
     }
   ],
   "polyhedron-net": [
@@ -1720,6 +1720,32 @@
       "selector": "#rp-guide-btn",
       "title": "4. 게임 방법 & 분해 해설",
       "body": "매 문제 후 자릿수 분해 해설이 자동 표시되며, 잘못된 반복·감산 입력에는 즉시 피드백을 제공합니다.",
+      "noteColor": "pink"
+    }
+  ],
+  "card-master": [
+    {
+      "selector": "#cm-canvas",
+      "title": "1. 3D 몬스터 배틀 필드",
+      "body": "입체 3D 음영 몬스터의 체력을 깎아 쓰러뜨리면 캡처볼로 포획해 도감에 추가됩니다.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": ".cm-judge-row",
+      "title": "2. 1단계: 순열(nPr) vs 조합(nCr)",
+      "body": "문제에서 순서·역할이 중요하면 순열, 상관없으면 조합 전술 카드를 선택하세요.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": "#cm-calc-box",
+      "title": "3. 2단계: 공격력 계산 & 카드 발사",
+      "body": "경우의 수 값을 입력해 [⚡ 에너지 카드 발사!]를 누르면 명중 연출과 함께 대미지가 들어갑니다.",
+      "noteColor": "mint"
+    },
+    {
+      "selector": "#cm-guide-btn",
+      "title": "4. 전투 가이드 & QR 연동",
+      "body": "상단 [가이드] 모달은 Escape로 닫을 수 있으며, QR 리모컨으로 유형을 선택할 수 있습니다.",
       "noteColor": "pink"
     }
   ]

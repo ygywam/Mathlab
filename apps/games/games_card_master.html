@@ -1,1197 +1,763 @@
 <style>
-  /* Gen-3 Slate & Dark Navy Theme */
-  .game-card-master {
-    position: relative;
+  /* Gen-3.5 수학실험실 [수학게임] 순열 조합 카드 마스터 (라이트 야외 3D 몬스터 배틀 · 외부 이미지 0건 · 무스크롤) */
+  .cm-app, .cm-app * { box-sizing: border-box; }
+  .cm-app {
     width: 100%;
-    max-width: 1000px;
+    max-width: 1320px;
     margin: 0 auto;
-    font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
-    background: #0f172a; /* Slate 900 */
-    color: #f8fafc;
-    border-radius: 16px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    height: calc(100vh - 14px);
+    max-height: calc(100vh - 14px);
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    min-height: 600px;
-    box-sizing: border-box;
+    gap: 6px;
+    padding: 8px 12px;
+    background: #f8fafc;
+    color: #0f172a;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Noto Sans KR', system-ui, sans-serif;
   }
-  .game-card-master * { box-sizing: border-box; }
 
-  /* Header */
-  .game-card-master .cm-header {
+  .cm-topbar {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 6px 12px;
     display: flex;
+    align-items: center;
     justify-content: space-between;
-    align-items: center;
-    padding: 15px 20px;
-    background: #1e293b; /* Slate 800 */
-    border-bottom: 2px solid #334155;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
   }
-  .game-card-master .cm-title {
-    font-size: 1.4rem;
+  .cm-title { font-size: 1.06rem; font-weight: 900; color: #0284c7; white-space: nowrap; }
+  .cm-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .cm-pill {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-size: 0.76rem;
     font-weight: 800;
-    color: #38bdf8;
-    display: flex;
-    align-items: center;
+    color: #334155;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .cm-pill.gold { background: #fffbeb; border-color: #fde68a; color: #b45309; }
+  .cm-pill.blue { background: #e0f2fe; border-color: #7dd3fc; color: #0369a1; }
+
+  .cm-btn {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.1s, background 0.14s;
+  }
+  .cm-btn:hover { background: #e2e8f0; }
+  .cm-btn.active { background: #0284c7; border-color: #0369a1; color: #ffffff; }
+  .cm-btn.guide { background: #fffbeb; border-color: #fde68a; color: #b45309; }
+
+  .cm-main {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(340px, 1fr);
     gap: 8px;
   }
-  .game-card-master .cm-header-btns {
-    display: flex;
-    gap: 10px;
-  }
-  .game-card-master .cm-btn {
-    padding: 8px 16px;
-    border-radius: 8px;
-    font-size: 0.95rem;
-    font-weight: 700;
-    cursor: pointer;
-    border: none;
-    transition: all 0.2s;
-    background: #334155;
-    color: #f8fafc;
-  }
-  .game-card-master .cm-btn:hover { background: #475569; transform: translateY(-2px); }
-  .game-card-master .cm-btn-primary { background: #0284c7; }
-  .game-card-master .cm-btn-primary:hover { background: #0369a1; }
-  .game-card-master .cm-btn-home { background: #ef4444; }
-  .game-card-master .cm-btn-home:hover { background: #dc2626; }
 
-  /* Main Arena */
-  .game-card-master .cm-arena {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    padding: 20px;
+  .cm-arena-card {
     position: relative;
-    background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
-  }
-
-  /* Status Bar (HP & Combo) */
-  .game-card-master .cm-status-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: 20px;
-  }
-  .game-card-master .cm-entity-status {
-    width: 40%;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
-  .game-card-master .cm-entity-name {
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: #e2e8f0;
-  }
-  .game-card-master .cm-hp-bar-bg {
-    width: 100%;
-    height: 12px;
-    background: #334155;
-    border-radius: 6px;
-    overflow: hidden;
-  }
-  .game-card-master .cm-hp-bar-fill {
-    height: 100%;
-    background: #10b981;
-    width: 100%;
-    transition: width 0.3s ease, background 0.3s ease;
-  }
-  .game-card-master .cm-player-hp .cm-hp-bar-fill { background: #38bdf8; }
-  .game-card-master .cm-monster-hp .cm-hp-bar-fill { background: #ef4444; }
-  .game-card-master .cm-combo-box {
-    text-align: center;
-  }
-  .game-card-master .cm-combo-text {
-    font-size: 1.8rem;
-    font-weight: 900;
-    color: #facc15;
-    text-shadow: 0 0 10px rgba(250, 204, 21, 0.5);
-    transition: transform 0.2s;
-  }
-  .game-card-master .cm-score-text {
-    font-size: 1.1rem;
-    color: #94a3b8;
-    margin-top: 5px;
-  }
-
-  /* Battle Area */
-  .game-card-master .cm-battle-area {
-    display: flex;
-    flex: 1;
-    justify-content: space-between;
-    align-items: center;
-    gap: 20px;
-  }
-
-  /* Player Side */
-  .game-card-master .cm-player-side {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 15px;
-  }
-  
-  /* Problem Card */
-  .game-card-master .cm-problem-card {
     background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  #cm-canvas { width: 100%; height: 100%; display: block; flex: 1; min-height: 250px; }
+
+  .cm-dex {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    font-size: 0.73rem;
+    font-weight: 800;
+    color: #475569;
+    flex-shrink: 0;
+    overflow-x: auto;
+  }
+  .cm-dex-badge {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    color: #64748b;
+    white-space: nowrap;
+  }
+  .cm-dex-badge.caught { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+
+  .cm-dock {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .cm-hp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex-shrink: 0; }
+  .cm-hp-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px; padding: 5px 8px; }
+  .cm-hp-lbl { display: flex; justify-content: space-between; font-size: 0.72rem; font-weight: 800; margin-bottom: 3px; }
+  .cm-hp-track { height: 9px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .cm-hp-fill { height: 100%; border-radius: 999px; transition: width 0.25s; }
+  .cm-hp-fill.player { background: linear-gradient(90deg, #0284c7, #38bdf8); }
+  .cm-hp-fill.monster { background: linear-gradient(90deg, #dc2626, #f87171); }
+
+  .cm-qcard {
+    background: linear-gradient(160deg, #eff6ff 0%, #ffffff 100%);
+    border: 2px solid #93c5fd;
+    border-radius: 12px;
+    padding: 10px 12px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .cm-qtag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.69rem;
+    font-weight: 900;
+    background: #dbeafe;
+    color: #1d4ed8;
+    margin-bottom: 4px;
+  }
+  .cm-qtag.boss { background: #fee2e2; color: #b91c1c; }
+  .cm-qtext { font-size: 0.94rem; font-weight: 800; line-height: 1.48; color: #0f172a; word-break: keep-all; }
+
+  .cm-step-lbl { font-size: 0.74rem; font-weight: 900; color: #475569; text-align: center; }
+  .cm-judge-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .cm-tcard {
+    padding: 10px 6px;
+    border-radius: 12px;
+    border: 2px solid #cbd5e1;
+    background: #f8fafc;
     color: #0f172a;
-    width: 100%;
-    max-width: 380px;
-    min-height: 200px;
-    border-radius: 12px;
-    padding: 20px;
-    box-shadow: 0 8px 20px rgba(0,0,0,0.4);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    position: relative;
-    border: 4px solid #334155;
-    transition: transform 0.3s, border-color 0.3s;
-  }
-  .game-card-master .cm-problem-text {
-    font-size: 1.3rem;
-    font-weight: 700;
-    line-height: 1.5;
-    word-break: keep-all;
-  }
-  .game-card-master .cm-boss-badge {
-    position: absolute;
-    top: -15px;
-    background: #ef4444;
-    color: #fff;
-    padding: 4px 12px;
-    border-radius: 20px;
-    font-weight: 800;
-    font-size: 0.9rem;
-    box-shadow: 0 4px 10px rgba(239, 68, 68, 0.5);
-    display: none;
-  }
-
-  /* Controls (Judge & Calc) */
-  .game-card-master .cm-controls {
-    width: 100%;
-    max-width: 380px;
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-    background: #1e293b;
-    padding: 15px;
-    border-radius: 12px;
-    border: 1px solid #334155;
-  }
-  
-  .game-card-master .cm-step-title {
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: #cbd5e1;
-    text-align: center;
-    margin-bottom: 5px;
-  }
-
-  .game-card-master .cm-judge-btns {
-    display: flex;
-    gap: 10px;
-  }
-  .game-card-master .cm-judge-btn {
-    flex: 1;
-    padding: 15px;
-    font-size: 1.2rem;
-    font-weight: 800;
-    border-radius: 8px;
-    border: 2px solid #475569;
-    background: #0f172a;
-    color: #e2e8f0;
     cursor: pointer;
-    transition: all 0.2s;
+    text-align: center;
+    transition: transform 0.12s, border-color 0.15s, background 0.15s;
   }
-  .game-card-master .cm-judge-btn:hover { background: #334155; border-color: #94a3b8; }
-  .game-card-master .cm-judge-btn.selected { background: #0284c7; border-color: #38bdf8; color: #fff; }
+  .cm-tcard:hover { transform: translateY(-2px); border-color: #0284c7; background: #eff6ff; }
+  .cm-tcard strong { display: block; font-size: 1.02rem; color: #0284c7; }
+  .cm-tcard.comb strong { color: #7c3aed; }
+  .cm-tcard.selected { background: #0284c7; border-color: #0369a1; color: #ffffff; }
+  .cm-tcard.comb.selected { background: #7c3aed; border-color: #6d28d9; color: #ffffff; }
+  .cm-tcard.selected strong { color: #ffffff; }
+  .cm-tcard span { font-size: 0.72rem; font-weight: 700; opacity: 0.85; }
 
-  .game-card-master .cm-calc-area {
-    display: none;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .game-card-master .cm-calc-input-wrapper {
+  .cm-calc-box {
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 11px;
+    padding: 8px 10px;
     display: flex;
-    align-items: center;
-    gap: 10px;
-    background: #0f172a;
-    padding: 10px;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .cm-calc-row { display: flex; align-items: center; gap: 6px; }
+  .cm-formula-chip {
+    background: #e0f2fe;
+    color: #0369a1;
     border-radius: 8px;
-    border: 1px solid #475569;
+    padding: 6px 10px;
+    font-size: 0.92rem;
+    font-weight: 900;
+    white-space: nowrap;
   }
-  .game-card-master .cm-calc-formula {
-    font-size: 1.3rem;
-    font-weight: 800;
-    color: #38bdf8;
-    min-width: 60px;
-    text-align: center;
-  }
-  .game-card-master .cm-calc-input {
+  .cm-inp {
     flex: 1;
-    background: transparent;
-    border: none;
-    color: #fff;
-    font-size: 1.4rem;
-    font-weight: 700;
+    min-width: 0;
+    padding: 7px 10px;
+    border: 2px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 1.02rem;
+    font-weight: 900;
     text-align: center;
+    background: #ffffff;
     outline: none;
   }
-  .game-card-master .cm-attack-btn {
-    padding: 12px;
-    font-size: 1.2rem;
-    font-weight: 800;
-    background: #facc15;
-    color: #854d0e;
+  .cm-inp:focus { border-color: #0284c7; }
+  .cm-fire-btn {
+    width: 100%;
+    padding: 10px;
     border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: transform 0.1s, filter 0.2s;
-  }
-  .game-card-master .cm-attack-btn:hover { filter: brightness(1.1); }
-  .game-card-master .cm-attack-btn:active { transform: scale(0.95); }
-
-  /* Monster Side */
-  .game-card-master .cm-monster-side {
-    flex: 1;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    position: relative;
-  }
-  
-  .game-card-master .cm-monster-sprite.hit {
-    animation: cmShake 0.4s;
-    filter: drop-shadow(0 10px 20px rgba(239, 68, 68, 0.8));
-  }
-  .game-card-master .cm-monster-sprite.attack {
-    animation: cmDash 0.4s;
-  }
-  
-  
-  .game-card-master .cm-timer-container { width: 100%; height: 8px; background: #334155; border-radius: 4px; margin-top: 15px; overflow: hidden; }
-  .game-card-master .cm-timer-fill { height: 100%; width: 100%; background: #fbbf24; transition: width 1s linear; }
-  .game-card-master .cm-hp-bar-bg { position: relative; }
-  .game-card-master .cm-hp-text { position: absolute; width: 100%; text-align: center; top: 0; left: 0; color: white; font-size: 0.75rem; font-weight: bold; line-height: 12px; pointer-events: none; text-shadow: 1px 1px 2px black; }
-  .game-card-master .cm-collection-area { margin-top: 15px; background: rgba(30, 41, 59, 0.8); padding: 10px; border-radius: 8px; min-height: 50px; }
-  .game-card-master .cm-collection-title { font-size: 0.85rem; color: #94a3b8; margin-bottom: 5px; font-weight: bold; }
-  .game-card-master .cm-collection-list { display: flex; gap: 5px; flex-wrap: wrap; }
-  .game-card-master .cm-collection-item { width: 32px; height: 32px; object-fit: contain; border-radius: 4px; border: 1px solid #475569; background: #0f172a; }
-  
-  .game-card-master .cm-monster-sprite { font-size: initial; filter: drop-shadow(0 10px 20px rgba(0,0,0,0.5)); transition: transform 0.3s; position: relative; }
-  .game-card-master .cm-monster-img { width: 140px; height: 140px; object-fit: contain; transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-  .game-card-master .cm-pokeball-anim { position: absolute; width: 60px; height: 60px; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(0); opacity: 0; transition: all 0.4s ease; z-index: 10; pointer-events:none;}
-  .game-card-master .cm-pokeball-anim.active { transform: translate(-50%, -50%) scale(1); opacity: 1; }
-  .game-card-master .cm-monster-sprite.hit { animation: cmShake 0.4s; filter: drop-shadow(0 10px 20px rgba(239, 68, 68, 0.8)); }
-  .game-card-master .cm-monster-sprite.attack { animation: cmDash 0.4s; }
-
-  .game-card-master .cm-dmg-float {
-    position: absolute;
-    font-size: 2rem;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    color: #ffffff;
+    font-size: 0.96rem;
     font-weight: 900;
-    color: #ef4444;
-    text-shadow: 0 2px 5px rgba(0,0,0,0.8);
-    pointer-events: none;
-    opacity: 0;
-  }
-  .game-card-master .cm-dmg-float.show {
-    animation: cmFloatUp 1s forwards;
-  }
-
-  /* Screens (Intro / Game Over) */
-  .game-card-master .cm-overlay-screen {
-    position: absolute;
-    inset: 0;
-    background: rgba(15, 23, 42, 0.9);
-    backdrop-filter: blur(5px);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    z-index: 10;
-    text-align: center;
-    padding: 20px;
-  }
-  .game-card-master .cm-overlay-screen h2 {
-    font-size: 2.5rem;
-    color: #38bdf8;
-    margin-bottom: 10px;
-  }
-  .game-card-master .cm-overlay-screen p {
-    font-size: 1.1rem;
-    color: #cbd5e1;
-    max-width: 500px;
-    line-height: 1.6;
-    margin-bottom: 30px;
-  }
-  .game-card-master .cm-start-btn {
-    padding: 15px 40px;
-    font-size: 1.4rem;
-    font-weight: 800;
-    background: linear-gradient(135deg, #0284c7, #3b82f6);
-    color: #fff;
-    border: none;
-    border-radius: 30px;
     cursor: pointer;
-    box-shadow: 0 10px 20px rgba(2, 132, 199, 0.4);
-    transition: transform 0.2s;
+    box-shadow: 0 4px 10px rgba(217, 119, 6, 0.3);
   }
-  .game-card-master .cm-start-btn:hover { transform: scale(1.05); }
+  .cm-fire-btn:hover { filter: brightness(1.06); }
 
-  /* Bottom Ranking Board */
-  .game-card-master .bottom-ranking-card {
-    background: #1e293b;
-    border-top: 2px solid #334155;
-    padding: 15px 20px;
-  }
-  .game-card-master .ranking-title {
-    font-size: 1.1rem;
-    font-weight: 800;
-    color: #facc15;
-    margin-bottom: 10px;
-  }
-  .game-card-master .cm-ranking-list {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
-
-  /* Animations */
-  @keyframes cmShake {
-    0% { transform: translateX(0); }
-    25% { transform: translateX(-15px) rotate(-5deg); }
-    50% { transform: translateX(15px) rotate(5deg); }
-    75% { transform: translateX(-15px) rotate(-5deg); }
-    100% { transform: translateX(0); }
-  }
-  @keyframes cmDash {
-    0% { transform: translateX(0); }
-    50% { transform: translateX(-100px) scale(1.2); }
-    100% { transform: translateX(0); }
-  }
-  @keyframes cmFloatUp {
-    0% { transform: translateY(0) scale(1); opacity: 1; }
-    100% { transform: translateY(-50px) scale(1.5); opacity: 0; }
-  }
-
-  /* Toast & Modals */
-  .cm-toast {
-    position: fixed;
-    top: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: rgba(15, 23, 42, 0.95);
-    color: #fff;
-    padding: 12px 24px;
-    border-radius: 30px;
+  .cm-feedback {
+    flex: 1;
+    min-height: 44px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-size: 0.79rem;
     font-weight: 700;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.5);
-    z-index: 9999;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.3s, top 0.3s;
-    border: 1px solid #334155;
+    line-height: 1.45;
+    color: #334155;
+    display: flex;
+    align-items: center;
+    word-break: keep-all;
   }
-  .cm-toast.show { opacity: 1; top: 40px; }
-  .cm-toast.error { border-color: #ef4444; color: #f87171; }
-  .cm-toast.success { border-color: #10b981; color: #34d399; }
+  .cm-feedback.ok { background: #ecfdf5; border-color: #86efac; color: #065f46; }
+  .cm-feedback.err { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
 
   .cm-modal-overlay {
+    display: none;
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,0.7);
-    backdrop-filter: blur(5px);
-    display: none;
-    justify-content: center;
+    background: rgba(15, 23, 42, 0.48);
+    backdrop-filter: blur(3px);
     align-items: center;
-    z-index: 10000;
+    justify-content: center;
+    padding: 16px;
+    z-index: 9999;
   }
+  .cm-modal-overlay.show { display: flex; }
   .cm-modal {
-    background: #1e293b;
-    width: 90%;
-    max-width: 500px;
+    background: #ffffff;
     border-radius: 16px;
-    padding: 30px;
-    border: 1px solid #334155;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
-    text-align: center;
-    color: #f8fafc;
-  }
-  .cm-modal h3 { font-size: 1.5rem; margin-bottom: 15px; color: #38bdf8; }
-  .cm-modal p { font-size: 1.05rem; line-height: 1.6; color: #cbd5e1; margin-bottom: 20px; text-align: left; }
-  .cm-modal input {
+    max-width: 480px;
     width: 100%;
-    padding: 12px;
-    font-size: 1.1rem;
-    border-radius: 8px;
-    border: 1px solid #475569;
-    background: #0f172a;
-    color: #fff;
-    margin-bottom: 20px;
-    text-align: center;
+    padding: 18px 20px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
   }
-  .cm-modal .cm-modal-close {
-    padding: 10px 20px;
-    background: #0284c7;
-    color: #fff;
-    border: none;
-    border-radius: 8px;
-    font-size: 1.1rem;
-    font-weight: 700;
-    cursor: pointer;
-  }
+  .cm-modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .cm-modal-head h3 { margin: 0; font-size: 1.04rem; font-weight: 900; color: #0284c7; }
+  .cm-modal p { font-size: 0.85rem; line-height: 1.65; color: #334155; margin: 0 0 12px; word-break: keep-all; }
 
-  @media (max-width: 768px) {
-    .game-card-master .cm-battle-area { flex-direction: column; }
-    .game-card-master .cm-monster-side { order: -1; margin-bottom: 20px; }
+  @media (max-width: 900px) {
+    .cm-app { height: auto; max-height: none; overflow: visible; overflow-x: hidden; padding: 8px; }
+    .cm-main { grid-template-columns: 1fr; }
+    .cm-arena-card { height: 270px; }
   }
 </style>
 
 <script>
-const CardMaster = (function() {
-  let host = null;
-  let state = 'intro'; // intro, play, gameover
-  
-  let score = 0;
-  let combo = 0;
-  let stage = 1;
-  let playerHp = 100;
-  let monsterHp = 100;
-  let maxMonsterHp = 100;
-  let isBoss = false;
-  
-  let currentProblem = null;
-  let selectedType = null; // 'P' or 'C'
-  
-  let timerInterval;
-  let timeLeft = 30;
-  let maxTime = 30;
-  let collectedMonsters = [];
-  
-  const MONSTERS = ['👾', '👹', '👺', '👻', '👽', '🤖', '🐲'];
-  const BOSS = '💀';
-  let currentMonster = '👾';
+(function () {
+  'use strict';
 
-  const problemBank = [
-    { text: "서로 다른 {n}명 중 {r}명을 뽑아 일렬로 세우기", type: "P", desc: "순서가 중요하므로 순열(P)입니다." },
-    { text: "서로 다른 {n}권의 책 중 {r}권을 골라 책꽂이에 나란히 꽂기", type: "P", desc: "위치(순서)가 달라지면 다른 경우이므로 순열(P)입니다." },
-    { text: "{n}명의 학생 중 회장 1명, 부회장 1명 선출하기", type: "P", desc: "직책이 다르므로 뽑는 순서가 중요합니다. (순열 P)" },
-    { text: "1부터 {n}까지 숫자 중 서로 다른 {r}개를 뽑아 {r}자리 자연수 만들기", type: "P", desc: "숫자의 자리가 바뀌면 다른 수가 되므로 순열(P)입니다." },
-    { text: "서로 다른 {n}가지 아이스크림 중 {r}가지를 고르기", type: "C", desc: "고르기만 하므로 순서와 무관합니다. (조합 C)" },
-    { text: "{n}명의 학생 중 대표 {r}명 선출하기", type: "C", desc: "직책이 같으므로 순서에 상관없이 뽑기만 합니다. (조합 C)" },
-    { text: "서로 다른 {n}개의 점 중 {r}개를 이어 다각형 만들기", type: "C", desc: "어떤 점을 먼저 고르든 같은 다각형이 되므로 조합(C)입니다." },
-    { text: "서로 다른 {n}종류의 과일 중 {r}가지를 선택해 샐러드 만들기", type: "C", desc: "과일이 섞이므로 넣는 순서는 무관합니다. (조합 C)" }
+  var APP_ID = 'card-master';
+  var MONSTERS = [
+    { id: 'slime', name: '순열 슬라임골렘', kind: 'P', color: '#0ea5e9', dark: '#0369a1', accent: '#bae6fd', hp: 80 },
+    { id: 'dragon', name: '조합 크리스탈드래곤', kind: 'C', color: '#8b5cf6', dark: '#5b21b6', accent: '#ddd6fe', hp: 100 },
+    { id: 'mecha', name: '팩토리얼 메카나이트', kind: 'P', color: '#10b981', dark: '#047857', accent: '#a7f3d0', hp: 120 },
+    { id: 'phoenix', name: '확률 피닉스', kind: 'C', color: '#f97316', dark: '#c2410c', accent: '#fed7aa', hp: 140 },
+    { id: 'golem', name: '대칭 루트타이탄', kind: 'P', color: '#ec4899', dark: '#be185d', accent: '#fbcfe8', hp: 160 },
+    { id: 'boss', name: '카오스 하이퍼큐브', kind: 'C', color: '#ef4444', dark: '#991b1b', accent: '#fecaca', hp: 220, boss: true }
   ];
 
-  const bossBank = [
-    { text: "서로 다른 {n}명을 원탁에 앉히기", type: "원순열", formula: "(n-1)!", desc: "회전하여 일치하는 것은 같은 것으로 보므로 원순열입니다." },
-    { text: "서로 다른 {n}개의 숫자 중 중복을 허락해 {r}자리 비밀번호 만들기", type: "중복순열", formula: "n^r", desc: "중복해서 뽑아 일렬로 나열하므로 중복순열입니다." },
-    { text: "서로 다른 {n}가지 맛 사탕 중 중복을 허락해 {r}개를 고르기", type: "중복조합", formula: "nHr", desc: "순서 없이 중복을 허락하여 고르므로 중복조합입니다." }
-  ];
+  function fact(n) { var r = 1; for (var i = 2; i <= n; i++) r *= i; return r; }
+  function nPr(n, r) { return fact(n) / fact(n - r); }
+  function nCr(n, r) { return nPr(n, r) / fact(r); }
 
-  function factorial(n) {
-    if (n <= 1) return 1;
-    return n * factorial(n - 1);
-  }
-  function permutation(n, r) {
-    if (r === 0) return 1;
-    return factorial(n) / factorial(n - r);
-  }
-  function combination(n, r) {
-    if (r === 0) return 1;
-    return permutation(n, r) / factorial(r);
-  }
-
-  function escapeHTML(str) {
-    if (!str) return '';
-    return str.replace(/[&<>'"]/g, tag => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
-    }[tag]));
-  }
-
-  function showToast(msg, type = 'normal') {
-    let toast = document.getElementById('cm-toast');
-    if (!toast) {
-      toast = document.createElement('div');
-      toast.id = 'cm-toast';
-      toast.className = 'cm-toast';
-      document.body.appendChild(toast);
-    }
-    toast.className = 'cm-toast ' + type + ' show';
-    toast.textContent = msg;
-    setTimeout(() => { toast.classList.remove('show'); }, 2500);
-  }
-
-  
-  function startTimer() {
-    clearInterval(timerInterval);
-    timerInterval = setInterval(() => {
-      if (state !== 'play') return;
-      timeLeft--;
-      updateUITimer();
-      
-      if (timeLeft <= 0) {
-        playerHp -= 15;
-        showToast('시간 초과! 데미지 15', 'error');
-        if (host) {
-            const playerSide = host.querySelector('.cm-player-side');
-            if (playerSide) showFloatingText(playerSide, '-15', '#ef4444');
-        }
-        
-        if (playerHp <= 0) {
-          state = 'gameover';
-          clearInterval(timerInterval);
-          if (host && host.querySelector('#cm-final-score')) host.querySelector('#cm-final-score').textContent = score;
-        } else {
-          timeLeft = maxTime;
-        }
-        updateUI();
-      }
-    }, 1000);
-  }
-  
-  function updateUITimer() {
-    if (!host) return;
-    const fill = host.querySelector('#cm-timer-fill');
-    if (fill) fill.style.width = (timeLeft / maxTime) * 100 + '%';
-  }
-
-  function updateUI() {
-    if (!host) return;
-    const sIntro = host.querySelector('#cm-screen-intro');
-    const sPlay = host.querySelector('#cm-screen-play');
-    const sOver = host.querySelector('#cm-screen-gameover');
-    
-    if (sIntro) sIntro.style.display = state === 'intro' ? 'flex' : 'none';
-    if (sPlay) sPlay.style.display = state === 'play' ? 'flex' : 'none';
-    if (sOver) sOver.style.display = state === 'gameover' ? 'flex' : 'none';
-
-    if (state === 'play') {
-      host.querySelector('#cm-player-hp-fill').style.width = Math.max(0, (playerHp / 100) * 100) + '%';
-      if(host.querySelector('#cm-player-hp-text')) host.querySelector('#cm-player-hp-text').textContent = `${Math.max(0, playerHp)} / 100`;
-      host.querySelector('#cm-monster-hp-fill').style.width = Math.max(0, (monsterHp / maxMonsterHp) * 100) + '%';
-      if(host.querySelector('#cm-monster-hp-text')) host.querySelector('#cm-monster-hp-text').textContent = `${Math.max(0, monsterHp)} / ${maxMonsterHp}`;
-      host.querySelector('#cm-combo-val').textContent = combo;
-      host.querySelector('#cm-score-val').textContent = score;
-      host.querySelector('#cm-stage-num').textContent = stage;
-      if(host.querySelector('#cm-monster-emoji')) host.querySelector('#cm-monster-emoji').textContent = currentMonster;
-      
-      const collList = host.querySelector('#cm-collection-list');
-      if (collList) {
-          collList.innerHTML = '';
-          collectedMonsters.forEach(emoji => {
-            const span = document.createElement('span');
-            span.textContent = emoji;
-            span.style.fontSize = '24px';
-            collList.appendChild(span);
-          });
-      }
-      
-      updateUITimer();
-
-      if (currentProblem) {
-        host.querySelector('#cm-problem-text').textContent = currentProblem.text;
-        const bossBadge = host.querySelector('#cm-boss-badge');
-        if (isBoss) {
-          bossBadge.style.display = 'block';
-          bossBadge.textContent = '보스전 심화: ' + currentProblem.type;
-        } else {
-          bossBadge.style.display = 'none';
-        }
-      }
-
-      
-      const calcArea = host.querySelector('#cm-calc-area');
-      const judgeBtns = host.querySelector('#cm-judge-btns');
-      
-      if (isBoss) {
-        if(judgeBtns) judgeBtns.style.display = 'none';
-        if(calcArea) {
-            calcArea.style.display = 'flex';
-            host.querySelector('#cm-calc-formula').innerHTML = currentProblem.formulaStr + ' =';
-        }
-      } else {
-        if(judgeBtns) judgeBtns.style.display = 'flex';
-        host.querySelector('#cm-btn-p').classList.toggle('selected', selectedType === 'P');
-        host.querySelector('#cm-btn-c').classList.toggle('selected', selectedType === 'C');
-        
-        if (selectedType) {
-          if(calcArea) calcArea.style.display = 'flex';
-          host.querySelector('#cm-calc-formula').innerHTML = `<sub>${currentProblem.n}</sub>${selectedType}<sub>${currentProblem.r}</sub> =`;
-        } else {
-          if(calcArea) calcArea.style.display = 'none';
-        }
-      }
-
-    }
-  }
-
-  function generateStage() {
-    isBoss = (stage % 5 === 0);
-    if (isBoss) {
-      currentMonster = BOSS;
-      maxMonsterHp = 150 + stage * 40;
-    } else {
-      currentMonster = MONSTERS[Math.floor(Math.random() * MONSTERS.length)];
-      maxMonsterHp = 50 + stage * 30;
-    }
-    monsterHp = maxMonsterHp;
-    
-    timeLeft = Math.max(10, 30 - Math.floor(stage / 2) * 2);
-    maxTime = timeLeft;
-    startTimer();
-    
-    generateProblem();
-  }
-
-  function generateProblem() {
-    let templateObj;
-    let n, r, ans;
-    let formulaStr = '';
-
-    if (isBoss) {
-      templateObj = bossBank[Math.floor(Math.random() * bossBank.length)];
-      if (templateObj.type === '원순열') {
-        n = Math.floor(Math.random() * 3) + 4; // 4~6
-        r = n;
-        ans = factorial(n - 1);
-        formulaStr = `원순열(${n})`;
-      } else if (templateObj.type === '중복순열') {
-        n = Math.floor(Math.random() * 3) + 3; // 3~5
-        r = Math.floor(Math.random() * 3) + 2; // 2~4
-        ans = Math.pow(n, r);
-        formulaStr = `<sub>${n}</sub>Π<sub>${r}</sub>`;
-      } else if (templateObj.type === '중복조합') {
-        n = Math.floor(Math.random() * 2) + 3; // 3~4
-        r = Math.floor(Math.random() * 3) + 2; // 2~4
-        ans = combination(n + r - 1, r);
-        formulaStr = `<sub>${n}</sub>H<sub>${r}</sub>`;
-      }
-    } else {
-      templateObj = problemBank[Math.floor(Math.random() * problemBank.length)];
-      n = Math.floor(Math.random() * (9 - 4 + 1)) + 4; // 4~9
-      r = Math.floor(Math.random() * (Math.min(4, n-1) - 2 + 1)) + 2; // 2~4
-      
-      if (templateObj.type === 'P') {
-        ans = permutation(n, r);
-      } else {
-        ans = combination(n, r);
-      }
-    }
-
-    let text = templateObj.text.replace(/\{n\}/g, n).replace(/\{r\}/g, r);
-    
-    currentProblem = {
-      text: text,
-      type: templateObj.type,
-      n: n,
-      r: r,
-      ans: ans,
-      desc: templateObj.desc,
-      formulaStr: formulaStr
+  function genProblem(diff) {
+    var isP = Math.random() < 0.5;
+    var n = diff === 'easy' ? (3 + Math.floor(Math.random() * 3)) : (diff === 'normal' ? (4 + Math.floor(Math.random() * 3)) : (5 + Math.floor(Math.random() * 4)));
+    var r = 2 + Math.floor(Math.random() * Math.min(2, n - 1));
+    var val = isP ? nPr(n, r) : nCr(n, r);
+    var pTexts = [
+      n + '명 중에서 회장 1명, 부회장 1명 등 <b>서로 다른 ' + r + '개 역할</b>을 뽑는 방법의 수는?',
+      n + '장의 숫자 카드를 이용해 <b>' + r + '자리 자연수</b>를 만드는 경우의 수는?',
+      n + '명의 선수를 <b>1등부터 ' + r + '등까지</b> 일렬로 세우는 경우의 수는?'
+    ];
+    var cTexts = [
+      n + '명 중에서 <b>청소 당번 ' + r + '명</b>을 순서 상관없이 뽑는 방법의 수는?',
+      n + '가지 과일 중에서 <b>' + r + '가지</b>를 골라 믹스주스를 만드는 경우의 수는?',
+      '서로 다른 ' + n + '개의 점 중에서 <b>' + r + '개</b>를 선택해 선분/도형을 만드는 수는?'
+    ];
+    return {
+      kind: isP ? 'P' : 'C', n: n, r: r, ans: Math.round(val),
+      text: (isP ? pTexts : cTexts)[Math.floor(Math.random() * 3)],
+      why: isP ? '순서나 역할이 다르면 다른 경우이므로 <b>순열(' + n + 'P' + r + ')</b>입니다.' : '순서가 상관없이 고르기만 하므로 <b>조합(' + n + 'C' + r + ')</b>입니다.'
     };
-    
-    selectedType = null;
-    if (host) {
-      host.querySelector('#cm-calc-input').value = '';
+  }
+
+  var S = {
+    host: null, root: null, canvas: null, ctx: null,
+    diff: 'easy', score: 0, combo: 0, stage: 0,
+    playerHp: 100, playerMaxHp: 100,
+    monHp: 80, monMaxHp: 80,
+    caught: [],
+    prob: null, selectedKind: null,
+    rafId: null, t: 0,
+    shake: 0, monHit: 0, monDash: 0,
+    proj: null, ball: null, particles: [], floats: [],
+    keyHandler: null, gameOver: false
+  };
+
+  function q(sel) { return S.root ? S.root.querySelector(sel) : null; }
+  function curMon() { return MONSTERS[S.stage % MONSTERS.length]; }
+  function syncScore() { if (typeof window.setRunnerScore === 'function') { try { window.setRunnerScore(S.score); } catch (e) {} } }
+
+  function spawnParticles(x, y, color, count) {
+    for (var i = 0; i < count; i++) {
+      var a = Math.random() * Math.PI * 2;
+      var sp = 60 + Math.random() * 190;
+      S.particles.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40, r: 3 + Math.random() * 5, life: 0.65 + Math.random() * 0.35, color: color });
     }
   }
 
-  function checkAnswer() {
-    if (!isBoss && !selectedType) return;
-    const inputVal = parseInt(host.querySelector('#cm-calc-input').value, 10);
-    
-    if (isNaN(inputVal)) {
-      showToast('계산값을 입력하세요.', 'error');
+  function addFloat(x, y, text, color) {
+    S.floats.push({ x: x, y: y, text: text, color: color, life: 1.0 });
+  }
+
+  function updateHUD() {
+    if (!S.root) return;
+    var m = curMon();
+    q('#cm-score').textContent = S.score;
+    q('#cm-combo').textContent = S.combo;
+    q('#cm-stage').textContent = (S.stage + 1) + '/' + MONSTERS.length;
+    q('#cm-p-hp').textContent = S.playerHp + '/' + S.playerMaxHp;
+    q('#cm-m-hp').textContent = S.monHp + '/' + S.monMaxHp;
+    q('#cm-m-name').textContent = m.name;
+    q('#cm-p-fill').style.width = Math.max(0, (S.playerHp / S.playerMaxHp) * 100) + '%';
+    q('#cm-m-fill').style.width = Math.max(0, (S.monHp / S.monMaxHp) * 100) + '%';
+    q('#cm-dex').innerHTML = '<span>포획 도감:</span>' + MONSTERS.map(function (mon) {
+      var ok = S.caught.indexOf(mon.id) >= 0;
+      return '<span class="cm-dex-badge' + (ok ? ' caught' : '') + '">' + (ok ? '✓ ' : '') + mon.name.split(' ')[1] + '</span>';
+    }).join('');
+    syncScore();
+  }
+
+  function nextProblem() {
+    S.prob = genProblem(S.diff);
+    S.selectedKind = null;
+    var m = curMon();
+    q('#cm-qtag').textContent = m.boss ? '🔥 BOSS BATTLE' : ('STAGE ' + (S.stage + 1) + ' · 경우의 수 판별');
+    q('#cm-qtag').className = 'cm-qtag' + (m.boss ? ' boss' : '');
+    q('#cm-qtext').innerHTML = S.prob.text;
+    q('#cm-card-p').classList.remove('selected');
+    q('#cm-card-c').classList.remove('selected');
+    q('#cm-calc-box').style.display = 'none';
+    q('#cm-ans-inp').value = '';
+    updateHUD();
+  }
+
+  function selectKind(k) {
+    if (S.gameOver || !S.prob) return;
+    S.selectedKind = k;
+    q('#cm-card-p').classList.toggle('selected', k === 'P');
+    q('#cm-card-c').classList.toggle('selected', k === 'C');
+    var box = q('#cm-calc-box');
+    box.style.display = 'flex';
+    var fText = S.diff === 'easy'
+      ? (k === 'P' ? S.prob.n + 'P' + S.prob.r : S.prob.n + 'C' + S.prob.r)
+      : (k === 'P' ? '순열 nPr' : '조합 nCr');
+    q('#cm-formula-chip').textContent = fText;
+    if (k === S.prob.kind) {
+      q('#cm-feedback').className = 'cm-feedback ok';
+      q('#cm-feedback').textContent = '✅ 유형 정확! 공격력 값을 계산해 에너지 카드를 발사하세요!';
+    } else {
+      q('#cm-feedback').className = 'cm-feedback err';
+      q('#cm-feedback').textContent = '⚠️ 유형을 다시 확인해 보세요! 순서가 중요한지 생각해 보세요.';
+    }
+    q('#cm-ans-inp').focus();
+  }
+
+  function fireCard() {
+    if (S.gameOver || !S.prob || !S.selectedKind) return;
+    var val = parseInt(q('#cm-ans-inp').value, 10);
+    if (!Number.isFinite(val)) {
+      q('#cm-feedback').className = 'cm-feedback err';
+      q('#cm-feedback').textContent = '공격력(정수)을 입력해 주세요!';
       return;
     }
-
-    // Boss exception logic
-    if (isBoss) {
-      if (inputVal === currentProblem.ans) {
-        processHit(true);
-      } else {
-        processHit(false, '오답! ' + currentProblem.desc + ` 정답은 ${currentProblem.ans}`);
-      }
-      return;
-    }
-
-    // Normal stage logic
-    if (selectedType === currentProblem.type && inputVal === currentProblem.ans) {
-      processHit(true);
-    } else if (selectedType !== currentProblem.type) {
-      processHit(false, '판별 오류! ' + currentProblem.desc);
+    var w = S.canvas ? S.canvas.clientWidth : 600;
+    var h = S.canvas ? S.canvas.clientHeight : 420;
+    var tx = w * 0.52, ty = h * 0.44;
+    if (S.selectedKind === S.prob.kind && val === S.prob.ans) {
+      S.combo++;
+      var dmg = 45 + Math.min(45, (S.combo - 1) * 15);
+      S.score += 100 + S.combo * 20;
+      S.proj = { x: w * 0.16, y: h * 0.86, tx: tx, ty: ty, p: 0, color: S.selectedKind === 'P' ? '#0284c7' : '#7c3aed', dmg: dmg };
+      q('#cm-feedback').className = 'cm-feedback ok';
+      q('#cm-feedback').innerHTML = '⚡ <b>명중! ' + dmg + ' 대미지!</b> (' + S.prob.n + S.prob.kind + S.prob.r + ' = ' + S.prob.ans + ')';
     } else {
-      processHit(false, `계산 오류! 정답은 ${currentProblem.ans} 입니다.`);
-    }
-  }
-
-  function processHit(isCorrect, errMsg = '') {
-    const monsterEl = host.querySelector('#cm-monster');
-    const playerSide = host.querySelector('.cm-player-side');
-    
-    if (isCorrect) {
-      combo++;
-      const baseDmg = isBoss ? 50 : 30;
-      const dmg = baseDmg + (combo * 5);
-      score += dmg;
-      monsterHp -= dmg;
-      
-      showFloatingText(monsterEl.parentElement, `-${dmg}`, '#38bdf8');
-      monsterEl.classList.add('hit');
-      setTimeout(()=>monsterEl.classList.remove('hit'), 400);
-      showToast(`${combo} 콤보! 강력한 공격!`, 'success');
-
-      if (monsterHp <= 0) {
-        clearInterval(timerInterval);
-        updateUI();
-        
-        const mEmoji = host.querySelector('#cm-monster-emoji');
-        const pBall = host.querySelector('#cm-pokeball-img');
-        if (mEmoji && pBall) {
-            mEmoji.style.transform = 'scale(0)';
-            pBall.classList.add('active');
-        }
-        
-        setTimeout(() => {
-          if (pBall) pBall.classList.remove('active');
-          if (mEmoji) mEmoji.style.transform = 'scale(1)';
-          
-          if (!isBoss || stage % 5 === 0) {
-            collectedMonsters.push(currentMonster);
-          }
-          
-          stage++;
-          score += (isBoss ? 50 : 20);
-          showToast(isBoss ? '보스 포획 성공! +50점' : '포켓몬 포획 성공! +20점', 'success');
-          generateStage();
-          updateUI();
-        }, 1200);
-      } else {
-        generateProblem();
-        updateUI();
+      S.combo = 0;
+      S.playerHp = Math.max(0, S.playerHp - 20);
+      S.monDash = 0.45;
+      S.shake = 0.35;
+      spawnParticles(w * 0.25, h * 0.72, '#ef4444', 18);
+      addFloat(w * 0.25, h * 0.65, '−20 HP', '#dc2626');
+      q('#cm-feedback').className = 'cm-feedback err';
+      q('#cm-feedback').innerHTML = '❌ 반격당했습니다! ' + S.prob.why + ' (정답: <b>' + S.prob.ans + '</b>)';
+      updateHUD();
+      if (S.playerHp <= 0) {
+        S.gameOver = true;
+        setTimeout(showRank, 700);
+        return;
       }
-    } else {
-      combo = 0;
-      const dmg = isBoss ? 30 : 15;
-      playerHp -= dmg;
-      
-      monsterEl.classList.add('attack');
-      setTimeout(()=>monsterEl.classList.remove('attack'), 400);
-      
-      showFloatingText(playerSide, `-${dmg}`, '#ef4444');
-      showToast(errMsg, 'error');
-      
-      // show guide modal
-      showGuideModal('오답 해설', errMsg + (isBoss ? '' : `<br><br>올바른 수식: <b><sub>${currentProblem.n}</sub>${currentProblem.type}<sub>${currentProblem.r}</sub> = ${currentProblem.ans}</b>`));
-
-      if (playerHp <= 0) {
-        state = 'gameover';
-        if (host.querySelector('#cm-final-score')) {
-          host.querySelector('#cm-final-score').textContent = score;
-        }
-      }
-      
-      selectedType = null;
-      if(host) host.querySelector('#cm-calc-input').value = '';
-      updateUI();
+      setTimeout(nextProblem, 1300);
     }
   }
 
-  function showFloatingText(parent, text, color) {
-    const el = document.createElement('div');
-    el.className = 'cm-dmg-float show';
-    el.textContent = text;
-    el.style.color = color;
-    el.style.top = '20%';
-    el.style.left = '50%';
-    el.style.transform = 'translate(-50%, -50%)';
-    parent.appendChild(el);
-    setTimeout(() => el.remove(), 1000);
-  }
-
-  function resetGame(startPlay = true) {
-    score = 0;
-    combo = 0;
-    stage = 1;
-    playerHp = 100;
-    state = startPlay ? 'play' : 'intro';
-    collectedMonsters = [];
-    clearInterval(timerInterval);
-    generateStage();
-    updateUI();
-  }
-
-  function showGuideModal(title, content) {
-    let modal = document.getElementById('cm-guide-modal');
-    if (!modal) {
-      modal = document.createElement('div');
-      modal.id = 'cm-guide-modal';
-      modal.className = 'cm-modal-overlay';
-      modal.innerHTML = `
-        <div class="cm-modal">
-          <h3 id="cm-guide-title"></h3>
-          <p id="cm-guide-content"></p>
-          <button class="cm-modal-close" onclick="document.getElementById('cm-guide-modal').style.display='none'">확인</button>
-        </div>
-      `;
-      document.body.appendChild(modal);
-    }
-    document.getElementById('cm-guide-title').textContent = title;
-    document.getElementById('cm-guide-content').innerHTML = content;
-    modal.style.display = 'flex';
-  }
-
-  function showRankingModal() {
-    let modal = document.getElementById('cm-ranking-modal');
-    if (!modal) {
-      modal = document.createElement('div');
-      modal.id = 'cm-ranking-modal';
-      modal.className = 'cm-modal-overlay';
-      modal.innerHTML = `
-        <div class="cm-modal">
-          <h3>🏆 명예의 전당 등록</h3>
-          <p>최종 점수: <strong id="cm-rank-score" style="color:#facc15; font-size:1.5rem;"></strong> 점</p>
-          <input type="text" id="cm-rank-name" placeholder="닉네임 (10자 이내)" maxlength="10">
-          <button class="cm-modal-close" id="cm-rank-submit">등록하기</button>
-          <button class="cm-modal-close" style="background:#475569; margin-left:10px;" onclick="document.getElementById('cm-ranking-modal').style.display='none'">닫기</button>
-        </div>
-      `;
-      document.body.appendChild(modal);
-      
-      document.getElementById('cm-rank-submit').addEventListener('click', () => {
-        const nameInput = document.getElementById('cm-rank-name');
-        let name = nameInput.value.trim();
-        if (!name) { showToast('닉네임을 입력하세요.', 'error'); return; }
-        name = escapeHTML(name);
-        
-        // Save to local storage for now (fallback), if submitRankingScore exists, call it.
-        let meta = { collection: collectedMonsters };
-        if (typeof submitRankingScore === 'function') {
-          submitRankingScore('card-master', name, score, meta);
+  function onHitComplete(dmg) {
+    var w = S.canvas ? S.canvas.clientWidth : 600;
+    var h = S.canvas ? S.canvas.clientHeight : 420;
+    var m = curMon();
+    S.monHp = Math.max(0, S.monHp - dmg);
+    S.monHit = 0.45;
+    S.shake = 0.3;
+    spawnParticles(w * 0.52, h * 0.44, m.color, 26);
+    spawnParticles(w * 0.52, h * 0.44, '#fbbf24', 14);
+    addFloat(w * 0.52, h * 0.32, 'CRIT −' + dmg + '!', '#dc2626');
+    updateHUD();
+    if (S.monHp <= 0) {
+      // 3D 캡처볼 포획 애니메이션
+      S.ball = { x: w * 0.2, y: h * 0.85, tx: w * 0.52, ty: h * 0.45, p: 0 };
+      if (S.caught.indexOf(m.id) < 0) S.caught.push(m.id);
+      S.score += m.boss ? 400 : 150;
+      setTimeout(function () {
+        S.stage++;
+        if (S.stage >= MONSTERS.length) {
+          S.gameOver = true;
+          q('#cm-feedback').className = 'cm-feedback ok';
+          q('#cm-feedback').textContent = '🏆 모든 3D 몬스터를 포획했습니다! 최종 점수 ' + S.score + '점!';
+          updateHUD();
+          showRank();
         } else {
-          let list = JSON.parse(localStorage.getItem('mathlab_lb_card-master') || '[]');
-          list.push({ nickname: name, score: score, meta: meta });
-          list.sort((a,b) => b.score - a.score);
-          localStorage.setItem('mathlab_lb_card-master', JSON.stringify(list));
+          var nm = curMon();
+          S.monHp = nm.hp; S.monMaxHp = nm.hp;
+          S.playerHp = Math.min(S.playerMaxHp, S.playerHp + 20);
+          nextProblem();
         }
-        
-        showToast('명예의 전당에 등록되었습니다!', 'success');
-        document.getElementById('cm-ranking-modal').style.display = 'none';
-        renderBottomLeaderboard();
-        resetGame(false);
-      });
-    }
-    document.getElementById('cm-rank-score').textContent = score;
-    document.getElementById('cm-rank-name').value = '';
-    modal.style.display = 'flex';
-  }
-
-  function mount(container, context = {}) {
-    if (typeof container === 'string') host = document.querySelector(container);
-    else if (container instanceof HTMLElement) host = container;
-    
-    if (!host) host = window.MathLabUtils?.getMountContainer ? window.MathLabUtils.getMountContainer(container) : document.getElementById('mathlab-view');
-    if (!host || !(host instanceof HTMLElement)) host = document.getElementById('new-root') || document.getElementById('game-container') || document.getElementById('mathlab-view');
-
-    // 푸터 위 호스트 생성
-    if (!host || !(host instanceof HTMLElement) || host === document.body) {
-      let createdHost = document.getElementById('card-master-force-host');
-      if (!createdHost) {
-        createdHost = document.createElement('div');
-        createdHost.id = 'card-master-force-host';
-        document.body.appendChild(createdHost);
-      }
-      host = createdHost;
-    }
-
-    const footerEl = document.querySelector('footer, #footer, .app-footer') || 
-                     Array.from(document.querySelectorAll('div, p, span')).find(el => el.textContent && el.textContent.includes('2026 기록조율사'));
-    if (footerEl && host && typeof host.compareDocumentPosition === 'function' && (host.compareDocumentPosition(footerEl) & Node.DOCUMENT_POSITION_PRECEDING)) {
-      footerEl.parentNode.insertBefore(host, footerEl);
-    }
-
-    host.style.display = '';
-    host.style.visibility = 'visible';
-    host.style.opacity = '1';
-
-    let parent = host.parentElement;
-    while (parent && parent !== document.body && parent !== document.documentElement) {
-      if (parent.style && parent.style.display === 'none') parent.style.display = 'block';
-      if (parent.style && parent.style.visibility === 'hidden') parent.style.visibility = 'visible';
-      parent = parent.parentElement;
-    }
-
-    document.querySelectorAll('header, .navbar, #app-header, .top-bar, #floating-home-btn, .floating-home').forEach(el => {
-      if (el && el.style && el.style.display === 'none') el.style.display = '';
-    });
-
-    host.innerHTML = `
-      <div class="game-card-master" id="cm-main-container">
-        
-        <!-- Header -->
-        <div class="cm-header">
-          <div class="cm-title">🃏 순열 조합 카드 마스터</div>
-          <div class="cm-header-btns">
-            <button class="cm-btn cm-btn-primary" id="cm-btn-guide">📖 게임 방법</button>
-            <button class="cm-btn cm-btn-home" id="cm-btn-home">🏠 홈으로</button>
-          </div>
-        </div>
-
-        <!-- Intro Screen -->
-        <div class="cm-overlay-screen" id="cm-screen-intro">
-          <h2>순열 조합 카드 마스터</h2>
-          <p>주어진 상황이 순열(P)인지 조합(C)인지 판별하고 값을 계산하여 몬스터를 처치하세요!<br>연속으로 맞히면 콤보가 쌓여 공격력이 증가합니다.</p>
-          <button class="cm-start-btn" id="cm-btn-start">게임 시작</button>
-        </div>
-
-        <!-- Game Over Screen -->
-        <div class="cm-overlay-screen" id="cm-screen-gameover" style="display:none;">
-          <h2 style="color:#ef4444;">게임 오버</h2>
-          <p>플레이어의 체력이 모두 소진되었습니다.<br>최종 점수: <strong id="cm-final-score" style="color:#facc15; font-size:1.5rem;">0</strong> 점</p>
-          <div style="display:flex; gap:15px;">
-            <button class="cm-start-btn" id="cm-btn-retry">다시 하기</button>
-            <button class="cm-start-btn" style="background:#f59e0b;" id="cm-btn-rank">🏆 랭킹 등록</button>
-          </div>
-        </div>
-
-        <!-- Play Arena -->
-        <div class="cm-arena" id="cm-screen-play" style="display:none;">
-          
-          <div class="cm-status-bar">
-            <div class="cm-entity-status cm-player-hp">
-              <div class="cm-entity-name">🧑‍🎓 플레이어 HP</div>
-              <div class="cm-hp-bar-bg"><div class="cm-hp-bar-fill" id="cm-player-hp-fill" style="width:100%;"></div><div id="cm-player-hp-text" class="cm-hp-text">100 / 100</div></div>
-              
-              <div class="cm-collection-area">
-                <div class="cm-collection-title">내 콜렉션 🎒</div>
-                <div class="cm-collection-list" id="cm-collection-list"></div>
-              </div>
-            </div>
-            
-            <div class="cm-combo-box">
-              <div class="cm-combo-text"><span id="cm-combo-val">0</span> COMBO</div>
-              <div class="cm-score-text">점수: <span id="cm-score-val">0</span> | 스테이지: <span id="cm-stage-num">1</span></div>
-              <div class="cm-timer-container"><div id="cm-timer-fill" class="cm-timer-fill"></div></div>
-            </div>
-
-            <div class="cm-entity-status cm-monster-hp" style="text-align:right; align-items:flex-end;">
-              <div class="cm-entity-name">몬스터 HP 👹</div>
-              <div class="cm-hp-bar-bg"><div class="cm-hp-bar-fill" id="cm-monster-hp-fill" style="width:100%;"></div><div id="cm-monster-hp-text" class="cm-hp-text">100 / 100</div></div>
-            </div>
-          </div>
-
-          <div class="cm-battle-area">
-            <div class="cm-player-side">
-              
-              <div class="cm-problem-card">
-                <div class="cm-boss-badge" id="cm-boss-badge">보스전 심화</div>
-                <div class="cm-problem-text" id="cm-problem-text">문제가 로딩 중입니다...</div>
-              </div>
-
-              <div class="cm-controls">
-                <div class="cm-step-title">STEP 1: 순열/조합 판별</div>
-                <div class="cm-judge-btns" id="cm-judge-btns">
-                  <button class="cm-judge-btn" id="cm-btn-p">순열 (P)</button>
-                  <button class="cm-judge-btn" id="cm-btn-c">조합 (C)</button>
-                </div>
-
-                <div class="cm-calc-area" id="cm-calc-area">
-                  <div class="cm-step-title">STEP 2: 계산 및 공격</div>
-                  <div class="cm-calc-input-wrapper">
-                    <span class="cm-calc-formula" id="cm-calc-formula"></span>
-                    <input type="number" class="cm-calc-input" id="cm-calc-input" placeholder="정답">
-                    <button class="cm-attack-btn" id="cm-btn-attack">공격 🚀</button>
-                  </div>
-                </div>
-              </div>
-
-            </div>
-
-            <div class="cm-monster-side">
-              <div class="cm-monster-sprite" id="cm-monster" style="position:relative;">
-                <span id="cm-monster-emoji" style="font-size: 80px; display:inline-block; transition: transform 0.5s;">👾</span>
-                <svg id="cm-pokeball-img" class="cm-pokeball-anim" viewBox="0 0 64 64" width="60" height="60" aria-hidden="true">
-                  <circle cx="32" cy="32" r="28" fill="#ffffff" stroke="#1e293b" stroke-width="4"/>
-                  <path d="M4 32 A28 28 0 0 1 60 32 Z" fill="#ef4444" stroke="#1e293b" stroke-width="4"/>
-                  <line x1="4" y1="32" x2="60" y2="32" stroke="#1e293b" stroke-width="5"/>
-                  <circle cx="32" cy="32" r="9" fill="#ffffff" stroke="#1e293b" stroke-width="4"/>
-                  <circle cx="32" cy="32" r="3.5" fill="#38bdf8"/>
-                </svg>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 🌟 하단 상시 명예의 전당 랭킹 보드 -->
-        <div class="bottom-ranking-card" id="board-card-master-wrapper">
-          <div class="ranking-title">🏆 명예의 전당 (실시간 랭킹 보드)</div>
-          <div class="cm-ranking-list" id="board-card-master">
-            <p style="text-align:center; color:#94a3b8; padding:12px 0;">랭킹 데이터를 불러오는 중...</p>
-          </div>
-        </div>
-
-      </div>
-    `;
-
-    bindEvents();
-    renderBottomLeaderboard();
-    
-    if (state !== 'play') {
-      resetGame(false);
+      }, 1000);
     } else {
-      updateUI();
+      setTimeout(nextProblem, 900);
     }
   }
 
-  function bindEvents() {
-    host.querySelector('#cm-btn-start').addEventListener('click', () => resetGame(true));
-    host.querySelector('#cm-btn-retry').addEventListener('click', () => resetGame(true));
-    host.querySelector('#cm-btn-rank').addEventListener('click', showRankingModal);
-    
-    host.querySelector('#cm-btn-guide').addEventListener('click', () => {
-      showGuideModal('게임 방법 안내', `
-        <b>1. 순열과 조합 판별</b><br>
-        - 상황에서 순서가 중요하면 <b>순열 (P)</b><br>
-        - 순서가 상관없으면 <b>조합 (C)</b><br><br>
-        <b>2. 공식 계산</b><br>
-        - nPr = n! / (n-r)!<br>
-        - nCr = nPr / r!<br><br>
-        <b>3. 보스전</b><br>
-        - 5스테이지마다 원순열, 중복순열, 중복조합 심화 문제가 출제됩니다. 판별 없이 바로 계산을 수행하세요!
-      `);
-    });
-
-    host.querySelector('#cm-btn-home').addEventListener('click', goHome);
-
-    host.querySelector('#cm-btn-p').addEventListener('click', () => {
-      if (isBoss) { showToast('보스전은 자동 판별됩니다.', 'normal'); return; }
-      selectedType = 'P'; updateUI();
-    });
-    host.querySelector('#cm-btn-c').addEventListener('click', () => {
-      if (isBoss) { showToast('보스전은 자동 판별됩니다.', 'normal'); return; }
-      selectedType = 'C'; updateUI();
-    });
-
-    host.querySelector('#cm-btn-attack').addEventListener('click', checkAnswer);
-    host.querySelector('#cm-calc-input').addEventListener('keypress', (e) => {
-      if (e.key === 'Enter') checkAnswer();
-    });
-  }
-
-  function renderBottomLeaderboard() {
-    if (typeof loadGameLeaderboard === 'function') {
-      loadGameLeaderboard('card-master', true, 'board-card-master');
-    } else {
-      try {
-        let list = JSON.parse(localStorage.getItem('mathlab_lb_card-master') || '[]');
-        const bottomEl = document.getElementById('board-card-master');
-        if (bottomEl) {
-          if (list.length === 0) {
-            bottomEl.innerHTML = '<p style="text-align:center; color:#94a3b8; padding:12px 0;">아직 등록된 기록이 없습니다. 첫 번째 도전을 완료해보세요!</p>';
-          } else {
-            bottomEl.innerHTML = list.slice(0, 5).map((item, idx) => `
-              <div style="display:flex; flex-direction:column; background:#0f172a; padding:10px 14px; border-radius:10px; border:1px solid #334155; margin-bottom:6px;">
-                <div style="display:flex; justify-content:space-between; align-items:center;">
-                  <span style="font-weight:800; color:${idx === 0 ? '#facc15' : '#cbd5e1'};">${idx === 0 ? '👑 1위' : `${idx + 1}위`} - ${escapeHTML(item.nickname)}</span>
-                  <span style="color:#38bdf8; font-weight:900;">${item.score}점</span>
-                </div>
-                ${item.meta && item.meta.collection && item.meta.collection.length > 0 ? `
-                  <div style="display:flex; gap:3px; flex-wrap:wrap; margin-top:8px; font-size:18px;">
-                    ${item.meta.collection.join('')}
-                  </div>
-                ` : ''}
-              </div>
-            `).join('');
-          }
-        }
-      } catch(e) {}
+  function showRank() {
+    syncScore();
+    if (typeof window.showRankingModal === 'function') {
+      window.showRankingModal(APP_ID, { score: S.score, title: '🏆 순열 조합 카드 마스터 · 명예의 전당' });
     }
   }
 
-  function goHome() {
-    if (typeof timerInterval !== 'undefined' && timerInterval) clearInterval(timerInterval);
-    if (host) {
-      host.style.display = 'none';
-      host.innerHTML = '';
+  function drawArena(dt) {
+    if (!S.canvas || !S.ctx) return;
+    var w = S.canvas.clientWidth || 560;
+    var h = S.canvas.clientHeight || 420;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (S.canvas.width !== Math.floor(w * dpr) || S.canvas.height !== Math.floor(h * dpr)) {
+      S.canvas.width = Math.floor(w * dpr); S.canvas.height = Math.floor(h * dpr);
     }
-    const legacyHost = document.getElementById('mathlab-view');
-    if (legacyHost) {
-      legacyHost.style.display = 'none';
-      legacyHost.innerHTML = '';
-    }
-    const forceHost = document.getElementById('card-master-force-host');
-    if (forceHost) {
-      forceHost.style.display = 'none';
-      forceHost.innerHTML = '';
+    var ctx = S.ctx;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    ctx.save();
+    if (S.shake > 0) {
+      S.shake = Math.max(0, S.shake - dt);
+      ctx.translate((Math.random() - 0.5) * 14 * S.shake, (Math.random() - 0.5) * 10 * S.shake);
     }
 
-    if (window.LegacyBridge && typeof window.LegacyBridge.backHome === 'function') {
-      window.LegacyBridge.backHome();
-    } else if (typeof window.goHome === 'function') {
-      window.goHome();
+    // 밝은 주간 야외 배틀 필드
+    var sky = ctx.createLinearGradient(0, 0, 0, h * 0.62);
+    sky.addColorStop(0, '#7dd3fc'); sky.addColorStop(1, '#e0f2fe');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h * 0.62);
+    var ground = ctx.createLinearGradient(0, h * 0.62, 0, h);
+    ground.addColorStop(0, '#86efac'); ground.addColorStop(1, '#4ade80');
+    ctx.fillStyle = ground; ctx.fillRect(0, h * 0.62, w, h * 0.38);
+
+    // 구름
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    var clX = (S.t * 14) % (w + 160) - 80;
+    ctx.beginPath(); ctx.arc(clX, h * 0.16, 24, 0, Math.PI * 2); ctx.arc(clX + 24, h * 0.14, 28, 0, Math.PI * 2); ctx.arc(clX + 52, h * 0.16, 22, 0, Math.PI * 2); ctx.fill();
+
+    // 원근 3D 배틀 링
+    var cx = w * 0.52, cy = h * 0.69;
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    ctx.beginPath(); ctx.ellipse(cx, cy, w * 0.32, h * 0.095, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4; ctx.stroke();
+
+    // 몬스터 본체 (3D 음영)
+    var m = curMon();
+    var bob = Math.sin(S.t * 3.1) * 9;
+    var dash = S.monDash > 0 ? Math.sin((S.monDash / 0.45) * Math.PI) * 34 : 0;
+    var hitSquash = S.monHit > 0 ? Math.sin((S.monHit / 0.45) * Math.PI * 2) * 0.15 : 0;
+    if (S.monDash > 0) S.monDash = Math.max(0, S.monDash - dt);
+    if (S.monHit > 0) S.monHit = Math.max(0, S.monHit - dt);
+
+    // 바닥 그림자
+    ctx.fillStyle = 'rgba(15,23,42,0.22)';
+    ctx.beginPath(); ctx.ellipse(cx, cy + 4, (m.boss ? 76 : 62) * (1 - bob * 0.01), 16, 0, 0, Math.PI * 2); ctx.fill();
+
+    var mx = cx, my = h * 0.44 + bob + dash;
+    var rad = m.boss ? Math.min(w, h) * 0.175 : Math.min(w, h) * 0.145;
+    ctx.save();
+    ctx.translate(mx, my);
+    ctx.scale(1 + hitSquash, 1 - hitSquash);
+
+    // 오라 링
+    ctx.strokeStyle = m.accent; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0, 0, rad * 1.18 + Math.sin(S.t * 4) * 5, 0, Math.PI * 2); ctx.stroke();
+
+    // 뿔 / 날개
+    ctx.fillStyle = m.dark;
+    ctx.beginPath(); ctx.moveTo(-rad * 0.85, -rad * 0.1); ctx.lineTo(-rad * 1.55, -rad * 0.78); ctx.lineTo(-rad * 0.55, -rad * 0.72); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(rad * 0.85, -rad * 0.1); ctx.lineTo(rad * 1.55, -rad * 0.78); ctx.lineTo(rad * 0.55, -rad * 0.72); ctx.closePath(); ctx.fill();
+
+    // 3D 구체 본체 그라데이션
+    var bodyGrad = ctx.createRadialGradient(-rad * 0.35, -rad * 0.38, rad * 0.12, 0, 0, rad * 1.05);
+    bodyGrad.addColorStop(0, '#ffffff');
+    bodyGrad.addColorStop(0.28, m.color);
+    bodyGrad.addColorStop(1, m.dark);
+    ctx.fillStyle = S.monHit > 0.2 ? '#fef2f2' : bodyGrad;
+    ctx.beginPath(); ctx.arc(0, 0, rad, 0, Math.PI * 2); ctx.fill();
+
+    // 눈 & 표정 (깜빡임)
+    var blink = (S.t % 3.6) > 3.45;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.ellipse(-rad * 0.32, -rad * 0.1, rad * 0.18, blink ? 2 : rad * 0.22, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(rad * 0.32, -rad * 0.1, rad * 0.18, blink ? 2 : rad * 0.22, 0, 0, Math.PI * 2); ctx.fill();
+    if (!blink) {
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.arc(-rad * 0.3, -rad * 0.08, rad * 0.09, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(rad * 0.3, -rad * 0.08, rad * 0.09, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(-rad * 0.33, -rad * 0.12, rad * 0.035, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(rad * 0.27, -rad * 0.12, rad * 0.035, 0, Math.PI * 2); ctx.fill();
     }
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0, rad * 0.22, rad * 0.24, 0.2, Math.PI - 0.2); ctx.stroke();
+    ctx.restore();
+
+    // 머리 위 이름/약점 배지
+    ctx.font = '900 13px Pretendard, sans-serif';
+    var badgeTxt = m.name + ' · ' + (m.kind === 'P' ? 'nPr' : 'nCr');
+    var btw = ctx.measureText(badgeTxt).width;
+    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    ctx.fillRect(cx - btw / 2 - 10, 14, btw + 20, 26);
+    ctx.strokeStyle = m.color; ctx.lineWidth = 2;
+    ctx.strokeRect(cx - btw / 2 - 10, 14, btw + 20, 26);
+    ctx.fillStyle = '#0f172a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(badgeTxt, cx, 27);
+
+    // 3D 에너지 카드 투사체
+    if (S.proj) {
+      S.proj.p += dt * 3.1;
+      var pp = Math.min(1, S.proj.p);
+      var px = S.proj.x + (S.proj.tx - S.proj.x) * pp;
+      var py = S.proj.y + (S.proj.ty - S.proj.y) * pp - Math.sin(pp * Math.PI) * 90;
+      ctx.save(); ctx.translate(px, py); ctx.rotate(pp * 9);
+      ctx.fillStyle = S.proj.color; ctx.fillRect(-18, -24, 36, 48);
+      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3; ctx.strokeRect(-18, -24, 36, 48);
+      ctx.restore();
+      if (pp >= 1) { var dmg = S.proj.dmg; S.proj = null; onHitComplete(dmg); }
+    }
+
+    // 3D 캡처볼
+    if (S.ball) {
+      S.ball.p += dt * 2.1;
+      var bp = Math.min(1, S.ball.p);
+      var bx = S.ball.x + (S.ball.tx - S.ball.x) * bp;
+      var by = S.ball.y + (S.ball.ty - S.ball.y) * bp - Math.sin(bp * Math.PI) * 120;
+      ctx.save(); ctx.translate(bx, by); ctx.rotate(bp * 12);
+      ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(0, 0, 18, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI); ctx.fill();
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-18, 0); ctx.lineTo(18, 0); ctx.stroke();
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      if (bp >= 1) S.ball = null;
+    }
+
+    // 파티클
+    for (var i = S.particles.length - 1; i >= 0; i--) {
+      var pt = S.particles[i];
+      pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 320 * dt; pt.life -= dt;
+      if (pt.life <= 0) { S.particles.splice(i, 1); continue; }
+      ctx.globalAlpha = Math.max(0, pt.life);
+      ctx.fillStyle = pt.color;
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // 플로팅 대미지
+    for (var j = S.floats.length - 1; j >= 0; j--) {
+      var fl = S.floats[j];
+      fl.y -= 48 * dt; fl.life -= dt;
+      if (fl.life <= 0) { S.floats.splice(j, 1); continue; }
+      ctx.globalAlpha = Math.max(0, fl.life);
+      ctx.font = '900 22px Pretendard, sans-serif';
+      ctx.fillStyle = fl.color; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4;
+      ctx.textAlign = 'center';
+      ctx.strokeText(fl.text, fl.x, fl.y);
+      ctx.fillText(fl.text, fl.x, fl.y);
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
   }
 
-  function destroy() {
-    state = 'intro';
-    if (host) { host.innerHTML = ''; }
+  function loop(ts) {
+    if (!S.host) return;
+    var dt = S._last ? Math.min(0.05, (ts - S._last) / 1000) : 0.016;
+    S._last = ts;
+    S.t += dt;
+    drawArena(dt);
+    S.rafId = requestAnimationFrame(loop);
   }
 
-  return { mount, resetGame, destroy, goHome };
-})();
+  function resetGame() {
+    S.score = 0; S.combo = 0; S.stage = 0; S.playerHp = 100; S.caught = []; S.gameOver = false;
+    S.monHp = MONSTERS[0].hp; S.monMaxHp = MONSTERS[0].hp;
+    S.proj = null; S.ball = null; S.particles = []; S.floats = [];
+    nextProblem();
+  }
 
-function registerCardMaster() {
-  if (typeof window.MathLabGames !== 'undefined' && typeof window.MathLabGames.register === 'function') {
-    if (!window.MathLabGames.get('card-master')) {
-      try {
-        window.MathLabGames.register({
-          id: 'card-master',
-          title: '순열 조합 카드 마스터',
-          icon: '🃏',
-          sourceType: 'new',
-          players: '1인',
-          isMultiplayer: false,
-          mount(container, context) { CardMaster.mount(container, context); },
-          reset() { CardMaster.resetGame(false); },
-          destroy() { CardMaster.destroy(); },
-          goHome() { CardMaster.goHome(); }
+  var App = {
+    mount: function (container) {
+      var host = typeof container === 'string' ? document.querySelector(container) : container;
+      if (!host || host === document.body) host = document.getElementById('mathlab-view') || document.body;
+      host.style.padding = '0'; host.style.maxWidth = '100%';
+      S.host = host;
+
+      host.innerHTML =
+        '<div class="cm-app" id="cm-root">' +
+        '  <div class="cm-topbar">' +
+        '    <div class="cm-title">🃏 순열 조합 카드 마스터</div>' +
+        '    <div class="cm-group">' +
+        '      <button type="button" class="cm-btn active" data-diff="easy">쉬움</button>' +
+        '      <button type="button" class="cm-btn" data-diff="normal">보통</button>' +
+        '      <button type="button" class="cm-btn" data-diff="hard">도전</button>' +
+        '      <span class="cm-pill blue">스테이지 <b id="cm-stage">1/6</b></span>' +
+        '      <span class="cm-pill gold">⭐ <b id="cm-score">0</b></span>' +
+        '      <span class="cm-pill">🔥 <b id="cm-combo">0</b>연속</span>' +
+        '      <button type="button" class="cm-btn guide" id="cm-guide-btn">📖 가이드</button>' +
+        '    </div>' +
+        '  </div>' +
+        '  <div class="cm-main">' +
+        '    <div class="cm-arena-card">' +
+        '      <canvas id="cm-canvas"></canvas>' +
+        '      <div class="cm-dex" id="cm-dex"></div>' +
+        '    </div>' +
+        '    <div class="cm-dock">' +
+        '      <div class="cm-hp-row">' +
+        '        <div class="cm-hp-box"><div class="cm-hp-lbl"><span>플레이어</span><b id="cm-p-hp">100/100</b></div><div class="cm-hp-track"><div class="cm-hp-fill player" id="cm-p-fill" style="width:100%"></div></div></div>' +
+        '        <div class="cm-hp-box"><div class="cm-hp-lbl"><span id="cm-m-name">몬스터</span><b id="cm-m-hp">80/80</b></div><div class="cm-hp-track"><div class="cm-hp-fill monster" id="cm-m-fill" style="width:100%"></div></div></div>' +
+        '      </div>' +
+        '      <div class="cm-qcard"><div class="cm-qtag" id="cm-qtag">STAGE 1</div><div class="cm-qtext" id="cm-qtext"></div></div>' +
+        '      <div class="cm-step-lbl">1단계: 순열(nPr) vs 조합(nCr) 전술 카드 선택</div>' +
+        '      <div class="cm-judge-row">' +
+        '        <button type="button" class="cm-tcard" id="cm-card-p"><strong>순열 nPr</strong><span>순서·역할 중요 (O)</span></button>' +
+        '        <button type="button" class="cm-tcard comb" id="cm-card-c"><strong>조합 nCr</strong><span>순서 상관없음 (X)</span></button>' +
+        '      </div>' +
+        '      <div class="cm-calc-box" id="cm-calc-box" style="display:none;">' +
+        '        <div class="cm-step-lbl">2단계: 경우의 수(공격력)를 계산해 발사!</div>' +
+        '        <div class="cm-calc-row"><span class="cm-formula-chip" id="cm-formula-chip">nPr</span><input type="number" class="cm-inp" id="cm-ans-inp" placeholder="정답 입력"></div>' +
+        '        <button type="button" class="cm-fire-btn" id="cm-fire-btn">⚡ 에너지 카드 발사!</button>' +
+        '      </div>' +
+        '      <div class="cm-feedback" id="cm-feedback">순서가 중요한지 판별하고 전술 카드를 골라 보세요!</div>' +
+        '    </div>' +
+        '  </div>' +
+        '  <div class="cm-modal-overlay" id="cm-guide-modal" role="dialog" aria-modal="true">' +
+        '    <div class="cm-modal">' +
+        '      <div class="cm-modal-head"><h3>📖 순열·조합 카드 배틀 가이드</h3><button type="button" class="cm-btn" id="cm-guide-x">✕</button></div>' +
+        '      <p>• <b>1단계</b>: 문제를 읽고 순서가 중요하면 <b>순열(nPr)</b>, 중요하지 않으면 <b>조합(nCr)</b> 카드를 고르세요.<br>• <b>2단계</b>: 공격력 값을 계산해 발사하면 3D 몬스터에게 큰 피해를 주고 처치 시 포획할 수 있습니다.</p>' +
+        '      <button type="button" class="cm-btn active" id="cm-guide-ok" style="width:100%;padding:9px;">확인</button>' +
+        '    </div>' +
+        '  </div>' +
+        '</div>';
+
+      S.root = host.querySelector('#cm-root');
+      S.canvas = q('#cm-canvas');
+      S.ctx = S.canvas.getContext('2d');
+
+      S.root.querySelectorAll('[data-diff]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          S.diff = b.dataset.diff;
+          S.root.querySelectorAll('[data-diff]').forEach(function (x) { x.classList.toggle('active', x === b); });
+          resetGame();
         });
-      } catch (e) {
-        console.warn('card-master 등록 방어:', e);
+      });
+      q('#cm-card-p').addEventListener('click', function () { selectKind('P'); });
+      q('#cm-card-c').addEventListener('click', function () { selectKind('C'); });
+      q('#cm-fire-btn').addEventListener('click', fireCard);
+      q('#cm-ans-inp').addEventListener('keydown', function (e) { if (e.key === 'Enter') fireCard(); });
+
+      var gm = q('#cm-guide-modal');
+      var closeM = function () { gm.classList.remove('show'); };
+      q('#cm-guide-btn').addEventListener('click', function () { gm.classList.add('show'); });
+      q('#cm-guide-x').addEventListener('click', closeM);
+      q('#cm-guide-ok').addEventListener('click', closeM);
+      gm.addEventListener('click', function (e) { if (e.target === gm) closeM(); });
+
+      if (S.keyHandler) window.removeEventListener('keydown', S.keyHandler);
+      S.keyHandler = function (e) { if (e.key === 'Escape') closeM(); };
+      window.addEventListener('keydown', S.keyHandler);
+
+      if (window.MathLabRemote && typeof window.MathLabRemote.registerAdapter === 'function') {
+        try {
+          window.MathLabRemote.registerAdapter(APP_ID, {
+            mode: 'choice',
+            title: '순열/조합 전술 카드',
+            onInput: function (payload) {
+              if (!payload) return;
+              if (payload.value === 'P' || payload.value === 'C') selectKind(payload.value);
+            }
+          });
+          window.MathLabRemote.pushState({ mode: 'choice', prompt: '순열(nPr) vs 조합(nCr) 선택', choices: [{ label: '순열 nPr', value: 'P' }, { label: '조합 nCr', value: 'C' }] }, true);
+        } catch (e) {}
+      }
+
+      resetGame();
+      S._last = 0;
+      if (S.rafId) cancelAnimationFrame(S.rafId);
+      S.rafId = requestAnimationFrame(loop);
+    },
+    destroy: function () {
+      if (S.rafId) { cancelAnimationFrame(S.rafId); S.rafId = null; }
+      if (S.keyHandler) { window.removeEventListener('keydown', S.keyHandler); S.keyHandler = null; }
+      if (S.host) S.host.innerHTML = '';
+      S.host = null; S.root = null;
+    }
+  };
+
+  function reg() {
+    if (window.MathLabGames && typeof window.MathLabGames.register === 'function') {
+      if (!window.MathLabGames.get || !window.MathLabGames.get(APP_ID)) {
+        try {
+          window.MathLabGames.register({
+            id: APP_ID, title: '순열 조합 카드 마스터', icon: '🃏', sourceType: 'new',
+            players: '1인', isMultiplayer: false,
+            mount: function (c) { App.mount(c); }, reset: resetGame, destroy: function () { App.destroy(); },
+            goHome: function () { App.destroy(); if (window.LegacyBridge) window.LegacyBridge.backHome(); }
+          });
+        } catch (e) {}
       }
     }
   }
-}
-
-registerCardMaster();
-window.addEventListener('DOMContentLoaded', registerCardMaster);
-setTimeout(registerCardMaster, 100);
-setTimeout(registerCardMaster, 500);
-
-window.CardMaster = CardMaster;
-
-window.initCardMasterGame = function() {
-  registerCardMaster();
-  if (window.LegacyBridge && typeof window.LegacyBridge.hideAllLegacySections === 'function') {
-    window.LegacyBridge.hideAllLegacySections();
-    window.LegacyBridge.showNewRoot();
-  }
-  if (typeof window.MathLabGames !== 'undefined' && typeof window.MathLabGames.mount === 'function') {
-    try { window.MathLabGames.mount('card-master'); return; } catch(e) {}
-  }
-  const targetEl = document.getElementById('mathlab-view') || document.getElementById('new-root') || document.getElementById('game-card-master');
-  CardMaster.mount(targetEl);
-};
-
-window.launchMathLabGame = window.launchMathLabGame || function(id) {
-  if (id === 'card-master') {
-    window.initCardMasterGame();
-  }
-};
+  reg();
+  window.addEventListener('DOMContentLoaded', reg);
+  setTimeout(reg, 100);
+  setTimeout(reg, 400);
+  window.CardMaster = App;
+  window.initCardMasterGame = function () { reg(); if (window.MathLabGames && window.MathLabGames.mount) { try { window.MathLabGames.mount(APP_ID); return; } catch (e) {} } App.mount(document.getElementById('mathlab-view')); };
+})();
 </script>
