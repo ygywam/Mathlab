@@ -275,27 +275,27 @@
   ],
   "gradient-descent": [
     {
-      "selector": "#gd-canvas",
-      "title": "1. 2D 등고선·3D 입체 지형 탐색",
-      "body": "현재 위치의 등고선과 3D 지형을 드래그해 보며 기울기가 가장 가파른 내리막 방향을 찾습니다.",
+      "selector": ".gd-view-tabs",
+      "title": "1. 3인칭 3D · 1인칭 · 2D 등고선",
+      "body": "3인칭 조감(드래그 회전), 1인칭 탐험가 시점, 2D 등고선 뷰를 자유롭게 전환하세요.",
       "noteColor": "yellow"
     },
     {
-      "selector": "#gd-lr-sl",
-      "title": "2. 학습률(보폭) 슬라이더",
-      "body": "학습률 η가 너무 작으면 수렴이 느리고, 너무 크면 골짜기를 건너뛰어 발산합니다.",
+      "selector": "#gd-canvas-wrap",
+      "title": "2. 3D 음영 지형 & −∇f 화살표",
+      "body": "초록 화살표(−∇f)가 가장 가파른 하강 방향, 빨강 화살표(+∇f)가 상승 방향입니다.",
       "noteColor": "sky"
     },
     {
-      "selector": "#gd-pad",
-      "title": "3. 8방향 이동 & 자동 하강",
-      "body": "방향 패드나 자동 데모로 최솟점을 추적하고, 점프 버튼으로 지역 최솟값 함정을 탈출해 보세요.",
+      "selector": ".gd-compass-box",
+      "title": "3. 왜 기울기가 그래디언트(∇f)인가?",
+      "body": "방향각 θ 슬라이더로 D_u f = ‖∇f‖ cos θ가 θ=180°에서 최소가 됨을 확인하세요.",
       "noteColor": "mint"
     },
     {
       "selector": "#gd-guide-btn",
-      "title": "4. 개념·증명 슬라이드",
-      "body": "그래디언트(-∇f)가 가장 가파른 하강 방향인 이유를 4장 슬라이드 모달(Escape로 닫기)로 정리했습니다.",
+      "title": "4. 4장 개념·증명 슬라이드",
+      "body": "상단 모달에서 편미분·방향도함수·학습률 원리를 확인하고 Escape로 닫습니다.",
       "noteColor": "pink"
     }
   ],
@@ -1798,6 +1798,32 @@
       "selector": "#ts-guide-btn",
       "title": "4. 특수 드론 규칙",
       "body": "보통·도전 모드에서는 f'=0(극값), f'>0(증가구간) 조건에 맞춰 발사해야 명중합니다.",
+      "noteColor": "pink"
+    }
+  ],
+  "fourier-series": [
+    {
+      "selector": ".fs-tabs",
+      "title": "1. 3가지 급수 탐구 탭",
+      "body": "푸리에 급수 & 에피사이클, 푸리에 vs 테일러 비교, 나만의 파형 합성기를 전환하세요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": "#fs-canvas",
+      "title": "2. 실시간 파형 & 회전 원",
+      "body": "항의 개수 N이 늘어날수록 원함수에 수렴하는 모습과 깁스 현상을 관찰합니다.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": "#fs-side",
+      "title": "3. N 슬라이더 & 오차(RMSE) 비교",
+      "body": "공통 항의 개수 N에서 푸리에와 테일러의 RMSE 오차 차이를 수치로 확인하세요.",
+      "noteColor": "mint"
+    },
+    {
+      "selector": "#fs-guide-btn",
+      "title": "4. 푸리에 vs 테일러 원리",
+      "body": "국소 미분 근사(테일러)와 전역 주기 분해(푸리에)의 차이를 모달로 정리했습니다.",
       "noteColor": "pink"
     }
   ]

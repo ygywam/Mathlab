@@ -4786,7 +4786,7 @@
     {
       "id": "gradient-descent",
       "launchId": "gradient-descent",
-      "title": "경사하강법 골짜기 탈출",
+      "title": "경사하강법 3D 탐구실",
       "icon": "⛰️",
       "appType": "concept",
       "curriculumRole": "concept",
@@ -4795,8 +4795,8 @@
       "curriculumSubject": "인공지능수학",
       "curriculumUnit": "접선의 기울기",
       "gradeLevel": "고등",
-      "summary": "가장 가파른 하강 방향과 학습률을 선택해 최저점에 도달하는 경사하강법 체험 게임",
-      "description": "등고선 지형에서 기울기가 가장 가파른 방향과 보폭(학습률)을 선택해 골짜기 최저점을 찾는 게임입니다. 발산·지역 최솟값 함정을 통해 AI 최적화의 핵심인 경사하강법을 체험합니다.",
+      "summary": "3인칭·1인칭 3D 음영 지형과 방향도함수 컴퍼스로 왜 −∇f가 최대 하강 방향인지 탐구하는 앱",
+      "description": "Painter 알고리즘 3D 음영 곡면에서 3인칭 조감·1인칭 탐험가 시점을 오가며, 방향도함수 D_u f = ‖∇f‖ cos θ 컴퍼스로 그래디언트의 의미를 직접 확인합니다.",
       "concepts": [
         "경사하강법",
         "편미분",
@@ -6061,6 +6061,56 @@
       "fileName": "games_math_card_duel.html",
       "path": "apps/games/games_math_card_duel.html",
       "order": 131
+    },
+    {
+      "id": "fourier-series",
+      "launchId": "fourier-series",
+      "title": "푸리에 급수 & 테일러 비교 실험실",
+      "icon": "🌊",
+      "appType": "concept",
+      "curriculumRole": "concept",
+      "curriculumBand": "high",
+      "curriculumSchool": "고등학교",
+      "curriculumSubject": "미적분2",
+      "curriculumUnit": "여러 가지 함수의 미분법 / 급수",
+      "gradeLevel": "고2/고3",
+      "summary": "에피사이클·깁스 현상과 항의 개수 N에 따른 푸리에 삼각급수 vs 테일러 다항식 근사 비교 실험실",
+      "description": "사각파·톱니파·삼각파의 푸리에 급수와 에피사이클 회전 원, 항의 개수 N 변화에 따른 푸리에 급수 vs 테일러 다항식 RMSE 오차 비교, 고조파 파형 합성기를 제공하는 개념 앱입니다.",
+      "concepts": [
+        "푸리에 급수",
+        "테일러 급수",
+        "에피사이클",
+        "깁스 현상",
+        "직교 분해",
+        "고조파 합성"
+      ],
+      "useCases": [
+        "미적분2 급수 심화 탐구",
+        "전자칠판 파형 비교 시연"
+      ],
+      "difficulty": "보통",
+      "duration": "15분",
+      "multiplayer": "1인",
+      "tags": [
+        "푸리에급수",
+        "테일러급수",
+        "에피사이클",
+        "깁스현상",
+        "미적분2",
+        "개념탐구"
+      ],
+      "keywords": [
+        "푸리에",
+        "테일러",
+        "급수",
+        "파형",
+        "합성",
+        "fourier"
+      ],
+      "fileName": "games_fourier_series.html",
+      "path": "apps/concepts/games_fourier_series.html",
+      "order": 123,
+      "hideRanking": true
     }
   ],
   "totalCount": 128

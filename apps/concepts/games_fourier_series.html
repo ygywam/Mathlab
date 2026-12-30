@@ -1,0 +1,552 @@
+<style>
+  /* Gen-3.5 수학실험실 [교과개념] 푸리에 급수 & 테일러 비교 실험실 (에피사이클 · 깁스 · 오차 비교 · 무스크롤) */
+  .fs-app, .fs-app * { box-sizing: border-box; }
+  .fs-app {
+    width: 100%;
+    max-width: 1380px;
+    margin: 0 auto;
+    height: calc(100vh - 14px);
+    max-height: calc(100vh - 14px);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 12px;
+    background: #f8fafc;
+    color: #0f172a;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Noto Sans KR', system-ui, sans-serif;
+  }
+
+  .fs-header {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 6px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  .fs-title { margin: 0; font-size: 1.05rem; font-weight: 900; color: #ea580c; white-space: nowrap; }
+  .fs-sub { font-size: 0.74rem; font-weight: 700; color: #64748b; }
+
+  .fs-tabs {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+    padding: 4px;
+    flex-shrink: 0;
+  }
+  .fs-tab {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: #475569;
+    border-radius: 8px;
+    padding: 6px 8px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .fs-tab.active { background: #ea580c; color: #ffffff; box-shadow: 0 2px 6px rgba(234, 88, 12, 0.22); }
+
+  .fs-btn {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 0.76rem;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .fs-btn:hover { background: #e2e8f0; }
+  .fs-btn.active { background: #ea580c; border-color: #c2410c; color: #ffffff; }
+  .fs-btn.guide { background: #fffbeb; border-color: #fde68a; color: #b45309; }
+
+  .fs-main {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1.48fr) minmax(320px, 0.85fr);
+    gap: 8px;
+  }
+  .fs-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .fs-canvas-wrap {
+    flex: 1;
+    min-height: 230px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #ffffff;
+    overflow: hidden;
+  }
+  #fs-canvas { width: 100%; height: 100%; display: block; }
+  .fs-side { overflow-y: auto; }
+  .fs-row { display: flex; gap: 4px; flex-wrap: wrap; flex-shrink: 0; }
+  .fs-eq {
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    border-radius: 9px;
+    padding: 7px 10px;
+    text-align: center;
+    font-size: 0.86rem;
+    overflow-x: auto;
+    flex-shrink: 0;
+  }
+  .fs-kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; flex-shrink: 0; }
+  .fs-kpi { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px; padding: 6px 8px; text-align: center; }
+  .fs-kpi-lbl { font-size: 0.7rem; font-weight: 800; color: #64748b; }
+  .fs-kpi-val { font-size: 0.98rem; font-weight: 900; color: #ea580c; font-variant-numeric: tabular-nums; }
+  .fs-kpi-val.blue { color: #0284c7; }
+
+  .fs-field { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px; padding: 6px 9px; flex-shrink: 0; }
+  .fs-field-top { display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 800; color: #334155; margin-bottom: 2px; }
+  .fs-field-top b { color: #ea580c; }
+  .fs-field input[type="range"] { width: 100%; accent-color: #ea580c; cursor: pointer; margin: 0; }
+  .fs-note {
+    background: #f8fafc;
+    border-left: 4px solid #ea580c;
+    border-radius: 0 8px 8px 0;
+    padding: 7px 10px;
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: #334155;
+    word-break: keep-all;
+    flex-shrink: 0;
+  }
+
+  .fs-modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.48);
+    backdrop-filter: blur(3px);
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 9999;
+  }
+  .fs-modal-overlay.show { display: flex; }
+  .fs-modal {
+    background: #ffffff;
+    border-radius: 16px;
+    max-width: 540px;
+    width: 100%;
+    padding: 18px 20px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+  }
+  .fs-modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .fs-modal-head h3 { margin: 0; font-size: 1.04rem; font-weight: 900; color: #ea580c; }
+  .fs-modal p { font-size: 0.84rem; line-height: 1.6; color: #334155; margin: 0 0 10px; word-break: keep-all; }
+
+  @media (max-width: 900px) {
+    .fs-app { height: auto; max-height: none; overflow: visible; overflow-x: hidden; padding: 8px; }
+    .fs-tab { font-size: 0.73rem; padding: 5px 6px; }
+    .fs-main { grid-template-columns: 1fr; }
+    .fs-canvas-wrap { height: 265px; }
+    .fs-side { overflow-y: visible; }
+  }
+</style>
+
+<script>
+(function () {
+  'use strict';
+
+  var APP_ID = 'fourier-series';
+
+  function renderTex(el, tex) {
+    if (!el) return;
+    if (window.katex && typeof window.katex.render === 'function') {
+      try { window.katex.render(tex, el, { throwOnError: false }); return; } catch (e) {}
+    }
+    el.textContent = tex;
+  }
+  function fact(n) { var r = 1; for (var i = 2; i <= n; i++) r *= i; return r; }
+
+  // 푸리에 대상 함수 & 부분합 S_N(x)
+  function waveTarget(kind, x) {
+    var t = ((x + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+    if (kind === 'square') return t >= 0 ? 1 : -1;
+    if (kind === 'saw') return t / Math.PI;
+    if (kind === 'tri') return 1 - (2 / Math.PI) * Math.abs(t);
+    if (kind === 'x2') return (t * t) / (Math.PI * Math.PI);
+    return Math.abs(t) / Math.PI;
+  }
+  function fourierSum(kind, N, x) {
+    var s = 0;
+    if (kind === 'square') {
+      for (var k = 1; k <= N; k++) { var m = 2 * k - 1; s += (4 / (Math.PI * m)) * Math.sin(m * x); }
+    } else if (kind === 'saw') {
+      for (var k2 = 1; k2 <= N; k2++) s += (2 / Math.PI) * (Math.pow(-1, k2 + 1) / k2) * Math.sin(k2 * x);
+    } else if (kind === 'tri') {
+      s = 0;
+      for (var k3 = 1; k3 <= N; k3++) { var m3 = 2 * k3 - 1; s += (8 / (Math.PI * Math.PI * m3 * m3)) * Math.cos(m3 * x); }
+    } else if (kind === 'x2') {
+      s = 1 / 3;
+      for (var k4 = 1; k4 <= N; k4++) s += (4 / (Math.PI * Math.PI)) * (Math.pow(-1, k4) / (k4 * k4)) * Math.cos(k4 * x);
+    } else if (kind === 'abs') {
+      s = 0.5;
+      for (var k5 = 1; k5 <= N; k5++) { var m5 = 2 * k5 - 1; s -= (4 / (Math.PI * Math.PI * m5 * m5)) * Math.cos(m5 * x); }
+    } else if (kind === 'sin') {
+      return Math.sin(x);
+    } else if (kind === 'cos') {
+      return Math.cos(x);
+    }
+    return s;
+  }
+  function cmpTarget(kind, x) {
+    if (kind === 'sin') return Math.sin(x);
+    if (kind === 'cos') return Math.cos(x);
+    if (kind === 'x2') return (x * x) / (Math.PI * Math.PI);
+    return Math.abs(x) / Math.PI;
+  }
+  function taylorSum(kind, N, x) {
+    if (kind === 'x2') return (x * x) / (Math.PI * Math.PI);
+    if (kind === 'abs') return Math.abs(x) > 0 ? 0 : 0; // 미분불가 → 0차 상수 근사 불가 설명
+    var s = 0;
+    if (kind === 'sin') {
+      for (var k = 0; k < N; k++) { var m = 2 * k + 1; s += Math.pow(-1, k) * Math.pow(x, m) / fact(m); }
+    } else if (kind === 'cos') {
+      for (var k2 = 0; k2 < N; k2++) { var m2 = 2 * k2; s += Math.pow(-1, k2) * Math.pow(x, m2) / fact(m2); }
+    }
+    return s;
+  }
+
+  var S = {
+    host: null, root: null, canvas: null, ctx: null,
+    tab: 'fourier', // fourier | compare | synth
+    wave: 'square',
+    N: 5,
+    showEpicycle: true,
+    showHarmonics: false,
+    cmpKind: 'sin',
+    cmpN: 3,
+    coeffs: { b1: 1, b2: 0.4, b3: 0.2, b4: 0, a1: 0, a2: 0 },
+    t: 0, rafId: null, lastT: 0, keyHandler: null
+  };
+
+  function q(sel) { return S.root ? S.root.querySelector(sel) : null; }
+
+  function calcErrors(targetFn, approxFn) {
+    var sumSq = 0, maxE = 0, steps = 160;
+    for (var i = 0; i <= steps; i++) {
+      var x = -Math.PI + (2 * Math.PI * i) / steps;
+      var e = Math.abs(targetFn(x) - approxFn(x));
+      sumSq += e * e;
+      if (e > maxE) maxE = e;
+    }
+    return { rmse: Math.sqrt(sumSq / (steps + 1)), max: maxE };
+  }
+
+  function draw(dt) {
+    if (!S.canvas || !S.ctx) return;
+    var w = S.canvas.clientWidth || 720, h = S.canvas.clientHeight || 420;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (S.canvas.width !== Math.floor(w * dpr) || S.canvas.height !== Math.floor(h * dpr)) {
+      S.canvas.width = Math.floor(w * dpr); S.canvas.height = Math.floor(h * dpr);
+    }
+    var ctx = S.ctx;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+
+    if (S.tab === 'fourier') {
+      var epiW = S.showEpicycle ? Math.min(180, w * 0.28) : 0;
+      var gx0 = epiW + 24, gx1 = w - 20, gw = gx1 - gx0, cy = h * 0.52, amp = h * 0.31;
+      var toX = function (x) { return gx0 + ((x + Math.PI) / (2 * Math.PI)) * gw; };
+      var toY = function (y) { return cy - y * amp; };
+
+      // 축
+      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(gx0, cy); ctx.lineTo(gx1, cy); ctx.moveTo(toX(0), 20); ctx.lineTo(toX(0), h - 20); ctx.stroke();
+
+      // 원함수 (회색 점선)
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      for (var i = 0; i <= 200; i++) {
+        var wx = -Math.PI + (2 * Math.PI * i) / 200;
+        var py = toY(waveTarget(S.wave, wx));
+        if (i === 0) ctx.moveTo(toX(wx), py); else ctx.lineTo(toX(wx), py);
+      }
+      ctx.stroke(); ctx.setLineDash([]);
+
+      // 개별 고조파 성분
+      if (S.showHarmonics) {
+        ctx.strokeStyle = 'rgba(2, 132, 199, 0.28)'; ctx.lineWidth = 1.3;
+        for (var hk = 1; hk <= Math.min(S.N, 8); hk++) {
+          ctx.beginPath();
+          for (var j = 0; j <= 120; j++) {
+            var hx = -Math.PI + (2 * Math.PI * j) / 120;
+            var hv = fourierSum(S.wave, hk, hx) - fourierSum(S.wave, hk - 1, hx);
+            if (j === 0) ctx.moveTo(toX(hx), toY(hv)); else ctx.lineTo(toX(hx), toY(hv));
+          }
+          ctx.stroke();
+        }
+      }
+
+      // 푸리에 부분합 S_N(x)
+      ctx.strokeStyle = '#ea580c'; ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      for (var m = 0; m <= 240; m++) {
+        var fx = -Math.PI + (2 * Math.PI * m) / 240;
+        var fy = toY(fourierSum(S.wave, S.N, fx));
+        if (m === 0) ctx.moveTo(toX(fx), fy); else ctx.lineTo(toX(fx), fy);
+      }
+      ctx.stroke();
+
+      // 에피사이클 회전 원
+      if (S.showEpicycle) {
+        var ex = epiW * 0.52, ey = cy;
+        for (var ek = 1; ek <= Math.min(S.N, 12); ek++) {
+          var prevX = ex, prevY = ey;
+          var rad, ang;
+          if (S.wave === 'square') { var odd = 2 * ek - 1; rad = (4 / (Math.PI * odd)) * amp * 0.55; ang = odd * S.t; }
+          else if (S.wave === 'saw') { rad = (2 / (Math.PI * ek)) * amp * 0.55; ang = ek * S.t; }
+          else { var odd3 = 2 * ek - 1; rad = (8 / (Math.PI * Math.PI * odd3 * odd3)) * amp * 0.6; ang = odd3 * S.t + Math.PI / 2; }
+          ex += rad * Math.cos(ang); ey -= rad * Math.sin(ang);
+          ctx.strokeStyle = 'rgba(234,88,12,0.32)'; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.arc(prevX, prevY, Math.abs(rad), 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(prevX, prevY); ctx.lineTo(ex, ey); ctx.stroke();
+        }
+        ctx.fillStyle = '#ea580c'; ctx.beginPath(); ctx.arc(ex, ey, 4.5, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (S.tab === 'compare') {
+      var padL = 42, padR = 20, cyC = h * 0.52, ampC = h * 0.28, gwC = w - padL - padR;
+      var toXC = function (x) { return padL + ((x + Math.PI) / (2 * Math.PI)) * gwC; };
+      var toYC = function (y) { return Math.max(-80, Math.min(h + 80, cyC - y * ampC)); };
+
+      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(padL, cyC); ctx.lineTo(w - padR, cyC); ctx.moveTo(toXC(0), 20); ctx.lineTo(toXC(0), h - 20); ctx.stroke();
+
+      // 원함수
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.4; ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      for (var ic = 0; ic <= 200; ic++) {
+        var xc = -Math.PI + (2 * Math.PI * ic) / 200;
+        if (ic === 0) ctx.moveTo(toXC(xc), toYC(cmpTarget(S.cmpKind, xc))); else ctx.lineTo(toXC(xc), toYC(cmpTarget(S.cmpKind, xc)));
+      }
+      ctx.stroke(); ctx.setLineDash([]);
+
+      // 테일러 P_N(x) (파랑)
+      ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      for (var it = 0; it <= 200; it++) {
+        var xt = -Math.PI + (2 * Math.PI * it) / 200;
+        if (it === 0) ctx.moveTo(toXC(xt), toYC(taylorSum(S.cmpKind, S.cmpN, xt))); else ctx.lineTo(toXC(xt), toYC(taylorSum(S.cmpKind, S.cmpN, xt)));
+      }
+      ctx.stroke();
+
+      // 푸리에 S_N(x) (코랄)
+      ctx.strokeStyle = '#ea580c'; ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      for (var ifu = 0; ifu <= 200; ifu++) {
+        var xfu = -Math.PI + (2 * Math.PI * ifu) / 200;
+        if (ifu === 0) ctx.moveTo(toXC(xfu), toYC(fourierSum(S.cmpKind, S.cmpN, xfu))); else ctx.lineTo(toXC(xfu), toYC(fourierSum(S.cmpKind, S.cmpN, xfu)));
+      }
+      ctx.stroke();
+
+      ctx.font = '800 12px Pretendard, sans-serif'; ctx.textAlign = 'left';
+      ctx.fillStyle = '#0f172a'; ctx.fillText('점선: 원함수 f(x)', padL + 6, 22);
+      ctx.fillStyle = '#0284c7'; ctx.fillText('파랑: 테일러 다항식 P_N(x)', padL + 130, 22);
+      ctx.fillStyle = '#ea580c'; ctx.fillText('주황: 푸리에 급수 S_N(x)', padL + 305, 22);
+    } else {
+      var padLS = 40, padRS = 20, cyS = h * 0.52, ampS = h * 0.25, gwS = w - padLS - padRS;
+      var toXS = function (x) { return padLS + ((x + Math.PI) / (2 * Math.PI)) * gwS; };
+      var toYS = function (y) { return cyS - y * ampS; };
+      ctx.strokeStyle = '#cbd5e1'; ctx.beginPath(); ctx.moveTo(padLS, cyS); ctx.lineTo(w - padRS, cyS); ctx.stroke();
+
+      ctx.strokeStyle = '#ea580c'; ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      for (var is = 0; is <= 200; is++) {
+        var xs = -Math.PI + (2 * Math.PI * is) / 200;
+        var ys = S.coeffs.b1 * Math.sin(xs) + S.coeffs.b2 * Math.sin(2 * xs) + S.coeffs.b3 * Math.sin(3 * xs) + S.coeffs.b4 * Math.sin(4 * xs) + S.coeffs.a1 * Math.cos(xs) + S.coeffs.a2 * Math.cos(2 * xs);
+        if (is === 0) ctx.moveTo(toXS(xs), toYS(ys)); else ctx.lineTo(toXS(xs), toYS(ys));
+      }
+      ctx.stroke();
+    }
+  }
+
+  function updateSide() {
+    var box = q('#fs-side');
+    if (!box) return;
+    if (S.tab === 'fourier') {
+      var errs = calcErrors(function (x) { return waveTarget(S.wave, x); }, function (x) { return fourierSum(S.wave, S.N, x); });
+      box.innerHTML =
+        '<div class="fs-row">' +
+        [['square', '사각파'], ['saw', '톱니파'], ['tri', '삼각파'], ['x2', 'x²(주기)'], ['abs', '|x|(주기)']].map(function (w) {
+          return '<button type="button" class="fs-btn' + (S.wave === w[0] ? ' active' : '') + '" data-w="' + w[0] + '">' + w[1] + '</button>';
+        }).join('') + '</div>' +
+        '<div class="fs-eq" id="fs-eq"></div>' +
+        '<div class="fs-kpi-grid">' +
+        '  <div class="fs-kpi"><div class="fs-kpi-lbl">RMSE 오차</div><div class="fs-kpi-val">' + errs.rmse.toFixed(3) + '</div></div>' +
+        '  <div class="fs-kpi"><div class="fs-kpi-lbl">최대 오차</div><div class="fs-kpi-val blue">' + errs.max.toFixed(3) + '</div></div>' +
+        '</div>' +
+        '<div class="fs-field"><div class="fs-field-top"><span>항의 개수 N</span><b>' + S.N + '개</b></div><input type="range" id="fs-n-sl" min="1" max="35" step="1" value="' + S.N + '"></div>' +
+        '<div class="fs-row">' +
+        '  <button type="button" class="fs-btn' + (S.showEpicycle ? ' active' : '') + '" id="fs-epi-btn">🌀 에피사이클</button>' +
+        '  <button type="button" class="fs-btn' + (S.showHarmonics ? ' active' : '') + '" id="fs-har-btn">📊 개별 고조파</button>' +
+        '</div>' +
+        '<div class="fs-note">불연속 점프가 있는 사각파·톱니파는 N을 아무리 키워도 경계에서 약 9% 솟구치는 <b>깁스 현상</b>이 관찰됩니다.</div>';
+      renderTex(q('#fs-eq'), 'S_{' + S.N + '}(x) = \\frac{a_0}{2} + \\sum_{k=1}^{' + S.N + '} (a_k \\cos kx + b_k \\sin kx)');
+      box.querySelectorAll('[data-w]').forEach(function (b) { b.addEventListener('click', function () { S.wave = b.dataset.w; updateSide(); }); });
+      q('#fs-n-sl').addEventListener('input', function () { S.N = parseInt(this.value, 10); updateSide(); });
+      q('#fs-epi-btn').addEventListener('click', function () { S.showEpicycle = !S.showEpicycle; updateSide(); });
+      q('#fs-har-btn').addEventListener('click', function () { S.showHarmonics = !S.showHarmonics; updateSide(); });
+    } else if (S.tab === 'compare') {
+      var eF = calcErrors(function (x) { return cmpTarget(S.cmpKind, x); }, function (x) { return fourierSum(S.cmpKind, S.cmpN, x); });
+      var eT = calcErrors(function (x) { return cmpTarget(S.cmpKind, x); }, function (x) { return taylorSum(S.cmpKind, S.cmpN, x); });
+      box.innerHTML =
+        '<div class="fs-row">' +
+        [['sin', 'sin x'], ['cos', 'cos x'], ['x2', 'x²'], ['abs', '|x|']].map(function (c) {
+          return '<button type="button" class="fs-btn' + (S.cmpKind === c[0] ? ' active' : '') + '" data-ck="' + c[0] + '">' + c[1] + '</button>';
+        }).join('') + '</div>' +
+        '<div class="fs-field"><div class="fs-field-top"><span>공통 항의 개수 N</span><b>' + S.cmpN + '개</b></div><input type="range" id="fs-cn-sl" min="1" max="10" step="1" value="' + S.cmpN + '"></div>' +
+        '<div class="fs-kpi-grid">' +
+        '  <div class="fs-kpi"><div class="fs-kpi-lbl">푸리에 RMSE</div><div class="fs-kpi-val">' + eF.rmse.toFixed(3) + '</div></div>' +
+        '  <div class="fs-kpi"><div class="fs-kpi-lbl">테일러 RMSE</div><div class="fs-kpi-val blue">' + eT.rmse.toFixed(3) + '</div></div>' +
+        '</div>' +
+        '<div class="fs-note"><b>핵심 차이</b>: 테일러 급수는 <b>한 점(x=0) 주변</b>에서 매우 정밀하지만 멀어지면 오차가 급증하고 <b>|x|</b>처럼 미분불가 점이 있으면 전개할 수 없습니다. 반면 푸리에 급수는 <b>구간 전체 [−π, π]</b>에서 고르게 근사합니다.</div>';
+      box.querySelectorAll('[data-ck]').forEach(function (b) { b.addEventListener('click', function () { S.cmpKind = b.dataset.ck; updateSide(); }); });
+      q('#fs-cn-sl').addEventListener('input', function () { S.cmpN = parseInt(this.value, 10); updateSide(); });
+    } else {
+      var ks = [['b1', 'sin(x)'], ['b2', 'sin(2x)'], ['b3', 'sin(3x)'], ['b4', 'sin(4x)'], ['a1', 'cos(x)'], ['a2', 'cos(2x)']];
+      box.innerHTML = ks.map(function (it) {
+        return '<div class="fs-field"><div class="fs-field-top"><span>' + it[1] + ' 계수</span><b>' + S.coeffs[it[0]].toFixed(2) + '</b></div>' +
+          '<input type="range" data-ckey="' + it[0] + '" min="-1.5" max="1.5" step="0.1" value="' + S.coeffs[it[0]] + '"></div>';
+      }).join('');
+      box.querySelectorAll('[data-ckey]').forEach(function (sl) {
+        sl.addEventListener('input', function () { S.coeffs[sl.dataset.ckey] = parseFloat(sl.value); updateSide(); });
+      });
+    }
+  }
+
+  function loop(ts) {
+    if (!S.host) return;
+    var dt = S.lastT ? Math.min(0.05, (ts - S.lastT) / 1000) : 0.016;
+    S.lastT = ts;
+    S.t += dt * 1.4;
+    draw(dt);
+    S.rafId = requestAnimationFrame(loop);
+  }
+
+  var App = {
+    mount: function (container) {
+      var host = typeof container === 'string' ? document.querySelector(container) : container;
+      if (!host || host === document.body) host = document.getElementById('mathlab-view') || document.body;
+      host.style.padding = '0'; host.style.maxWidth = '100%';
+      S.host = host;
+
+      host.innerHTML =
+        '<div class="fs-app" id="fs-root">' +
+        '  <header class="fs-header">' +
+        '    <div><h2 class="fs-title">🌊 푸리에 급수 & 테일러 비교 실험실</h2><div class="fs-sub">삼각함수 직교 분해 · 에피사이클 · 항의 개수에 따른 푸리에 vs 테일러 근사 비교</div></div>' +
+        '    <button type="button" class="fs-btn guide" id="fs-guide-btn">📖 원리 정리</button>' +
+        '  </header>' +
+        '  <div class="fs-tabs">' +
+        '    <button type="button" class="fs-tab active" data-tab="fourier">🌊 푸리에 급수 & 에피사이클</button>' +
+        '    <button type="button" class="fs-tab" data-tab="compare">⚖️ 푸리에 vs 테일러 비교</button>' +
+        '    <button type="button" class="fs-tab" data-tab="synth">🎚️ 나만의 파형 합성기</button>' +
+        '  </div>' +
+        '  <div class="fs-main">' +
+        '    <section class="fs-card"><div class="fs-canvas-wrap"><canvas id="fs-canvas"></canvas></div></section>' +
+        '    <aside class="fs-card fs-side" id="fs-side"></aside>' +
+        '  </div>' +
+        '  <div class="fs-modal-overlay" id="fs-guide-modal" role="dialog" aria-modal="true">' +
+        '    <div class="fs-modal">' +
+        '      <div class="fs-modal-head"><h3>📖 푸리에 급수 vs 테일러 급수 핵심 비교</h3><button type="button" class="fs-btn" id="fs-guide-x">✕</button></div>' +
+        '      <p>• <b>푸리에 급수</b>: 주기 함수를 sin·cos 파동의 합으로 분해해 불연속 파형이나 |x|도 구간 전체에서 근사합니다.<br>• <b>테일러 급수</b>: 한 점(x=0)의 미분계수로 다항식을 만들어 점 근처에서는 매우 빠르지만, 멀어지면 오차가 커질 수 있습니다.</p>' +
+        '      <button type="button" class="fs-btn active" id="fs-guide-ok" style="width:100%;padding:9px;">확인</button>' +
+        '    </div>' +
+        '  </div>' +
+        '</div>';
+
+      S.root = host.querySelector('#fs-root');
+      S.canvas = q('#fs-canvas');
+      S.ctx = S.canvas.getContext('2d');
+
+      S.root.querySelectorAll('.fs-tab').forEach(function (b) {
+        b.addEventListener('click', function () {
+          S.tab = b.dataset.tab;
+          S.root.querySelectorAll('.fs-tab').forEach(function (x) { x.classList.toggle('active', x === b); });
+          updateSide();
+        });
+      });
+
+      var gm = q('#fs-guide-modal');
+      var closeM = function () { gm.classList.remove('show'); };
+      q('#fs-guide-btn').addEventListener('click', function () { gm.classList.add('show'); });
+      q('#fs-guide-x').addEventListener('click', closeM);
+      q('#fs-guide-ok').addEventListener('click', closeM);
+      gm.addEventListener('click', function (e) { if (e.target === gm) closeM(); });
+      if (S.keyHandler) window.removeEventListener('keydown', S.keyHandler);
+      S.keyHandler = function (e) { if (e.key === 'Escape') closeM(); };
+      window.addEventListener('keydown', S.keyHandler);
+
+      if (window.MathLabRemote && typeof window.MathLabRemote.registerAdapter === 'function') {
+        try {
+          window.MathLabRemote.registerAdapter(APP_ID, {
+            mode: 'slider', title: '푸리에 항의 개수 N',
+            onInput: function (payload) {
+              if (!payload || payload.type !== 'slider') return;
+              S.N = Math.max(1, Math.min(35, Math.round(Number(payload.value) || 5)));
+              updateSide();
+            }
+          });
+          window.MathLabRemote.pushState({ mode: 'slider', min: 1, max: 35, step: 1, value: S.N, label: '항의 개수 N', prompt: '슬라이더로 고조파 항 수를 조절하세요.' }, true);
+        } catch (e) {}
+      }
+
+      updateSide();
+      S.lastT = 0;
+      if (S.rafId) cancelAnimationFrame(S.rafId);
+      S.rafId = requestAnimationFrame(loop);
+    },
+    destroy: function () {
+      if (S.rafId) { cancelAnimationFrame(S.rafId); S.rafId = null; }
+      if (S.keyHandler) { window.removeEventListener('keydown', S.keyHandler); S.keyHandler = null; }
+      if (S.host) S.host.innerHTML = '';
+      S.host = null; S.root = null;
+    }
+  };
+
+  function reg() {
+    if (window.MathLabGames && typeof window.MathLabGames.register === 'function') {
+      if (!window.MathLabGames.get || !window.MathLabGames.get(APP_ID)) {
+        try {
+          window.MathLabGames.register({
+            id: APP_ID, title: '푸리에 급수 & 테일러 비교 실험실', icon: '🌊', sourceType: 'new',
+            players: '1인', isMultiplayer: false,
+            mount: function (c) { App.mount(c); }, reset: function () { S.N = 5; S.cmpN = 3; updateSide(); },
+            destroy: function () { App.destroy(); },
+            goHome: function () { App.destroy(); if (window.LegacyBridge) window.LegacyBridge.backHome(); }
+          });
+        } catch (e) {}
+      }
+    }
+  }
+  reg();
+  window.addEventListener('DOMContentLoaded', reg);
+  setTimeout(reg, 100);
+  setTimeout(reg, 400);
+  window.FourierSeriesLab = App;
+  window.initFourierSeries = function () { reg(); if (window.MathLabGames && window.MathLabGames.mount) { try { window.MathLabGames.mount(APP_ID); return; } catch (e) {} } App.mount(document.getElementById('mathlab-view')); };
+})();
+</script>
