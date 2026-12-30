@@ -28,12 +28,15 @@
     background-color: var(--eml-bg);
     color: var(--eml-text);
     width: 100%;
-    min-height: 860px;
-    padding: 16px;
+    height: calc(100vh - 14px);
+    max-height: calc(100vh - 14px);
+    overflow: hidden;
+    padding: 8px 10px;
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 6px;
+    word-break: keep-all;
   }
 
   .game-econ-math-life * {
@@ -152,7 +155,12 @@
   .eml-tab-panel {
     display: none;
     flex-direction: column;
-    gap: 16px;
+    gap: 10px;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 2px;
   }
 
   .eml-tab-panel.active {
@@ -412,6 +420,21 @@
   .eml-prob-card.open .eml-prob-sol {
     display: flex;
   }
+
+  .eml-header { padding: 7px 14px !important; flex-shrink: 0; }
+  .eml-nav-tabs { padding: 6px 10px !important; flex-shrink: 0; }
+  .eml-tab-btn { padding: 6px 11px !important; font-size: 0.84rem !important; white-space: nowrap; }
+  .eml-card-header { padding: 8px 14px !important; font-size: 0.92rem !important; }
+  .eml-card-body { padding: 11px 13px !important; gap: 8px !important; }
+  .eml-chart-wrap { height: 220px !important; }
+  @media (max-width: 860px) {
+    .game-econ-math-life { height: auto !important; max-height: none !important; overflow: visible !important; overflow-x: hidden !important; padding: 8px !important; }
+    .eml-tab-panel { overflow-y: visible !important; }
+    .eml-tab-btn { font-size: 0.78rem !important; padding: 6px 9px !important; }
+    .eml-result-row { flex-wrap: wrap; gap: 4px; }
+    .eml-badge-val, [class*="-badge"] { white-space: nowrap; }
+    .eml-chart-wrap { height: 205px !important; }
+  }
 </style>
 
 <script>
@@ -484,6 +507,8 @@
       host.style.display = '';
       host.style.visibility = 'visible';
       host.style.opacity = '1';
+      host.style.padding = '0';
+      host.style.maxWidth = '100%';
       var parent = host.parentElement;
       while (parent && parent !== document.body && parent !== document.documentElement) {
         if (parent.style && parent.style.display === 'none') parent.style.display = 'block';
@@ -505,9 +530,7 @@
               <h2>📊 수와 생활 경제 (지표 · 환율 · 세금)</h2>
               <p>고등학교 경제수학 1단원 개념 탐구 & 실전 문제 실험실</p>
             </div>
-            <div class="eml-header-btns">
-              <button class="eml-btn-header eml-btn-home" id="emlBtnHome">🏠 홈으로</button>
-            </div>
+            
           </div>
 
           <!-- 2. 네비게이션 탭 -->
@@ -1043,7 +1066,37 @@
 
     bindEvents: function() {
       var self = this;
-      document.getElementById('emlBtnHome').addEventListener('click', function() { self.goHome(); });
+      // QR Remote Hub v2 어댑터 등록
+      if (window.MathLabRemote && typeof window.MathLabRemote.registerAdapter === 'function') {
+        try {
+          var __rSl = document.getElementById('eml-slider-tax');
+          var __pushR = function() {
+            if (!window.MathLabRemote || typeof window.MathLabRemote.pushState !== 'function' || !__rSl) return;
+            window.MathLabRemote.pushState({
+              mode: 'slider',
+              min: Number(__rSl.min) || 0,
+              max: Number(__rSl.max) || 100,
+              step: Number(__rSl.step) || 1,
+              value: Number(__rSl.value) || 0,
+              label: '변수 = ' + __rSl.value,
+              prompt: '모바일 슬라이더로 변수 변화를 실시간 관찰하세요.'
+            }, true);
+          };
+          window.MathLabRemote.registerAdapter('econ-math-life', {
+            mode: 'slider',
+            title: '수와 생활 경제',
+            onInput: function(payload) {
+              if (payload && payload.type === 'slider' && payload.value !== undefined && __rSl) {
+                __rSl.value = String(payload.value);
+                __rSl.dispatchEvent(new Event('input', { bubbles: true }));
+                __pushR();
+              }
+            }
+          });
+          if (__rSl) __rSl.addEventListener('input', __pushR);
+          __pushR();
+        } catch(e) {}
+      }
 
       // 탭 전환
       document.querySelectorAll('.eml-tab-btn').forEach(function(btn) {

@@ -1470,7 +1470,7 @@
   };
 
   // 독립 파일로 직접 브라우저에서 열었을 때 자동 마운트 지원
-  if (typeof window.MathLabGames === 'undefined' || !document.getElementById('mathlab-global-modal-content')) {
+  if (typeof window.MathLabGames === 'undefined' && !document.getElementById('mathlab-view')) {
     if (document.readyState === 'loading') {
       window.addEventListener('DOMContentLoaded', function() {
         EconCalcOptModule.mount(document.body);

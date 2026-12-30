@@ -1,343 +1,368 @@
 <style>
+  /* Gen-3.5 수학실험실 [수학게임] 마인스위퍼 리메이크 (라이트모드 · 무스크롤 · 노게싱) */
+  .game-minesweeper, .game-minesweeper * { box-sizing: border-box; }
   .game-minesweeper {
-    position: relative;
     width: 100%;
-    max-width: 1000px;
-    margin: 0 auto;
-    font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
-    background: #f8fafc;
-    color: #1e293b;
-    border-radius: 16px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-    display: flex;
-    flex-direction: column;
-    min-height: 700px;
-    box-sizing: border-box;
+    height: calc(100vh - 14px);
+    max-height: calc(100vh - 14px);
     overflow: hidden;
-  }
-  .game-minesweeper * { box-sizing: border-box; }
-
-  /* Header */
-  .game-minesweeper .app-header {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 15px 20px;
-    background: #ffffff;
-    border-bottom: 2px solid #e2e8f0;
-  }
-  .game-minesweeper .app-title {
-    font-size: 1.4rem;
-    font-weight: 800;
-    color: #3b82f6;
-    display: flex;
-    align-items: center;
+    flex-direction: column;
     gap: 8px;
-  }
-  .game-minesweeper .header-btns {
-    display: flex;
-    gap: 10px;
-  }
-  .game-minesweeper .btn {
-    padding: 8px 16px;
-    border-radius: 8px;
-    font-size: 0.95rem;
-    font-weight: 700;
-    cursor: pointer;
-    border: none;
-    transition: all 0.2s;
-    white-space: nowrap;
-    background: #e2e8f0;
-    color: #1e293b;
-  }
-  .game-minesweeper .btn:hover { background: #cbd5e1; transform: translateY(-2px); }
-  .game-minesweeper .btn-primary { background: #3b82f6; color: #ffffff; }
-  .game-minesweeper .btn-primary:hover { background: #2563eb; }
-  .game-minesweeper .btn-home { background: #ef4444; color: #ffffff; }
-  .game-minesweeper .btn-home:hover { background: #dc2626; }
-
-  /* Main Area */
-  .game-minesweeper .main-area {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    padding: 20px;
-    gap: 20px;
-    overflow-y: auto;
-  }
-
-  /* Status Bar */
-  .game-minesweeper .status-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: #ffffff;
-    padding: 15px 20px;
-    border-radius: 12px;
-    border: 1px solid #e2e8f0;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-  .game-minesweeper .stat-box {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-width: 80px;
-  }
-  .game-minesweeper .stat-label {
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: #64748b;
-  }
-  .game-minesweeper .stat-value {
-    font-size: 1.4rem;
-    font-weight: 900;
+    padding: 8px 12px;
+    background: #f8fafc;
     color: #0f172a;
-  }
-  .game-minesweeper .stat-value.red { color: #ef4444; }
-
-  /* Controls */
-  .game-minesweeper .controls-row {
-    display: flex;
-    justify-content: center;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-  .game-minesweeper .diff-btn {
-    padding: 10px 20px;
-    border-radius: 8px;
-    background: #ffffff;
-    border: 2px solid #cbd5e1;
-    color: #475569;
-    font-weight: 800;
-    cursor: pointer;
-  }
-  .game-minesweeper .diff-btn.active {
-    background: #3b82f6;
-    border-color: #2563eb;
-    color: #ffffff;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Noto Sans KR', 'Segoe UI', sans-serif;
   }
 
-  .game-minesweeper .tool-btn {
-    padding: 10px 20px;
-    border-radius: 8px;
+  .ms-topbar {
     background: #ffffff;
-    border: 2px solid #cbd5e1;
-    color: #475569;
-    font-weight: 800;
-    cursor: pointer;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 7px 12px;
     display: flex;
     align-items: center;
-    gap: 5px;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
   }
-  .game-minesweeper .tool-btn.active {
-    background: #10b981;
-    border-color: #059669;
+  .ms-title {
+    font-size: 1.05rem;
+    font-weight: 900;
+    color: #1d4ed8;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .ms-stats {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .ms-pill {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #334155;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .ms-pill b { color: #0f172a; margin-left: 3px; }
+  .ms-pill.red b { color: #dc2626; }
+  .ms-pill.blue b { color: #2563eb; }
+
+  .ms-controls {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 6px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  .ms-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .ms-btn {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    border-radius: 8px;
+    padding: 6px 11px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .ms-btn:hover { background: #e2e8f0; }
+  .ms-btn.active {
+    background: #2563eb;
+    border-color: #1d4ed8;
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.22);
+  }
+  .ms-btn.tool-active {
+    background: #059669;
+    border-color: #047857;
     color: #ffffff;
   }
-
-  /* Board */
-  .game-minesweeper .board-container {
-    display: flex;
-    justify-content: center;
-    width: 100%;
-    overflow: auto;
-    padding: 10px;
-    background: #ffffff;
-    border-radius: 12px;
-    border: 1px solid #e2e8f0;
+  .ms-btn.hint {
+    background: #eef2ff;
+    border-color: #c7d2fe;
+    color: #3730a3;
   }
-  .game-minesweeper .ms-board {
+  .ms-btn.guide {
+    background: #fffbeb;
+    border-color: #fde68a;
+    color: #b45309;
+  }
+
+  .ms-board-wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: auto;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.035);
+  }
+  .ms-board {
     display: grid;
     gap: 2px;
     background: #cbd5e1;
     padding: 4px;
-    border-radius: 6px;
+    border-radius: 8px;
     user-select: none;
+    touch-action: manipulation;
+    flex-shrink: 0;
   }
-  .game-minesweeper .ms-cell {
-    width: 32px;
-    height: 32px;
-    background: #f1f5f9;
-    border: 2px outset #ffffff;
+  .ms-cell {
+    width: var(--ms-cell, 34px);
+    height: var(--ms-cell, 34px);
+    background: #e2e8f0;
+    border: 2px solid #f8fafc;
+    border-right-color: #94a3b8;
+    border-bottom-color: #94a3b8;
+    border-radius: 4px;
     display: flex;
     justify-content: center;
     align-items: center;
     font-weight: 900;
-    font-size: 1.1rem;
+    font-size: calc(var(--ms-cell, 34px) * 0.5);
+    line-height: 1;
     cursor: pointer;
+    color: #0f172a;
   }
-  .game-minesweeper .ms-cell:active {
-    border: 1px solid #94a3b8;
-    background: #e2e8f0;
-  }
-  .game-minesweeper .ms-cell.open {
+  .ms-cell:hover:not(.open) { background: #dbeafe; }
+  .ms-cell.open {
     background: #ffffff;
-    border: 1px solid #cbd5e1;
+    border: 1px solid #e2e8f0;
     cursor: default;
   }
-  
-  .game-minesweeper .ms-cell[data-val="1"] { color: #2563eb; }
-  .game-minesweeper .ms-cell[data-val="2"] { color: #16a34a; }
-  .game-minesweeper .ms-cell[data-val="3"] { color: #dc2626; }
-  .game-minesweeper .ms-cell[data-val="4"] { color: #4f46e5; }
-  .game-minesweeper .ms-cell[data-val="5"] { color: #9333ea; }
-  .game-minesweeper .ms-cell[data-val="6"] { color: #0891b2; }
-  .game-minesweeper .ms-cell[data-val="7"] { color: #000000; }
-  .game-minesweeper .ms-cell[data-val="8"] { color: #52525b; }
+  .ms-cell.mine-hit { background: #fee2e2 !important; border-color: #fca5a5 !important; }
+  .ms-cell.prob { font-size: calc(var(--ms-cell, 34px) * 0.31); color: #dc2626; background: #fef2f2; }
+  .ms-cell[data-val="1"] { color: #2563eb; }
+  .ms-cell[data-val="2"] { color: #16a34a; }
+  .ms-cell[data-val="3"] { color: #dc2626; }
+  .ms-cell[data-val="4"] { color: #4f46e5; }
+  .ms-cell[data-val="5"] { color: #9333ea; }
+  .ms-cell[data-val="6"] { color: #0891b2; }
+  .ms-cell[data-val="7"] { color: #0f172a; }
+  .ms-cell[data-val="8"] { color: #64748b; }
 
-  /* Bottom Ranking */
-  .game-minesweeper .bottom-ranking-card {
-    background: #ffffff;
-    border-top: 2px solid #e2e8f0;
-    padding: 15px 20px;
-  }
-  .game-minesweeper .ranking-title {
-    font-size: 1.1rem;
-    font-weight: 800;
-    color: #f59e0b;
-    margin-bottom: 10px;
-  }
-  
- .ms-toast {
-    position: fixed;
-    top: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: #ffffff;
-    color: #1e293b;
-    padding: 12px 24px;
-    border-radius: 30px;
+  .ms-footer-hint {
+    text-align: center;
+    font-size: 0.75rem;
     font-weight: 700;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
-    z-index: 999999 !important; /* 19999 -> 999999로 변경 */
+    color: #64748b;
+    flex-shrink: 0;
+  }
+
+  .ms-toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(14px);
+    background: #0f172a;
+    color: #ffffff;
+    padding: 9px 20px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.2);
+    z-index: 99999;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.3s, top 0.3s;
-    border: 1px solid #e2e8f0;
+    transition: opacity 0.22s, transform 0.22s;
   }
-  .ms-toast.show { opacity: 1; top: 40px; }
-  .ms-toast.error { border-color: #fca5a5; color: #ef4444; background: #fef2f2; }
-  .ms-toast.success { border-color: #6ee7b7; color: #10b981; background: #ecfdf5; }
+  .ms-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .ms-toast.error { background: #dc2626; }
+  .ms-toast.success { background: #059669; }
 
-.ms-modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.5);
-  backdrop-filter: blur(4px);
-  display: none;
-  justify-content: center;
-  align-items: center;
-  
-  /* 👇 토스트(999999) 바로 밑, 메인 앱 화면보다는 훨씬 높게 설정 👇 */
-  z-index: 999998 !important; 
-}
+  .ms-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.48);
+    backdrop-filter: blur(3px);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+    z-index: 99998;
+  }
+  .ms-modal-overlay.open { display: flex; }
   .ms-modal {
     background: #ffffff;
-    width: 90%;
-    max-width: 500px;
+    width: 100%;
+    max-width: 480px;
     border-radius: 16px;
-    padding: 30px;
+    padding: 18px 20px;
     border: 1px solid #e2e8f0;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.1);
-    text-align: center;
-    color: #1e293b;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.24);
+    color: #0f172a;
   }
-  .ms-modal h3 { font-size: 1.5rem; margin-bottom: 15px; color: #3b82f6; }
-  .ms-modal p { font-size: 1.05rem; line-height: 1.6; color: #475569; margin-bottom: 20px; text-align: left; }
-  .ms-modal .close-btn {
-    padding: 10px 20px;
-    background: #3b82f6;
+  .ms-modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .ms-modal-head h3 { margin: 0; font-size: 1.05rem; font-weight: 900; color: #1d4ed8; }
+  .ms-x-btn {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  .ms-modal p {
+    font-size: 0.88rem;
+    line-height: 1.65;
+    color: #334155;
+    margin: 0 0 14px;
+    word-break: keep-all;
+  }
+  .ms-modal .ms-close-ok {
+    width: 100%;
+    padding: 10px;
+    background: #2563eb;
     color: #ffffff;
     border: none;
-    border-radius: 8px;
-    font-size: 1.1rem;
-    font-weight: 700;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 800;
     cursor: pointer;
+  }
+
+  @media (max-width: 860px) {
+    .game-minesweeper {
+      height: auto;
+      max-height: none;
+      overflow: visible;
+      overflow-x: hidden;
+      padding: 8px;
+    }
+    .ms-btn { padding: 5px 8px; font-size: 0.74rem; }
+    .ms-board-wrap {
+      justify-content: flex-start;
+      padding: 8px;
+      min-height: 320px;
+      max-width: 100%;
+    }
+    .ms-board { margin: 0 auto; }
   }
 </style>
 
 <script>
-const Minesweeper = (function() {
-  let host = null;
-  let rows = 9;
-  let cols = 9;
-  let totalMines = 10;
-  
-  let board = [];
-  let isGameOver = false;
-  let isFirstClick = true;
-  let flagsLeft = 10;
-  
-  let score = 0;
-  let startTime = 0;
-  let timerInterval = null;
-  let elapsedSeconds = 0;
-  
-  let currentMode = 'open'; // 'open' or 'flag'
-  let difficulty = 'easy';
-  let isNoGuessMode = false;
-  let hintsUsed = 0;
+(function () {
+  'use strict';
 
-  const DIRS = [[-1,-1], [-1,0], [-1,1], [0,-1], [0,1], [1,-1], [1,0], [1,1]];
+  var APP_ID = 'minesweeper';
+  var DIRS = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+
+  var host = null;
+  var rows = 9, cols = 9, totalMines = 10;
+  var board = [];
+  var isGameOver = false;
+  var isFirstClick = true;
+  var flagsLeft = 10;
+  var score = 0;
+  var startTime = 0;
+  var timerInterval = null;
+  var hintTimer = null;
+  var elapsedSeconds = 0;
+  var currentMode = 'open';
+  var difficulty = 'easy';
+  var isNoGuessMode = false;
+  var hintsUsed = 0;
+  var keyHandler = null;
+  var ro = null;
+  var rafId = null;
+
+  function q(sel) { return host ? host.querySelector(sel) : null; }
 
   function showToast(msg, type) {
-    if (!type) type = 'normal';
-    let toast = document.getElementById('ms-toast');
+    var toast = document.getElementById('ms-toast');
     if (!toast) {
       toast = document.createElement('div');
       toast.id = 'ms-toast';
       toast.className = 'ms-toast';
       document.body.appendChild(toast);
     }
-    toast.className = 'ms-toast ' + type + ' show';
+    toast.className = 'ms-toast ' + (type || '') + ' show';
     toast.textContent = msg;
-    setTimeout(function() { toast.classList.remove('show'); }, 3000);
+    clearTimeout(toast._tid);
+    toast._tid = setTimeout(function () { toast.classList.remove('show'); }, 2600);
   }
 
-  function escapeHTML(str) {
-    if (!str) return '';
-    return str.replace(/[&<>'"]/g, function(tag) {
-      return {
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
-      }[tag] || tag;
-    });
+  function formatTime(sec) {
+    var m = Math.floor(sec / 60);
+    var s = sec % 60;
+    return (m < 10 ? '0' + m : m) + ':' + (s < 10 ? '0' + s : s);
+  }
+
+  function computeCellSize() {
+    var wrap = q('#ms-board-wrap');
+    if (!wrap) return 34;
+    var availW = Math.max(240, wrap.clientWidth - 32);
+    var availH = window.innerWidth <= 860 ? Math.max(280, window.innerHeight - 250) : Math.max(220, wrap.clientHeight - 32);
+    var byW = Math.floor((availW - (cols - 1) * 2 - 8) / cols);
+    var byH = Math.floor((availH - (rows - 1) * 2 - 8) / rows);
+    var size = Math.min(byW, byH, difficulty === 'easy' ? 48 : (difficulty === 'normal' ? 34 : 28));
+    return Math.max(22, size);
+  }
+
+  function updateCellSize() {
+    var el = q('#ms-board-el');
+    if (!el) return;
+    el.style.setProperty('--ms-cell', computeCellSize() + 'px');
   }
 
   function renderUI() {
     if (!host) return;
-    
-    host.querySelector('#ms-flags').textContent = flagsLeft;
-    host.querySelector('#ms-score').textContent = score;
-    host.querySelector('#ms-time').textContent = formatTime(elapsedSeconds);
-    
-    host.querySelectorAll('.diff-btn').forEach(function(b) {
+    var fEl = q('#ms-flags'), sEl = q('#ms-score'), tEl = q('#ms-time');
+    if (fEl) fEl.textContent = flagsLeft;
+    if (sEl) sEl.textContent = score;
+    if (tEl) tEl.textContent = formatTime(elapsedSeconds);
+    host.querySelectorAll('.ms-diff-btn').forEach(function (b) {
       b.classList.toggle('active', b.dataset.diff === difficulty);
     });
-    
-    host.querySelector('#btn-mode-open').classList.toggle('active', currentMode === 'open');
-    host.querySelector('#btn-mode-flag').classList.toggle('active', currentMode === 'flag');
-  }
-
-  function formatTime(sec) {
-    let m = Math.floor(sec / 60);
-    let s = sec % 60;
-    return (m < 10 ? '0' + m : m) + ':' + (s < 10 ? '0' + s : s);
-  }
-
-  function startTimer() {
-    if (timerInterval) clearInterval(timerInterval);
-    startTime = Date.now();
-    timerInterval = setInterval(function() {
-      if (isGameOver) { clearInterval(timerInterval); return; }
-      elapsedSeconds = Math.floor((Date.now() - startTime) / 1000);
-      host.querySelector('#ms-time').textContent = formatTime(elapsedSeconds);
-    }, 1000);
+    var bo = q('#btn-mode-open'), bf = q('#btn-mode-flag');
+    if (bo) bo.classList.toggle('tool-active', currentMode === 'open');
+    if (bf) bf.classList.toggle('tool-active', currentMode === 'flag');
   }
 
   function stopTimer() {
-    if (timerInterval) clearInterval(timerInterval);
+    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  }
+
+  function startTimer() {
+    stopTimer();
+    startTime = Date.now();
+    timerInterval = setInterval(function () {
+      if (isGameOver) { stopTimer(); return; }
+      elapsedSeconds = Math.floor((Date.now() - startTime) / 1000);
+      var tEl = q('#ms-time');
+      if (tEl) tEl.textContent = formatTime(elapsedSeconds);
+    }, 1000);
   }
 
   function initBoard() {
@@ -345,143 +370,73 @@ const Minesweeper = (function() {
     isFirstClick = true;
     elapsedSeconds = 0;
     hintsUsed = 0;
+    score = 0;
     stopTimer();
-    
+    if (hintTimer) { clearTimeout(hintTimer); hintTimer = null; }
+
     if (difficulty === 'easy') { rows = 9; cols = 9; totalMines = 10; isNoGuessMode = false; }
     else if (difficulty === 'normal') { rows = 16; cols = 16; totalMines = 40; isNoGuessMode = false; }
-    else if (difficulty === 'hard') { rows = 16; cols = 30; totalMines = 99; isNoGuessMode = true; }
-    
+    else { rows = 16; cols = 30; totalMines = 99; isNoGuessMode = true; }
+
     flagsLeft = totalMines;
     board = [];
-    for (let r = 0; r < rows; r++) {
-      let rowData = [];
-      for (let c = 0; c < cols; c++) {
-        rowData.push({
-          r: r, c: c,
-          isMine: false,
-          isOpen: false,
-          isFlagged: false,
-          neighborMines: 0,
-          prob: null // for hint
-        });
+    for (var r = 0; r < rows; r++) {
+      var rowData = [];
+      for (var c = 0; c < cols; c++) {
+        rowData.push({ r: r, c: c, isMine: false, isOpen: false, isFlagged: false, neighborMines: 0, prob: null });
       }
       board.push(rowData);
     }
-    
-    score = 0;
     renderUI();
     drawGrid();
+    pushRemoteState();
   }
 
   function drawGrid() {
-    const container = host.querySelector('#ms-board-el');
+    var container = q('#ms-board-el');
+    if (!container) return;
     container.innerHTML = '';
-    container.style.gridTemplateColumns = 'repeat(' + cols + ', 32px)';
-    
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        const cellData = board[r][c];
-        const cellEl = document.createElement('div');
-        cellEl.className = 'ms-cell';
-        if (cellData.isOpen) {
-          cellEl.classList.add('open');
-          if (cellData.isMine) {
-            cellEl.textContent = '💣';
-            cellEl.style.background = '#fca5a5';
-          } else if (cellData.neighborMines > 0) {
-            cellEl.textContent = cellData.neighborMines;
-            cellEl.dataset.val = cellData.neighborMines;
+    var cellPx = computeCellSize();
+    container.style.setProperty('--ms-cell', cellPx + 'px');
+    container.style.gridTemplateColumns = 'repeat(' + cols + ', var(--ms-cell))';
+
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < cols; c++) {
+        (function (rr, cc) {
+          var cell = board[rr][cc];
+          var el = document.createElement('div');
+          el.className = 'ms-cell';
+          if (cell.isOpen) {
+            el.classList.add('open');
+            if (cell.isMine) {
+              el.classList.add('mine-hit');
+              el.textContent = '💣';
+            } else if (cell.neighborMines > 0) {
+              el.textContent = String(cell.neighborMines);
+              el.dataset.val = String(cell.neighborMines);
+            }
+          } else if (cell.isFlagged) {
+            el.textContent = '🚩';
+          } else if (cell.prob !== null) {
+            el.classList.add('prob');
+            el.textContent = cell.prob + '%';
           }
-        } else {
-          if (cellData.isFlagged) {
-            cellEl.textContent = '🚩';
-          } else if (cellData.prob !== null) {
-            cellEl.textContent = cellData.prob + '%';
-            cellEl.style.fontSize = '0.7rem';
-            cellEl.style.color = '#ef4444';
-          }
-        }
-        
-        cellEl.addEventListener('click', function(e) { handleCellClick(r, c); });
-        cellEl.addEventListener('contextmenu', function(e) { e.preventDefault(); handleCellRightClick(r, c); });
-        container.appendChild(cellEl);
-      }
-    }
-  }
-
-  function updateCellElement(r, c) {
-    // efficient targeted update could be done, but for simplicity we redraw grid.
-    drawGrid();
-  }
-
-  function placeMines(firstR, firstC) {
-    let attempts = 0;
-    let maxAttempts = isNoGuessMode ? 20 : 1;
-    let bestBoard = null;
-    let maxSolved = -1;
-
-    while (attempts < maxAttempts) {
-      // Clear mines
-      for(let i=0; i<rows; i++) for(let j=0; j<cols; j++) board[i][j].isMine = false;
-      
-      let minesPlaced = 0;
-      while (minesPlaced < totalMines) {
-        let rr = Math.floor(Math.random() * rows);
-        let cc = Math.floor(Math.random() * cols);
-        
-        // safe area
-        let isSafeArea = Math.abs(rr - firstR) <= 1 && Math.abs(cc - firstC) <= 1;
-        
-        if (!board[rr][cc].isMine && !isSafeArea) {
-          board[rr][cc].isMine = true;
-          minesPlaced++;
-        }
-      }
-      
-      calcNeighbors();
-      
-      if (!isNoGuessMode) break;
-      
-      let solvedCount = testSolvability(firstR, firstC);
-      let totalSafe = rows * cols - totalMines;
-      if (solvedCount === totalSafe) {
-        break; // Found a no-guess board!
-      } else {
-        if (solvedCount > maxSolved) {
-          maxSolved = solvedCount;
-          // clone board as fallback
-          bestBoard = JSON.parse(JSON.stringify(board));
-        }
-      }
-      attempts++;
-    }
-    
-    if (isNoGuessMode && attempts === maxAttempts && bestBoard) {
-      board = bestBoard;
-      showToast('완전한 논리 보드 생성에 실패하여 최선 보드를 제공합니다.', 'normal');
-    }
-    
-    // Clear all opened states from testing
-    for(let i=0; i<rows; i++) {
-      for(let j=0; j<cols; j++) {
-        board[i][j].isOpen = false;
-        board[i][j].isFlagged = false;
-        board[i][j].prob = null;
+          el.addEventListener('click', function () { handleCellClick(rr, cc); });
+          el.addEventListener('contextmenu', function (e) { e.preventDefault(); handleCellRightClick(rr, cc); });
+          container.appendChild(el);
+        })(r, c);
       }
     }
   }
 
   function calcNeighbors() {
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        let count = 0;
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < cols; c++) {
+        var count = 0;
         if (!board[r][c].isMine) {
-          for (let d of DIRS) {
-            let nr = r + d[0];
-            let nc = c + d[1];
-            if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && board[nr][nc].isMine) {
-              count++;
-            }
+          for (var i = 0; i < DIRS.length; i++) {
+            var nr = r + DIRS[i][0], nc = c + DIRS[i][1];
+            if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && board[nr][nc].isMine) count++;
           }
         }
         board[r][c].neighborMines = count;
@@ -489,58 +444,48 @@ const Minesweeper = (function() {
     }
   }
 
-  // Simple solver to test if board is "No-Guess"
   function testSolvability(startR, startC) {
-    let testOpen = Array(rows).fill(0).map(function() { return Array(cols).fill(false); });
-    let testFlag = Array(rows).fill(0).map(function() { return Array(cols).fill(false); });
-    
-    let openedCount = 0;
-    
+    var testOpen = [];
+    var testFlag = [];
+    for (var i = 0; i < rows; i++) {
+      testOpen.push(new Array(cols).fill(false));
+      testFlag.push(new Array(cols).fill(false));
+    }
+    var openedCount = 0;
     function simOpen(r, c) {
       if (testOpen[r][c] || testFlag[r][c]) return;
       testOpen[r][c] = true;
       openedCount++;
       if (board[r][c].neighborMines === 0) {
-        for (let d of DIRS) {
-          let nr = r + d[0], nc = c + d[1];
-          if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
-            simOpen(nr, nc);
-          }
+        for (var k = 0; k < DIRS.length; k++) {
+          var nr = r + DIRS[k][0], nc = c + DIRS[k][1];
+          if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) simOpen(nr, nc);
         }
       }
     }
-    
     simOpen(startR, startC);
-    
-    let changed = true;
-    while(changed) {
+    var changed = true;
+    while (changed) {
       changed = false;
-      for(let r=0; r<rows; r++) {
-        for(let c=0; c<cols; c++) {
+      for (var r = 0; r < rows; r++) {
+        for (var c = 0; c < cols; c++) {
           if (testOpen[r][c] && board[r][c].neighborMines > 0) {
-            let n = board[r][c].neighborMines;
-            let closedNeighbors = [];
-            let flagCount = 0;
-            
-            for (let d of DIRS) {
-              let nr = r + d[0], nc = c + d[1];
+            var n = board[r][c].neighborMines;
+            var closed = [], flagC = 0;
+            for (var d = 0; d < DIRS.length; d++) {
+              var nr = r + DIRS[d][0], nc = c + DIRS[d][1];
               if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
-                if (testFlag[nr][nc]) flagCount++;
-                else if (!testOpen[nr][nc]) closedNeighbors.push({r:nr, c:nc});
+                if (testFlag[nr][nc]) flagC++;
+                else if (!testOpen[nr][nc]) closed.push({ r: nr, c: nc });
               }
             }
-            
-            if (closedNeighbors.length > 0) {
-              if (flagCount === n) {
-                for(let i=0; i<closedNeighbors.length; i++) {
-                  simOpen(closedNeighbors[i].r, closedNeighbors[i].c);
-                  changed = true;
-                }
-              } else if (flagCount + closedNeighbors.length === n) {
-                for(let i=0; i<closedNeighbors.length; i++) {
-                  testFlag[closedNeighbors[i].r][closedNeighbors[i].c] = true;
-                  changed = true;
-                }
+            if (closed.length > 0) {
+              if (flagC === n) {
+                closed.forEach(function (pt) { simOpen(pt.r, pt.c); });
+                changed = true;
+              } else if (flagC + closed.length === n) {
+                closed.forEach(function (pt) { testFlag[pt.r][pt.c] = true; });
+                changed = true;
               }
             }
           }
@@ -550,28 +495,64 @@ const Minesweeper = (function() {
     return openedCount;
   }
 
+  function placeMines(firstR, firstC) {
+    var attempts = 0, maxAttempts = isNoGuessMode ? 18 : 1;
+    var bestBoard = null, maxSolved = -1;
+    while (attempts < maxAttempts) {
+      for (var i = 0; i < rows; i++) for (var j = 0; j < cols; j++) board[i][j].isMine = false;
+      var placed = 0;
+      while (placed < totalMines) {
+        var rr = Math.floor(Math.random() * rows);
+        var cc = Math.floor(Math.random() * cols);
+        var safe = Math.abs(rr - firstR) <= 1 && Math.abs(cc - firstC) <= 1;
+        if (!board[rr][cc].isMine && !safe) { board[rr][cc].isMine = true; placed++; }
+      }
+      calcNeighbors();
+      if (!isNoGuessMode) break;
+      var solved = testSolvability(firstR, firstC);
+      if (solved === rows * cols - totalMines) break;
+      if (solved > maxSolved) { maxSolved = solved; bestBoard = JSON.parse(JSON.stringify(board)); }
+      attempts++;
+    }
+    if (isNoGuessMode && attempts === maxAttempts && bestBoard) {
+      board = bestBoard;
+      showToast('논리 우선 최선 보드를 생성했습니다.', '');
+    }
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < cols; c++) {
+        board[r][c].isOpen = false;
+        board[r][c].isFlagged = false;
+        board[r][c].prob = null;
+      }
+    }
+  }
+
+  function openCell(r, c) {
+    if (board[r][c].isOpen || board[r][c].isFlagged) return;
+    board[r][c].isOpen = true;
+    if (board[r][c].neighborMines === 0) {
+      for (var i = 0; i < DIRS.length; i++) {
+        var nr = r + DIRS[i][0], nc = c + DIRS[i][1];
+        if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) openCell(nr, nc);
+      }
+    }
+  }
+
   function handleCellClick(r, c) {
     if (isGameOver) return;
-    if (currentMode === 'flag') {
-      handleCellRightClick(r, c);
-      return;
-    }
-    
+    if (currentMode === 'flag') { handleCellRightClick(r, c); return; }
     if (board[r][c].isFlagged || board[r][c].isOpen) return;
-    
     if (isFirstClick) {
       placeMines(r, c);
       isFirstClick = false;
       startTimer();
     }
-    
     if (board[r][c].isMine) {
-      gameOver(false);
       board[r][c].isOpen = true;
+      gameOver(false);
       drawGrid();
       return;
     }
-    
     openCell(r, c);
     checkWin();
     drawGrid();
@@ -579,456 +560,257 @@ const Minesweeper = (function() {
 
   function handleCellRightClick(r, c) {
     if (isGameOver || board[r][c].isOpen) return;
-    if (board[r][c].isFlagged) {
-      board[r][c].isFlagged = false;
-      flagsLeft++;
-    } else {
-      if (flagsLeft > 0) {
-        board[r][c].isFlagged = true;
-        flagsLeft--;
-      }
-    }
+    if (board[r][c].isFlagged) { board[r][c].isFlagged = false; flagsLeft++; }
+    else if (flagsLeft > 0) { board[r][c].isFlagged = true; flagsLeft--; }
     renderUI();
     drawGrid();
   }
 
-  function openCell(r, c) {
-    if (board[r][c].isOpen || board[r][c].isFlagged) return;
-    board[r][c].isOpen = true;
-    
-    if (board[r][c].neighborMines === 0) {
-      for (let d of DIRS) {
-        let nr = r + d[0], nc = c + d[1];
-        if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
-          openCell(nr, nc);
-        }
-      }
-    }
-  }
-
   function checkWin() {
-    let closedSafe = 0;
-    for(let r=0; r<rows; r++) {
-      for(let c=0; c<cols; c++) {
-        if (!board[r][c].isMine && !board[r][c].isOpen) closedSafe++;
-      }
-    }
-    if (closedSafe === 0) {
-      gameOver(true);
-    }
+    var closedSafe = 0;
+    for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) if (!board[r][c].isMine && !board[r][c].isOpen) closedSafe++;
+    if (closedSafe === 0) gameOver(true);
   }
 
   function gameOver(isWin) {
     isGameOver = true;
     stopTimer();
-    
     if (isWin) {
-      let baseScore = 20;
-      let timeBonus = Math.max(0, 10 - Math.floor(elapsedSeconds / 30));
-      let logicBonus = (difficulty === 'hard' && isNoGuessMode) ? 10 : 0;
-      let hintPenalty = hintsUsed * 5;
-      
-      score = baseScore + timeBonus + logicBonus - hintPenalty;
-      if (score < 0) score = 0;
-      renderUI();
-      
-      showToast('🎉 승리하셨습니다! 점수: ' + score + '점', 'success');
-      setTimeout(showRankingModal, 1500);
-      
-      for(let r=0; r<rows; r++) {
-        for(let c=0; c<cols; c++) {
-          if (board[r][c].isMine) board[r][c].isFlagged = true;
-        }
-      }
+      var baseScore = difficulty === 'easy' ? 100 : (difficulty === 'normal' ? 220 : 400);
+      var timeBonus = Math.max(0, 120 - Math.floor(elapsedSeconds / 2));
+      var hintPenalty = hintsUsed * 25;
+      score = Math.max(10, baseScore + timeBonus - hintPenalty);
+      for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) if (board[r][c].isMine) board[r][c].isFlagged = true;
       flagsLeft = 0;
       renderUI();
-    } else {
-      for(let r=0; r<rows; r++) {
-        for(let c=0; c<cols; c++) {
-          if (board[r][c].isMine) board[r][c].isOpen = true;
-        }
+      if (typeof window.setRunnerScore === 'function') window.setRunnerScore(score);
+      showToast('🎉 승리! 점수: ' + score + '점', 'success');
+      if (typeof window.showRankingModal === 'function') {
+        setTimeout(function () {
+          window.showRankingModal(APP_ID, { score: score, title: '🏆 마인스위퍼 리메이크 · 명예의 전당' });
+        }, 700);
       }
-      showToast('💣 지뢰를 밟았습니다!', 'error');
+    } else {
+      for (var r2 = 0; r2 < rows; r2++) for (var c2 = 0; c2 < cols; c2++) if (board[r2][c2].isMine) board[r2][c2].isOpen = true;
+      showToast('💣 지뢰를 밟았습니다! 재시작해 보세요.', 'error');
     }
   }
 
   function calculateProbabilityHints() {
-    if (isGameOver || isFirstClick) return;
+    if (isGameOver || isFirstClick) { showToast('먼저 한 칸을 열어 게임을 시작하세요.', ''); return; }
     hintsUsed++;
-    
-    let closedCells = [];
-    let edgeCells = [];
-    let mineCount = totalMines;
-    
-    for(let r=0; r<rows; r++) {
-      for(let c=0; c<cols; c++) {
-        board[r][c].prob = null; // reset
-        if (board[r][c].isFlagged) {
-          mineCount--;
-        } else if (!board[r][c].isOpen) {
-          closedCells.push({r:r, c:c});
-          let isEdge = false;
-          for(let d of DIRS) {
-            let nr=r+d[0], nc=c+d[1];
-            if(nr>=0 && nr<rows && nc>=0 && nc<cols && board[nr][nc].isOpen && board[nr][nc].neighborMines > 0) {
-              isEdge = true; break;
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < cols; c++) {
+        board[r][c].prob = null;
+        if (board[r][c].isOpen || board[r][c].isFlagged) continue;
+        var maxP = -1;
+        for (var i = 0; i < DIRS.length; i++) {
+          var nr = r + DIRS[i][0], nc = c + DIRS[i][1];
+          if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && board[nr][nc].isOpen && board[nr][nc].neighborMines > 0) {
+            var n = board[nr][nc].neighborMines, closedN = 0, flagN = 0;
+            for (var j = 0; j < DIRS.length; j++) {
+              var nnr = nr + DIRS[j][0], nnc = nc + DIRS[j][1];
+              if (nnr >= 0 && nnr < rows && nnc >= 0 && nnc < cols) {
+                if (board[nnr][nnc].isFlagged) flagN++;
+                else if (!board[nnr][nnc].isOpen) closedN++;
+              }
+            }
+            if (closedN > 0) {
+              var p = (n - flagN) / closedN;
+              if (p > maxP) maxP = p;
             }
           }
-          if(isEdge) edgeCells.push({r:r, c:c});
         }
+        if (maxP >= 0) board[r][c].prob = Math.max(0, Math.min(100, Math.round(maxP * 100)));
       }
     }
-    
-    // Simple heuristic probability
-    for(let i=0; i<edgeCells.length; i++) {
-      let r = edgeCells[i].r;
-      let c = edgeCells[i].c;
-      
-      let maxProb = 0;
-      for(let d of DIRS) {
-        let nr=r+d[0], nc=c+d[1];
-        if(nr>=0 && nr<rows && nc>=0 && nc<cols && board[nr][nc].isOpen) {
-          let n = board[nr][nc].neighborMines;
-          let closedN = 0, flagN = 0;
-          for(let d2 of DIRS) {
-            let nnr=nr+d2[0], nnc=nc+d2[1];
-            if(nnr>=0 && nnr<rows && nnc>=0 && nnc<cols) {
-              if(board[nnr][nnc].isFlagged) flagN++;
-              else if(!board[nnr][nnc].isOpen) closedN++;
-            }
-          }
-          if (closedN > 0) {
-            let p = (n - flagN) / closedN;
-            if(p > maxProb) maxProb = p;
-          }
-        }
-      }
-      board[r][c].prob = Math.floor(maxProb * 100);
-    }
-    
     drawGrid();
-    showToast('힌트 사용 (감점 적용). 3초 뒤에 사라집니다.', 'error');
-    
-    setTimeout(function() {
-      if(!isGameOver) {
-        for(let r=0; r<rows; r++) {
-          for(let c=0; c<cols; c++) {
-            board[r][c].prob = null;
-          }
-        }
+    showToast('확률 힌트 표시 중 (3초 후 자동 숨김 · −25점)', '');
+    if (hintTimer) clearTimeout(hintTimer);
+    hintTimer = setTimeout(function () {
+      if (!isGameOver) {
+        for (var rr = 0; rr < rows; rr++) for (var cc = 0; cc < cols; cc++) board[rr][cc].prob = null;
         drawGrid();
       }
     }, 3000);
   }
 
-function showGuideModal() {
-  let modal = document.getElementById('ms-guide-modal');
-  if (!modal) {
-    modal = document.createElement('div');
-    modal.id = 'ms-guide-modal';
-    modal.className = 'ms-modal-overlay';
-    modal.innerHTML = 
-      '<div class="ms-modal">' +
-        '<h3>📖 게임 방법</h3>' +
-          '<p>' +
-            '- 칸을 열면 주변 8칸에 숨겨진 지뢰 개수가 나옵니다.<br>' +
-            '- 이 숫자를 논리적 근거로 지뢰 위치를 확정하거나 배제하세요.<br>' +
-            '- <b>첫 클릭은 항상 안전</b>합니다.<br>' +
-            '- <b>어려움 모드</b>는 추측 없이 순수 논리만으로 완주 가능한 <b>노게싱 보드</b>를 생성합니다.<br>' +
-            '- <b>확률 힌트</b>를 사용하면 일시적으로 각 칸의 지뢰 확률을 보여주지만 점수가 감점됩니다.' +
-          '</p>' +
-          '<button class="close-btn" onclick="document.getElementById(&quot;ms-guide-modal&quot;).style.display=&quot;none&quot;">확인</button>' +
-'</div>';
-    
-    // 👇 document.body 대신 (host || document.body) 에 appendChild 수행 👇
-    (host || document.body).appendChild(modal);
+  function closeGuideModal() {
+    var m = q('#ms-guide-modal');
+    if (m) m.classList.remove('open');
   }
-  modal.style.display = 'flex';
-}
 
-  function showRankingModal() {
-  let modal = document.getElementById('ms-ranking-modal');
-  if (!modal) {
-    modal = document.createElement('div');
-    modal.id = 'ms-ranking-modal';
-    modal.className = 'ms-modal-overlay';
-    modal.innerHTML = 
-      '<div class="ms-modal">' +
-        '<h3>🏆 랭킹 등록</h3>' +
-        '<p>획득 점수: <strong id="ms-rank-score" style="color:#f59e0b; font-size:1.5rem;"></strong> 점</p>' +
-        '<input type="text" id="ms-rank-name" placeholder="닉네임 (10자 이내)" maxlength="10" style="width:100%; padding:10px; margin-bottom:15px; border-radius:8px; background:#f8fafc; border:1px solid #cbd5e1; color:#1e293b; text-align:center;">' +
-        '<button class="close-btn" id="ms-rank-submit">등록</button>' +
-        '<button class="close-btn" style="background:#64748b; margin-left:10px;" onclick="document.getElementById(&quot;ms-ranking-modal&quot;).style.display=&quot;none&quot;">닫기</button>' +
-      '</div>';
-    
-    // 👇 document.body 대신 (host || document.body) 에 appendChild 수행 👇
-    (host || document.body).appendChild(modal);
-    
-    document.getElementById('ms-rank-submit').addEventListener('click', function() {
-  const nameInput = document.getElementById('ms-rank-name');
-  let name = nameInput.value.trim();
-  if (!name) { showToast('닉네임을 입력하세요.', 'error'); return; }
-  name = escapeHTML(name);
-  
-  // 👇 수열크러시와 동일한 전역 등록 함수(submitRanking) 호출로 수정 👇
-  if (typeof window.submitRanking === 'function') {
-    // window.submitRanking(게임ID/명, 점수, 정렬방식, 닉네임객체, 갱신할 리더보드 DOM ID)
-    window.submitRanking('minesweeper', score, true, { value: name, trim: function() { return name; } }, 'board-minesweeper');
-  } else {
-    // 로컬 스토리지 백업 로직
-    let list = JSON.parse(localStorage.getItem('mathlab_lb_minesweeper') || '[]');
-    list.push({ nickname: name, score: score });
-    list.sort(function(a,b) { return b.score - a.score; });
-    localStorage.setItem('mathlab_lb_minesweeper', JSON.stringify(list));
+  function openGuideModal() {
+    var m = q('#ms-guide-modal');
+    if (m) m.classList.add('open');
   }
-  
-  showToast('명예의 전당에 등록되었습니다!', 'success');
-  document.getElementById('ms-ranking-modal').style.display = 'none';
-  renderBottomLeaderboard();
-  initBoard();
-});
-  }
-  document.getElementById('ms-rank-score').textContent = score;
-  document.getElementById('ms-rank-name').value = '';
-  modal.style.display = 'flex';
-}
 
-  function renderBottomLeaderboard() {
-    if (typeof window.loadGameLeaderboard === 'function') {
-      window.loadGameLeaderboard('minesweeper', true, 'board-minesweeper');
-    } else {
-      try {
-        let list = JSON.parse(localStorage.getItem('mathlab_lb_minesweeper') || '[]');
-        const bottomEl = document.getElementById('board-minesweeper');
-        if (bottomEl) {
-          if (list.length === 0) {
-            bottomEl.innerHTML = '<p style="text-align:center; color:#64748b; padding:12px 0;">아직 등록된 기록이 없습니다.</p>';
-          } else {
-            bottomEl.innerHTML = list.slice(0, 5).map(function(item, idx) {
-              return '<div style="display:flex; justify-content:space-between; align-items:center; background:#f8fafc; padding:10px 14px; border-radius:10px; border:1px solid #e2e8f0; margin-bottom:6px;">' +
-                '<span style="font-weight:800; color:' + (idx === 0 ? '#f59e0b' : '#334155') + ';">' + (idx === 0 ? '👑 1위' : (idx + 1) + '위') + ' - ' + escapeHTML(item.nickname) + '</span>' +
-                '<span style="color:#3b82f6; font-weight:900;">' + item.score + ' 점</span>' +
-              '</div>';
-            }).join('');
-          }
+  function registerRemote() {
+    if (!window.MathLabRemote || typeof window.MathLabRemote.registerAdapter !== 'function') return;
+    try {
+      window.MathLabRemote.registerAdapter(APP_ID, {
+        mode: 'choice',
+        title: '마인스위퍼 도구 전환',
+        onInput: function (payload) {
+          if (!payload) return;
+          if (payload.value === 'open') { currentMode = 'open'; renderUI(); }
+          else if (payload.value === 'flag') { currentMode = 'flag'; renderUI(); }
+          else if (payload.value === 'hint') { calculateProbabilityHints(); }
+          else if (payload.value === 'restart') { initBoard(); }
+          pushRemoteState();
         }
-      } catch(e) {}
-    }
+      });
+      pushRemoteState();
+    } catch (e) {}
   }
 
-  function goHome() {
-    if (timerInterval) clearInterval(timerInterval);
-
-    if (host) {
-      host.style.display = 'none';
-      host.innerHTML = '';
-    }
-    const legacyHost = document.getElementById('mathlab-view');
-    if (legacyHost) {
-      legacyHost.style.display = 'none';
-      legacyHost.innerHTML = '';
-    }
-    const forceHost = document.getElementById('minesweeper-force-host');
-    if (forceHost) {
-      forceHost.style.display = 'none';
-      forceHost.innerHTML = '';
-    }
-
-    document.querySelectorAll('.app-grid, #dashboard-screen, #hero-section').forEach(function(el) {
-      if (el && el.style) {
-        el.style.display = '';
-        el.style.visibility = '';
-      }
-    });
-
-    if (window.LegacyBridge && typeof window.LegacyBridge.backHome === 'function') {
-      window.LegacyBridge.backHome();
-    } else if (typeof window.goHome === 'function') {
-      window.goHome();
-    }
+  function pushRemoteState() {
+    if (!window.MathLabRemote || typeof window.MathLabRemote.pushState !== 'function') return;
+    try {
+      window.MathLabRemote.pushState({
+        mode: 'choice',
+        prompt: '도구 선택 또는 힌트 실행 (' + difficulty.toUpperCase() + ')',
+        choices: [
+          { label: '👆 열기', value: 'open' },
+          { label: '🚩 깃발', value: 'flag' },
+          { label: '❓ 힌트', value: 'hint' },
+          { label: '🔄 재시작', value: 'restart' }
+        ]
+      }, true);
+    } catch (e) {}
   }
 
-  function mount(container, context) {
-    let target = null;
+  function mount(container) {
+    var target = null;
     if (typeof container === 'string') target = document.querySelector(container);
     else if (container instanceof HTMLElement) target = container;
-    
-    if (!target) target = window.MathLabUtils && window.MathLabUtils.getMountContainer ? window.MathLabUtils.getMountContainer(container) : document.getElementById('mathlab-view');
-    if (!target || !(target instanceof HTMLElement)) target = document.getElementById('new-root') || document.getElementById('game-container') || document.getElementById('mathlab-view');
-
-    if (!target || !(target instanceof HTMLElement) || target === document.body) {
-      let createdHost = document.getElementById('minesweeper-force-host');
-      if (!createdHost) {
-        createdHost = document.createElement('div');
-        createdHost.id = 'minesweeper-force-host';
-        document.body.appendChild(createdHost);
-      }
-      target = createdHost;
-    }
-
-    const footerEl = document.querySelector('footer, #footer, .app-footer') || 
-                     Array.from(document.querySelectorAll('div, p, span')).find(function(el) { return el.textContent && el.textContent.indexOf('2026 기록조율사') !== -1; });
-    if (footerEl && target && typeof target.compareDocumentPosition === 'function' && (target.compareDocumentPosition(footerEl) & Node.DOCUMENT_POSITION_PRECEDING)) {
-      footerEl.parentNode.insertBefore(target, footerEl);
-    }
-
-    target.style.display = '';
-    target.style.visibility = 'visible';
-    target.style.opacity = '1';
-
-    let parent = target.parentElement;
-    while (parent && parent !== document.body && parent !== document.documentElement) {
-      if (parent.style && parent.style.display === 'none') parent.style.display = 'block';
-      if (parent.style && parent.style.visibility === 'hidden') parent.style.visibility = 'visible';
-      parent = parent.parentElement;
-    }
-
-    document.querySelectorAll('header, .navbar, #app-header, .top-bar, #floating-home-btn, .floating-home').forEach(function(el) {
-      if (el && el.style && el.style.display === 'none') el.style.display = '';
-    });
-    
+    if (!target) target = document.getElementById('mathlab-view') || document.body;
+    target.style.padding = '0';
+    target.style.maxWidth = '100%';
     host = target;
 
-    host.innerHTML = 
+    host.innerHTML =
       '<div class="game-minesweeper">' +
-        '<div class="app-header">' +
-          '<div class="app-title">💣 마인스위퍼 리메이크</div>' +
-          '<div class="header-btns">' +
-            '<button class="btn btn-primary" id="btn-guide">📖 방법</button>' +
-            '<button class="btn btn-home" id="btn-home">🏠 홈</button>' +
-          '</div>' +
-        '</div>' +
-        '<div class="main-area">' +
-          '<div class="status-bar">' +
-            '<div class="stat-box">' +
-              '<span class="stat-label">남은 깃발</span>' +
-              '<span class="stat-value red" id="ms-flags">10</span>' +
-            '</div>' +
-            '<div class="stat-box">' +
-              '<span class="stat-label">진행 시간</span>' +
-              '<span class="stat-value" id="ms-time">00:00</span>' +
-            '</div>' +
-            '<div class="stat-box">' +
-              '<span class="stat-label">예상 점수</span>' +
-              '<span class="stat-value" style="color:#3b82f6" id="ms-score">0</span>' +
-            '</div>' +
-          '</div>' +
-          
-          '<div class="controls-row">' +
-            '<button class="diff-btn active" data-diff="easy">쉬움 (9x9)</button>' +
-            '<button class="diff-btn" data-diff="normal">보통 (16x16)</button>' +
-            '<button class="diff-btn" data-diff="hard">도전 (노게싱)</button>' +
-            '<button class="btn" style="margin-left:auto; background:#f8fafc; border:1px solid #cbd5e1" id="btn-restart">🔄 재시작</button>' +
-          '</div>' +
-          
-          '<div class="controls-row" style="margin-top:-10px;">' +
-            '<button class="tool-btn active" id="btn-mode-open">👆 열기</button>' +
-            '<button class="tool-btn" id="btn-mode-flag">🚩 깃발</button>' +
-            '<button class="btn" style="margin-left:auto; background:#e0e7ff; color:#3730a3; border:1px solid #c7d2fe;" id="btn-hint">❓ 확률 힌트</button>' +
-          '</div>' +
-          
-          '<div class="board-container">' +
-            '<div class="ms-board" id="ms-board-el"></div>' +
-          '</div>' +
-        '</div>' +
-        
-        '<div class="bottom-ranking-card" id="board-minesweeper-wrapper">' +
-          '<div class="ranking-title">🏆 명예의 전당 (최고 점수)</div>' +
-          '<div id="board-minesweeper">' +
-            '<p style="text-align:center; color:#94a3b8; padding:12px 0;">로딩 중...</p>' +
-          '</div>' +
-        '</div>' +
+      '  <div class="ms-topbar">' +
+      '    <div class="ms-title">💣 마인스위퍼 리메이크</div>' +
+      '    <div class="ms-stats">' +
+      '      <span class="ms-pill red">🚩 깃발<b id="ms-flags">10</b></span>' +
+      '      <span class="ms-pill">⏱️ 시간<b id="ms-time">00:00</b></span>' +
+      '      <span class="ms-pill blue">⭐ 점수<b id="ms-score">0</b></span>' +
+      '      <button type="button" class="ms-btn guide" id="btn-guide">📖 방법</button>' +
+      '    </div>' +
+      '  </div>' +
+      '  <div class="ms-controls">' +
+      '    <div class="ms-group">' +
+      '      <button type="button" class="ms-btn ms-diff-btn active" data-diff="easy">쉬움 9×9</button>' +
+      '      <button type="button" class="ms-btn ms-diff-btn" data-diff="normal">보통 16×16</button>' +
+      '      <button type="button" class="ms-btn ms-diff-btn" data-diff="hard">도전 (노게싱)</button>' +
+      '    </div>' +
+      '    <div class="ms-group">' +
+      '      <button type="button" class="ms-btn tool-active" id="btn-mode-open">👆 열기</button>' +
+      '      <button type="button" class="ms-btn" id="btn-mode-flag">🚩 깃발</button>' +
+      '      <button type="button" class="ms-btn hint" id="btn-hint">❓ 확률 힌트</button>' +
+      '      <button type="button" class="ms-btn" id="btn-restart">🔄 재시작</button>' +
+      '    </div>' +
+      '  </div>' +
+      '  <div class="ms-board-wrap" id="ms-board-wrap">' +
+      '    <div class="ms-board" id="ms-board-el"></div>' +
+      '  </div>' +
+      '  <div class="ms-footer-hint">PC: 좌클릭 열기 · 우클릭 깃발 | 전자칠판·모바일: 상단 [열기/깃발] 전환 · 첫 클릭은 항상 안전합니다.</div>' +
+      '  <div class="ms-modal-overlay" id="ms-guide-modal" role="dialog" aria-modal="true">' +
+      '    <div class="ms-modal">' +
+      '      <div class="ms-modal-head"><h3>📖 게임 방법 & 논리 추론 원리</h3><button type="button" class="ms-x-btn" id="ms-guide-x" aria-label="닫기">✕</button></div>' +
+      '      <p>' +
+      '        • 열린 칸의 숫자는 <b>주변 8칸의 지뢰 개수</b>를 뜻합니다.<br>' +
+      '        • 첫 클릭 지점과 주변 8칸에는 지뢰가 배치되지 않습니다.<br>' +
+      '        • <b>도전(노게싱)</b> 모드는 추측 없이 논리로 풀 수 있는 보드를 우선 생성합니다.<br>' +
+      '        • <b>확률 힌트</b>는 경계 칸의 지뢰 확률을 3초간 보여줍니다 (−25점).' +
+      '      </p>' +
+      '      <button type="button" class="ms-close-ok" id="ms-guide-ok">확인</button>' +
+      '    </div>' +
+      '  </div>' +
       '</div>';
 
-    // Events
-    host.querySelector('#btn-home').addEventListener('click', goHome);
-    host.querySelector('#btn-guide').addEventListener('click', showGuideModal);
-    host.querySelector('#btn-restart').addEventListener('click', initBoard);
-    
-    host.querySelectorAll('.diff-btn').forEach(function(b) {
-      b.addEventListener('click', function(e) {
-        difficulty = e.target.dataset.diff;
-        initBoard();
-      });
+    q('#btn-guide').addEventListener('click', openGuideModal);
+    q('#ms-guide-x').addEventListener('click', closeGuideModal);
+    q('#ms-guide-ok').addEventListener('click', closeGuideModal);
+    q('#ms-guide-modal').addEventListener('click', function (e) { if (e.target === this) closeGuideModal(); });
+    q('#btn-restart').addEventListener('click', initBoard);
+    q('#btn-mode-open').addEventListener('click', function () { currentMode = 'open'; renderUI(); });
+    q('#btn-mode-flag').addEventListener('click', function () { currentMode = 'flag'; renderUI(); });
+    q('#btn-hint').addEventListener('click', calculateProbabilityHints);
+    host.querySelectorAll('.ms-diff-btn').forEach(function (b) {
+      b.addEventListener('click', function () { difficulty = b.dataset.diff; initBoard(); });
     });
 
-    host.querySelector('#btn-mode-open').addEventListener('click', function() { currentMode = 'open'; renderUI(); });
-    host.querySelector('#btn-mode-flag').addEventListener('click', function() { currentMode = 'flag'; renderUI(); });
-    
-    host.querySelector('#btn-hint').addEventListener('click', calculateProbabilityHints);
+    if (keyHandler) window.removeEventListener('keydown', keyHandler);
+    keyHandler = function (e) { if (e.key === 'Escape') closeGuideModal(); };
+    window.addEventListener('keydown', keyHandler);
 
-    setTimeout(function() {
-      initBoard();
-      renderBottomLeaderboard();
-    }, 100);
-  }
+    if (ro) { ro.disconnect(); ro = null; }
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(function () {
+        if (rafId) return;
+        rafId = requestAnimationFrame(function () { rafId = null; updateCellSize(); });
+      });
+      ro.observe(q('#ms-board-wrap'));
+    }
 
-  function resetGame() {
     initBoard();
+    registerRemote();
   }
 
   function destroy() {
-    if (timerInterval) clearInterval(timerInterval);
+    stopTimer();
+    if (hintTimer) { clearTimeout(hintTimer); hintTimer = null; }
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    if (ro) { ro.disconnect(); ro = null; }
+    if (keyHandler) { window.removeEventListener('keydown', keyHandler); keyHandler = null; }
+    var t = document.getElementById('ms-toast');
+    if (t && t.parentNode) t.parentNode.removeChild(t);
     if (host) host.innerHTML = '';
-
-    // body에 생성된 모달 및 토스트 요소 함께 제거
-    ['ms-toast', 'ms-guide-modal', 'ms-ranking-modal'].forEach(function(id) {
-      const el = document.getElementById(id);
-      if (el && el.parentNode) {
-        el.parentNode.removeChild(el);
-      }
-    });
+    host = null;
   }
 
-  return { mount: mount, resetGame: resetGame, destroy: destroy, goHome: goHome };
-})();
+  function goHome() {
+    destroy();
+    if (window.LegacyBridge && typeof window.LegacyBridge.backHome === 'function') window.LegacyBridge.backHome();
+    else if (typeof window.goHome === 'function') window.goHome();
+  }
 
-function registerMinesweeper() {
-  if (typeof window.MathLabGames !== 'undefined' && typeof window.MathLabGames.register === 'function') {
-    if (!window.MathLabGames.get('minesweeper')) {
-      try {
-        window.MathLabGames.register({
-          id: 'minesweeper',
-          title: '마인스위퍼 리메이크',
-          icon: '💣',
-          sourceType: 'new',
-          players: '1인',
-          isMultiplayer: false,
-          mount: function(container, context) { Minesweeper.mount(container, context); },
-          reset: function() { Minesweeper.resetGame(); },
-          destroy: function() { Minesweeper.destroy(); },
-          goHome: function() { Minesweeper.goHome(); }
-        });
-      } catch (e) {
-        console.warn('minesweeper 안전 등록 방어:', e);
+  var Minesweeper = { mount: mount, resetGame: initBoard, destroy: destroy, goHome: goHome };
+  window.MinesweeperModule = Minesweeper;
+
+  function registerMinesweeper() {
+    if (typeof window.MathLabGames !== 'undefined' && typeof window.MathLabGames.register === 'function') {
+      if (!window.MathLabGames.get || !window.MathLabGames.get(APP_ID)) {
+        try {
+          window.MathLabGames.register({
+            id: APP_ID,
+            title: '마인스위퍼 리메이크',
+            icon: '💣',
+            sourceType: 'new',
+            players: '1인',
+            isMultiplayer: false,
+            mount: function (container) { mount(container); },
+            reset: initBoard,
+            destroy: destroy,
+            goHome: goHome
+          });
+        } catch (e) {}
       }
     }
   }
-}
 
-registerMinesweeper();
-window.addEventListener('DOMContentLoaded', registerMinesweeper);
-setTimeout(registerMinesweeper, 100);
-setTimeout(registerMinesweeper, 500);
-
-window.MinesweeperModule = Minesweeper;
-
-window.initMinesweeperGame = function() {
   registerMinesweeper();
-  if (window.LegacyBridge && typeof window.LegacyBridge.hideAllLegacySections === 'function') {
-    window.LegacyBridge.hideAllLegacySections();
-    window.LegacyBridge.showNewRoot();
-  }
-  if (typeof window.MathLabGames !== 'undefined' && typeof window.MathLabGames.mount === 'function') {
-    try { window.MathLabGames.mount('minesweeper'); return; } catch(e) {}
-  }
-  const targetEl = document.getElementById('mathlab-view') || document.getElementById('new-root');
-  Minesweeper.mount(targetEl);
-};
+  window.addEventListener('DOMContentLoaded', registerMinesweeper);
+  setTimeout(registerMinesweeper, 100);
+  setTimeout(registerMinesweeper, 400);
 
-window.launchMathLabGame = window.launchMathLabGame || function(id) {
-  if (id === 'minesweeper') {
-    window.initMinesweeperGame();
-  }
-};
+  window.initMinesweeperGame = function () {
+    registerMinesweeper();
+    if (window.MathLabGames && window.MathLabGames.mount) { try { window.MathLabGames.mount(APP_ID); return; } catch (e) {} }
+    mount(document.getElementById('mathlab-view') || document.body);
+  };
+})();
 </script>

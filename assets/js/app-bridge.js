@@ -34,7 +34,7 @@
   }
 
   function getDefaultCountdown(app) {
-    if (!app || app.appType !== 'game') return false;
+    if (!app || !app.needsReadyGate) return false;
     try {
       const saved = localStorage.getItem(RSG_STORAGE_KEY);
       if (saved === '0') return false;
@@ -528,12 +528,24 @@
 
         // 클래스명이 일반 카드라도 내부 제목에 '실시간 랭킹 보드' 등이 있고 [id^="board-"]를 감싸는 하단 카드 숨김
         document.querySelectorAll('[id^="board-"]').forEach(boardInner => {
+          if (boardInner.dataset.mlHiddenDupBoard === '1') return;
+          if (boardInner.closest('[class*="modal"], [id*="modal"]')) return;
+          if (boardInner.id === 'mathlab-view' || boardInner.id === 'new-root') return;
+          if (/-wrapper$/.test(boardInner.id)) {
+            if (!boardInner.querySelector('canvas, input[type="range"], table')) {
+              boardInner.style.setProperty('display', 'none', 'important');
+              boardInner.dataset.mlHiddenDupBoard = '1';
+            }
+            return;
+          }
           const card = boardInner.parentElement
             ? boardInner.parentElement.closest('section, .card, .panel, [class*="ranking"], [class*="leaderboard"], div')
             : null;
           if (!card || card.dataset.mlHiddenDupBoard === '1') return;
           if (card.closest('[class*="modal"], [id*="modal"]')) return;
           if (card.id === 'mathlab-view' || card.id === 'new-root') return;
+          if (card.parentElement && (card.parentElement.id === 'mathlab-view' || card.parentElement.id === 'new-root')) return;
+          if (/\bgame-/.test(String(card.className || ''))) return;
           if (card.querySelector('canvas, input[type="range"], table')) return;
           const headTxt = (card.textContent || '').slice(0, 120);
           if (/실시간\\s*랭킹|명예의\\s*전당/.test(headTxt)) {
@@ -1047,11 +1059,11 @@
         fitBtn.textContent = fitEnabled ? '📐 한 화면 맞춤 ON' : '📐 한 화면 맞춤';
       }
 
-      if (params.get('guide') === '1' || params.get('autostart') === '1') {
+      if (app.needsReadyGate && params.get('guide') !== '1' && params.get('autostart') !== '1') {
+        renderReadyGate(app, appHtml, customGuides);
+      } else {
         pendingGuideAfterStart = params.get('guide') === '1';
         mountAppNow(app, appHtml, customGuides);
-      } else {
-        renderReadyGate(app, appHtml, customGuides);
       }
 
       window.addEventListener('keydown', (e) => {
@@ -1122,7 +1134,7 @@
           return;
         }
         currentScore = 0;
-        if (app.appType === 'game' && getDefaultCountdown(app)) {
+        if (app.needsReadyGate && getDefaultCountdown(app)) {
           appStarted = false;
           frame.srcdoc = '';
           runReadySetGo(app, appHtml, customGuides);

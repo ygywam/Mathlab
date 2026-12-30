@@ -254,3 +254,10 @@
   - **Tab 4 (`직선 위치관계`)**: `숨겨진 반쪽 포물선` 점선 및 무연근(빈 빨간 원) 시각 탐구 추가.
   - **원리 모달 & QR**: 6장 KaTeX 모달(`Escape` 닫기), `MathLabRemote` `slider` 어댑터 등록.
 - **실검증 (`http://127.0.0.1:4188`)**: `rational-irrational-functions` 및 `asymptote-escape` 별칭 모두 콘솔·네트워크 오류 0건, 데스크톱 `1280×800` 외부 세로 스크롤 0, 모바일 `390×844` 가로 넘침 0 (**PASS**).
+
+### Ready·Set·Go 정책 최적화 · 마인스위퍼 · 메이크 24 · Wave 5 Batch 2 · 로마 숫자 퍼즐 완료 (2026-12-30)
+- **시작 화면 정책 (`assets/js/app-bridge.js?v=4.1`)**: `needsReadyGate: true`가 설정된 즉시 카운트다운 **14개 게임**에서만 Ready·Set·Go 준비 화면을 띄우고, 나머지 개념/퍼즐/응용 앱은 즉시 진입하도록 개선(실측 PASS).
+- **마인스위퍼 빈 화면 수정 & 개편 (`minesweeper`)**: `hideDuplicateRankUI`의 `[id^="board-"]` 루프가 `#board-minesweeper-wrapper`의 부모 `.game-minesweeper` 전체를 숨기던 버그 수정 + 라이트모드·무스크롤·노게싱·`Escape` 모달·QR `choice` 연동(실측 PASS).
+- **메이크 24 전면 재구축 (`make24`)**: GAS 미정의 CSS/내부 홈/`eval`/`prompt` 제거, 4장 트럼프 카드 UI, 안전한 사칙연산 파서, 백스페이스(`⌫ 지우기`), AI 대결, `Escape` 모달, QR 리모컨 연동(실측 PASS).
+- **Wave 5 Batch 2 4종 (`econ-math-life`, `econ-func-market`, `econ-seq-finance`, `dijkstra-delivery`)**: 외부 CDN·내부 홈 버튼 제거, `**경계 꼭짓점**`·raw `$...$` → 직접 KaTeX, 데스크톱 무스크롤·모바일 `keep-all`, `dijkstra-delivery` 하단 토스트·`✕`/`Escape` 모달·QR 연동, 경제수학 3종(`econ-func-market`, `econ-seq-finance`, `econ-calc-opt`) 하단 중복 마운트 가드 수정(실측 4/4 PASS).
+- **로마 숫자 퍼즐 양방향 개편 (`roman-puzzle`)**: 라이트 양피지 테마, `로마→아라비아`(0~9 키패드) / `아라비아→로마`(7기호 `M·D·C·L·X·V·I` 직접 조립 + 규칙 위반 진단) / `혼합 도전`, 매 문제 자릿수 분해 해설, `Escape` 모달, QR 연동(실측 PASS).

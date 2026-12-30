@@ -582,7 +582,8 @@
       ],
       "fileName": "games_gugudan_logic.html",
       "path": "apps/games/games_gugudan_logic.html",
-      "order": 14
+      "order": 14,
+      "needsReadyGate": true
     },
     {
       "id": "number-countdown",
@@ -627,7 +628,8 @@
       ],
       "fileName": "games_numcount_logic.html",
       "path": "apps/games/games_numcount_logic.html",
-      "order": 15
+      "order": 15,
+      "needsReadyGate": true
     },
     {
       "id": "nim",
@@ -720,7 +722,8 @@
       ],
       "fileName": "games_symmetry_logic.html",
       "path": "apps/games/games_symmetry_logic.html",
-      "order": 17
+      "order": 17,
+      "needsReadyGate": true
     },
     {
       "id": "math-wordle",
@@ -780,7 +783,7 @@
       "curriculumSubject": "창의수학",
       "curriculumUnit": "사칙연산",
       "gradeLevel": "전연령",
-      "summary": "",
+      "summary": "4장의 숫자 카드와 사칙연산·괄호로 24를 만드는 솔로 타임어택·AI 대결 수학 카드 게임",
       "description": "4장의 카드와 사칙연산으로 24 만들기",
       "concepts": [
         "사칙연산",
@@ -856,7 +859,8 @@
       ],
       "fileName": "games_prime_logic.html",
       "path": "apps/games/games_prime_logic.html",
-      "order": 20
+      "order": 20,
+      "needsReadyGate": true
     },
     {
       "id": "sequence-racing",
@@ -902,7 +906,8 @@
       ],
       "fileName": "games_sequence_racing.html",
       "path": "apps/games/games_sequence_racing.html",
-      "order": 21
+      "order": 21,
+      "needsReadyGate": true
     },
     {
       "id": "slitherlink",
@@ -1505,7 +1510,8 @@
       ],
       "fileName": "games_fraction_pizza_tycoon.html",
       "path": "apps/games/games_fraction_pizza_tycoon.html",
-      "order": 36
+      "order": 36,
+      "needsReadyGate": true
     },
     {
       "id": "factor-multiple-chain",
@@ -1553,7 +1559,8 @@
       ],
       "fileName": "games_factor_multiple_chain.html",
       "path": "apps/games/games_factor_multiple_chain.html",
-      "order": 37
+      "order": 37,
+      "needsReadyGate": true
     },
     {
       "id": "zero-trip",
@@ -1601,7 +1608,8 @@
       ],
       "fileName": "games_zero_trip.html",
       "path": "apps/games/games_zero_trip.html",
-      "order": 38
+      "order": 38,
+      "needsReadyGate": true
     },
     {
       "id": "eratosthenes-sieve",
@@ -1648,7 +1656,8 @@
       ],
       "fileName": "games_eratosthenes_sieve.html",
       "path": "apps/games/games_eratosthenes_sieve.html",
-      "order": 39
+      "order": 39,
+      "needsReadyGate": true
     },
     {
       "id": "make-10",
@@ -2121,8 +2130,8 @@
       "curriculumSubject": "수학과 문화",
       "curriculumUnit": "수학사",
       "gradeLevel": "전연령",
-      "summary": "로마 숫자 수식을 해독해 고대 금고의 자물쇠를 여는 퍼즐 게임",
-      "description": "로마 숫자 수식을 해독해 고대 금고의 자물쇠를 여는 퍼즐 게임",
+      "summary": "로마→아라비아 해독과 아라비아→로마 7기호 직접 조립을 모두 익히는 양방향 기수법 퍼즐",
+      "description": "로마 숫자를 아라비아 숫자로 해독하고, 반대로 아라비아 숫자를 M·D·C·L·X·V·I 키패드로 직접 조립하며 자릿수 분해와 6대 감산 규칙을 익히는 양방향 퍼즐 게임입니다.",
       "concepts": [
         "기수법",
         "로마 숫자 변환",
@@ -2201,7 +2210,8 @@
       ],
       "fileName": "games_operator_sniper.html",
       "path": "apps/games/games_operator_sniper.html",
-      "order": 53
+      "order": 53,
+      "needsReadyGate": true
     },
     {
       "id": "magic-square",
@@ -4173,7 +4183,8 @@
       ],
       "fileName": "games_limit_shooting.html",
       "path": "apps/games/games_limit_shooting.html",
-      "order": 94
+      "order": 94,
+      "needsReadyGate": true
     },
     {
       "id": "tangent-shooter",
@@ -4213,7 +4224,8 @@
       ],
       "fileName": "games_tangent_shooter.html",
       "path": "apps/games/games_tangent_shooter.html",
-      "order": 95
+      "order": 95,
+      "needsReadyGate": true
     },
     {
       "id": "integral-tetris",
@@ -4474,7 +4486,8 @@
       ],
       "fileName": "games_z_score_survival.html",
       "path": "apps/games/games_z_score_survival.html",
-      "order": 101
+      "order": 101,
+      "needsReadyGate": true
     },
     {
       "id": "stats-concept-lab",
@@ -5667,7 +5680,8 @@
       ],
       "fileName": "games_econ_math_life.html",
       "path": "apps/concepts/games_econ_math_life.html",
-      "order": 125
+      "order": 125,
+      "hideRanking": true
     },
     {
       "id": "econ-seq-finance",
@@ -5720,7 +5734,8 @@
       ],
       "fileName": "games_econ_seq_finance.html",
       "path": "apps/concepts/games_econ_seq_finance.html",
-      "order": 126
+      "order": 126,
+      "hideRanking": true
     },
     {
       "id": "econ-func-market",
@@ -5777,7 +5792,8 @@
       ],
       "fileName": "games_econ_func_market.html",
       "path": "apps/concepts/games_econ_func_market.html",
-      "order": 127
+      "order": 127,
+      "hideRanking": true
     },
     {
       "id": "econ-calc-opt",
@@ -5882,7 +5898,8 @@
       ],
       "fileName": "games_prime_factorization_hunter.html",
       "path": "apps/games/games_prime_factorization_hunter.html",
-      "order": 129
+      "order": 129,
+      "needsReadyGate": true
     },
     {
       "id": "kkomantle",

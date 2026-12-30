@@ -4,21 +4,23 @@
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
   background: #f8fafc;
   color: #0f172a;
-  min-height: 60vh;
-  padding: 16px;
+  height: calc(100vh - 14px);
+  max-height: calc(100vh - 14px);
+  overflow: hidden;
+  padding: 8px 12px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  max-width: 1060px;
+  gap: 6px;
+  max-width: 1120px;
   margin: 0 auto;
-  border-radius: 18px;
+  border-radius: 14px;
 }
-.gdd-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
-.gdd-title { font-size: 1.3rem; font-weight: 900; color: #0f172a; }
-.gdd-stats { display: flex; gap: 12px; flex-wrap: wrap; font-size: 0.85rem; }
-.gdd-stat { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 4px 10px; color: #64748b; }
+.gdd-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; flex-shrink: 0; }
+.gdd-title { font-size: 1.12rem; font-weight: 900; color: #0f172a; }
+.gdd-stats { display: flex; gap: 8px; flex-wrap: wrap; font-size: 0.8rem; }
+.gdd-stat { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 3px 9px; color: #64748b; white-space: nowrap; }
 .gdd-stat span { color: #0f172a; font-weight: 700; }
-.gdd-btn { padding: 7px 14px; border: 1px solid #cbd5e1; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 700; transition: all 0.15s; background: #fff; color: #1e293b; }
+.gdd-btn { padding: 6px 12px; border: 1px solid #cbd5e1; border-radius: 8px; cursor: pointer; font-size: 0.82rem; font-weight: 700; transition: all 0.15s; background: #fff; color: #1e293b; white-space: nowrap; }
 .gdd-btn:hover { background: #f1f5f9; }
 .gdd-btn-primary { background: #0284c7; border-color: #0284c7; color: #fff; }
 .gdd-btn-primary:hover { background: #0369a1; }
@@ -29,42 +31,43 @@
 .gdd-btn-green { background: #059669; border-color: #059669; color: #fff; }
 .gdd-btn-green:hover { background: #047857; }
 .gdd-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.gdd-mission { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 14px; font-size: 0.9rem; border-left: 4px solid #0284c7; }
+.gdd-mission { background: #fff; border: 1px solid #e2e8f0; border-radius: 9px; padding: 6px 12px; font-size: 0.84rem; border-left: 4px solid #0284c7; flex-shrink: 0; }
 .gdd-mission strong { color: #0284c7; }
-.gdd-canvas-wrap { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; }
-.gdd-canvas-wrap canvas { display: block; width: 100%; touch-action: manipulation; }
-.gdd-path-bar { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 14px; font-size: 0.85rem; min-height: 40px; }
-.gdd-path-label { color: #64748b; margin-bottom: 4px; font-weight: 700; }
-.gdd-path-nodes { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-.gdd-path-node { background: #0284c7; color: #fff; border-radius: 6px; padding: 3px 9px; font-weight: 700; font-size: 0.82rem; }
+.gdd-canvas-wrap { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; flex: 1 1 auto; min-height: 220px; display: flex; align-items: center; justify-content: center; }
+.gdd-canvas-wrap canvas { display: block; max-width: 100%; max-height: 100%; touch-action: manipulation; }
+.gdd-path-bar { background: #fff; border: 1px solid #e2e8f0; border-radius: 9px; padding: 6px 12px; font-size: 0.8rem; min-height: 36px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.gdd-path-label { color: #64748b; font-weight: 700; white-space: nowrap; }
+.gdd-path-nodes { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; flex: 1; }
+.gdd-path-node { background: #0284c7; color: #fff; border-radius: 6px; padding: 2px 8px; font-weight: 700; font-size: 0.78rem; }
 .gdd-path-arrow { color: #94a3b8; }
-.gdd-path-cost { margin-top: 4px; color: #b45309; font-weight: 700; }
-.gdd-result { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; text-align: center; display: none; }
+.gdd-path-cost { color: #b45309; font-weight: 800; white-space: nowrap; }
+.gdd-controls { display: flex; gap: 8px; flex-wrap: wrap; flex-shrink: 0; }
+.gdd-result { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 12px; text-align: center; display: none; flex-shrink: 0; }
 .gdd-result.show { display: block; }
-.gdd-result-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 8px; }
-.gdd-result-detail { font-size: 0.85rem; color: #64748b; line-height: 1.7; }
-.gdd-result-score { font-size: 2rem; font-weight: 800; color: #d97706; }
-.gdd-diff-steps { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; margin-top: 10px; font-size: 0.8rem; color: #475569; text-align: left; max-height: 120px; overflow-y: auto; }
-.gdd-hof { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; }
-.gdd-hof-title { font-size: 1rem; font-weight: 800; color: #b45309; margin-bottom: 10px; }
-.gdd-hof-item { display: flex; justify-content: space-between; align-items: center; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 12px; margin-bottom: 6px; font-size: 0.84rem; }
-.gdd-hof-name { color: #0f172a; font-weight: 700; }
-.gdd-hof-score { color: #0284c7; font-weight: 800; }
-.gdd-difficulty { display: flex; gap: 8px; flex-wrap: wrap; }
-.gdd-diff-btn { padding: 6px 14px; border: 2px solid #e2e8f0; border-radius: 8px; background: #fff; color: #64748b; cursor: pointer; font-size: 0.82rem; font-weight: 700; transition: all 0.15s; }
+.gdd-result-title { font-size: 1rem; font-weight: 800; margin-bottom: 4px; }
+.gdd-result-detail { font-size: 0.78rem; color: #64748b; line-height: 1.5; }
+.gdd-result-score { font-size: 1.35rem; font-weight: 900; color: #d97706; }
+.gdd-diff-steps { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px 10px; margin-top: 6px; font-size: 0.76rem; color: #475569; text-align: left; max-height: 76px; overflow-y: auto; }
+.gdd-hof { display: none; }
+.gdd-difficulty { display: flex; gap: 6px; flex-wrap: wrap; flex-shrink: 0; }
+.gdd-diff-btn { padding: 4px 12px; border: 1.5px solid #e2e8f0; border-radius: 8px; background: #fff; color: #64748b; cursor: pointer; font-size: 0.78rem; font-weight: 700; transition: all 0.15s; }
 .gdd-diff-btn.active { border-color: #0284c7; color: #0284c7; background: #e0f2fe; }
-.gdd-modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.45); z-index: 9999; align-items: center; justify-content: center; }
+.gdd-modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.45); z-index: 9999; align-items: center; justify-content: center; padding: 14px; }
 .gdd-modal.show { display: flex; }
-.gdd-modal-box { background: #fff; border-radius: 16px; padding: 28px; max-width: 380px; width: 90%; text-align: center; box-shadow: 0 18px 50px rgba(15,23,42,0.25); }
-.gdd-modal-title { font-size: 1.2rem; font-weight: 800; margin-bottom: 12px; color: #0284c7; }
-.gdd-modal-input { width: 100%; padding: 10px; border-radius: 8px; border: 2px solid #cbd5e1; background: #fff; color: #0f172a; font-size: 1rem; text-align: center; margin-bottom: 12px; outline: none; }
-.gdd-modal-input:focus { border-color: #0284c7; }
-.gdd-modal-btns { display: flex; gap: 8px; justify-content: center; }
-.gdd-guide-body { text-align: left; font-size: 0.88rem; color: #334155; line-height: 1.7; max-height: 60vh; overflow-y: auto; }
-.gdd-toast { position: fixed; top: 24px; left: 50%; transform: translateX(-50%) translateY(-16px); background: #0f172a; color: #f8fafc; padding: 11px 22px; border-radius: 12px; font-weight: 700; font-size: 0.95rem; z-index: 10500; opacity: 0; pointer-events: none; transition: opacity 0.25s, transform 0.25s; max-width: 90vw; text-align: center; }
+.gdd-modal-box { background: #fff; border-radius: 16px; padding: 18px 20px; max-width: 460px; width: 100%; text-align: left; box-shadow: 0 18px 50px rgba(15,23,42,0.25); }
+.gdd-modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.gdd-modal-title { font-size: 1.05rem; font-weight: 900; color: #0284c7; margin: 0; }
+.gdd-x-btn { border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; width: 30px; height: 30px; border-radius: 8px; font-weight: 900; cursor: pointer; }
+.gdd-modal-btns { display: flex; gap: 8px; justify-content: flex-end; }
+.gdd-guide-body { text-align: left; font-size: 0.84rem; color: #334155; line-height: 1.6; word-break: keep-all; }
+.gdd-toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(16px); background: #0f172a; color: #f8fafc; padding: 9px 20px; border-radius: 999px; font-weight: 800; font-size: 0.86rem; z-index: 10500; opacity: 0; pointer-events: none; transition: opacity 0.22s, transform 0.22s; max-width: 90vw; text-align: center; }
 .gdd-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 .gdd-toast.ok { background: #059669; }
 .gdd-toast.err { background: #dc2626; }
+@media (max-width: 860px) {
+  .game-dijkstra-delivery { height: auto; max-height: none; overflow: visible; overflow-x: hidden; padding: 8px; }
+  .gdd-canvas-wrap { min-height: 240px; height: 260px; }
+}
 </style>
 
 <script>
@@ -118,7 +121,8 @@ const DijkstraDelivery = {
     host.style.display = '';
     host.style.visibility = 'visible';
     host.style.opacity = '1';
-    host.style.minHeight = host.style.minHeight || '60vh';
+    host.style.padding = '0';
+    host.style.maxWidth = '100%';
     let parent = host.parentElement;
     while (parent && parent !== document.body && parent !== document.documentElement) {
       if (parent.style && parent.style.display === 'none') parent.style.display = 'block';
@@ -155,11 +159,10 @@ const DijkstraDelivery = {
           <div class="gdd-path-nodes" id="gdd-path-nodes"><span style="color:#94a3b8">노드를 클릭하세요</span></div>
           <div class="gdd-path-cost" id="gdd-path-cost"></div>
         </div>
-        <div class="gdd-controls" style="display:flex;gap:8px;flex-wrap:wrap">
+        <div class="gdd-controls">
           <button class="gdd-btn gdd-btn-danger" id="gdd-undo">↩ 되돌리기</button>
           <button class="gdd-btn gdd-btn-primary" id="gdd-hint" style="display:none">💡 힌트 (-10P)</button>
           <button class="gdd-btn gdd-btn-green" id="gdd-submit">📦 제출</button>
-          <button class="gdd-btn gdd-btn-gray" id="gdd-home">🏠 홈</button>
         </div>
         <div class="gdd-result" id="gdd-result">
           <div class="gdd-result-title" id="gdd-result-title"></div>
@@ -189,23 +192,24 @@ const DijkstraDelivery = {
           </div>
         </div>
       </div>
-      <div class="gdd-modal" id="gdd-guide-modal">
+      <div class="gdd-modal" id="gdd-guide-modal" role="dialog" aria-modal="true">
         <div class="gdd-modal-box">
-          <div class="gdd-modal-title">📖 게임 방법</div>
-          <div class="gdd-guide-body">
-            <p><strong>목표</strong>: 물류센터(초록 노드)에서 배달지(빨강 노드)까지 도로 비용의 합이 가장 작은 경로로 배달하세요.</p>
-            <ul style="padding-left:18px;margin:8px 0">
-              <li>출발지부터 노드를 순서대로 클릭해 경로를 만듭니다. 서로 연결된 노드만 선택할 수 있습니다.</li>
-              <li>출발지와 배달지는 직접 연결되지 않으며, 최단 경로는 난이도에 따라 최소 2(쉬움)·3(보통)·4(도전) 구간을 지나갑니다.</li>
-              <li><strong>제출</strong>을 누르면 다익스트라 알고리즘이 계산한 최소 비용과 비교해 채점합니다.</li>
-              <li>최단 경로 일치 +100점, 초과 비용 1당 -5점, 힌트 사용 -10점.</li>
-              <li>최단 경로가 아니면 연료가 1 줄어들고, 연료가 0이 되면 게임이 끝납니다.</li>
-              <li><strong>▶ 알고리즘 재생</strong> 버튼으로 다익스트라의 단계별 확정 과정을 관찰할 수 있습니다.</li>
-            </ul>
-            <p><strong>수학 개념</strong>: 가중치 그래프, 최단 경로, 탐욕적 선택의 함정, 다익스트라 알고리즘의 단계적 확정 원리.</p>
+          <div class="gdd-modal-head">
+            <div class="gdd-modal-title">📖 게임 방법</div>
+            <button type="button" class="gdd-x-btn" id="gdd-guide-x" aria-label="닫기">✕</button>
           </div>
-          <div class="gdd-modal-btns" style="margin-top:12px">
-            <button class="gdd-btn gdd-btn-primary" id="gdd-guide-close">닫기</button>
+          <div class="gdd-guide-body">
+            <p style="margin:0 0 6px"><strong>목표</strong>: 물류센터(초록)에서 배달지(빨강)까지 비용 합이 최소인 경로로 배달하세요.</p>
+            <ul style="padding-left:18px;margin:4px 0 8px">
+              <li>출발지부터 연결된 노드를 순서대로 클릭해 경로를 만듭니다.</li>
+              <li><strong>제출</strong> 시 다익스트라 최소 비용과 비교합니다 (일치 +100점, 초과 비용 1당 −5점, 힌트 −10점).</li>
+              <li>오답 시 연료가 1 줄며 연료가 0이면 종료됩니다.</li>
+              <li><strong>▶ 알고리즘 재생</strong>으로 단계별 확정 과정을 볼 수 있습니다.</li>
+            </ul>
+            <p style="margin:0"><strong>수학 개념</strong>: 가중치 그래프, 최단 경로, 다익스트라 탐욕적 확정 원리.</p>
+          </div>
+          <div class="gdd-modal-btns" style="margin-top:10px">
+            <button class="gdd-btn gdd-btn-primary" id="gdd-guide-close" style="width:100%">닫기</button>
           </div>
         </div>
       </div>
@@ -217,9 +221,13 @@ const DijkstraDelivery = {
     this.ctx = this.canvas ? this.canvas.getContext('2d') : null;
     if (!this.canvas) return;
     const wrap = this.canvas.parentElement;
-    const w = Math.min(wrap.clientWidth || 500, 700);
-    const h = Math.round(w * 0.6);
-    this.canvas.width = w; this.canvas.height = h; this.canvas.style.height = h + 'px';
+    const maxW = Math.min(wrap.clientWidth || 640, 720);
+    const maxH = window.innerWidth <= 860 ? 250 : Math.max(240, Math.min(wrap.clientHeight || 380, 410));
+    const w = Math.round(Math.min(maxW, maxH / 0.58));
+    const h = Math.round(w * 0.58);
+    this.canvas.width = w; this.canvas.height = h;
+    this.canvas.style.width = w + 'px';
+    this.canvas.style.height = h + 'px';
     this.canvas.addEventListener('click', e => this.onCanvasClick(e));
     this.canvas.addEventListener('touchend', e => {
       e.preventDefault();
@@ -487,10 +495,12 @@ const DijkstraDelivery = {
   },
 
   gameOver() {
-    const modal = document.getElementById('gdd-modal');
-    const modalScore = document.getElementById('gdd-modal-score');
-    if (modal) modal.classList.add('show');
-    if (modalScore) modalScore.textContent = this.state.totalScore + '점';
+    const score = this.state.totalScore;
+    if (typeof window.setRunnerScore === 'function') window.setRunnerScore(score);
+    showToast('🏁 게임 종료! 최종 점수: ' + score + '점', 'ok');
+    if (typeof window.showRankingModal === 'function') {
+      window.showRankingModal('dijkstra-delivery', { score: score, title: '🏆 다익스트라 택배 배달 · 명예의 전당' });
+    }
   },
 
   saveHOF(nm) {
@@ -567,9 +577,40 @@ const DijkstraDelivery = {
     const home = document.getElementById('gdd-home');
     if (home) home.addEventListener('click', () => this.goHome());
     const guide = document.getElementById('gdd-guide');
-    if (guide) guide.addEventListener('click', () => { const m = document.getElementById('gdd-guide-modal'); if (m) m.classList.add('show'); });
+    const gModal = document.getElementById('gdd-guide-modal');
+    const closeGuide = () => { if (gModal) gModal.classList.remove('show'); };
+    if (guide) guide.addEventListener('click', () => { if (gModal) gModal.classList.add('show'); });
     const guideClose = document.getElementById('gdd-guide-close');
-    if (guideClose) guideClose.addEventListener('click', () => { const m = document.getElementById('gdd-guide-modal'); if (m) m.classList.remove('show'); });
+    if (guideClose) guideClose.addEventListener('click', closeGuide);
+    const guideX = document.getElementById('gdd-guide-x');
+    if (guideX) guideX.addEventListener('click', closeGuide);
+    if (gModal) gModal.addEventListener('click', (e) => { if (e.target === gModal) closeGuide(); });
+    if (this._keyHandler) window.removeEventListener('keydown', this._keyHandler);
+    this._keyHandler = (e) => { if (e.key === 'Escape') closeGuide(); };
+    window.addEventListener('keydown', this._keyHandler);
+    if (window.MathLabRemote && typeof window.MathLabRemote.registerAdapter === 'function') {
+      try {
+        window.MathLabRemote.registerAdapter('dijkstra-delivery', {
+          mode: 'choice',
+          title: '다익스트라 배달 제어',
+          onInput: (payload) => {
+            if (!payload) return;
+            if (payload.value === 'undo' && !this.state.submitted) { this.state.selectedPath.pop(); this.updatePathBar(); this.drawGraph(); }
+            else if (payload.value === 'hint') this.showHint();
+            else if (payload.value === 'submit') this.submitPath();
+          }
+        });
+        window.MathLabRemote.pushState({
+          mode: 'choice',
+          prompt: '경로 제출 또는 되돌리기',
+          choices: [
+            { label: '↩ 되돌리기', value: 'undo' },
+            { label: '💡 힌트', value: 'hint' },
+            { label: '📦 제출', value: 'submit' }
+          ]
+        }, true);
+      } catch (e) {}
+    }
     const ok = document.getElementById('gdd-modal-ok');
     if (ok) ok.addEventListener('click', () => {
       const nm = (document.getElementById('gdd-modal-nm').value || '무명의 기사').trim();
@@ -581,6 +622,7 @@ const DijkstraDelivery = {
 
   destroy() {
     if (this.state.animTimer) clearInterval(this.state.animTimer);
+    if (this._keyHandler) { window.removeEventListener('keydown', this._keyHandler); this._keyHandler = null; }
     if (this.container) this.container.innerHTML = '';
   }
 };

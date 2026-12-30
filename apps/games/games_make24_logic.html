@@ -1,535 +1,852 @@
 <style>
-  /* Gen-3 토스트창 및 게임 설정 오버레이 스타일 */
-  .make24-toast {
+  /* Gen-3.5 수학실험실 [수학게임] 메이크 24 (라이트모드 · 트럼프 카드 UI · 안전 파서 · 무스크롤) */
+  .m24-app, .m24-app * { box-sizing: border-box; }
+  .m24-app {
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+    height: calc(100vh - 14px);
+    max-height: calc(100vh - 14px);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px 12px;
+    background: #f8fafc;
+    color: #0f172a;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Noto Sans KR', 'Segoe UI', sans-serif;
+  }
+
+  .m24-topbar {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 7px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .m24-title { font-size: 1.05rem; font-weight: 900; color: #1d4ed8; white-space: nowrap; }
+  .m24-bar-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .m24-pill {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #334155;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .m24-pill.green b { color: #059669; }
+  .m24-pill.orange b { color: #d97706; }
+
+  .m24-btn {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    border-radius: 8px;
+    padding: 6px 11px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.12s, background 0.15s;
+  }
+  .m24-btn:hover { background: #e2e8f0; }
+  .m24-btn:active { transform: scale(0.97); }
+  .m24-btn.active { background: #2563eb; border-color: #1d4ed8; color: #ffffff; }
+  .m24-btn.guide { background: #fffbeb; border-color: #fde68a; color: #b45309; }
+  .m24-btn.primary { background: #059669; border-color: #047857; color: #ffffff; }
+  .m24-btn.primary:hover { background: #047857; }
+  .m24-btn.warn { background: #f59e0b; border-color: #d97706; color: #ffffff; }
+  .m24-btn.purple { background: #6366f1; border-color: #4f46e5; color: #ffffff; }
+
+  .m24-setup-bar {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 6px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  .m24-seg-lbl { font-size: 0.76rem; font-weight: 800; color: #64748b; }
+
+  .m24-turn-bar {
+    display: none;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    padding: 6px 12px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: #1e3a8a;
+    flex-shrink: 0;
+  }
+  .m24-turn-bar.show { display: flex; }
+  .m24-badges { display: flex; gap: 6px; }
+  .m24-pbadge {
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    background: #e2e8f0;
+    color: #475569;
+  }
+  .m24-pbadge.p1.active { background: #2563eb; color: #ffffff; }
+  .m24-pbadge.p2.active { background: #dc2626; color: #ffffff; }
+
+  .m24-stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.045);
+    overflow-y: auto;
+  }
+
+  .m24-cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    max-width: 680px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .m24-card {
+    position: relative;
+    aspect-ratio: 3 / 4;
+    max-height: 185px;
+    background: linear-gradient(155deg, #ffffff 0%, #f8fafc 100%);
+    border: 2px solid #cbd5e1;
+    border-radius: 16px;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.09);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.16s, box-shadow 0.16s, border-color 0.16s, opacity 0.16s;
+  }
+  .m24-card:hover:not(.used) {
+    transform: translateY(-5px);
+    border-color: #2563eb;
+    box-shadow: 0 12px 24px rgba(37, 99, 235, 0.18);
+  }
+  .m24-card.red { color: #dc2626; }
+  .m24-card.dark { color: #0f172a; }
+  .m24-card.used {
+    opacity: 0.28;
+    transform: scale(0.95);
+    border-style: dashed;
+    box-shadow: none;
+    cursor: default;
+  }
+  .m24-card-corner {
+    position: absolute;
+    font-size: 0.85rem;
+    font-weight: 900;
+    line-height: 1.05;
+    text-align: center;
+  }
+  .m24-card-corner.tl { top: 8px; left: 10px; }
+  .m24-card-corner.br { bottom: 8px; right: 10px; transform: rotate(180deg); }
+  .m24-card-val {
+    font-size: clamp(2.1rem, 4.8vw, 3.2rem);
+    font-weight: 900;
+    letter-spacing: -0.02em;
+  }
+
+  .m24-display {
+    max-width: 680px;
+    width: 100%;
+    margin: 0 auto;
+    min-height: 58px;
+    background: #f1f5f9;
+    border: 2px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(1.25rem, 2.8vw, 1.7rem);
+    font-weight: 900;
+    color: #0f172a;
+    letter-spacing: 0.04em;
+    text-align: center;
+    word-break: break-all;
+  }
+  .m24-display.placeholder { color: #94a3b8; font-size: 1rem; font-weight: 700; }
+  .m24-display.hint-mode { color: #b45309; background: #fffbeb; border-color: #fcd34d; }
+
+  .m24-keyboard {
+    max-width: 680px;
+    width: 100%;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 7px;
+  }
+  .m24-key {
+    height: 46px;
+    border: 1.5px solid #cbd5e1;
+    background: #ffffff;
+    color: #0f172a;
+    border-radius: 10px;
+    font-size: 1.15rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 2px 0 #cbd5e1;
+    transition: transform 0.1s, background 0.12s;
+  }
+  .m24-key:hover { background: #eff6ff; border-color: #93c5fd; }
+  .m24-key:active { transform: translateY(2px); box-shadow: none; }
+  .m24-key.fn-del { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; font-size: 0.85rem; }
+  .m24-key.fn-rst { background: #fff7ed; border-color: #fdba74; color: #c2410c; font-size: 0.85rem; }
+
+  .m24-actions {
+    max-width: 680px;
+    width: 100%;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.6fr 1fr;
+    gap: 8px;
+  }
+  .m24-actions .m24-btn { padding: 12px 8px; font-size: 0.9rem; border-radius: 11px; }
+
+  .m24-toast {
     position: fixed;
     bottom: 20px;
     left: 50%;
-    transform: translateX(-50%);
-    background: #334155;
-    color: #fff;
-    padding: 12px 24px;
-    border-radius: 12px;
-    font-weight: bold;
-    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
-    z-index: 999999;
+    transform: translateX(-50%) translateY(14px);
+    background: #0f172a;
+    color: #ffffff;
+    padding: 9px 20px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 800;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.22);
+    z-index: 99999;
     opacity: 0;
-    transition: opacity 0.3s, bottom 0.3s;
+    pointer-events: none;
+    transition: opacity 0.22s, transform 0.22s;
   }
-  .make24-toast.error { background: #dc2626; }
-  .make24-toast.show { opacity: 1; bottom: 40px; }
+  .m24-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .m24-toast.error { background: #dc2626; }
+  .m24-toast.success { background: #059669; }
 
-  .m24-setup-overlay {
-    position: absolute; top:0; left:0; right:0; bottom:0;
-    background: rgba(255,255,255,0.95);
-    z-index: 100; display: flex; flex-direction: column;
-    justify-content: center; align-items: center;
-    border-radius: 12px; padding: 20px; text-align: center;
+  .m24-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.48);
+    backdrop-filter: blur(3px);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+    z-index: 99998;
   }
-  .m24-mode-btn {
-    padding: 8px 18px; border-radius: 999px; font-weight: 800; font-size: 14px;
-    border: 2px solid #e2e8f0; background: #fff; color: #64748b; cursor: pointer; transition: 0.2s;
+  .m24-modal-overlay.open { display: flex; }
+  .m24-modal {
+    background: #ffffff;
+    width: 100%;
+    max-width: 460px;
+    border-radius: 16px;
+    padding: 18px 20px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.24);
   }
-  .m24-mode-btn.active {
-    border-color: #22c55e; background: #f0fdf4; color: #15803d; box-shadow: 0 2px 8px rgba(34, 197, 94, 0.2);
+  .m24-modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .m24-modal-head h3 { margin: 0; font-size: 1.04rem; font-weight: 900; color: #1d4ed8; }
+  .m24-x-btn {
+    border: 1px solid #cbd5e1; background: #f8fafc; color: #334155;
+    width: 30px; height: 30px; border-radius: 8px; font-weight: 900; cursor: pointer;
   }
-  .m24-turn-box {
-    background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 14px;
-    padding: 12px 16px; margin: 0 auto 16px; max-width: 500px; text-align: center;
-    font-weight: 800; color: #334155;
+  .m24-modal p { font-size: 0.88rem; line-height: 1.65; color: #334155; margin: 0 0 14px; word-break: keep-all; }
+  .m24-modal .m24-close-ok {
+    width: 100%; padding: 10px; background: #2563eb; color: #ffffff;
+    border: none; border-radius: 10px; font-size: 0.9rem; font-weight: 800; cursor: pointer;
   }
-  .m24-turn-badges { display: flex; justify-content: center; gap: 12px; margin-top: 8px; }
-  .m24-badge { padding: 5px 14px; border-radius: 999px; font-size: 13px; background: #e2e8f0; color: #64748b; transition: 0.3s; }
-  .m24-badge.p1.active { background: #2563eb; color: #fff; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35); }
-  .m24-badge.p2.active { background: #dc2626; color: #fff; box-shadow: 0 2px 8px rgba(220, 38, 38, 0.35); }
+
+  @media (max-width: 860px) {
+    .m24-app { height: auto; max-height: none; overflow: visible; overflow-x: hidden; padding: 8px; }
+    .m24-stage { padding: 12px 10px; gap: 10px; }
+    .m24-cards { gap: 8px; }
+    .m24-card { border-radius: 12px; }
+    .m24-card-corner { font-size: 0.68rem; }
+    .m24-card-corner.tl { top: 4px; left: 6px; }
+    .m24-card-corner.br { bottom: 4px; right: 6px; }
+    .m24-keyboard { grid-template-columns: repeat(4, 1fr); }
+    .m24-actions { grid-template-columns: 1fr 1fr; }
+    .m24-btn { padding: 5px 8px; font-size: 0.76rem; }
+  }
 </style>
 
 <script>
-class Make24Game {
-  constructor() {
+(function () {
+  'use strict';
+
+  var SUITS = [
+    { sym: '♠', cls: 'dark' },
+    { sym: '♥', cls: 'red' },
+    { sym: '♦', cls: 'red' },
+    { sym: '♣', cls: 'dark' }
+  ];
+
+  // 안전한 재귀 하강 사칙연산 파서 (eval 미사용)
+  function safeEvalExpr(expr) {
+    var tokens = [];
+    var s = String(expr || '').replace(/\s+/g, '');
+    for (var i = 0; i < s.length; i++) {
+      var ch = s[i];
+      if (/[0-9]/.test(ch)) {
+        var num = ch;
+        while (i + 1 < s.length && /[0-9.]/.test(s[i + 1])) num += s[++i];
+        tokens.push({ t: 'num', v: parseFloat(num) });
+      } else if ('+-*/()'.indexOf(ch) >= 0) {
+        tokens.push({ t: 'op', v: ch });
+      } else {
+        throw new Error('invalid char');
+      }
+    }
+    var pos = 0;
+    function peek() { return tokens[pos]; }
+    function parseExpr() {
+      var left = parseTerm();
+      while (peek() && (peek().v === '+' || peek().v === '-')) {
+        var op = tokens[pos++].v;
+        var right = parseTerm();
+        left = op === '+' ? left + right : left - right;
+      }
+      return left;
+    }
+    function parseTerm() {
+      var left = parseFactor();
+      while (peek() && (peek().v === '*' || peek().v === '/')) {
+        var op = tokens[pos++].v;
+        var right = parseFactor();
+        if (op === '/') {
+          if (Math.abs(right) < 1e-12) throw new Error('div0');
+          left = left / right;
+        } else {
+          left = left * right;
+        }
+      }
+      return left;
+    }
+    function parseFactor() {
+      var tk = peek();
+      if (!tk) throw new Error('unexpected end');
+      if (tk.t === 'num') { pos++; return tk.v; }
+      if (tk.v === '(') {
+        pos++;
+        var val = parseExpr();
+        if (!peek() || peek().v !== ')') throw new Error('missing )');
+        pos++;
+        return val;
+      }
+      throw new Error('unexpected token');
+    }
+    var res = parseExpr();
+    if (pos !== tokens.length || !Number.isFinite(res)) throw new Error('invalid expr');
+    return res;
+  }
+
+  function Make24Game() {
     this.containerEl = null;
     this.cards = [];
+    this.suits = [0, 1, 2, 3];
     this.used = [false, false, false, false];
-    this.exprStr = "";
-    this.evalStr = "";
+    this.tokens = []; // { kind:'card'|'op', idx?, disp, evalCh }
     this.score = 0;
     this.time = 0;
     this.timer = null;
-    this.currentSolution = "";
+    this.currentSolution = '';
     this.hintUsed = false;
-    
     this.mode = 'single';
     this.targetScore = 10;
     this.turn = 1;
     this.aiScore = 0;
     this.aiThinking = false;
     this.gameOver = false;
+    this.keyHandler = null;
   }
 
-  mount(container) {
+  Make24Game.prototype.q = function (sel) { return this.containerEl ? this.containerEl.querySelector(sel) : null; };
+
+  Make24Game.prototype.mount = function (container) {
     this.containerEl = container;
     this.containerEl.style.display = 'block';
+    this.containerEl.style.padding = '0';
+    this.containerEl.style.maxWidth = '100%';
     this.renderUI();
-  }
+    this.initGame();
+    this.registerRemote();
+  };
 
-  renderUI() {
-    this.containerEl.innerHTML = `
-      <button class="home-btn" id="m24-home-btn">🏠 대시보드로 돌아가기</button>
-      <div class="finance-container" style="max-width: 500px; margin: 0 auto; text-align: left; position: relative;">
-        <h1 style="text-align: center;">메이크 24 🃏</h1>
-        <p class="highlight-msg" style="background:#e8f0fe; color:#2980b9; border-color:#a9cce3; font-size:0.95rem;">
-          주어진 4개의 카드를 한 번씩 사용하여 사칙연산으로 <strong>24</strong>를 만드세요!
-        </p>
-
-        <!-- 게임 설정 오버레이 -->
-        <div id="m24-setup-screen" class="m24-setup-overlay">
-          <h2 style="color:#2c3e50; margin-bottom:10px;">게임 설정</h2>
-          <div style="display:flex; gap:10px; justify-content:center; margin-bottom:15px; flex-wrap:wrap;">
-            <button class="m24-mode-btn active" data-mode="single">👤 솔로 타임어택</button>
-            <button class="m24-mode-btn" data-mode="ai">🤖 AI 턴 대결</button>
-          </div>
-          <div style="margin-bottom:20px;">
-            <h4 style="margin-bottom:8px; color:#34495e;">목표 점수</h4>
-            <div style="display:flex; gap:10px; justify-content:center;">
-              <button class="btn m24-target-btn" data-target="5" style="background:#fff; color:#2c3e50; border:1px solid #cbd5e1;">5점</button>
-              <button class="btn m24-target-btn active" data-target="10" style="background:#2c3e50; color:#fff; border:1px solid #cbd5e1;">10점</button>
-              <button class="btn m24-target-btn" data-target="20" style="background:#fff; color:#2c3e50; border:1px solid #cbd5e1;">20점</button>
-            </div>
-          </div>
-          <button class="btn save-btn" id="m24-start-btn" style="width:200px; font-size:1.1rem; padding:12px;">게임 시작 🚀</button>
-        </div>
-
-        <div id="m24-turn-display" class="m24-turn-box" style="display: none;">
-          <div id="m24-turn-msg" style="margin-bottom: 4px; font-size: 14px; color: #1e3a8a;">👤 플레이어 차례입니다!</div>
-          <div class="m24-turn-badges">
-            <span id="m24-p1-badge" class="m24-badge p1 active">👤 플레이어 (<span id="m24-p1-sc">0</span>점)</span>
-            <span id="m24-p2-badge" class="m24-badge p2">🤖 AI (<span id="m24-p2-sc">0</span>점)</span>
-          </div>
-          <div id="m24-ai-status" style="font-size: 13px; color: #dc2626; margin-top: 8px; visibility: hidden;">
-            🤖 AI가 4개의 카드를 조합하여 24 수식을 탐색 중입니다...
-          </div>
-        </div>
-
-        <div style="display: flex; justify-content: space-between; margin-bottom: 15px; font-weight: bold; font-size: 1.1rem; background: var(--container-bg); padding:10px; border-radius:8px;">
-          <div style="color:#27ae60;">✨ 통과: <span id="m24-score">0</span> / <span id="m24-target-disp">10</span></div>
-          <div style="color:#e67e22;">⏱️ 시간: <span id="m24-time">0</span>초</div>
-        </div>
-
-        <div class="make24-cards" id="m24-card-container"></div>
-        <div class="make24-display" id="m24-formula" style="min-height:50px;"></div>
-
-        <div class="make24-keyboard">
-          <button class="make24-key op" data-char="+">＋</button>
-          <button class="make24-key op" data-char="-">－</button>
-          <button class="make24-key op" data-char="*">×</button>
-          <button class="make24-key op" data-char="/">÷</button>
-          <button class="make24-key op" data-char="(">(</button>
-          <button class="make24-key op" data-char=")">)</button>
-          <button class="make24-key fn" id="m24-btn-del" style="background:#e74c3c; color:#fff;">지우기</button>
-          <button class="make24-key fn" id="m24-btn-reset" style="background:#f39c12; color:#fff;">리셋</button>
-        </div>
-
-        <div style="display:flex; gap:10px; margin-bottom: 12px; margin-top:10px;">
-          <button class="btn" id="m24-btn-hint" style="background:#f39c12; margin:0; flex:1;">💡 힌트 보기</button>
-          <button class="btn" id="m24-btn-skip" style="background:#95a5a6; margin:0; flex:1;">🔄 건너뛰기</button>
-        </div>
-        
-        <button class="btn save-btn" id="m24-btn-submit" style="font-size: 1.2rem; padding: 18px; margin-bottom: 12px; width:100%;">✅ 정답 확인 및 제출</button>
-        <button class="btn" id="m24-btn-exit" style="background:#8e44ad; font-size: 1.1rem; padding: 15px; width:100%;">🛑 게임 조기 종료 및 랭킹 등록</button>
-
-        <div class="leaderboard-container">
-          <h3 class="leaderboard-title">🏆 명예의 전당 (누적 통과 수)</h3>
-          <div id="board-make24"><p style="color:#7f8c8d; text-align:center;">로딩 중...</p></div>
-        </div>
-      </div>
-    `;
+  Make24Game.prototype.renderUI = function () {
+    this.containerEl.innerHTML =
+      '<div class="m24-app">' +
+      '  <div class="m24-topbar">' +
+      '    <div class="m24-title">🃏 메이크 24</div>' +
+      '    <div class="m24-bar-group">' +
+      '      <span class="m24-pill green">✨ 통과 <b id="m24-score">0</b> / <span id="m24-target-disp">10</span></span>' +
+      '      <span class="m24-pill orange">⏱️ 시간 <b id="m24-time">0</b>초</span>' +
+      '      <button type="button" class="m24-btn guide" id="m24-guide-btn">📖 방법</button>' +
+      '    </div>' +
+      '  </div>' +
+      '  <div class="m24-setup-bar">' +
+      '    <div class="m24-bar-group">' +
+      '      <span class="m24-seg-lbl">모드</span>' +
+      '      <button type="button" class="m24-btn active" data-mode="single">👤 솔로</button>' +
+      '      <button type="button" class="m24-btn" data-mode="ai">🤖 AI 대결</button>' +
+      '    </div>' +
+      '    <div class="m24-bar-group">' +
+      '      <span class="m24-seg-lbl">목표</span>' +
+      '      <button type="button" class="m24-btn" data-target="5">5점</button>' +
+      '      <button type="button" class="m24-btn active" data-target="10">10점</button>' +
+      '      <button type="button" class="m24-btn" data-target="20">20점</button>' +
+      '    </div>' +
+      '  </div>' +
+      '  <div class="m24-turn-bar" id="m24-turn-bar">' +
+      '    <span id="m24-turn-msg">👤 플레이어 차례입니다!</span>' +
+      '    <div class="m24-badges">' +
+      '      <span class="m24-pbadge p1 active" id="m24-p1-badge">P1 <b id="m24-p1-sc">0</b></span>' +
+      '      <span class="m24-pbadge p2" id="m24-p2-badge">AI <b id="m24-p2-sc">0</b></span>' +
+      '    </div>' +
+      '  </div>' +
+      '  <div class="m24-stage">' +
+      '    <div class="m24-cards" id="m24-card-container"></div>' +
+      '    <div class="m24-display placeholder" id="m24-formula">카드를 한 번씩 골라 24가 되는 수식을 만드세요</div>' +
+      '    <div class="m24-keyboard">' +
+      '      <button type="button" class="m24-key op" data-char="+">＋</button>' +
+      '      <button type="button" class="m24-key op" data-char="-">－</button>' +
+      '      <button type="button" class="m24-key op" data-char="*">×</button>' +
+      '      <button type="button" class="m24-key op" data-char="/">÷</button>' +
+      '      <button type="button" class="m24-key op" data-char="(">(</button>' +
+      '      <button type="button" class="m24-key op" data-char=")">)</button>' +
+      '      <button type="button" class="m24-key fn-del" id="m24-btn-del">⌫ 지우기</button>' +
+      '      <button type="button" class="m24-key fn-rst" id="m24-btn-reset">↺ 초기화</button>' +
+      '    </div>' +
+      '    <div class="m24-actions">' +
+      '      <button type="button" class="m24-btn warn" id="m24-btn-hint">💡 힌트</button>' +
+      '      <button type="button" class="m24-btn" id="m24-btn-skip">🔄 건너뛰기</button>' +
+      '      <button type="button" class="m24-btn primary" id="m24-btn-submit">✅ 정답 확인</button>' +
+      '      <button type="button" class="m24-btn purple" id="m24-btn-exit">🏁 종료·기록</button>' +
+      '    </div>' +
+      '  </div>' +
+      '  <div class="m24-modal-overlay" id="m24-guide-modal" role="dialog" aria-modal="true">' +
+      '    <div class="m24-modal">' +
+      '      <div class="m24-modal-head"><h3>📖 메이크 24 게임 방법</h3><button type="button" class="m24-x-btn" id="m24-guide-x" aria-label="닫기">✕</button></div>' +
+      '      <p>' +
+      '        • 4장의 숫자 카드를 <b>모두 한 번씩만</b> 사용해 결과값이 <b>24</b>가 되는 수식을 만드세요.<br>' +
+      '        • 사칙연산(+, −, ×, ÷)과 괄호 ( )를 자유롭게 사용할 수 있습니다.<br>' +
+      '        • PC 키보드(+, -, *, /, (, ), Backspace, Enter)로도 입력 가능합니다.<br>' +
+      '        • <b>힌트</b>를 보면 해당 문제는 점수에 반영되지 않습니다.' +
+      '      </p>' +
+      '      <button type="button" class="m24-close-ok" id="m24-guide-ok">확인</button>' +
+      '    </div>' +
+      '  </div>' +
+      '</div>';
     this.bindEvents();
-    if(typeof window.loadGameLeaderboard === 'function') {
-      window.loadGameLeaderboard('메이크24', true, 'board-make24');
-    }
-  }
+  };
 
-  bindEvents() {
-    this.containerEl.querySelector('#m24-home-btn').addEventListener('click', () => this.goHome());
-
-    const modeBtns = this.containerEl.querySelectorAll('.m24-mode-btn');
-    modeBtns.forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        modeBtns.forEach(b => b.classList.remove('active'));
-        e.target.classList.add('active');
-        this.mode = e.target.dataset.mode;
+  Make24Game.prototype.bindEvents = function () {
+    var self = this;
+    this.containerEl.querySelectorAll('[data-mode]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        self.containerEl.querySelectorAll('[data-mode]').forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        self.mode = btn.dataset.mode;
+        self.initGame();
       });
     });
-
-    const targetBtns = this.containerEl.querySelectorAll('.m24-target-btn');
-    targetBtns.forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        targetBtns.forEach(b => {
-          b.classList.remove('active');
-          b.style.background = '#fff';
-          b.style.color = '#2c3e50';
-        });
-        e.target.classList.add('active');
-        e.target.style.background = '#2c3e50';
-        e.target.style.color = '#fff';
-        this.targetScore = parseInt(e.target.dataset.target);
+    this.containerEl.querySelectorAll('[data-target]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        self.containerEl.querySelectorAll('[data-target]').forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        self.targetScore = parseInt(btn.dataset.target, 10);
+        self.q('#m24-target-disp').textContent = self.targetScore;
+        self.initGame();
       });
     });
-
-    this.containerEl.querySelector('#m24-start-btn').addEventListener('click', () => {
-      this.containerEl.querySelector('#m24-setup-screen').style.display = 'none';
-      this.initGame();
+    this.containerEl.querySelectorAll('.m24-key.op').forEach(function (btn) {
+      btn.addEventListener('click', function () { self.inputOp(btn.dataset.char); });
     });
+    this.q('#m24-btn-del').addEventListener('click', function () { self.backspace(); });
+    this.q('#m24-btn-reset').addEventListener('click', function () { self.resetBoard(); });
+    this.q('#m24-btn-hint').addEventListener('click', function () { self.showHint(); });
+    this.q('#m24-btn-skip').addEventListener('click', function () { self.skipRound(); });
+    this.q('#m24-btn-submit').addEventListener('click', function () { self.submitAnswer(); });
+    this.q('#m24-btn-exit').addEventListener('click', function () { self.endGame(); });
 
-    this.containerEl.querySelectorAll('.make24-key.op').forEach(btn => {
-      btn.addEventListener('click', (e) => this.inputChar(e.target.dataset.char));
-    });
-    this.containerEl.querySelector('#m24-btn-del').addEventListener('click', () => this.resetBoard());
-    this.containerEl.querySelector('#m24-btn-reset').addEventListener('click', () => this.resetBoard());
+    var modal = this.q('#m24-guide-modal');
+    var closeModal = function () { modal.classList.remove('open'); };
+    this.q('#m24-guide-btn').addEventListener('click', function () { modal.classList.add('open'); });
+    this.q('#m24-guide-x').addEventListener('click', closeModal);
+    this.q('#m24-guide-ok').addEventListener('click', closeModal);
+    modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
 
-    this.containerEl.querySelector('#m24-btn-hint').addEventListener('click', () => this.showHint());
-    this.containerEl.querySelector('#m24-btn-skip').addEventListener('click', () => this.skipRound());
-    this.containerEl.querySelector('#m24-btn-submit').addEventListener('click', () => this.submitAnswer());
-    this.containerEl.querySelector('#m24-btn-exit').addEventListener('click', () => this.endGame());
-  }
+    if (this.keyHandler) window.removeEventListener('keydown', this.keyHandler);
+    this.keyHandler = function (e) {
+      if (e.key === 'Escape') { closeModal(); return; }
+      if (modal.classList.contains('open')) return;
+      if ('+-*/()'.indexOf(e.key) >= 0) { self.inputOp(e.key); }
+      else if (e.key === 'Backspace') { e.preventDefault(); self.backspace(); }
+      else if (e.key === 'Enter') { e.preventDefault(); self.submitAnswer(); }
+    };
+    window.addEventListener('keydown', this.keyHandler);
+  };
 
-  initGame() {
+  Make24Game.prototype.initGame = function () {
+    var self = this;
     this.score = 0;
     this.time = 0;
     this.aiScore = 0;
     this.turn = 1;
     this.aiThinking = false;
     this.gameOver = false;
-    
-    this.containerEl.querySelector('#m24-score').innerText = this.score;
-    this.containerEl.querySelector('#m24-target-disp').innerText = this.targetScore;
-    this.containerEl.querySelector('#m24-time').innerText = this.time;
-    
-    const turnDisp = this.containerEl.querySelector('#m24-turn-display');
-    if (this.mode === 'ai') {
-      turnDisp.style.display = 'block';
-    } else {
-      turnDisp.style.display = 'none';
-    }
-    
-    this.updateAiUI();
+    this.q('#m24-score').textContent = '0';
+    this.q('#m24-target-disp').textContent = String(this.targetScore);
+    this.q('#m24-time').textContent = '0';
+    this.q('#m24-turn-bar').classList.toggle('show', this.mode === 'ai');
 
-    if(this.timer) clearInterval(this.timer);
-    this.timer = setInterval(() => {
-      if(!this.gameOver) {
-        this.time++;
-        this.containerEl.querySelector('#m24-time').innerText = this.time;
+    if (this.timer) clearInterval(this.timer);
+    this.timer = setInterval(function () {
+      if (!self.gameOver) {
+        self.time++;
+        var tEl = self.q('#m24-time');
+        if (tEl) tEl.textContent = String(self.time);
       }
     }, 1000);
-
     this.nextRound();
-  }
+  };
 
-  nextRound() {
-    if (this.score >= this.targetScore || this.aiScore >= this.targetScore) {
-      this.endGame();
-      return;
+  Make24Game.prototype.nextRound = function () {
+    if (this.score >= this.targetScore || this.aiScore >= this.targetScore) { this.endGame(); return; }
+    var sol = null;
+    while (!sol) {
+      this.cards = [1, 2, 3, 4].map(function () { return Math.floor(Math.random() * 9) + 1; });
+      sol = this.findSolution(this.cards);
     }
-
-    let solution = null;
-    while(!solution) {
-      this.cards = [
-        Math.floor(Math.random() * 9) + 1,
-        Math.floor(Math.random() * 9) + 1,
-        Math.floor(Math.random() * 9) + 1,
-        Math.floor(Math.random() * 9) + 1
-      ];
-      solution = this.findSolution(this.cards);
-    }
-    this.currentSolution = solution;
+    this.suits = [0, 1, 2, 3].sort(function () { return Math.random() - 0.5; });
+    this.currentSolution = sol;
     this.hintUsed = false;
     this.resetBoard();
     this.updateAiUI();
-  }
+    this.pushRemoteState();
+  };
 
-  findSolution(cards) {
-    let resultExpr = null;
+  Make24Game.prototype.findSolution = function (cards) {
+    var resultExpr = null;
     function search(nums, exprs) {
-      if(nums.length === 1) {
-        if(Math.abs(nums[0] - 24) < 0.001) resultExpr = exprs[0];
+      if (nums.length === 1) {
+        if (Math.abs(nums[0] - 24) < 0.001) resultExpr = exprs[0];
         return;
       }
-      for(let i = 0; i < nums.length; i++) {
-        for(let j = 0; j < nums.length; j++) {
-          if(i === j) continue;
-          let nextNums = [], nextExprs = [];
-          for(let k = 0; k < nums.length; k++) {
-            if(k !== i && k !== j) { nextNums.push(nums[k]); nextExprs.push(exprs[k]); }
+      for (var i = 0; i < nums.length; i++) {
+        for (var j = 0; j < nums.length; j++) {
+          if (i === j) continue;
+          var nextN = [], nextE = [];
+          for (var k = 0; k < nums.length; k++) {
+            if (k !== i && k !== j) { nextN.push(nums[k]); nextE.push(exprs[k]); }
           }
-          let a = nums[i], b = nums[j];
-          let ea = exprs[i], eb = exprs[j];
-          let combos = [
-            {n: a + b, e: `(${ea} + ${eb})`},
-            {n: a - b, e: `(${ea} - ${eb})`},
-            {n: a * b, e: `(${ea} × ${eb})`}
+          var a = nums[i], b = nums[j], ea = exprs[i], eb = exprs[j];
+          var combos = [
+            { n: a + b, e: '(' + ea + ' + ' + eb + ')' },
+            { n: a - b, e: '(' + ea + ' - ' + eb + ')' },
+            { n: a * b, e: '(' + ea + ' × ' + eb + ')' }
           ];
-          if(b !== 0) combos.push({n: a / b, e: `(${ea} ÷ ${eb})`});
-          for(let c of combos) {
-            nextNums.push(c.n); nextExprs.push(c.e);
-            search(nextNums, nextExprs);
-            nextNums.pop(); nextExprs.pop();
-            if(resultExpr) return;
+          if (Math.abs(b) > 1e-9) combos.push({ n: a / b, e: '(' + ea + ' ÷ ' + eb + ')' });
+          for (var c = 0; c < combos.length; c++) {
+            nextN.push(combos[c].n); nextE.push(combos[c].e);
+            search(nextN, nextE);
+            nextN.pop(); nextE.pop();
+            if (resultExpr) return;
           }
         }
       }
     }
     search(cards, cards.map(String));
-    if(resultExpr && resultExpr.startsWith('(') && resultExpr.endsWith(')')) {
+    if (resultExpr && resultExpr.charAt(0) === '(' && resultExpr.charAt(resultExpr.length - 1) === ')') {
       resultExpr = resultExpr.slice(1, -1);
     }
     return resultExpr;
-  }
+  };
 
-  resetBoard() {
+  Make24Game.prototype.resetBoard = function () {
     this.used = [false, false, false, false];
-    this.exprStr = "";
-    this.evalStr = "";
-    const formulaEl = this.containerEl.querySelector('#m24-formula');
-    formulaEl.innerText = "수식을 만드세요";
-    formulaEl.style.color = '#7f8c8d';
-    this.renderCards();
-  }
-
-  renderCards() {
-    const container = this.containerEl.querySelector('#m24-card-container');
-    container.innerHTML = '';
-    for(let i = 0; i < 4; i++) {
-      const card = document.createElement('div');
-      card.className = 'make24-card';
-      if(this.used[i]) card.classList.add('used');
-      card.innerText = this.cards[i];
-      card.onclick = () => {
-        if (this.mode === 'ai' && (this.turn === 2 || this.aiThinking)) return;
-        this.useCard(i);
-      };
-      container.appendChild(card);
-    }
-  }
-
-  useCard(idx) {
-    if(this.used[idx]) return;
-    this.used[idx] = true;
-    let val = this.cards[idx];
-    this.exprStr += val;
-    this.evalStr += val;
+    this.tokens = [];
     this.updateDisplay();
     this.renderCards();
-  }
+  };
 
-  inputChar(char) {
+  Make24Game.prototype.backspace = function () {
     if (this.mode === 'ai' && (this.turn === 2 || this.aiThinking)) return;
-    let dispChar = char;
-    if(char === '*') dispChar = '×';
-    if(char === '/') dispChar = '÷';
-    this.exprStr += dispChar;
-    this.evalStr += char;
+    var tk = this.tokens.pop();
+    if (!tk) return;
+    if (tk.kind === 'card') this.used[tk.idx] = false;
     this.updateDisplay();
-  }
+    this.renderCards();
+  };
 
-  updateDisplay() {
-    const disp = this.containerEl.querySelector('#m24-formula');
-    disp.innerText = this.exprStr === "" ? "수식을 만드세요" : this.exprStr;
-    disp.style.color = '#f1c40f';
-  }
+  Make24Game.prototype.renderCards = function () {
+    var self = this;
+    var container = this.q('#m24-card-container');
+    if (!container) return;
+    container.innerHTML = '';
+    for (var i = 0; i < 4; i++) {
+      (function (idx) {
+        var suit = SUITS[self.suits[idx] % 4];
+        var card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'm24-card ' + suit.cls + (self.used[idx] ? ' used' : '');
+        card.innerHTML =
+          '<span class="m24-card-corner tl">' + self.cards[idx] + '<br>' + suit.sym + '</span>' +
+          '<span class="m24-card-val">' + self.cards[idx] + '</span>' +
+          '<span class="m24-card-corner br">' + self.cards[idx] + '<br>' + suit.sym + '</span>';
+        card.addEventListener('click', function () {
+          if (self.mode === 'ai' && (self.turn === 2 || self.aiThinking)) return;
+          self.useCard(idx);
+        });
+        container.appendChild(card);
+      })(i);
+    }
+  };
 
-  showHint() {
+  Make24Game.prototype.useCard = function (idx) {
+    if (this.used[idx]) return;
+    this.used[idx] = true;
+    var v = String(this.cards[idx]);
+    this.tokens.push({ kind: 'card', idx: idx, disp: v, evalCh: v });
+    this.updateDisplay();
+    this.renderCards();
+  };
+
+  Make24Game.prototype.inputOp = function (ch) {
+    if (this.mode === 'ai' && (this.turn === 2 || this.aiThinking)) return;
+    var disp = ch === '*' ? ' × ' : (ch === '/' ? ' ÷ ' : (ch === '+' ? ' ＋ ' : (ch === '-' ? ' － ' : ch)));
+    this.tokens.push({ kind: 'op', disp: disp, evalCh: ch });
+    this.updateDisplay();
+  };
+
+  Make24Game.prototype.updateDisplay = function () {
+    var disp = this.q('#m24-formula');
+    if (!disp) return;
+    disp.classList.remove('hint-mode');
+    if (this.tokens.length === 0) {
+      disp.classList.add('placeholder');
+      disp.textContent = '카드를 한 번씩 골라 24가 되는 수식을 만드세요';
+    } else {
+      disp.classList.remove('placeholder');
+      disp.textContent = this.tokens.map(function (t) { return t.disp; }).join('');
+    }
+  };
+
+  Make24Game.prototype.showHint = function () {
     if (this.mode === 'ai' && (this.turn === 2 || this.aiThinking)) return;
     this.hintUsed = true;
-    const formulaEl = this.containerEl.querySelector('#m24-formula');
-    formulaEl.innerText = "💡 " + this.currentSolution;
-    formulaEl.style.color = '#e74c3c';
-  }
+    var disp = this.q('#m24-formula');
+    if (disp) {
+      disp.classList.remove('placeholder');
+      disp.classList.add('hint-mode');
+      disp.textContent = '💡 ' + this.currentSolution + ' = 24';
+    }
+  };
 
-  skipRound() {
+  Make24Game.prototype.skipRound = function () {
+    var self = this;
     if (this.mode === 'ai' && (this.turn === 2 || this.aiThinking)) return;
-    this.showToast("다른 문제로 넘어갑니다.");
+    this.showToast('새 카드 문제로 넘어갑니다.', '');
     if (this.mode === 'ai') {
       this.turn = 2;
       this.updateAiUI();
-      setTimeout(() => this.triggerAiTurn(), 600);
+      setTimeout(function () { self.triggerAiTurn(); }, 500);
     } else {
       this.nextRound();
     }
-  }
+  };
 
-  submitAnswer() {
+  Make24Game.prototype.submitAnswer = function () {
+    var self = this;
     if (this.mode === 'ai' && (this.turn === 2 || this.aiThinking)) return;
-    if(!this.used.every(v => v === true)) {
-      this.showToast("4개의 숫자 카드를 모두 한 번씩 사용해야 합니다.", true);
+    if (!this.used.every(function (v) { return v; })) {
+      this.showToast('4장의 숫자 카드를 모두 한 번씩 사용해야 합니다.', 'error');
       return;
     }
+    var expr = this.tokens.map(function (t) { return t.evalCh; }).join('');
     try {
-      let result = eval(this.evalStr);
-      if(Math.abs(result - 24) < 0.001) {
-        if(!this.hintUsed) {
+      var val = safeEvalExpr(expr);
+      if (Math.abs(val - 24) < 0.001) {
+        if (!this.hintUsed) {
           this.score++;
-          this.containerEl.querySelector('#m24-score').innerText = this.score;
-          this.showToast("🎉 정답입니다! 24를 만들었습니다!");
+          this.q('#m24-score').textContent = String(this.score);
+          if (typeof window.setRunnerScore === 'function') window.setRunnerScore(this.score);
+          this.showToast('🎉 정답! 24를 완성했습니다!', 'success');
         } else {
-          this.showToast("💡 힌트를 사용하여 통과했습니다. (점수 미반영)");
+          this.showToast('💡 힌트를 사용해 통과했습니다 (점수 미반영)', '');
         }
         this.updateAiUI();
         if (this.score >= this.targetScore) {
-          setTimeout(() => this.endGame(), 1000);
+          setTimeout(function () { self.endGame(); }, 800);
           return;
         }
-        setTimeout(() => {
-          if (this.mode === 'ai') {
-            this.turn = 2;
-            this.updateAiUI();
-            setTimeout(() => this.triggerAiTurn(), 800);
+        setTimeout(function () {
+          if (self.mode === 'ai') {
+            self.turn = 2;
+            self.updateAiUI();
+            setTimeout(function () { self.triggerAiTurn(); }, 600);
           } else {
-            this.nextRound();
+            self.nextRound();
           }
-        }, 1000);
+        }, 800);
       } else {
-        this.showToast(`결과가 24가 아닙니다. (현재 값: ${result})`, true);
+        this.showToast('결과가 24가 아닙니다 (현재 값: ' + Number(val.toFixed(2)) + ')', 'error');
       }
-    } catch(e) {
-      this.showToast("올바른 수식이 아닙니다. 괄호와 연산자를 확인하세요.", true);
+    } catch (e) {
+      this.showToast('수식이나 괄호를 다시 확인해 주세요.', 'error');
     }
-  }
+  };
 
-  triggerAiTurn() {
+  Make24Game.prototype.triggerAiTurn = function () {
+    var self = this;
     if (this.mode !== 'ai' || this.turn !== 2 || this.gameOver) return;
     this.aiThinking = true;
     this.updateAiUI();
-    setTimeout(() => {
-      let sol = this.findSolution(this.cards);
-      if (sol && Math.random() < 0.85) {
-        this.exprStr = sol;
-        this.used = [true, true, true, true];
-        this.updateDisplay();
-        this.renderCards();
-        this.showToast("🤖 AI 정답 발견! [ " + sol + " = 24 ]");
-        this.aiScore++;
+    setTimeout(function () {
+      var sol = self.findSolution(self.cards);
+      if (sol && Math.random() < 0.8) {
+        self.aiScore++;
+        var disp = self.q('#m24-formula');
+        if (disp) { disp.classList.remove('placeholder'); disp.classList.add('hint-mode'); disp.textContent = '🤖 ' + sol + ' = 24'; }
+        self.showToast('🤖 AI 정답! ' + sol + ' = 24', '');
       } else {
-        this.showToast("🤖 AI가 제한 시간 내에 24 수식을 찾지 못해 턴을 넘겼습니다!");
+        self.showToast('🤖 AI가 이번 턴을 놓쳤습니다!', 'success');
       }
-      this.aiThinking = false;
-      this.updateAiUI();
-      if (this.aiScore >= this.targetScore) {
-        setTimeout(() => this.endGame(), 1500);
+      self.aiThinking = false;
+      self.updateAiUI();
+      if (self.aiScore >= self.targetScore) {
+        setTimeout(function () { self.endGame(); }, 1000);
         return;
       }
-      setTimeout(() => {
-        this.turn = 1;
-        this.nextRound();
-      }, 2000);
-    }, 1500);
-  }
+      setTimeout(function () { self.turn = 1; self.nextRound(); }, 1300);
+    }, 1000);
+  };
 
-  updateAiUI() {
+  Make24Game.prototype.updateAiUI = function () {
     if (this.mode !== 'ai') return;
-    this.containerEl.querySelector('#m24-p1-sc').innerText = this.score;
-    this.containerEl.querySelector('#m24-p2-sc').innerText = this.aiScore;
-    const turnMsg = this.containerEl.querySelector('#m24-turn-msg');
-    const p1Badge = this.containerEl.querySelector('#m24-p1-badge');
-    const p2Badge = this.containerEl.querySelector('#m24-p2-badge');
-    const aiStatus = this.containerEl.querySelector('#m24-ai-status');
+    this.q('#m24-p1-sc').textContent = String(this.score);
+    this.q('#m24-p2-sc').textContent = String(this.aiScore);
+    var msg = this.q('#m24-turn-msg');
+    this.q('#m24-p1-badge').classList.toggle('active', this.turn === 1);
+    this.q('#m24-p2-badge').classList.toggle('active', this.turn === 2);
+    msg.textContent = this.turn === 1 ? '👤 플레이어 차례입니다!' : '🤖 AI가 수식을 찾는 중...';
+  };
 
-    if (this.turn === 1) {
-      turnMsg.innerText = '👤 플레이어 차례입니다! 4개의 숫자로 24를 완성하세요.';
-      turnMsg.style.color = '#1e3a8a';
-      p1Badge.classList.add('active');
-      p2Badge.classList.remove('active');
-      aiStatus.style.visibility = 'hidden';
-    } else {
-      turnMsg.innerText = '🤖 AI 차례입니다. 잠시만 기다려주세요.';
-      turnMsg.style.color = '#b91c1c';
-      p1Badge.classList.remove('active');
-      p2Badge.classList.add('active');
-      aiStatus.style.visibility = 'visible';
+  Make24Game.prototype.showToast = function (msg, type) {
+    var t = document.getElementById('m24-toast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'm24-toast';
+      t.className = 'm24-toast';
+      document.body.appendChild(t);
     }
-  }
+    t.className = 'm24-toast ' + (type || '') + ' show';
+    t.textContent = msg;
+    clearTimeout(t._tid);
+    t._tid = setTimeout(function () { t.classList.remove('show'); }, 2400);
+  };
 
-  showToast(msg, isError = false) {
-    if (typeof window.showToast === 'function') {
-      window.showToast(msg);
-      return;
-    }
-    let toast = document.getElementById('make24-toast-msg');
-    if (!toast) {
-      toast = document.createElement('div');
-      toast.id = 'make24-toast-msg';
-      toast.innerHTML = `<div class="make24-toast"></div>`;
-      document.body.appendChild(toast);
-    }
-    const t = toast.querySelector('.make24-toast');
-    t.className = `make24-toast ${isError ? 'error' : ''}`;
-    t.innerText = msg;
-    t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 3000);
-  }
-
-  endGame() {
+  Make24Game.prototype.endGame = function () {
     this.gameOver = true;
-    if(this.timer) clearInterval(this.timer);
-    
-    let endMsg = `총 ${this.score}문제를 맞췄습니다!`;
-    if (this.mode === 'ai') {
-      if (this.score > this.aiScore) endMsg = `🎉 당신의 승리입니다! (당신 ${this.score} : AI ${this.aiScore})`;
-      else if (this.score < this.aiScore) endMsg = `🤖 AI의 승리입니다! (당신 ${this.score} : AI ${this.aiScore})`;
-      else endMsg = `🤝 무승부입니다! (당신 ${this.score} : AI ${this.aiScore})`;
+    if (this.timer) { clearInterval(this.timer); this.timer = null; }
+    if (typeof window.setRunnerScore === 'function') window.setRunnerScore(this.score);
+    var msg = '최종 ' + this.score + '문제 통과!';
+    if (this.mode === 'ai') msg = this.score > this.aiScore ? '🎉 승리! (' + this.score + ' : ' + this.aiScore + ')' : (this.score < this.aiScore ? '🤖 AI 승리 (' + this.score + ' : ' + this.aiScore + ')' : '🤝 무승부!');
+    this.showToast(msg, 'success');
+    if (typeof window.showRankingModal === 'function') {
+      window.showRankingModal('make-24', { score: this.score, title: '🏆 메이크 24 · 명예의 전당' });
     }
+  };
 
-    if(typeof window.showInlineRankingModal === 'function') {
-      window.showInlineRankingModal('메이크24', this.score, true, 'board-make24', () => {
-        this.containerEl.querySelector('#m24-setup-screen').style.display = 'flex';
-      }, endMsg);
-    } else {
-      let name = prompt(`${endMsg}\n명예의 전당에 등록할 닉네임을 입력하세요.`);
-      if(name) {
-        name = name.replace(/</g, "&lt;").replace(/>/g, "&gt;");
-        if(typeof window.submitRanking === 'function') {
-          window.submitRanking('메이크24', this.score, true, { value: name, trim: () => name }, 'board-make24');
+  Make24Game.prototype.registerRemote = function () {
+    var self = this;
+    if (!window.MathLabRemote || typeof window.MathLabRemote.registerAdapter !== 'function') return;
+    try {
+      window.MathLabRemote.registerAdapter('make24', {
+        mode: 'choice',
+        title: '메이크 24 연산자 리모컨',
+        onInput: function (payload) {
+          if (!payload || !payload.value) return;
+          if ('+-*/()'.indexOf(payload.value) >= 0) self.inputOp(payload.value);
+          else if (payload.value === 'del') self.backspace();
+          else if (payload.value === 'submit') self.submitAnswer();
         }
-      }
-      this.containerEl.querySelector('#m24-setup-screen').style.display = 'flex';
-    }
-  }
-
-  cleanupGame(full = false) {
-    this.gameOver = true;
-    if(this.timer) clearInterval(this.timer);
-    if(full && this.containerEl) {
-      this.containerEl.innerHTML = '';
-    }
-  }
-
-  goHome() {
-    this.cleanupGame(true);
-    if (typeof window.goHome === 'function') {
-      window.goHome();
-    } else {
-      const roots = ['mathlab-view', 'new-root', 'monty-force-host'];
-      roots.forEach(id => {
-        const el = document.getElementById(id);
-        if(el) { el.innerHTML = ''; el.style.display = 'none'; }
       });
-      const legacy = document.getElementById('legacy-root');
-      if(legacy) legacy.style.display = 'block';
-    }
-  }
-}
+      this.pushRemoteState();
+    } catch (e) {}
+  };
 
-(function() {
-  const gameMeta = {
+  Make24Game.prototype.pushRemoteState = function () {
+    if (!window.MathLabRemote || typeof window.MathLabRemote.pushState !== 'function') return;
+    try {
+      window.MathLabRemote.pushState({
+        mode: 'choice',
+        prompt: '카드 [' + this.cards.join(', ') + ']로 24 만들기',
+        choices: [
+          { label: '＋', value: '+' }, { label: '－', value: '-' },
+          { label: '×', value: '*' }, { label: '÷', value: '/' },
+          { label: '(', value: '(' }, { label: ')', value: ')' },
+          { label: '⌫', value: 'del' }, { label: '✅ 제출', value: 'submit' }
+        ]
+      }, true);
+    } catch (e) {}
+  };
+
+  Make24Game.prototype.cleanupGame = function (full) {
+    this.gameOver = true;
+    if (this.timer) { clearInterval(this.timer); this.timer = null; }
+    if (this.keyHandler) { window.removeEventListener('keydown', this.keyHandler); this.keyHandler = null; }
+    var t = document.getElementById('m24-toast');
+    if (t && t.parentNode) t.parentNode.removeChild(t);
+    if (full && this.containerEl) this.containerEl.innerHTML = '';
+  };
+
+  Make24Game.prototype.goHome = function () {
+    this.cleanupGame(true);
+    if (typeof window.goHome === 'function') window.goHome();
+    else if (window.LegacyBridge && typeof window.LegacyBridge.backHome === 'function') window.LegacyBridge.backHome();
+  };
+
+  var gameMeta = {
     id: 'make-24',
     title: '메이크 24',
     icon: '🃏',
     sourceType: 'new',
-    mount(container, context) {
-      if(!window.make24GameInstance) window.make24GameInstance = new Make24Game();
+    mount: function (container) {
+      if (!window.make24GameInstance) window.make24GameInstance = new Make24Game();
       window.make24GameInstance.mount(container);
     },
-    reset() { if(window.make24GameInstance) window.make24GameInstance.initGame(); },
-    destroy() { if(window.make24GameInstance) window.make24GameInstance.cleanupGame(true); },
-    goHome() { if(window.make24GameInstance) window.make24GameInstance.goHome(); }
+    reset: function () { if (window.make24GameInstance) window.make24GameInstance.initGame(); },
+    destroy: function () { if (window.make24GameInstance) window.make24GameInstance.cleanupGame(true); },
+    goHome: function () { if (window.make24GameInstance) window.make24GameInstance.goHome(); }
   };
 
   function registerMake24GameApp() {
@@ -537,30 +854,19 @@ class Make24Game {
       if (!window.MathLabGames.get || !window.MathLabGames.get('make-24')) {
         try { window.MathLabGames.register(gameMeta); } catch (e) {}
       }
-    } else {
-      if (typeof window.MathLabGames === 'undefined') {
-        window.MathLabGames = { _registry: {}, register(game) { this._registry[game.id] = game; } };
-      }
-      if (window.MathLabGames._registry) window.MathLabGames._registry['make-24'] = gameMeta;
     }
   }
 
   registerMake24GameApp();
   window.addEventListener('DOMContentLoaded', registerMake24GameApp);
   setTimeout(registerMake24GameApp, 100);
-  setTimeout(registerMake24GameApp, 500);
+  setTimeout(registerMake24GameApp, 400);
 
-  window.launchMake24Game = function() {
+  window.launchMake24Game = function () {
     registerMake24GameApp();
-    if (window.LegacyBridge && typeof window.LegacyBridge.hideAllLegacySections === 'function') {
-      window.LegacyBridge.hideAllLegacySections();
-      window.LegacyBridge.showNewRoot();
-    }
-    if (typeof window.MathLabGames !== 'undefined' && typeof window.MathLabGames.mount === 'function') {
-      try { window.MathLabGames.mount('make-24'); return; } catch(e) {}
-    }
-    const targetEl = document.getElementById('mathlab-view') || document.getElementById('new-root');
-    if(!window.make24GameInstance) window.make24GameInstance = new Make24Game();
+    if (window.MathLabGames && window.MathLabGames.mount) { try { window.MathLabGames.mount('make-24'); return; } catch (e) {} }
+    var targetEl = document.getElementById('mathlab-view') || document.body;
+    if (!window.make24GameInstance) window.make24GameInstance = new Make24Game();
     window.make24GameInstance.mount(targetEl);
   };
 })();
