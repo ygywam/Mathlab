@@ -1,7 +1,7 @@
 /* =========================================================
    개별 앱 격리 실행기 (App Runner Bridge)
    - 화이트리스트 검증(apps-manifest.json) 후 1개 앱만 iframe.srcdoc 로드
-   - 128개 기존 앱 호환 래퍼 자동 주입
+   - 기존 앱 호환 래퍼 자동 주입
    ========================================================= */
 (function () {
   const frame = document.getElementById('app-sandbox-frame');
@@ -188,7 +188,7 @@
     const safeAppId = JSON.stringify(app.id);
     const fitClass = initialFit ? ' class="ml-fit-mode"' : '';
 
-    // 기존 128개 앱이 의존하는 공통 CSS + 호환 브릿지 + 자동 마운트 래퍼 + 한 화면 맞춤 엔진
+    // 기존 앱이 의존하는 공통 CSS + 호환 브릿지 + 자동 마운트 래퍼 + 한 화면 맞춤 엔진
     return `<!DOCTYPE html>
 <html lang="ko"${fitClass}>
 <head>

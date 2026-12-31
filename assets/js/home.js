@@ -351,7 +351,7 @@
             <p style="margin:6px 0 10px; font-size:0.8rem; color:#475569; line-height:1.45;">원하는 과목을 고르면 개념 탐구·실생활 응용·연계 게임을 한눈에 볼 수 있습니다.</p>
             <div style="display:flex; flex-direction:column; gap:6px;">
               <button type="button" class="ml-mega-link ${state.currTop === 'game' ? 'active' : ''}" id="ml-mega-all-games">🎮 전체 수학 게임 (${totalGames})</button>
-              <button type="button" class="ml-mega-link" id="ml-mega-all-128">✨ 전체 ${state.apps.length}개 앱 보기</button>
+              <button type="button" class="ml-mega-link" id="ml-mega-all-apps">✨ 전체 ${state.apps.length}개 앱 보기</button>
             </div>
           </div>
           <div style="font-size:0.76rem; color:#4338ca; font-weight:800;">2022 개정 교육과정 기준</div>
@@ -383,7 +383,7 @@
       render();
     });
 
-    dom.megaPanel.querySelector('#ml-mega-all-128').addEventListener('click', () => {
+    dom.megaPanel.querySelector('#ml-mega-all-apps').addEventListener('click', () => {
       state.navMode = 'legacy';
       state.legacyCat = 'all';
       state.search = '';
@@ -791,7 +791,7 @@
       {
         selector: '.ml-search-box',
         title: '🔍 1. 통합 검색창',
-        body: '앱 제목이나 단원명, 수학 개념(예: 미분, 소수, 분수)을 입력하면 128개 앱 중에서 즉시 찾아줍니다.',
+        body: '앱 제목이나 단원명, 수학 개념(예: 미분, 소수, 분수)을 입력하면 ' + state.apps.length + '개 앱 중에서 즉시 찾아줍니다.',
         noteColor: 'yellow'
       },
       {
@@ -885,7 +885,7 @@
   window.MathLabHome = {
     getApps() { return state.apps.slice(); },
     getRawManifestTemplate() {
-      return { version: '3.0.0', total: state.apps.length, apps: state.apps };
+      return { version: '3.0.0', total: state.apps.length, totalCount: state.apps.length, apps: state.apps };
     },
     refreshOverrides() {
       applyOverrides();

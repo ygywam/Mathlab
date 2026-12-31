@@ -65,3 +65,4 @@
 - [x] 62단계: Wave 5 Batch 3(`prisoners-dilemma-ai`·`matching-pennies`·`pigeonhole-fruit`) Gen-3.5 개편 완료 — **Wave 5 10/10 마무리** (외부 CDN 0건·직접 KaTeX·누적/수렴 그래프·2D 안장점 히트맵·시각적 귀류법·정삼각형/램지 인터랙티브 캔버스·`hideRanking: true`·`Escape` 모달·QR `choice` 허브 v2·실측 3/3 PASS)
 - [x] 63단계: `minesweeper` 등 8개 게임 명예의 전당 `0점` 등록 버그 수정(`showRankingModal(id, score, options)` 3인자 정합화 + `make24` ID 오타 교정 + `app-bridge.js?v=4.2`·`firebase-bridge.js?v=4.0` 객체 인자 방어 처리)·정적 전수 스캔 0건·실측 PASS
 - [x] 64단계: Wave 6(초·중등 수와 연산·대수 18개 앱) 정적 사전 스캔 + 2-에이전트 병렬 실측 감사 완료(`docs/AUDIT_REPORT.md`, `A:2 / B:11 / C:5 / D:0`, Batch 1~4 확정)
+- [x] 65단계: GitHub main과 로컬 작업본 일치 확인 및 23개 커밋 동기화. 앱 127개(개념 35·게임 85·응용 7) 집계 정정, 홈 안내 및 관리자 내보내기 수정, 커밋 전 검사와 126개 통합 모의 검증 완료.
