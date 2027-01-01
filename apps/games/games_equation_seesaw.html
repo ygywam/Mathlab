@@ -1,8 +1,9 @@
 <link rel="stylesheet" href="../assets/css/arithmetic.css">
 <link rel="stylesheet" href="../assets/css/contest.css?v=1.1">
-<script src="../assets/js/arithmetic.js"></script>
-<script src="../assets/js/contest-view.js?v=1.1"></script>
-<script src="../assets/js/class-contest.js?v=1.1"></script>
+<link rel="stylesheet" href="../assets/css/play-scenes.css?v=1">
+<script src="../assets/js/arithmetic.js?v=1.4"></script>
+<script src="../assets/js/contest-view.js?v=1.4"></script>
+<script src="../assets/js/class-contest.js?v=1.4"></script>
 <script>
 // The coefficients and constants stay integral; no floating-point equality tests.
 function side(a,b) {
@@ -77,7 +78,7 @@ classContest({
   view(p) {
     const q=p.q,[a,b,c,d]=q.terms, last=q.steps.at(-1),v=q.amount;
     return {label:q.solved?'해를 찾았어요':'양변의 균형',focus:equation(q.terms),
-      balance:[side(a,b),side(c,d),0],
+      weights:[[a,b],[c,d]],balance:[side(a,b),side(c,d),0],
       detail:last?equation(last.terms)+' → 양변 '+last.op:'양쪽에 같은 연산을 적용하세요.',
       short:q.solved?'해결 완료':equation(q.terms),summary:q.steps.length+'회 조작',
       groups:q.solved?[['actions',[['next','다음 문제','main']]]]:[

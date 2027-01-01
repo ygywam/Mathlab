@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" preserveAspectRatio="none">
+ <defs>
+ <linearGradient id="base" x2="0" y2="1"><stop stop-color="#86d8f3"/><stop offset=".65" stop-color="#fff0c9"/><stop offset="1" stop-color="#ffb96e"/></linearGradient>
+ <g id="cloud" fill="#fff"><rect width="150" height="28" rx="14"/><circle cx="41" r="23"/><circle cx="80" cy="-7" r="36"/><circle cx="115" cy="3" r="20"/></g>
+ <g id="pine"><path fill="#694442" d="M-6 0v-45H6V0"/><path fill="#247976" d="M0 -134L-34 -68H-21L-46 -18H46L21 -68H34Z"/><path fill="#55b884" d="M0 -134L-34 -68H-21L-46 -18H0Z"/></g>
+ </defs>
+ <path fill="url(#base)" d="M0 0H800V480H0z"/>
+ <use href="#cloud" transform="translate(-28 106)"/><use href="#cloud" transform="translate(597 54) scale(.65)"/><use href="#cloud" transform="translate(702 178) scale(.88)"/><path fill="#f9be89" d="M0 227L90 204L110 114L177 114L215 354L605 372L640 192L736 191L755 308L800 306V480H0"/><path fill="#de8960" d="M0 254H98L113 325L243 399L577 389L672 308L687 246H800V480H0"/><path fill="#fbd481" d="M0 348Q140 320 397 441Q607 345 800 350V480H0"/>
+</svg>

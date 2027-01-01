@@ -1,8 +1,9 @@
 <link rel="stylesheet" href="../assets/css/arithmetic.css">
 <link rel="stylesheet" href="../assets/css/contest.css">
-<script src="../assets/js/arithmetic.js"></script>
-<script src="../assets/js/contest-view.js"></script>
-<script src="../assets/js/class-contest.js"></script>
+<link rel="stylesheet" href="../assets/css/play-scenes.css?v=1">
+<script src="../assets/js/arithmetic.js?v=1.4"></script>
+<script src="../assets/js/contest-view.js?v=1.4"></script>
+<script src="../assets/js/class-contest.js?v=1.4"></script>
 <script>
 function connects(a,b) { return a%b===0 || b%a===0; }
 function prime(n) {
@@ -69,7 +70,7 @@ classContest({
   },
   view(p) {
     const q=p.q,n=q.path.at(-1);
-    return {label:'마지막 수',focus:n,detail:q.path.length===1?'약수나 배수를 고르세요.':(q.path.length>5?'… → ':'')+q.path.slice(-5).join(' → '),
+    return {links:q.path.slice(-6),label:'마지막 수',focus:n,detail:q.path.length===1?'약수나 배수를 고르세요.':(q.path.length-1)+'개 연결',
       short:'→ '+n,summary:(q.path.length-1)+'개 연결 · '+(p.index+1)+'판',
       groups:[['chainCards',q.cards.map(c=>[c,c,q.path.includes(c)?'off':''])],['actions',[['hint','연결 힌트 −30점']]]]};
   }

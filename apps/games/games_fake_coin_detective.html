@@ -1,8 +1,9 @@
 <link rel="stylesheet" href="../assets/css/arithmetic.css">
 <link rel="stylesheet" href="../assets/css/contest.css?v=1.1">
-<script src="../assets/js/arithmetic.js"></script>
-<script src="../assets/js/contest-view.js?v=1.1"></script>
-<script src="../assets/js/class-contest.js?v=1.1"></script>
+<link rel="stylesheet" href="../assets/css/play-scenes.css?v=1">
+<script src="../assets/js/arithmetic.js?v=1.4"></script>
+<script src="../assets/js/contest-view.js?v=1.4"></script>
+<script src="../assets/js/class-contest.js?v=1.4"></script>
 <script>
 // A signed id is one possible explanation: positive = heavy, negative = light.
 function tilt(pans,suspect) {
@@ -79,7 +80,7 @@ classContest({
       (where<0?'좌 ':where>0?'우 ':'')+(i+1),(!q.side?q.guess===i+1:where===q.side)?'selected':'']);
     return {label:'가짜 동전 한 개를 찾으세요',focus:p.done?describe(q.secret):
       q.dir===null?'양쪽에 같은 개수':verdict(q.dir),
-      balance:[l.length+'개',r.length+'개',q.dir||0],detail:history?
+      coins:[l,r],balance:[l.length+'개',r.length+'개',q.dir||0],detail:history?
         q.log[q.cursor]+'\n남은 가능성 '+q.possible.length+'가지':'무게가 다른 동전은 한 개예요.',
       short:history+'회 비교',summary:q.possible.length+'가지 가능성',
       groups:[['tabs',[['left','왼쪽',q.side===-1?'selected':''],['right','오른쪽',q.side===1?'selected':''],['guess','정답 선택',!q.side?'selected':'']]],

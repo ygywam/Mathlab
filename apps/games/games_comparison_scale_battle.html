@@ -1,8 +1,9 @@
 <link rel="stylesheet" href="../assets/css/arithmetic.css">
 <link rel="stylesheet" href="../assets/css/contest.css?v=1.1">
-<script src="../assets/js/arithmetic.js"></script>
-<script src="../assets/js/contest-view.js?v=1.1"></script>
-<script src="../assets/js/class-contest.js?v=1.1"></script>
+<link rel="stylesheet" href="../assets/css/play-scenes.css?v=1">
+<script src="../assets/js/arithmetic.js?v=1.4"></script>
+<script src="../assets/js/contest-view.js?v=1.4"></script>
+<script src="../assets/js/class-contest.js?v=1.4"></script>
 <script>
 // Compare integer hundredths so equivalent representations are exactly equal.
 const sizes=[[1,10],[1,5],[1,4],[3,10],[2,5],[1,2],[3,5],[7,10],[3,4],[4,5],[9,10]];
@@ -52,7 +53,7 @@ classContest({
     const {a,b,dir,answered,correct}=p.q;
     const symbol=answered?['>','=','<'][dir+1]:'?';
     return {label:answered?'비교 결과':'어느 쪽이 더 클까요?',focus:answered?(correct?'정답':'다시 살펴보기'):'크기 비교',
-      balance:[a.label,b.label,dir||0],detail:answered?a.value+'% '+symbol+' '+b.value+'%':
+      percent:answered||p.hint?[a.value,b.value]:null,balance:[a.label,b.label,dir||0],detail:answered?a.value+'% '+symbol+' '+b.value+'%':
         p.hint?'왼쪽 '+a.hint+' · 오른쪽 '+b.hint:'같은 크기면 균형을 선택하세요.',
       short:a.label+' '+symbol+' '+b.label,summary:p.combo+'연속 · ♥ '+p.life,
       groups:answered?[['actions',[['next','다음 문제','main']]]]:

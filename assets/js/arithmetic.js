@@ -6,7 +6,7 @@ function arithmeticGame(config, create) {
     destroy() { cleanup?.(); },
     mount(root) {
       cleanup?.();
-      root.innerHTML = `<article class="lab" style="--ink:${config.color}">
+      root.innerHTML = `<article class="lab" data-game="${config.id}" style="--ink:${config.color}">
         <nav><div id="modes"></div><button id="rules">수학 원리</button></nav>
         <div id="field"></div>
         <div class="foot"><output id="message"></output><button id="restart">새 게임</button></div>

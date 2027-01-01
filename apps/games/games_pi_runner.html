@@ -8,7 +8,8 @@
 @media(min-width:720px){.pad {grid-template-columns:repeat(10,1fr)}.pad button:last-child{grid-column:auto}.lab .pad button{height:72px;font-size:32px}}
 @media(prefers-reduced-motion:reduce){#wheel{transition:none}}
 </style>
-<script src="../assets/js/arithmetic.js"></script>
+<link rel="stylesheet" href="../assets/css/play-scenes.css?v=1">
+<script src="../assets/js/arithmetic.js?v=1.4"></script>
 <script>
 
 const digits = "1415926535897932384626433832795028841971693993751058209749445923078164062862089986280348253421170679" +
@@ -47,6 +48,7 @@ arithmeticGame({
     $('distance').textContent=index+'자리';
     $('points').textContent=points+'점';
     if (mode===1) $('status').textContent='♥'.repeat(lives);
+    $('track').style.setProperty('--travel',(index%10)*10+'%');
     $('wheel').style.left=(index%10)*10+'%';
     $('wheel').style.transform='rotate('+index*72+'deg)';
     score(points);

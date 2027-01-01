@@ -61,6 +61,25 @@ const ArcadeMath=(()=>{
 window.ArcadeView=(()=>{
   const colors=['#ba3848','#165ab6','#008562','#7c41ba'];
   const fmt=n=>String(+n.toFixed(3));
+  // The sprites are orthographic renders. Keep grid and shot coordinates in world space.
+  const pieces=new Map();
+  const pieceBase=typeof document!=='undefined'&&document.currentScript?.src;
+  function loadPiece(name,paint){
+    let img=pieces.get(name);
+    if(!img){
+      img=new Image();
+      img.src=new URL('../images/pieces/'+name, pieceBase||new URL('../assets/js/arcade.js',document.baseURI));
+      pieces.set(name,img);
+    }
+    if(!img.complete)img.addEventListener('load',paint,{once:true});
+  }
+  function stamp(c,name,x,y,w,h=w,flip=false){
+    const img=pieces.get(name);
+    if(!img?.naturalWidth)return false;
+    c.save();c.translate(x,y);if(flip)c.scale(-1,1);
+    c.drawImage(img,-w/2,-h/2,w,h);
+    c.restore();return true;
+  }
   function pencil(canvas,w,h){
     const c=canvas.getContext('2d');
     c.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
@@ -79,7 +98,11 @@ window.ArcadeView=(()=>{
   }
   function laser(canvas,v,values){
     const {q}=v,{kind,targets}=q,[a,b,k]=values;
-    const {line,text,dot}=pencil(canvas,360,300);
+    const {c,line,text,dot}=pencil(canvas,360,300);
+    const glow=c.createRadialGradient(180,140,0,180,140,215);
+    glow.addColorStop(0,'#fcfbff');glow.addColorStop(1,'#d6d6ff');
+    c.fillStyle=glow;c.fillRect(0,0,360,300);
+    for(let i=0;i<55;i++)dot((i*131)%360,(i*59)%300,i%3===0?1.55:.75,'white');
     const xy=(x,y)=>[180+x*40,150-y*40];
     for(let i=-4;i<=4;i++){
       line([xy(i,-4),xy(i,4)],i?'#d4e3f2':'#7b96af');
@@ -87,21 +110,25 @@ window.ArcadeView=(()=>{
       if(i)text(i,...xy(i,-.28),11);
       if(i&&Math.abs(i)<4)text(i,...xy(-.27,i),11);
     }
+    c.shadowColor='#6b44f6';c.shadowBlur=10;
     if(kind===2){
       for(const sign of [-1,1]){
         if(v.hint)line([xy(-5,-5*sign*b/a),xy(5,5*sign*b/a)],'#c34e32',1.5,[5,4]);
-        line(Array.from({length:201},(_,j)=>{const y=j/25-4;return xy(sign*a*Math.sqrt(1+(y/b)**2),y)}),'#235ab0',2.5);
+        line(Array.from({length:201},(_,j)=>{const y=j/25-4;return xy(sign*a*Math.sqrt(1+(y/b)**2),y)}),'#5932be',2.6);
       }
     }else{
       line(Array.from({length:241},(_,j)=>{
         const t=j*Math.PI/120;
         return xy((kind?0:b)+a*Math.cos(t),(kind?0:k)+(kind?b:a)*Math.sin(t));
-      }),'#235ab0',2.5);
+      }),'#5932be',2.6);
       if(!kind)dot(...xy(b,k),4,'#204781');
     }
+    c.shadowBlur=0;
     for(const [x,y] of targets){
       const ok=Math.abs(ArcadeMath.curve(kind,values,x,y))<=.045;
-      dot(...xy(x,y),10,ok?'#047653':'#b04e12');text(ok?'✓':'★',...xy(x,y),14,'white');
+      if(ok)dot(...xy(x,y),11,'#008457');
+      if(ok)text('✓',...xy(x,y),16,'white');
+      else if(!stamp(c,'star.png',...xy(x,y),27))text('★',...xy(x,y),18,'#c96810');
     }
     const term=(name,z)=>'('+name+(z<0?' + ':' − ')+fmt(Math.abs(z))+')²';
     return !kind?term('x',b)+' + '+term('y',k)+' = '+fmt(a)+'²':
@@ -109,28 +136,42 @@ window.ArcadeView=(()=>{
   }
   function fort(canvas,t,values,skill,frame){
     const {c,line,dot,text}=pencil(canvas,480,288),xy=(x,y)=>[25+x*21.5,266-y*21.5];
+    stamp(c,'pass.svg',240,144,480,288);
+    c.fillStyle='#ffffff73';c.fillRect(0,0,480,288);
     for(let x=0;x<=20;x+=2){
-      line([xy(x,0),xy(x,12)],'#d8e5f0');text(x,25+x*21.5,278,12);
+      line([xy(x,0),xy(x,12)],'#7095ab57');text(x,25+x*21.5,278,12);
     }
     for(let y=0;y<=12;y+=2){
-      line([xy(0,y),xy(20,y)],'#d8e5f0');text(y,11,266-y*21.5,11);
+      line([xy(0,y),xy(20,y)],'#7095ab57');text(y,11,266-y*21.5,11);
     }
     const ground=t.floor.map((h,j)=>xy(j/10,h));
     line(ground,'#277460',2);
-    c.lineTo(...xy(20,0));c.lineTo(...xy(0,0));c.fillStyle='#b6e1cc';c.fill();
+    c.lineTo(...xy(20,0));c.lineTo(...xy(0,0));const earth=c.createLinearGradient(0,205,0,268);
+    earth.addColorStop(0,'#c88640');earth.addColorStop(1,'#6a4126');c.fillStyle=earth;c.fill();
+    c.save();c.clip();
+    for(let i=0;i<85;i++)dot(27+(i*137)%428,208+(i*29)%58,1+(i%4)*.6,i%2?'#e7b26c77':'#48221b55');
+    c.restore();line(ground,'#407331',5);line(ground,'#98d548',2.4);
     const trail=ArcadeMath.shot(t,values,skill==='shield');
     line(trail.map(v=>xy(...v)),'#1865b3',2,[5,4]);
     if(t.last){
       const path=t.last.path.slice(0,Math.ceil(frame*t.last.path.length)||1).map(v=>xy(...v));
-      line(path,'#d57520',2);dot(...path.at(-1),frame<1?5:8,'#e8832d');
+      line(path,'#d57520',2);
+      const [px,py]=path.at(-1);
+      dot(px,py,5,'#552f21');dot(px-1,py-1,2,'#ffcd5a');
+      if(frame>.78){
+        for(let j=0;j<12;j++){
+          const rad=(frame-.78)*126;
+          dot(px+Math.cos(j)*rad,py+Math.sin(j)*rad,Math.max(.4,4-rad/8),j%2?'#ff7226':'#fff38a');
+        }
+      }
     }
     t.tanks.forEach((o,j)=>{
       const [x,y]=xy(o.x,ArcadeMath.terrain(t,o.x));
       if(!o.hp)return;
-      c.fillStyle=colors[j];c.fillRect(x-13,y-12,26,10);dot(x,y-13,7,colors[j]);
-      line([[x,y-14],[x+(o.x<10?14:-14),y-22]],colors[j],4);
-      text((j+1)+'P · '+o.hp,x,y-34,13,colors[j]);
-      if(j===t.active)text('▼',x,y-51,14,colors[j]);
+      if(!stamp(c,'tank'+j+'.png',x,y-10,43,43,o.x>10))dot(x,y-9,10,colors[j]);
+      c.fillStyle='#ffffffec';c.fillRect(x-26,y-45,52,17);
+      text((j+1)+'P · '+o.hp,x,y-37,11,colors[j]);
+      if(j===t.active)text('▼',x,y-54,14,colors[j]);
     });
     const [a,h]=values;
     return 'Δy = '+fmt(a)+'(x '+(h<0?'+':'−')+' '+fmt(Math.abs(h))+')² + '+fmt(-a*h*h);
@@ -185,6 +226,8 @@ window.ArcadeView=(()=>{
   }
   function defense(canvas,q,time){
     const {c,line,text,dot}=pencil(canvas,360,240);
+    stamp(c,'city.svg',180,120,360,240);
+    c.fillStyle='#ffffffa6';c.fillRect(0,0,360,240);
     const xy=(t,n)=>[32+t/q.goal*308,202-n/q.limit*160];
     for(let i=0;i<=4;i++){
       const n=q.limit*i/4;line([xy(0,n),xy(q.goal,n)],i===4?'#c33535':'#c6dce0',i===4?2:1);
@@ -207,7 +250,10 @@ window.ArcadeView=(()=>{
     }
     dot(...xy(t,Math.min(n,q.limit)),5,'#007158');
     text('방어선 '+q.limit+'    ·    목표 '+q.goal+'초',180,18,15);
-    for(let j=0;j<Math.min(12,Math.ceil(n/36));j++)text('🧟',45+j*23,183,19);
+    for(let j=0;j<Math.min(12,Math.ceil(n/36));j++){
+      const y=188-Math.abs(Math.sin(time*5+j))*5;
+      if(!stamp(c,'zombie.png',48+j*25,y,29))dot(48+j*25,y,9,'#367551');
+    }
     return t.toFixed(1)+'초   ·   '+Math.floor(n)+'마리   ·   폭탄 '+q.bombs+'개';
   }
   function render(root,v,done){
@@ -251,7 +297,7 @@ window.ArcadeView=(()=>{
         title.textContent=laser(canvas,v,values);
         hint.dataset.key='hint,'+values;fire.dataset.key='fire,'+values;
       }
-      update();
+      loadPiece('star.png',update);update();
     }
     if(type==='defense'){
       caption.textContent='초기 '+q.n+'마리 · 1초마다 '+q.b+'배';
@@ -267,6 +313,7 @@ window.ArcadeView=(()=>{
       button(row(),live?'로그 폭탄 × '+q.bombs:'방어 시작',live?'bomb':'start',true,live&&!q.bombs);
       tools.append(el('small','',live?'방어선의 절반을 넘긴 뒤 폭탄을 쓰면 10점':'예측은 한 번 · 0.5초 이내면 20점'));
       const offset=live?q.t0:0;
+      for(const id of ['city.svg','zombie.png'])loadPiece(id,()=>{if(!live&&canvas.isConnected)defense(canvas,q,offset)});
       title.textContent=defense(canvas,q,offset);
       if(live&&!done){
         let last=performance.now(),time=offset;
@@ -285,7 +332,11 @@ window.ArcadeView=(()=>{
       const tank=t.tanks[t.active];
       caption.textContent=(t.active+1)+'P · '+tank.gold+' G · 바람 '+(t.wind>0?'→ ':t.wind<0?'← ':'')+Math.abs(t.wind);
       const values=[-.12,tank.x<10?5:-5];
-      if(v.watch||done){
+      const watching=v.watch||done;
+      for(const id of ['pass.svg',...t.tanks.map((_,i)=>'tank'+i+'.png')]){
+        loadPiece(id,()=>{if(canvas.isConnected)watching?fort(canvas,t,values,'basic',1):update()});
+      }
+      if(watching){
         tools.remove();desk.classList.add('watch');
         title.textContent=done?'경기 종료':(t.active+1)+'번 차례 · '+t.note;
         animate(t.last?650:1,f=>fort(canvas,t,values,'basic',f));

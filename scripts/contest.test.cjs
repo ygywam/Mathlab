@@ -364,3 +364,19 @@ test('Animated fruit replay reports the actual merge location and score without 
   assert.equal(replay.merges[0].x,120);
   assert.equal(replay.merges.reduce((sum,m)=>sum+2**(m.n+1),0),play.gain);
 });
+
+test('Board pieces follow the current turn without exposing the comparison early',()=>{
+  const data=v=>JSON.parse(JSON.stringify(v));
+  const equation=player({terms:[3,2,1,6],amount:2,steps:[]});
+  seesaw.play(equation,'sub');
+  assert.deepEqual(data(seesaw.view(equation).weights),[[3,0],[1,4]]);
+  const detective=player(coins.generate(0));
+  for(const key of ['left','coin2','right','coin4'])coins.play(detective,key);
+  assert.deepEqual(data(coins.view(detective).coins),[[2],[4]]);
+  const pair=player({a:{value:25,label:'1/4'},b:{value:50,label:'0.5'}});
+  assert.equal(compare.view(pair).percent,null);
+  pair.hint=true;
+  assert.deepEqual(data(compare.view(pair).percent),[25,50]);
+  const path=[1,2,4,8,16,32,64];
+  assert.deepEqual(data(chain.view(player({path,cards:[]})).links),path.slice(1));
+});

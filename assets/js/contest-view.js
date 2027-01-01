@@ -10,6 +10,19 @@ window.ContestView = (() => {
   function pizza(count,selected) {
     const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
     svg.setAttribute('viewBox','-103 -103 206 206');
+    const defs=document.createElementNS(svg.namespaceURI,'defs');
+    for(const [id,colors] of [['baked',['#fff0a2','#ffcb66','#ec6e22','#ffbf62','#bb541a']],['cheese',['#fff065','#ffb315','#de431f','#ff9339','#ad4116']]]){
+      const grad=document.createElementNS(svg.namespaceURI,'radialGradient');
+      grad.id=id;grad.setAttribute('gradientUnits','userSpaceOnUse');
+      grad.setAttribute('cx','0');grad.setAttribute('cy','0');grad.setAttribute('r','100');
+      colors.forEach((color,j)=>{
+        const stop=document.createElementNS(svg.namespaceURI,'stop');
+        stop.setAttribute('offset',[0,.82,.88,.94,1][j]);stop.setAttribute('stop-color',color);
+        grad.append(stop);
+      });
+      defs.append(grad);
+    }
+    svg.append(defs);
     const point=(i,r)=>[Math.sin(i*2*Math.PI/count)*r,-Math.cos(i*2*Math.PI/count)*r].join(' ');
     for(let i=0;i<count;i++) {
       const part=document.createElementNS(svg.namespaceURI,'path');
@@ -23,24 +36,41 @@ window.ContestView = (() => {
         if (e.key==='Enter' || e.key===' ') {e.preventDefault();part.dispatchEvent(new MouseEvent('click',{bubbles:true}));}
       });
       svg.appendChild(part);
-      for(const [a,r,size] of [[0.45,62,7],[0.67,79,4],[0.3,43,4]]) {
+      if(selected.includes(i))part.style.filter='drop-shadow(0 2px 1px #85380a)';
+      for(const [a,r,size] of [[.46,62,8],[.46,61,6.8],[.7,75,4],[.3,41,4.4],[.28,72,3.2],[.64,47,2.7]]) {
         const topping=document.createElementNS(svg.namespaceURI,'circle');
         const [x,y]=point(i+a,r).split(' ');
         topping.setAttribute('cx',x);
         topping.setAttribute('cy',y);
         topping.setAttribute('r',size);
-        topping.setAttribute('fill',selected.includes(i)?'#b74420':'#e6c9a2');
+        topping.setAttribute('fill',size===8?'#a73915':size===6.8?'#ec5430':size===4?'#448834':size===3.2?'#47342b':'#fff3ae');
         svg.appendChild(topping);
       }
     }
     return svg;
   }
 
-  function balance([left,right,dir]) {
+  function balance(v) {
+    const [left,right,dir]=v.balance;
     const stand=el('div','balance');
     stand.setAttribute('aria-hidden','true');
     const beam=el('div','beam');
     beam.append(el('div','pan',left),el('div','pan',right));
+    [...beam.children].forEach((pan,i)=>{
+      const cargo=el('div','cargo');
+      if(v.coins){
+        for(const number of v.coins[i])cargo.append(el('i','coinToken',number));
+      }else if(v.weights){
+        const [a,b]=v.weights[i];
+        if(a)cargo.append(el('i','weightX',a===1?'x':a===-1?'−x':a+'x'));
+        if(b||!a)cargo.append(el('i','weightN',b>0&&a?'+'+b:b));
+      }else if(v.percent){
+        const amount=el('i','liquid',v.percent[i]+'%');
+        amount.style.setProperty('--amount',v.percent[i]+'%');
+        cargo.append(amount);
+      }
+      if(cargo.childElementCount)pan.append(cargo);
+    });
     stand.append(beam,el('i','pivot'));
     stand.classList.add(dir<0?'lowerLeft':dir>0?'lowerRight':'level');
     return stand;
@@ -152,6 +182,11 @@ window.ContestView = (() => {
     const box=el('div','desk');
     const board=el('div','task');
     board.append(el('span','question',v.label),el('strong','focus',v.focus));
+    if(v.links){
+      const row=el('div','linkedNumbers');
+      for(const n of v.links)row.append(el('b','',n));
+      board.append(row);
+    }
     if (v.axis) board.appendChild(numberLine(v.axis));
     if (v.fall) {
       const track=el('div','dropTrack');
@@ -162,7 +197,7 @@ window.ContestView = (() => {
       block.style.animationDuration=Math.max(0,v.fall.duration)+'ms';
       if(done) block.style.animationPlayState='paused';
     }
-    if (v.balance) board.appendChild(balance(v.balance));
+    if (v.balance) board.appendChild(balance(v));
     if (v.slices) board.appendChild(pizza(v.slices,v.selected));
     board.append(el('div','detail',v.detail));
     const controls=el('div','controls');
