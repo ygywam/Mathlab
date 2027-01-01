@@ -1574,7 +1574,7 @@
       "curriculumSubject": "수학1",
       "curriculumUnit": "정수와 유리수",
       "gradeLevel": "중학교",
-      "summary": "",
+      "summary": "양수·음수 발판을 밟으며 누적 합을 0으로 만들어 탈출하는 정수 연산 게임",
       "description": "양수·음수 발판을 밟으며 누적 합을 0으로 만들어 탈출하는 정수 연산 게임",
       "concepts": [
         "정수",
@@ -1588,7 +1588,7 @@
       "useCases": [],
       "difficulty": "보통",
       "duration": "10분",
-      "multiplayer": "1인",
+      "multiplayer": "1~8인",
       "tags": [
         "정수",
         "음수",
@@ -1623,7 +1623,7 @@
       "curriculumSubject": "수학1",
       "curriculumUnit": "소인수분해",
       "gradeLevel": "중학교",
-      "summary": "",
+      "summary": "합성수를 걸러내고 소수만 남기며 소수 판별 원리를 익히는 격자형 게임",
       "description": "합성수를 걸러내고 소수만 남기며 소수 판별 원리를 익히는 격자형 게임",
       "concepts": [
         "소수",
@@ -1635,7 +1635,7 @@
       "useCases": [],
       "difficulty": "보통",
       "duration": "10분",
-      "multiplayer": "1인",
+      "multiplayer": "1~8인",
       "tags": [
         "소수",
         "합성수",
@@ -1671,7 +1671,7 @@
       "curriculumSubject": "수와 연산",
       "curriculumUnit": "덧셈과 뺄셈",
       "gradeLevel": "초등학교",
-      "summary": "",
+      "summary": "숫자 타일을 움직여 합이 10이 되는 조합을 만드는 수 감각 퍼즐",
       "description": "숫자 타일을 움직여 합이 10이 되는 조합을 만드는 수 감각 퍼즐",
       "concepts": [
         "10의 보수",
@@ -1682,7 +1682,7 @@
       "useCases": [],
       "difficulty": "보통",
       "duration": "10분",
-      "multiplayer": "1인",
+      "multiplayer": "1~8인",
       "tags": [
         "10의 보수",
         "덧셈",
@@ -2075,7 +2075,7 @@
       "curriculumSubject": "수학1",
       "curriculumUnit": "정수와 유리수",
       "gradeLevel": "중학교",
-      "summary": "",
+      "summary": "수직선 위에서 절댓값 거리를 판단해 알맞은 좌표로 점프하는 러너 게임",
       "description": "수직선 위에서 절댓값 거리를 판단해 알맞은 좌표로 점프하는 러너 게임",
       "concepts": [
         "절댓값",
@@ -2087,7 +2087,7 @@
       "useCases": [],
       "difficulty": "보통",
       "duration": "10분",
-      "multiplayer": "1인",
+      "multiplayer": "1~8인",
       "tags": [
         "절댓값",
         "수직선",
@@ -4083,7 +4083,7 @@
       ],
       "difficulty": "보통",
       "duration": "10분",
-      "multiplayer": "1인",
+      "multiplayer": "1~8인",
       "tags": [
         "게임",
         "대수",
@@ -4097,7 +4097,8 @@
       ],
       "fileName": "games_factor_breaker.html",
       "path": "apps/games/games_factor_breaker.html",
-      "order": 91
+      "order": 91,
+      "needsReadyGate": true
     },
     {
       "id": "matrix-distortion",

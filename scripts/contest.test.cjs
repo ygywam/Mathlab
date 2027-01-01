@@ -169,3 +169,83 @@ test('Inequalities and exact equivalences tilt the beam in the correct direction
   }
   assert.equal(p.points,39);
 });
+
+const runner=rules('absolute_value_runner'),trip=rules('zero_trip');
+const breaker=rules('factor_breaker'),ten=rules('make_10'),sieve=rules('eratosthenes_sieve');
+
+test('Both landing points work at every distance level',()=>{
+  for(let index=0;index<10;index++) {
+    const q=runner.generate(0,index);
+    for(const sign of [-1,1]) {
+      const p={...player({...q}),index};
+      assert.equal(runner.play(p,'at'+(q.range+1)),false);
+      assert.ok(runner.play(p,'at'+(q.center+sign*q.dist)));
+      runner.play(p,'확인',6000);
+      assert.ok(p.points>0);
+      assert.equal(p.done,index===9);
+    }
+  }
+});
+
+test('Every integer maze has a playable shortest zero-sum route',()=>{
+  for(let i=0;i<300;i++) {
+    const q=trip.generate(i%3),p=player(q);
+    assert.equal(q.route.length,2*q.size-1);
+    assert.equal(trip.play(p,'cell2'),false);
+    trip.play(p,'hint');
+    assert.ok(q.mark>0);
+    for(const j of q.route.slice(1)) assert.ok(trip.play(p,'cell'+j));
+    assert.equal(q.sum,0);
+    assert.ok(p.next && p.points>0);
+  }
+});
+
+test('Exactly one factorization matches at three points, misses speed up the fall',()=>{
+  for(let i=0;i<300;i++) {
+    const q=breaker.generate(i%3,i%21),p=player(q);
+    const at=([m,a,b],x)=>(m*x+a)*(x+b);
+    const matches=q.options.map(pair=>[0,1,2].every(x=>at(pair,x)===at(q.answer,x)));
+    assert.equal(matches.filter(Boolean).length,1);
+    const miss=String(matches.indexOf(false)+1),duration=q.duration;
+    breaker.play(p,miss,500);
+    assert.ok(q.duration<duration);
+    assert.equal(breaker.play(p,miss,600),false);
+    breaker.play(p,String(matches.indexOf(true)+1),800);
+    assert.ok(p.next && p.points>0);
+  }
+  const p=player(breaker.generate(1,0));
+  breaker.play(p,'timeout');
+  assert.equal(p.life,2);
+});
+
+test('Make 10 removes disjoint pairs and replays the same spawn sequence',()=>{
+  const q=ten.generate(0);
+  q.board=[1,9,2,8,...Array(12).fill(0)];
+  const a=player(q),b=player(structuredClone(q));
+  for(const p of [a,b]) {
+    ten.play(p,'left');
+    assert.equal(p.points,35);
+    assert.equal(p.q.board.filter(Boolean).length,1);
+  }
+  assert.deepEqual([...a.q.board],[...b.q.board]);
+});
+
+test('Both sieves require crossing out 49 and leave exactly the primes',()=>{
+  for(const level of [0,1,2]) {
+    const q=sieve.generate(level),p=player(q);
+    for(const base of [1,2,3,5,7]) {
+      sieve.play(p,'확인');
+      assert.ok(!p.done);
+      for(let n=base*base;n<=(base===1?1:q.limit);n+=base)
+        if(!q.gone[n]) assert.ok(sieve.play(p,'n'+n));
+      sieve.play(p,'확인');
+    }
+    assert.ok(p.done && q.gone[49]);
+    assert.equal(q.limit-q.removed,level?25:15);
+    for(let n=2;n<=q.limit;n++){
+      let composite=false;
+      for(let d=2;d*d<=n;d++) if(n%d===0) composite=true;
+      assert.equal(q.gone[n],composite);
+    }
+  }
+});

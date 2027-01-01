@@ -89,14 +89,83 @@ window.ContestView = (() => {
     return box;
   }
 
+  function numberLine(axis) {
+    const line=el('div','numberLine');
+    const {range,center,selected}=axis;
+    const step=range<=6?1:range<=12?2:5;
+    for(let x=-range;x<=range;x++) {
+      const tick=el('button','tick');
+      tick.type='button';
+      tick.dataset.key='at'+x;
+      tick.setAttribute('aria-label','좌표 '+x);
+      tick.style.left=((x+range)/(2*range)*100)+'%';
+      tick.style.width=100/(2*range)+'%';
+      if (x%step===0) tick.append(el('span','tickLabel',x));
+      if (x===center) tick.classList.add('origin');
+      if (x===selected) tick.append(el('span','marker',x));
+      line.append(tick);
+    }
+    return line;
+  }
+
+  function grid(v,done) {
+    const panel=el('div','mathGrid '+v.kind);
+    panel.style.setProperty('--cols',v.n);
+    for(const [key,text,state] of v.items) {
+      const node=el(key?'button':'span',state,text);
+      if(key) {
+        node.type='button';
+        node.dataset.key=key;
+        node.disabled=done || ['here','used','gone'].includes(state);
+      }
+      panel.appendChild(node);
+    }
+    if(v.kind==='tenGrid' && !done) {
+      let start;
+      panel.onpointerdown=e=>{
+        start=[e.clientX,e.clientY];
+        panel.setPointerCapture(e.pointerId);
+      };
+      panel.onpointerup=e=>{
+        if(!start) return;
+        const dx=e.clientX-start[0], dy=e.clientY-start[1];
+        start=null;
+        if(Math.max(Math.abs(dx),Math.abs(dy))<22) return;
+        const dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');
+        panel.parentElement.querySelector('[data-key="'+dir+'"]').click();
+      };
+      panel.onpointercancel=()=>{start=null;};
+    }
+    return panel;
+  }
+
+  function sieve(v) {
+    const removed=new Set(v.removed);
+    const items=Array.from({length:Math.min(v.limit,100)},(_,i)=>{
+      const n=i+1;
+      return ['n'+n,n,removed.has(n)?'gone':v.mark===n?'suggest':v.done?'kept':v.base===n && n!==1?'base':''];
+    });
+    return {kind:'sieveGrid',n:10,items};
+  }
   function render(root,v,done=false) {
     const box=el('div','desk');
     const board=el('div','task');
     board.append(el('span','question',v.label),el('strong','focus',v.focus));
+    if (v.axis) board.appendChild(numberLine(v.axis));
+    if (v.fall) {
+      const track=el('div','dropTrack');
+      const block=board.querySelector('.focus');
+      track.appendChild(block);
+      board.appendChild(track);
+      block.style.setProperty('--from',Math.min(1,v.fall.progress)*100+'%');
+      block.style.animationDuration=Math.max(0,v.fall.duration)+'ms';
+      if(done) block.style.animationPlayState='paused';
+    }
     if (v.balance) board.appendChild(balance(v.balance));
     if (v.slices) board.appendChild(pizza(v.slices,v.selected));
     board.append(el('div','detail',v.detail));
     const controls=el('div','controls');
+    if(v.grid || v.sieve) controls.appendChild(grid(v.grid || sieve(v.sieve),done));
     if (v.orbs) controls.appendChild(arena(v.orbs,done,v.groups.length>0));
     if (v.slices) {
       const comparison=el('div','compare');

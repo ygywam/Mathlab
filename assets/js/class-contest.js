@@ -11,8 +11,9 @@ function classContest(spec) {
 
     function deal(p) {
       // Generate once per index so that players receive identical problems in order.
-      if (!questions[p.index]) questions[p.index] = spec.generate(level);
+      if (!questions[p.index]) questions[p.index] = spec.generate(level,p.index);
       p.q = structuredClone(questions[p.index]);
+      if (spec.falling) p.q.duration=Math.max(3400,p.q.duration/Math.pow(1.12,Math.floor((p.cleared||0)/5)));
       p.since = now();
       p.hint = false;
       p.turn = session + '-' + p.index;
@@ -58,7 +59,23 @@ function classContest(spec) {
       } else {
         players.push(newPlayer('local',''));
         if (duel) players.push(newPlayer('local2',''));
-        $('stop').onclick = () => { if (phase === 'play') end(); };
+        if (spec.falling) {
+          const pause=document.createElement('button');
+          pause.textContent='일시정지';
+          pause.id='pause';
+          pause.onclick=()=>{
+            if(phase==='done') return;
+            phase=phase==='play'?'paused':'play';
+            if(phase==='paused') {
+              players[0].pauseAt=now();
+            } else players[0].since+=now()-players[0].pauseAt;
+            pause.textContent=phase==='play'?'일시정지':'계속';
+            $('play').inert=phase==='paused';
+            $('play').classList.toggle('isPaused',phase==='paused');
+          };
+          $('stop').before(pause);
+        }
+        $('stop').onclick = () => { if (phase === 'play' || phase==='paused') {phase='play';end();} };
         begin();
       }
     }
@@ -133,6 +150,11 @@ function classContest(spec) {
         const p = players[0];
         $('status').textContent = p.points+'점 · '+spec.stats(p);
         $('stop').disabled = p.done;
+        if ($('pause') && p.done) {
+          $('pause').disabled=true;
+          $('play').inert=false;
+          $('play').classList.remove('isPaused');
+        }
         ContestView.render($('play'),spec.view(p),p.done);
         say(p.note);
         return;
@@ -174,6 +196,7 @@ function classContest(spec) {
         if (!spec.perRound) return end();
         key='timeout';
       }
+      if (spec.falling && now()-p.since>=p.q.duration) key='timeout';
       if (!spec.play(p,key,now()-p.since,room)) return;
       if (p.next && !p.done) {
         p.next=false;
@@ -197,6 +220,12 @@ function classContest(spec) {
       if (!room && spec.seconds?.[level] && now()>=p.deadline) {
         if (spec.perRound) return move(p,'timeout');
         return end();
+      }
+      if (spec.falling) {
+        for (const player of players) {
+          if (!player.done && now()-player.since>=player.q.duration) move(player,'timeout');
+        }
+        if (phase!=='play') return;
       }
       const label = seconds();
       if (lastSecond!==label) {

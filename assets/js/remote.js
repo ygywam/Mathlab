@@ -1288,6 +1288,8 @@
     }
   }
   const contestKinds={
+    'absolute-value-runner':'distance','zero-trip':'escape','factor-breaker':'breaker',
+    'make-10':'tens','eratosthenes-sieve':'sieve',
     'prime-factorization-hunter':'hunter', 'equation-seesaw':'seesaw',
     'fake-coin-detective':'detective', 'comparison-scale-battle':'compare',
     'change-tycoon':'change', 'fraction-pizza-tycoon':'pizza',

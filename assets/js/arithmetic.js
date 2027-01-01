@@ -64,6 +64,11 @@ function arithmeticGame(config, create) {
         if (paused() || e.altKey || e.metaKey || e.ctrlKey || e.repeat) return;
         if (e.key === 'Enter' && e.target.matches('button:focus-visible')) return;
         const key = ({Enter:'확인',Backspace:'지우기',Delete:'지우기','*':'×','/':'÷','-':'−'})[e.key] || e.key;
+        if (config.arrows && ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(key)) {
+          e.preventDefault();
+          input(key.slice(5).toLowerCase());
+          return;
+        }
         if (/^[0-9+×÷−]$/.test(key) || ['지우기','확인'].includes(key)) {
           e.preventDefault();
           input(key);
