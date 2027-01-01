@@ -199,6 +199,7 @@
     detachListeners();
     roomId = null;
     playersCache = {};
+    if (adapter && adapter.appId === 'multiplication-countdown' && adapter.onPlayers) adapter.onPlayers(playersCache);
     pendingState = null;
     try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
     if (_db && closingId) {

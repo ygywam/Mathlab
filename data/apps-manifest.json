@@ -552,8 +552,8 @@
       "curriculumSubject": "수와 연산",
       "curriculumUnit": "곱셈구구",
       "gradeLevel": "초등학교",
-      "summary": "",
-      "description": "떨어지는 곱셈 블록을 타자로 격파!",
+      "summary": "QR로 참여하는 최대 8인 구구단 대결과 혼자 하는 낙하 블록 연습",
+      "description": "QR로 참여하는 최대 8인 구구단 대결과 혼자 하는 낙하 블록 연습",
       "concepts": [
         "곱셈구구",
         "암산",
@@ -563,7 +563,7 @@
       "useCases": [],
       "difficulty": "쉬움",
       "duration": "5분",
-      "multiplayer": "1인",
+      "multiplayer": "1~8인",
       "tags": [
         "구구단",
         "곱셈",
@@ -827,8 +827,8 @@
       "curriculumSubject": "수학1",
       "curriculumUnit": "소인수분해",
       "gradeLevel": "중학교",
-      "summary": "",
-      "description": "숫자를 쪼개고 소수를 수집하라!",
+      "summary": "떨어지는 두 자리 수에서 소수를 골라내는 1~2인 게임",
+      "description": "떨어지는 두 자리 수에서 소수를 골라내는 1~2인 게임",
       "concepts": [
         "소수",
         "합성수",
@@ -1343,7 +1343,7 @@
       "curriculumSubject": "수와 연산",
       "curriculumUnit": "자연수의 혼합계산",
       "gradeLevel": "초등학교",
-      "summary": "",
+      "summary": "영역별 사칙연산 조건을 만족하도록 숫자를 배치하는 그리드 논리 퍼즐",
       "description": "영역별 사칙연산 조건을 만족하도록 숫자를 배치하는 그리드 논리 퍼즐",
       "concepts": [
         "행렬식 논리",
@@ -2912,7 +2912,7 @@
       "curriculumUnit": "소인수분해",
       "gradeLevel": "초등 고학년~고등",
       "summary": "과일을 떨어뜨려 같은 과일을 합치며 수박(2048)에 도전하는 2의 거듭제곱 퍼즐",
-      "description": "숫자를 쪼개고 소수를 수집하라!",
+      "description": "떨어지는 두 자리 수에서 소수를 골라내는 1~2인 게임",
       "concepts": [
         "2의 거듭제곱",
         "지수적 증가",

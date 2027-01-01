@@ -66,3 +66,4 @@
 - [x] 63단계: `minesweeper` 등 8개 게임 명예의 전당 `0점` 등록 버그 수정(`showRankingModal(id, score, options)` 3인자 정합화 + `make24` ID 오타 교정 + `app-bridge.js?v=4.2`·`firebase-bridge.js?v=4.0` 객체 인자 방어 처리)·정적 전수 스캔 0건·실측 PASS
 - [x] 64단계: Wave 6(초·중등 수와 연산·대수 18개 앱) 정적 사전 스캔 + 2-에이전트 병렬 실측 감사 완료(`docs/AUDIT_REPORT.md`, `A:2 / B:11 / C:5 / D:0`, Batch 1~4 확정)
 - [x] 65단계: GitHub main과 로컬 작업본 일치 확인 및 23개 커밋 동기화. 앱 127개(개념 35·게임 85·응용 7) 집계 정정, 홈 안내 및 관리자 내보내기 수정, 커밋 전 검사와 126개 통합 모의 검증 완료.
+- [x] 66단계: Wave 6 Batch 1 고도화 완료(5/18). 구구단 2~8인 QR 교실 대결·혼자 연습, 켄켄 힌트와 검증, 연산자 풀이와 제한 시간, 소수 헌터 대결, 원주율 3모드. Chrome 실측과 자동 검사 결과는 AUDIT_REPORT.md 참고. 다음은 Batch 2 초등 연산 4종.

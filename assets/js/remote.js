@@ -1090,7 +1090,7 @@
           if (k === 'BS') uState.input = uState.input.slice(0, -1);
           else if (k === '-') uState.input = uState.input.startsWith('-') ? uState.input.slice(1) : ('-' + uState.input);
           else if (k === '.' && !uState.input.includes('.')) uState.input += (uState.input ? '.' : '0.');
-          else if (uState.input.length < 10) uState.input += k;
+          else if (uState.input.length < (ctrl.maxDigits || 10)) uState.input += k;
           if (ansEl) ansEl.textContent = uState.input || '입력';
         });
       });
@@ -1228,11 +1228,38 @@
     bindUniversalActions(ctrlBody);
   }
 
+  // Each device sees only its own lane. Other players' updates must not
+  // replace the keypad while a student is entering a multi-digit answer.
+  let raceView = '';
+  function renderMultiplication(st) {
+    const racer = st.racers && st.racers[playerId];
+    const key = JSON.stringify([st.phase, racer && racer.number, racer && racer.turn,
+      racer && racer.feedback, racer && racer.points, st.phase === 'done' && racer && racer.rank]);
+    if (raceView === key && renderedAppId === 'multiplication-countdown') return;
+    raceView = key;
+    if (!racer || st.phase !== 'running') {
+      renderedAppId = 'multiplication-countdown';
+      const text = st.phase === 'solo' ? '전자칠판이 혼자 연습 중입니다.' :
+        !racer ? '대기 중 · 다음 경기의 빈자리를 기다려 주세요.' :
+        st.phase === 'done' ? racer.number+'번 · '+racer.rank+'위 · '+racer.points+'점' :
+        racer.number+'번 준비 완료 · 선생님이 대결을 시작하면 키패드가 열려요.';
+      ctrlBody.innerHTML = '<div class="rm-u-prompt">'+escapeHTML(text)+'</div>';
+      return;
+    }
+    const label = racer.number+'번 · '+racer.problem+' = ?';
+    const status = racer.points+'점 · '+racer.feedback;
+    renderUniversalUI({type:'keypad',allowNeg:false,maxDigits:3}, {
+      round:racer.turn,prompt:label,statusText:status
+    });
+    renderedAppId = 'multiplication-countdown';
+  }
+
   function renderCurrent() {
     const appId = (currentMeta && currentMeta.appId) || (currentState && currentState.appId) || '';
     appTitleEl.textContent = (currentMeta ? `${currentMeta.icon || '🎮'} ${currentMeta.title}` : '연결 대기 중');
     const st = currentState || {};
-    if (appId === 'sequence-racing') renderSeqUI(st);
+    if (appId === 'multiplication-countdown') renderMultiplication(st);
+    else if (appId === 'sequence-racing') renderSeqUI(st);
     else if (appId === 'vector-racing') renderVectorUI(st);
     else if (appId === 'kkomantle') renderKkomantleUI(st);
     else if (appId === 'function-mbti') renderMbtiUI(st);
@@ -1330,6 +1357,8 @@
       } catch (e) {}
     }
     renderedAppId = null;
+    currentState = null;
+    raceView = '';
     resetMbtiProgress('high', null);
     joinBtn.disabled = false;
     joinBtn.textContent = '🚀 입장하기';

@@ -1904,5 +1904,129 @@
       "body": "3탭에서 정삼각형 5개 점과 램지 수 R(3,3)=6 그래프를 직접 무작위 배치해 보세요.",
       "noteColor": "pink"
     }
+  ],
+  "multiplication-countdown": [
+    {
+      "selector": "#modes",
+      "title": "단 선택",
+      "body": "교실 대결은 2~9단과 11~19단 중에서 고르세요. 혼자 연습하면 이 화면에 키패드가 나타나요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": "#join",
+      "title": "휴대폰으로 입장",
+      "body": "QR을 스캔하고 별명을 입력하세요. 각자 자기 번호와 한 칸을 받아요.",
+      "noteColor": "blue"
+    },
+    {
+      "selector": "#tiles",
+      "title": "내 칸 찾기",
+      "body": "최대 8명이 같은 문제 순서로 각자 풀어요. 내 번호의 곱셈식을 보고 휴대폰으로 답하세요.",
+      "noteColor": "pink"
+    },
+    {
+      "selector": "#go",
+      "title": "60초 동시 대결",
+      "body": "2명 이상 모이면 시작하세요. 한 문제에 8초, 정답은 10점이에요. 종료 후 공동 순위도 확인할 수 있어요.",
+      "noteColor": "green"
+    }
+  ],
+  "prime-hunter": [
+    {
+      "selector": "#modes",
+      "title": "혼자 또는 둘이",
+      "body": "2인 대결에서는 각자 자기 쪽 숫자를 누르세요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": ".lane",
+      "title": "소수만 선택",
+      "body": "두 자리 수가 2, 3, 5, 7 중 하나로 나누어떨어지면 그대로 보내세요.",
+      "noteColor": "blue"
+    },
+    {
+      "selector": ".stats",
+      "title": "세 번의 기회",
+      "body": "소수를 누르면 10점이에요. 합성수를 누르거나 소수를 놓치면 하트가 하나 줄어요.",
+      "noteColor": "pink"
+    }
+  ],
+  "kenken": [
+    {
+      "selector": "#modes",
+      "title": "격자 선택",
+      "body": "쉬움에서는 밑줄이 그어진 네 숫자가 주어져요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": "#board",
+      "title": "굵은 선 안의 조건",
+      "body": "같은 줄의 수는 서로 달라야 해요. 6×인 두 칸에는 2와 3을 넣을 수 있어요.",
+      "noteColor": "blue"
+    },
+    {
+      "selector": ".pad",
+      "title": "숫자 넣기",
+      "body": "칸을 선택한 뒤 숫자를 누르세요. 지우기로 수정할 수 있어요.",
+      "noteColor": "pink"
+    },
+    {
+      "selector": "#hint",
+      "title": "막히면 힌트",
+      "body": "선택한 칸을 채우는 힌트는 세 번까지 쓸 수 있어요. 모두 채우면 정답 확인을 누르세요.",
+      "noteColor": "green"
+    }
+  ],
+  "operator-sniper": [
+    {
+      "selector": "#modes",
+      "title": "난이도 선택",
+      "body": "쉬움부터 시작해 보세요. 도전에는 괄호가 등장하고 한 문제에 40초가 주어져요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": "#expression",
+      "title": "목표값 확인",
+      "body": "오른쪽 수가 나오도록 물음표를 채우세요. 바꿀 기호는 직접 다시 선택할 수 있어요.",
+      "noteColor": "blue"
+    },
+    {
+      "selector": "#ammo",
+      "title": "연산자 선택",
+      "body": "곱셈과 나눗셈을 먼저 계산하세요. 나눗셈은 나머지가 없어야 해요.",
+      "noteColor": "pink"
+    },
+    {
+      "selector": "#actions",
+      "title": "풀이 확인",
+      "body": "확인을 눌러 계산 순서를 살펴보세요. 힌트를 쓰면 정답 보상이 5점 줄어들어요.",
+      "noteColor": "green"
+    }
+  ],
+  "pi-runner": [
+    {
+      "selector": "#modes",
+      "title": "연습부터 시작",
+      "body": "기억력 모드에서는 다음 숫자가 숨겨져요. 질주는 60초 동안 진행해요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": "#sequence",
+      "title": "소수 첫째 자리부터",
+      "body": "3 다음의 1부터 입력하세요. 연습에서는 다음 다섯 자리가 보여요.",
+      "noteColor": "blue"
+    },
+    {
+      "selector": ".pad",
+      "title": "한 자리씩 전진",
+      "body": "한 자리마다 2점, 열 자리마다 추가 5점이에요. 키보드로도 입력할 수 있어요.",
+      "noteColor": "pink"
+    },
+    {
+      "selector": "#settle",
+      "title": "기록 남기기",
+      "body": "현재 점수로 마칠 수 있어요. 점수가 있으면 명예의 전당이 열려요.",
+      "noteColor": "green"
+    }
   ]
 }

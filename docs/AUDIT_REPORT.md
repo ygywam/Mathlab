@@ -316,3 +316,19 @@
   2. **Wave 6 Batch 2 (초등 B등급 4종)**: `change-tycoon`, `fraction-pizza-tycoon`, `factor-multiple-chain`, `number-countdown`
   3. **Wave 6 Batch 3 (중등 대수·추론 B등급 4종)**: `prime-factorization-hunter`, `equation-seesaw`, `fake-coin-detective`, `comparison-scale-battle`
   4. **Wave 6 Batch 4 (잔여 B·A등급 5종)**: `absolute-value-runner`, `zero-trip`, `factor-breaker`, `make-10`, `eratosthenes-sieve`
+
+### 66단계 · Wave 6 Batch 1 개편 후 재검증
+
+기존 감사 표는 개편 전 상태다. 5종 모두 로컬 HTTP 실행기에서 Chrome으로 검증했다. 데스크톱 1280×800 맞춤 ON/OFF 및 모바일 390×844에서 앱 문서의 가로·세로 넘침은 0px이었다. 공통 KaTeX 렌더링, 수학 원리 창과 Escape, 포스트잇 시작, QR 버튼과 명예의 전당 점수 표시를 확인했다.
+
+| 게임 | 추가 확인 |
+|---|---|
+| 구구단 카운트다운 | 교실 화면에서 키패드 제거. 8명 동시 입력과 9번째 대기, 참가자별 점수 분리, 입력 중 숫자 보존, 같은 세션 재접속 및 혼자 연습 10점 정산 |
+| 켄켄 | 퍼즐 30개 해 존재, 중복 표시, 힌트와 지우기, 미완성 제출 거절, 해답 입력 후 완주 점수 |
+| 연산자 블라인드 스나이퍼 | 우선순위·괄호·정수 나눗셈, 힌트 후 정답, 원리 창을 닫으면 도전 타이머 재개 |
+| 소수 헌터 | 2인 개별 선택과 양쪽 각 10점 반영 |
+| 원주율 타이핑 러너 | 내장 소수 1,000자리 독립 계산 대조, 10자리 25점, 기억력 종료, 60초 질주 카운트다운 |
+
+구구단은 실제 전자칠판용 페이지와 QR 링크의 휴대폰용 페이지를 Chrome에서 구동하고 Firebase 방 전송만 로컬 테스트 채널로 대체했다. 다른 4종은 브라우저에서 어댑터에 리모컨 액션을 전달했다. 실제 휴대폰·운영 Firebase 방 및 공개 순위 쓰기는 검증 범위에서 제외했다. 자동 검사 명령은 `node --test scripts/arithmetic.test.cjs`와 `node scripts/app-counts.cjs`이다.
+
+화면 갱신 속도에 따라 대결 시간이 늘어나는 현상을 수정했다. 2인과 8인 모두 60초 종료를 확인했고, 8인 경기에서 재접속한 3번은 20점으로 1위, 나머지 7명은 10점으로 공동 2위가 되었다. 다음 경기 대기실에는 8명이 다시 표시됐다.
