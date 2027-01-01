@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 560" preserveAspectRatio="none">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#84d9fc"/><stop offset=".69" stop-color="#fff5cc"/></linearGradient>
+ <linearGradient id="hill" x2="0" y2="1"><stop stop-color="#cbe978"/><stop offset="1" stop-color="#5abe78"/></linearGradient>
+ <radialGradient id="tree" cx=".28" cy=".1" r=".92"><stop stop-color="#b9e958"/><stop offset=".55" stop-color="#68ca58"/><stop offset="1" stop-color="#2c9960"/></radialGradient>
+ <radialGradient id="apple" cx=".3" cy=".2" r=".8"><stop stop-color="#ffb46e"/><stop offset=".38" stop-color="#ff7550"/><stop offset="1" stop-color="#d73941"/></radialGradient>
+ <g id="cloud" fill="#fffdf4"><rect width="175" height="36" rx="18"/><circle cx="86" cy="-4" r="40"/><circle cx="39" cy="7" r="24"/><circle cx="135" cy="9" r="26"/></g>
+ <g id="a"><circle r="13" fill="url(#apple)"/><ellipse cx="-5" cy="-6" rx="3" ry="2" fill="#fff8cd"/><path d="M0 -10q-3 -17 15 -15q0 13 -15 15" fill="#267549"/></g>
+ <g id="t">
+  <path d="M-21 0Q-9 -44 -17 -118L-48 -168L-35 -176L0 -134L42 -165L48 -153L14 -113Q9 -41 23 0" fill="#ac6c3e"/>
+  <path d="M-15 -4Q-5 -41 -9 -111" fill="none" stroke="#e3a562" stroke-width="7" stroke-linecap="round"/>
+  <path d="M-86 -132C-126 -148 -116 -211 -81 -221C-89 -281 -15 -309 15 -280C65 -292 103 -251 94 -217C142 -181 104 -115 68 -122C48 -90 -45 -88 -86 -132" fill="url(#tree)"/>
+  <path d="M-61 -235Q-55 -269 -15 -269" stroke="#dff781" stroke-width="12" stroke-linecap="round" fill="none"/>
+  <use href="#a" x="-34" y="-218"/><use href="#a" x="44" y="-234"/><use href="#a" x="-70" y="-168"/><use href="#a" x="12" y="-145"/><use href="#a" x="75" y="-182"/>
+ </g>
+ <g id="flower"><path d="M0 -3Q-9 -26 -13 -9Q-29 -8 -12 2Q-15 19 0 8Q15 19 12 2Q29 -8 13 -9Q9 -26 0 -3" fill="white"/><circle r="6" fill="#ffbd35"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0H840V560H0z"/>
+<circle cx="727" cy="86" r="60" fill="#fffdcd" opacity=".38"/><circle cx="727" cy="86" r="45" fill="#fff39b"/>
+<use href="#cloud" transform="translate(-30 111) scale(1.12)"/><use href="#cloud" transform="translate(185 60) scale(.58)"/><use href="#cloud" transform="translate(627 148) scale(.78)"/>
+<path fill="#96d6a2" d="M0 306 Q150 240 320 342T840 272V560H0"/>
+<path fill="url(#hill)" d="M0 389 Q187 315 410 390 Q655 252 840 358V560H0"/>
+<use href="#t" transform="translate(184 407) scale(.45)"/><use href="#t" transform="translate(666 383) scale(.39)"/>
+<path fill="url(#hill)" d="M0 425 Q240 342 478 435 Q736 358 840 402V560H0"/>
+<use href="#t" transform="translate(42 465) scale(.95)"/><use href="#t" transform="translate(807 467) scale(-.9 .9)"/>
+<path fill="url(#hill)" d="M0 455 Q214 434 398 492 Q675 468 840 435V560H0"/>
+<g fill="#57b856"><circle cx="4" cy="530" r="94"/><circle cx="91" cy="553" r="58"/><circle cx="826" cy="525" r="65"/><circle cx="756" cy="555" r="46"/></g>
+<use href="#flower" x="67" y="497"/><use href="#flower" x="107" y="535"/><use href="#flower" x="799" y="510"/><use href="#flower" x="740" y="549"/>
+</svg>

@@ -354,3 +354,13 @@ test('Every spawn stage has integer slider bounds and accepts another drop after
   }
   assert.equal(p.q.count,3);
 });
+
+test('Animated fruit replay reports the actual merge location and score without changing the result',()=>{
+  const first=math.drop([],0,120,290);
+  const play=math.drop(first.balls,0,120,290);
+  const replay=math.drop(first.balls,0,120,290,true);
+  assert.deepEqual(play.balls,replay.balls);
+  assert.equal(replay.merges.length,1);
+  assert.equal(replay.merges[0].x,120);
+  assert.equal(replay.merges.reduce((sum,m)=>sum+2**(m.n+1),0),play.gain);
+});

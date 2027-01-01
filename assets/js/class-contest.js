@@ -161,7 +161,9 @@ function classContest(spec) {
       if (duel) return Math.max(0,Math.ceil((started+matchTime-now())/1000))+'초';
       if (!room && !duration()) return '시간 제한 없음';
       const ms = room ? started + matchTime : players[0].deadline;
-      return Math.max(0, Math.ceil((ms-now())/1000))+'초';
+      const left=Math.max(0, Math.ceil((ms-now())/1000));
+      if(spec.kind==='orchard'&&!room)return Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+      return left+'초';
     }
 
     function draw() {
@@ -217,7 +219,7 @@ function classContest(spec) {
         if($('play').querySelector('.seat'))$('play').replaceChildren();
         spec.hybrid($('play'),players,roster,phase,rank,hybrid);
         say(lobby?'QR 입장 순서대로 왼쪽부터 배정해요. 빈자리는 칠판에서 바로 조작하세요.':
-          phase==='done'?'경기 종료 · 같은 점수는 공동 순위예요.':hybrid?'각자 상자를 터치해 위치를 정한 뒤 떨어뜨리세요.':'휴대폰에서 조작하세요. 전자칠판에서 모든 게임판을 볼 수 있어요.');
+          phase==='done'?'경기 종료 · 같은 점수는 공동 순위예요.':hybrid?'자기 판을 누르거나 드래그한 뒤 놓으세요.':'휴대폰에서 조작하세요. 전자칠판에서 모든 게임판을 볼 수 있어요.');
         return;
       }
       const size = lobby ? capacity() : players.length;

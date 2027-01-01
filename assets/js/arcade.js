@@ -22,7 +22,7 @@ const ArcadeMath=(()=>{
     const balls=box.map(b=>({...b,vx:0,vy:0}));
     balls.push({x,y:-radius(n),n,vx:0,vy:1});
     let gain=0;
-    const frames=[];
+    const frames=[],merges=[];
     for(let step=0;step<160;step++){
       for(const b of balls){
         b.vy+=.34;b.x+=b.vx;b.y+=b.vy;b.vx*=.965;
@@ -36,7 +36,9 @@ const ArcadeMath=(()=>{
             if(d>=a+b)continue;
             if(u.n===v.n&&u.n<10){
               u.x=(u.x+v.x)/2;u.y=(u.y+v.y)/2;u.vx=u.vy=0;
-              gain+=2**(++u.n+1);balls.splice(j--,1);
+              gain+=2**(++u.n+1);
+              if(record)merges.push({step,x:u.x,y:u.y,n:u.n});
+              balls.splice(j--,1);
               continue;
             }
             const nx=d?dx/d:1,ny=d?dy/d:0,w=b*b/(a*a+b*b);
@@ -52,7 +54,7 @@ const ArcadeMath=(()=>{
       if(record&&step%3===0)frames.push(balls.map(({x,y,n})=>({x,y,n})));
     }
     const result=balls.map(({x,y,n})=>({x:+x.toFixed(2),y:+y.toFixed(2),n}));
-    return {balls:result,gain,frames,over:result.some(b=>b.y-radius(b.n)<0)};
+    return {balls:result,gain,frames,merges,over:result.some(b=>b.y-radius(b.n)<0)};
   }
   return {curve,terrain,shot,fruit,radius,drop};
 })();
@@ -133,23 +135,53 @@ window.ArcadeView=(()=>{
     const [a,h]=values;
     return 'Δy = '+fmt(a)+'(x '+(h<0?'+':'−')+' '+fmt(Math.abs(h))+')² + '+fmt(-a*h*h);
   }
-  function orchard(canvas,q,x,balls){
+  function orchard(canvas,q,x,balls,progress=1,bursts=[]){
     const {height:h}=q;
-    const {c,line,dot,text}=pencil(canvas,240,h+40);
-    c.fillStyle='#fff';
-    c.fillRect(0,40,240,h);
-    for(let y=62;y<h+40;y+=24)for(let j=12;j<240;j+=24)dot(j,y,1,'#deede8');
-    line([[1,40],[1,h+39],[239,h+39],[239,40]],'#81bca9',3);
-    line([[0,40],[240,40]],'#bd3e37',1.5,[4,4]);
-    line([[x,22],[x,h+40]],'#7cbdac',1,[2,4]);
-    function fruit(x,y,n){
-      const r=ArcadeMath.radius(n);
-      dot(x,y,r,'hsl('+(n*38+190)+' 65% 68%)');
-      dot(x,y-1,r-1,'hsl('+(n*38+190)+' 83% 86%)');
-      text(ArcadeMath.fruit[n],x,y,r*1.48);
+    const {c,line,dot,text}=pencil(canvas,240,h+57);
+    const glass=c.createLinearGradient(0,39,0,h+40);
+    glass.addColorStop(0,'#ffffff9c');glass.addColorStop(1,'#ecfff0df');
+    c.fillStyle=glass;c.fillRect(0,41,240,h+6);
+    line([[3,41],[3,h+47],[237,h+47],[237,41]],'#6ba79d',6);
+    line([[4,41],[4,h+47],[236,h+47],[236,41]],'#faffff',3);
+    line([[0,h+53],[240,h+53]],'#b77940',6);
+    line([[0,h+49],[240,h+49]],'#ffd793',4);
+    line([[1,48],[239,48]],'#d14d46',1.6,[5,4]);
+    for(const edge of [4,236])dot(edge,48,3,'#db4941');
+    const radius=ArcadeMath.radius(q.current);
+    let landing=h+47-radius;
+    for(const b of balls){
+      const d=radius+ArcadeMath.radius(b.n),dx=b.x-x;
+      if(Math.abs(dx)<d)landing=Math.min(landing,b.y+47-Math.sqrt(d*d-dx*dx));
     }
-    fruit(x,18,q.current);
-    for(const b of balls)fruit(b.x,b.y+40,b.n);
+    if(progress===1){
+      line([[x,45],[x,landing]],'#207962a6',1.4,[2,5]);
+      c.beginPath();c.arc(x,landing,radius,0,Math.PI*2);
+      c.fillStyle='#228e6440';c.fill();
+      c.strokeStyle='#218462a6';c.lineWidth=1;c.stroke();
+      OrchardArt.ball(c,x,24,q.current,Math.min(radius,17.5));
+    }
+    for(const b of balls){
+      const r=ArcadeMath.radius(b.n);
+      c.save();c.fillStyle='#16433245';c.beginPath();
+      c.ellipse(b.x,b.y+47+r*.78,r*.91,r*.26,0,0,Math.PI*2);c.fill();c.restore();
+      const pop=bursts.find(e=>e.n===b.n&&Math.hypot(e.x-b.x,e.y-b.y)<r);
+      const squash=pop?1-.14*Math.sin((progress-pop.time)*14)*Math.exp(-5*(progress-pop.time)):1;
+      OrchardArt.ball(c,b.x,b.y+47,b.n,r,squash);
+    }
+    for(const b of bursts){
+      const age=(progress-b.time)*1.6;
+      if(age<0||age>=1)continue;
+      c.save();c.globalAlpha=1-age*age;
+      for(let j=0;j<9;j++){
+        const a=j*2.4,d=ArcadeMath.radius(b.n)+age*36;
+        const px=b.x+Math.sin(a)*d,py=b.y+47+Math.cos(a)*d+age*age*15;
+        dot(px,py,2.6-age,['#ffb52f','#fff','#fe6688'][j%3]);
+      }
+      const tx=Math.max(24,Math.min(216,b.x)),ty=b.y+20-32*age;
+      c.font='900 18px system-ui';c.textAlign='center';c.textBaseline='middle';
+      c.lineWidth=4;c.strokeStyle='white';c.strokeText('+'+2**(b.n+1),tx,ty);
+      text('+'+2**(b.n+1),tx,ty,18,'#11664e');c.restore();
+    }
   }
   function defense(canvas,q,time){
     const {c,line,text,dot}=pencil(canvas,360,240);
@@ -183,7 +215,7 @@ window.ArcadeView=(()=>{
     const el=(tag,cls,text='')=>{const a=document.createElement(tag);a.className=cls;a.textContent=text;return a};
     const desk=el('div','desk arcade '+type),scene=el('div','scene'),tools=el('div','tools');
     const title=el('strong','readout'),canvas=el('canvas','plot'),caption=el('span','caption');
-    const [w,h]={laser:[360,300],fort:[480,288],defense:[360,240],orchard:[240,(q?.height||290)+40]}[type];
+    const [w,h]={laser:[360,300],fort:[480,288],defense:[360,240],orchard:[240,(q?.height||290)+57]}[type];
     canvas.width=w*2;canvas.height=h*2;
     canvas.setAttribute('aria-label',v.short||'포물선 전장');
     scene.append(title,canvas,caption);desk.append(scene,tools);root.replaceChildren(desk);
@@ -279,12 +311,19 @@ window.ArcadeView=(()=>{
     }
     if(type==='orchard'){
       const r=Math.ceil(ArcadeMath.radius(q.current));
-      title.textContent='이번 '+ArcadeMath.fruit[q.current]+'  →  다음 '+ArcadeMath.fruit[q.next];
-      caption.textContent=done?'종료':'합체하면 '+2**(q.current+2)+'점';
-      const x=range('위치',r,240-r,1,120,update);
+      title.replaceChildren('다음 ',OrchardArt.icon(q.next));
+      caption.textContent=done?'종료':'같은 과일을 만나면 '+2**(q.current+2)+'점';
+      canvas.setAttribute('aria-label',v.short);
+      canvas.setAttribute('aria-description','원하는 곳을 누르거나 드래그한 뒤 놓으면 떨어집니다.');
+      const queue=el('div','basketQueue');
+      for(const [label,n] of [['이번',q.current],['다음',q.next]]){
+        const item=el('div','');
+        item.append(OrchardArt.icon(n),el('span','',label),el('b','',OrchardArt.names[n]));
+        queue.append(item);
+      }
+      tools.append(queue);
+      const x=range('위치',r,240-r,1,q.last?.x??120,update);
       const drop=button(row(),'떨어뜨리기','drop',true);
-      // Browsers may suppress synthesized clicks during multi-touch.
-      // Dispatch each local pointer independently, leaving mouse and keyboard intact.
       if(prefix)drop.onpointerdown=e=>{
         if(e.pointerType!=='mouse'&&!drop.disabled){
           e.preventDefault();
@@ -292,31 +331,55 @@ window.ArcadeView=(()=>{
         }
       };
       const list=el('div','ladder');
-      ArcadeMath.fruit.forEach((f,i)=>list.append(el('span','',f+' '+2**(i+1))));
+      OrchardArt.names.forEach((name,i)=>{
+        const item=el('span',i===q.current?'current':'');
+        item.title=name;
+        item.append(OrchardArt.icon(i),String(2**(i+1)));
+        list.append(item);
+      });
       tools.append(list);
-      let balls=q.balls;
+      let balls=q.balls,progress=1,pointer=null,bursts=[];
       function update(){
         drop.dataset.key=prefix+'drop,'+x.value;
-        orchard(canvas,q,+x.value,balls);
+        orchard(canvas,q,+x.value,balls,progress,bursts);
       }
-      canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId))position(e)};
-      canvas.onpointerdown=e=>{
-        if(done)return;
-        canvas.setPointerCapture(e.pointerId);
-        position(e);
-      };
       function position(e){
-        if(done)return;
         const rect=canvas.getBoundingClientRect(),scale=Math.min(rect.width/w,rect.height/h);
         x.value=Math.round((e.clientX-rect.left-rect.width/2)/scale+w/2);
         x.oninput();
       }
+      canvas.onpointerdown=e=>{
+        if(done||drop.disabled||pointer!==null||e.button!==0)return;
+        pointer=e.pointerId;
+        canvas.setPointerCapture(pointer);
+        position(e);
+      };
+      canvas.onpointermove=e=>{
+        if(pointer===e.pointerId)position(e);
+      };
+      canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+        if(pointer===e.pointerId)pointer=null;
+      };
+      canvas.onpointerup=e=>{
+        if(pointer!==e.pointerId)return;
+        pointer=null;
+        position(e);
+        if(!drop.disabled)drop.click();
+      };
       update();
       if(q.last&&!done){
         const {from,n,x:pos}=q.last;
-        const {frames}=ArcadeMath.drop(from,n,pos,q.height,true);
+        const {frames,merges}=ArcadeMath.drop(from,n,pos,q.height,true);
         drop.disabled=true;
-        animate(480,f=>{balls=frames[Math.floor(f*frames.length)]||q.balls;drop.disabled=f<1;update()});
+        animate(480,f=>{
+          progress=f;
+          const step=f<.65?f*55/.65:55+(f-.65)*105/.35;
+          balls=frames[Math.floor(step/3)]||q.balls;
+          bursts=merges.filter(m=>m.step<=step).map(m=>({...m,time:m.step<55?m.step*.65/55:.65+(m.step-55)*.35/105}));
+          drop.disabled=f<1;
+          if(f===1)bursts=[];
+          update();
+        });
       }
     }
   }
