@@ -108,3 +108,80 @@
  .contest .compare {gap:4px}
  .contest .pieceRow {grid-template-columns:6.5em 1fr}
 }
+
+/* Reasoning games share the same controls in the runner and on student devices. */
+.contest.hunter {--ink:#205994;--wash:#e8f3ff}
+.contest.seesaw {--ink:#10634f;--wash:#e4f7ed}
+.contest.detective {--ink:#784918;--wash:#fff4dc}
+.contest.compare {--ink:#5c3792;--wash:#f0eafb}
+.contest:has(.balance) .focus {font-size:clamp(19px,2.6vw,34px)}
+.contest:has(.balance) .question {font-size:clamp(15px,1.5vw,21px)}
+.contest .balance {width:100%;height:clamp(134px,29vh,260px);position:relative;max-width:470px;align-self:center}
+.contest .beam {position:absolute;top:54%;height:8px;left:6%;right:6%;border-radius:5px;background:var(--ink);transform:rotate(var(--angle));--angle:0deg}
+.balance.lowerLeft .beam {--angle:-9deg}
+.balance.lowerRight .beam {--angle:9deg}
+.balance .pan {position:absolute;bottom:10px;width:47%;border-bottom:5px solid var(--ink);
+ padding:10px 1px;background:white;border-radius:12px;font-size:clamp(18px,2.3vw,32px);line-height:1.4;
+ box-shadow:0 4px 8px #183f5414;white-space:nowrap;transform-origin:bottom center;transform:rotate(calc(-1 * var(--angle)))}
+.balance .pan:first-child {left:-4%}
+.balance .pan:last-child {right:-4%}
+.balance .pivot {position:absolute;left:50%;width:16%;height:36%;top:54%;transform:translateX(-50%);
+ background:var(--ink);clip-path:polygon(44% 0,56% 0,88% 90%,100% 90%,100% 100%,0 100%,0 90%,12% 90%)}
+.balance:after {content:'';position:absolute;top:54%;left:50%;transform:translate(-50%,-25%);
+ width:13px;height:13px;border-radius:50%;border:4px solid var(--ink);background:white}
+@keyframes settle-beam {from {transform:rotate(0)} to {transform:rotate(var(--angle))}}
+@media(prefers-reduced-motion:no-preference) {
+ .balance:not(.level) .beam {animation:settle-beam .33s ease-out}
+ .seesaw .pan {animation:load-pan .22s ease-out}
+}
+@keyframes load-pan {from {translate:0 -6px} to {translate:0 0}}
+.contest .strip.amount {grid-template-columns:repeat(3,1fr);grid-auto-flow:row}
+.contest .strip.coins {grid-template-columns:repeat(4,1fr);grid-auto-flow:row}
+.contest .strip.coins button {border-radius:26px;border:3px double #cd9847;color:#68400a;background:#fff7d8;font-size:clamp(16px,1.6vw,22px)}
+.contest .strip.history button {min-height:38px;font-size:15px}
+.contest.detective .controls {gap:12px}
+.contest.detective .detail {font-size:clamp(14px,1.3vw,18px);overflow-wrap:anywhere}
+.contest .strip.choice button {min-height:82px;font-size:clamp(18px,2.3vw,30px)}
+.contest .strip.transform button {background:var(--wash);font-size:23px}
+.contest .strip.amount button {font-size:22px}
+.contest.hunter .desk {grid-template-columns:1fr 2fr}
+.hunter .orbField {flex:1;min-height:150px;position:relative;border-radius:14px;touch-action:none;
+ background:radial-gradient(#b6d4ef 1px,transparent 1.5px) 0 0 / 22px 22px,#f3f9ff;container-type:inline-size}
+.contest .orbField button {position:absolute;width:min(22cqw,13vh);aspect-ratio:1;padding:0;border-radius:50%;
+ transform:translate(-50%,-50%);border:2px solid #418ac5;background:radial-gradient(circle at 36% 24%,white,#bce2ff 62%,#8cc4ee);
+ box-shadow:0 5px 0 #25669133;color:#174569;font:800 clamp(15px,6cqw,34px)/1 system-ui;cursor:crosshair;touch-action:none;opacity:1}
+.contest .orbField button.splitOrb {border-color:#c87b15;color:#6c3c00;
+ background:radial-gradient(circle at 36% 24%,#fffbe2,#ffda66 60%,#efac33);box-shadow:0 5px 0 #97570b33}
+@media(prefers-reduced-motion:no-preference) {
+ .orbField button:enabled {animation:float-orb 2s ease-in-out infinite alternate}
+}
+@keyframes float-orb {from {translate:-2cqw -20%} to {translate:2cqw 20%}}
+.contest .duel {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.contest .duel .desk {display:flex;flex-direction:column;gap:8px;padding:12px}
+.contest .duel .task {padding:8px;gap:5px}
+.contest .duel .controls {flex:1;gap:6px}
+.contest .duel .focus {font-size:26px}
+.contest .duel .detail {font-size:16px}
+.contest .duel .question {font-size:16px}
+.contest:is(.hunter,.detective,.seesaw,.compare) #play {min-width:0}
+@media (max-width:760px) {
+ .contest:has(.balance) .task {gap:4px;padding:7px}
+ .contest .balance {height:143px;max-height:19vh;min-height:103px;max-width:320px}
+ .contest .pan {font-size:18px;padding:5px 0}
+ .contest .strip.choice button {min-height:58px}
+ .contest .strip.coins button {min-height:41px;font-size:15px}
+ .contest .strip.history button {font-size:13px;min-height:34px}
+ .contest.detective .controls,.contest.seesaw .controls {gap:6px}
+ .contest.detective .strip,.contest.seesaw .strip {gap:5px}
+ .contest.detective .detail {font-size:12px}
+ .contest .strip.transform button,.contest .strip.amount button {font-size:18px}
+ .contest.hunter .desk {grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr)}
+ .contest.hunter .orbField {min-height:180px}
+ .contest.phone.hunter .orbField {min-height:290px}
+ .contest .duel {gap:4px}
+ .contest .duel .desk {padding:4px}
+ .contest .duel .detail,.contest .duel .question {font-size:13px}
+ .contest .duel .orbField button {font-size:14px}
+ .lab:has(.hunter) nav button {padding:7px 4px;font-size:12px}
+ .contest.seesaw .seat em {font-size:17px}
+}

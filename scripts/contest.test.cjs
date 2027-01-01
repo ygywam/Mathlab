@@ -76,3 +76,96 @@ test('Generated boards are playable at every level',()=>{
     assert.ok(cards.some(c=>c%first===0 || first%c===0));
   }
 });
+
+const hunter=rules('prime_factorization_hunter');
+const seesaw=rules('equation_seesaw');
+const coins=rules('fake_coin_detective');
+const compare=rules('comparison_scale_battle');
+
+test('Splitting preserves the target product and only primes remain',()=>{
+  for (let i=0;i<100;i++) {
+    const p=player(hunter.generate(i%2));
+    const extra=p.q.orbs.find(o=>o.extra);
+    hunter.play(p,'cut'+extra.id);
+    assert.equal(p.life,2);
+    while(!p.q.solved) {
+      const orb=hunter.view(p).orbs.find(o=>!o.prime);
+      assert.ok(orb);
+      assert.ok(hunter.play(p,orb.key));
+      assert.equal(hunter.play(p,orb.key),false);
+      const factors=p.q.orbs.filter(o=>!o.extra);
+      assert.equal(factors.reduce((n,o)=>n*o.value,1),p.q.n);
+      assert.equal(p.points,10*(factors.length-1));
+    }
+    for(const {value} of p.q.orbs) {
+      for(let d=2;d*d<=value;d++) assert.notEqual(value%d,0);
+    }
+  }
+});
+
+test('Equal operations preserve the solution, including negatives on either side',()=>{
+  for(let i=0;i<300;i++) {
+    const p=player(seesaw.generate(i%3));
+    const solution=()=>{const [a,b,c,d]=p.q.terms;return (d-b)/(a-c);};
+    const x=solution();
+    assert.ok(Number.isInteger(x));
+    const [a,b,c,d]=p.q.terms;
+    const constant=a>c?b:d;
+    function apply(n,op) {
+      assert.ok(seesaw.play(p,String(n)));
+      assert.ok(seesaw.play(p,op));
+      assert.equal(solution(),x);
+    }
+    if (Math.min(a,c)) apply(Math.min(a,c),'subX');
+    apply(Math.abs(constant),constant<0?'add':'sub');
+    if (Math.abs(a-c)>1) apply(Math.abs(a-c),'divide');
+    assert.ok(p.q.solved);
+    assert.equal(p.points,25-p.q.steps.length);
+  }
+  const p=player({terms:[3,2,1,6],amount:2,steps:[]});
+  seesaw.play(p,'divide');
+  assert.deepEqual(p.q.terms,[3,2,1,6]);
+  seesaw.play(p,'sub');
+  seesaw.play(p,'undo');
+  assert.deepEqual(p.q.terms,[3,2,1,6]);
+});
+
+test('All 72 fake coin cases are distinguishable within their target weighings',()=>{
+  // Each column is a weighing. −1 and 1 indicate the two pans, 0 is off the scale.
+  const eight=[[1,0,0],[-1,1,0],[0,1,0],[1,1,0],[-1,-1,1],[0,-1,1],[1,0,-1],[-1,-1,-1]];
+  const twelve=[[1,0,0],[-1,1,0],[0,1,0],[1,1,0],[-1,-1,1],[0,-1,1],[1,-1,1],[1,0,-1],[0,0,-1],[-1,0,-1],[-1,1,1],[0,-1,-1]];
+  const sixteen=[...twelve.map(row=>[...row,0]),[1,0,0,1],[-1,0,0,1],[0,1,0,-1],[0,-1,0,-1]];
+  [eight,twelve,sixteen].forEach((plan,level)=>{
+    for(let n=1;n<=plan.length;n++) for(const sign of [-1,1]) {
+      const p=player(coins.generate(level));
+      p.q.secret=n*sign;
+      const act=k=>assert.ok(coins.play(p,k));
+      for(let j=0;j<plan[0].length;j++) {
+        act('clear');
+        for(const side of [-1,1]) {
+          act(side<0?'left':'right');
+          plan.forEach((row,i)=>{if(row[j]===side) act('coin'+(i+1));});
+        }
+        act('weigh');
+        assert.equal(p.q.log.length,j+1);
+        assert.ok(p.q.possible.includes(p.q.secret));
+      }
+      assert.equal(p.q.possible.length,1);
+      act('guess');act('coin'+n);act(sign===1?'heavy':'light');
+      assert.equal(p.points,150);
+    }
+  });
+});
+
+test('Inequalities and exact equivalences tilt the beam in the correct direction',()=>{
+  const p=player({a:{value:25,label:'1/4'},b:{value:25,label:'25%'}});
+  assert.equal(compare.view(p).balance[2],0);
+  for(const [value,key,dir] of [[25,'equal',0],[20,'left',-1],[50,'right',1]]) {
+    p.q={a:{value:25,label:'1/4'},b:{value,label:value+'%'}};
+    compare.play(p,key);
+    assert.ok(p.q.correct);
+    assert.equal(compare.view(p).balance[2],dir);
+    assert.equal(compare.play(p,key),false);
+  }
+  assert.equal(p.points,39);
+});

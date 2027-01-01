@@ -1275,7 +1275,7 @@
     else {
       const who=seat.number+'번 · ';
       if (st.phase==='lobby') note.textContent=who+'준비 완료 · 대결 시작을 기다려 주세요.';
-      else if (st.phase==='done') note.textContent=who+seat.rank+'위 · '+seat.points+'점';
+      else if (st.phase==='done') note.textContent=who+seat.rank+'위 · '+seat.points+'점'+(appId==='fake-coin-detective'?' · '+seat.note:'');
       else if (seat.done) note.textContent=who+seat.points+'점 · 제출 완료';
       else if (seat.view) {
         note.textContent=who+seat.points+'점 · '+seat.note;
@@ -1288,6 +1288,8 @@
     }
   }
   const contestKinds={
+    'prime-factorization-hunter':'hunter', 'equation-seesaw':'seesaw',
+    'fake-coin-detective':'detective', 'comparison-scale-battle':'compare',
     'change-tycoon':'change', 'fraction-pizza-tycoon':'pizza',
     'factor-multiple-chain':'chain', 'number-countdown':'count'
   };

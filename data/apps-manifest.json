@@ -1716,15 +1716,35 @@
       "curriculumSubject": "수학2",
       "curriculumUnit": "일차부등식",
       "gradeLevel": "중학교",
-      "summary": "",
-      "description": "무게를 비교하며 논리력을 키우는 양팔저울 게임입니다.",
-      "concepts": [],
+      "summary": "분수·소수·백분율의 크기를 비교하고 양팔저울의 기울기를 예측하는 게임",
+      "description": "분수·소수·백분율의 크기를 비교하고 양팔저울의 기울기를 예측하는 게임",
+      "concepts": [
+        "분수",
+        "소수",
+        "백분율",
+        "수의 크기 비교",
+        "동치 표현"
+      ],
       "useCases": [],
       "difficulty": "보통",
-      "duration": "",
-      "multiplayer": "1인",
-      "tags": [],
-      "keywords": [],
+      "duration": "1분",
+      "multiplayer": "1~8인",
+      "tags": [
+        "분수",
+        "소수",
+        "백분율",
+        "수의 크기 비교",
+        "동치 표현",
+        "QR 대결"
+      ],
+      "keywords": [
+        "분수",
+        "소수",
+        "백분율",
+        "수의 크기 비교",
+        "동치 표현",
+        "저울"
+      ],
       "fileName": "games_comparison_scale_battle.html",
       "path": "apps/games/games_comparison_scale_battle.html",
       "order": 41
@@ -1808,15 +1828,32 @@
       "curriculumSubject": "수학2",
       "curriculumUnit": "부등식",
       "gradeLevel": "중학교",
-      "summary": "",
-      "description": "가장 적은 횟수로 양팔저울을 사용해 가짜 동전을 찾는 논리 퍼즐입니다.",
-      "concepts": [],
+      "summary": "같은 개수의 동전을 저울에 올려 가짜 동전의 번호와 무거움·가벼움을 추리하는 퍼즐",
+      "description": "같은 개수의 동전을 저울에 올려 가짜 동전의 번호와 무거움·가벼움을 추리하는 퍼즐",
+      "concepts": [
+        "양팔저울",
+        "경우의 수",
+        "논리 추론",
+        "삼분할"
+      ],
       "useCases": [],
       "difficulty": "보통",
-      "duration": "",
-      "multiplayer": "1인",
-      "tags": [],
-      "keywords": [],
+      "duration": "5분",
+      "multiplayer": "1~8인",
+      "tags": [
+        "양팔저울",
+        "경우의 수",
+        "논리 추론",
+        "삼분할",
+        "QR 대결"
+      ],
+      "keywords": [
+        "양팔저울",
+        "경우의 수",
+        "논리 추론",
+        "삼분할",
+        "저울"
+      ],
       "fileName": "games_fake_coin_detective.html",
       "path": "apps/games/games_fake_coin_detective.html",
       "order": 44
@@ -3951,7 +3988,7 @@
       ],
       "difficulty": "보통",
       "duration": "10분",
-      "multiplayer": "1인",
+      "multiplayer": "1~8인",
       "tags": [
         "일차방정식",
         "등식의성질",
@@ -5885,7 +5922,7 @@
       ],
       "difficulty": "보통",
       "duration": "3분",
-      "multiplayer": "1~2인",
+      "multiplayer": "1~8인",
       "tags": [
         "소인수분해",
         "소수",

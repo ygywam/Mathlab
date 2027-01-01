@@ -1,7 +1,7 @@
 // Host-authoritative games for one screen or 2–8 individual QR remotes.
 function classContest(spec) {
   arithmeticGame(spec, ({ $, say, score, finish, now, sync, reset }) => {
-    let level = 0, room = false, phase, roster = {}, players, questions;
+    let level = spec.defaultLevel || 0, duel = false, room = false, phase, roster = {}, players, questions;
     let started, session, lastSecond;
     const rank = p => 1 + players.filter(other => other.points > p.points).length;
 
@@ -32,10 +32,16 @@ function classContest(spec) {
       $('modes').innerHTML = '<button id="toggle"></button>' +
         spec.levels.map((name,i) => `<button aria-pressed="${i===level}">${name}</button>`).join('');
       $('toggle').textContent = room ? '혼자 연습' : 'QR 대결';
-      $('toggle').onclick = () => { room = !room; reset(); };
+      $('toggle').onclick = () => { duel=false; room = !room; reset(); };
       spec.levels.forEach((_,i) => {
         $('modes').children[i+1].onclick = () => { level = i; reset(); };
       });
+      if (spec.localDuel && !room) {
+        const local=document.createElement('button');
+        local.textContent=duel?'1인':'2인 대결';
+        local.onclick=()=>{duel=!duel;reset();};
+        $('modes').append(local);
+      }
       $('field').innerHTML = `<section class="contest ${spec.kind}">
         <div class="bar"><strong id="status"></strong><span id="clock"></span>
         ${room ? '<button id="join">QR 입장</button><button id="go">대결 시작</button>' :
@@ -51,6 +57,7 @@ function classContest(spec) {
         draw();
       } else {
         players.push(newPlayer('local',''));
+        if (duel) players.push(newPlayer('local2',''));
         $('stop').onclick = () => { if (phase === 'play') end(); };
         begin();
       }
@@ -81,6 +88,10 @@ function classContest(spec) {
       phase = 'done';
       draw();
       if (room) sync();
+      else if (duel) {
+        const [a,b]=players.map(p=>p.points);
+        finish(Math.max(a,b),(a===b?'무승부':a>b?'1번 승리':'2번 승리')+' · '+a+' 대 '+b);
+      }
       else {
         const p = players[0];
         finish(p.points, (p.note || '종료') + ' · ' + p.points + '점');
@@ -89,6 +100,7 @@ function classContest(spec) {
 
     function seconds() {
       if (phase === 'done') return '종료';
+      if (duel) return Math.max(0,Math.ceil((started+60000-now())/1000))+'초';
       if (!room && !spec.seconds?.[level]) return '시간 제한 없음';
       const ms = room ? started + 60000 : players[0].deadline;
       return Math.max(0, Math.ceil((ms-now())/1000))+'초';
@@ -99,6 +111,24 @@ function classContest(spec) {
       const best = Math.max(0,...players.map(p => p.points));
       score(best);
       $('clock').textContent = lobby ? '60초' : seconds();
+      if (duel) {
+        $('status').textContent=players.map((p,i)=>(i+1)+'번 '+p.points+'점').join(' · ');
+        $('stop').disabled=phase==='done';
+        const play=$('play');
+        play.className='duel';
+        players.forEach((p,i)=>{
+          const slot=play.children[i] || play.appendChild(document.createElement('div'));
+          if (slot.dataset.state===JSON.stringify(p)) return;
+          slot.dataset.state=JSON.stringify(p);
+          const view=spec.view(p);
+          view.label=(i+1)+'번 · '+p.points+'점 · ♥ '+p.life;
+          if (p.done) view.detail='종료';
+          ContestView.render(slot,view,p.done);
+          for (const b of slot.querySelectorAll('[data-key]')) b.dataset.key=i+':'+b.dataset.key;
+        });
+        say(spec.instruction);
+        return;
+      }
       if (!room) {
         const p = players[0];
         $('status').textContent = p.points+'점 · '+spec.stats(p);
@@ -139,7 +169,7 @@ function classContest(spec) {
 
     function move(p,key) {
       if (phase!=='play' || p.done) return;
-      if (room && now()-started >= 60000) return end();
+      if ((duel || room) && now()-started >= 60000) return end();
       if (!room && spec.seconds?.[level] && now()>=p.deadline) {
         if (!spec.perRound) return end();
         key='timeout';
@@ -148,6 +178,10 @@ function classContest(spec) {
       if (p.next && !p.done) {
         p.next=false;
         p.index++;
+        if (!room && spec.progress) {
+          level=spec.progress(level,p.points);
+          spec.levels.forEach((_,i)=>$('modes').children[i+1].setAttribute('aria-pressed',i===level));
+        }
         deal(p);
         if (spec.perRound) p.deadline = now() + (spec.seconds[level] || 0)*1000;
       }
@@ -158,7 +192,7 @@ function classContest(spec) {
 
     function tick() {
       if (phase!=='play') return;
-      if (room && now()-started >= 60000) return end();
+      if ((duel || room) && now()-started >= 60000) return end();
       const p=players[0];
       if (!room && spec.seconds?.[level] && now()>=p.deadline) {
         if (spec.perRound) return move(p,'timeout');
@@ -183,7 +217,11 @@ function classContest(spec) {
       return {phase:room?phase:'solo',seats};
     }
     return { start,tick,remote,
-      input(key) { if (!room && key!=='timeout') move(players[0],key); },
+      input(key) {
+        if (room || key==='timeout') return;
+        if (!duel) move(players[0],key);
+        else if (/^[01]:/.test(key)) move(players[Number(key[0])],key.slice(2));
+      },
       onPlayers(users) {
         roster=users;
         if (!room || !$('play')) return;

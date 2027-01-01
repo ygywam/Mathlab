@@ -36,13 +36,68 @@ window.ContestView = (() => {
     return svg;
   }
 
+  function balance([left,right,dir]) {
+    const stand=el('div','balance');
+    stand.setAttribute('aria-hidden','true');
+    const beam=el('div','beam');
+    beam.append(el('div','pan',left),el('div','pan',right));
+    stand.append(beam,el('i','pivot'));
+    stand.classList.add(dir<0?'lowerLeft':dir>0?'lowerRight':'level');
+    return stand;
+  }
+
+  function arena(items,done,finished) {
+    const box=el('div','orbField');
+    const count=items.length;
+    items.forEach((item,i)=>{
+      const b=el('button',item.prime?'primeOrb':'splitOrb',item.value);
+      b.type='button';
+      b.dataset.key=item.key;
+      b.setAttribute('aria-label',item.value+(item.prime?' 소수':' 합성수'));
+      b.disabled=done || finished;
+      const columns=count<=3?count:Math.ceil(count/2);
+      const inRow=i<columns?columns:count-columns;
+      b.style.left=((i%columns+0.5)*100/inRow)+'%';
+      b.style.top=(count<=3?50:i<columns?28:72)+'%';
+      b.style.animationDelay=(-i*0.73)+'s';
+      box.append(b);
+    });
+    // A swipe can start anywhere on the playfield. Use the entire segment
+    // between events so fast strokes still intersect the moving target.
+    let origin;
+    box.onpointerdown=e=>{
+      if (!e.isPrimary && e.pointerType!=='touch') return;
+      origin=[e.clientX,e.clientY];
+    };
+    box.onpointermove=e=>{
+      if (!origin || !e.buttons) return;
+      const [x,y]=origin,dx=e.clientX-x,dy=e.clientY-y,len=dx*dx+dy*dy;
+      if (len<100) return;
+      origin=[e.clientX,e.clientY];
+      for (const b of box.children) {
+        const r=b.getBoundingClientRect();
+        const cx=r.left+r.width/2-x,cy=r.top+r.height/2-y;
+        const t=Math.min(1,Math.max(0,(cx*dx+cy*dy)/len));
+        if (Math.hypot(cx-t*dx,cy-t*dy)<=r.width/2) {
+          origin=null;
+          b.click();
+          break;
+        }
+      }
+    };
+    box.onpointerup=box.onpointercancel=()=>{origin=null;};
+    return box;
+  }
+
   function render(root,v,done=false) {
     const box=el('div','desk');
     const board=el('div','task');
     board.append(el('span','question',v.label),el('strong','focus',v.focus));
+    if (v.balance) board.appendChild(balance(v.balance));
     if (v.slices) board.appendChild(pizza(v.slices,v.selected));
     board.append(el('div','detail',v.detail));
     const controls=el('div','controls');
+    if (v.orbs) controls.appendChild(arena(v.orbs,done,v.groups.length>0));
     if (v.slices) {
       const comparison=el('div','compare');
       for (const [name,n,d] of [['주문',v.n,v.d],['선택',v.selected.length,v.slices]]) {
