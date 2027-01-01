@@ -71,7 +71,7 @@ function arithmeticGame(config, create) {
       }, {signal:actions.signal});
       config.register({
         appId:config.id, title:config.title, slots:config.dual ? ['p1','p2'] : ['crowd'],
-        controller:config.classroom ? {type:'keypad',allowNeg:false} : {type:'choice',cols:3},
+        controller:config.kind ? {type:'contest'} : config.classroom ? {type:'keypad',allowNeg:false} : {type:'choice',cols:3},
         getState:state,
         onPlayers:game.onPlayers,
         onAction(a) {

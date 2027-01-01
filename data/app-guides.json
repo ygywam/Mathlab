@@ -2028,5 +2028,109 @@
       "body": "현재 점수로 마칠 수 있어요. 점수가 있으면 명예의 전당이 열려요.",
       "noteColor": "green"
     }
+  ],
+  "change-tycoon": [
+    {
+      "selector": ".task",
+      "title": "받은 돈과 물건값",
+      "body": "받은 돈에서 큰 글씨로 표시된 물건값을 빼세요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": ".money",
+      "title": "화폐 고르기",
+      "body": "큰돈부터 담아 보세요. 트레이에서 같은 화폐를 누르면 하나씩 뺄 수 있어요.",
+      "noteColor": "blue"
+    },
+    {
+      "selector": ".actions",
+      "title": "거스름돈 건네기",
+      "body": "담은 돈이 맞으면 건네세요. 최소 개수로 맞히면 5점을 더 받아요.",
+      "noteColor": "pink"
+    },
+    {
+      "selector": "#toggle",
+      "title": "QR 교실 대결",
+      "body": "QR 대결을 선택하고 QR 입장을 누르세요. 2~8명이 휴대폰으로 각자 60초 동안 겨뤄요.",
+      "noteColor": "green"
+    }
+  ],
+  "fraction-pizza-tycoon": [
+    {
+      "selector": ".task",
+      "title": "주문한 분수",
+      "body": "한 판을 몇 조각으로 나눴는지 세어 보세요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": ".task svg",
+      "title": "피자 조각 선택",
+      "body": "조각을 직접 누르거나 한 조각 추가를 이용하세요. 다시 누르면 빠져요.",
+      "noteColor": "blue"
+    },
+    {
+      "selector": ".actions",
+      "title": "서빙하기",
+      "body": "선택한 분수와 주문한 분수의 크기가 같으면 서빙하세요.",
+      "noteColor": "pink"
+    },
+    {
+      "selector": "#toggle",
+      "title": "QR 교실 대결",
+      "body": "QR 대결을 선택하고 QR 입장을 누르세요. 2~8명이 휴대폰으로 각자 60초 동안 겨뤄요.",
+      "noteColor": "green"
+    }
+  ],
+  "factor-multiple-chain": [
+    {
+      "selector": ".task",
+      "title": "마지막 수 확인",
+      "body": "현재 수가 12라면 3이나 24를 이을 수 있어요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": ".chainCards",
+      "title": "숫자 카드 잇기",
+      "body": "약수나 배수인 카드를 고르세요. 사용한 카드는 한 번 더 쓸 수 없어요.",
+      "noteColor": "blue"
+    },
+    {
+      "selector": ".actions",
+      "title": "연결 힌트",
+      "body": "막히면 가능한 수를 확인하세요. 혼자 연습에서는 남은 카드만큼 생명이 줄어요.",
+      "noteColor": "pink"
+    },
+    {
+      "selector": "#toggle",
+      "title": "QR 교실 대결",
+      "body": "QR 대결을 선택하고 QR 입장을 누르세요. 2~8명이 휴대폰으로 각자 60초 동안 겨뤄요.",
+      "noteColor": "green"
+    }
+  ],
+  "number-countdown": [
+    {
+      "selector": ".task",
+      "title": "목표 수 확인",
+      "body": "여섯 장을 모두 쓰지 않아도 돼요. 목표와 가까운 수를 만드세요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": ".cards",
+      "title": "두 장 계산",
+      "body": "첫 숫자, 연산자, 다음 숫자를 차례로 누르면 결과 카드 한 장으로 바뀌어요.",
+      "noteColor": "blue"
+    },
+    {
+      "selector": ".actions",
+      "title": "되돌리기와 제출",
+      "body": "선택이나 계산을 되돌릴 수 있어요. 제출하면 남은 카드 중 목표와 가장 가까운 수로 채점해요.",
+      "noteColor": "pink"
+    },
+    {
+      "selector": "#toggle",
+      "title": "QR 교실 대결",
+      "body": "QR 대결을 선택하고 QR 입장을 누르세요. 2~8명이 휴대폰으로 각자 60초 동안 겨뤄요.",
+      "noteColor": "green"
+    }
   ]
 }

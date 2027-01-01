@@ -597,7 +597,7 @@
       "curriculumSubject": "수와 연산",
       "curriculumUnit": "자연수의 혼합계산",
       "gradeLevel": "초등학교",
-      "summary": "",
+      "summary": "6개의 숫자를 조합해 타겟 숫자 만들기",
       "description": "6개의 숫자를 조합해 타겟 숫자 만들기",
       "concepts": [
         "덧셈",
@@ -610,7 +610,7 @@
       "useCases": [],
       "difficulty": "보통",
       "duration": "10분",
-      "multiplayer": "1인",
+      "multiplayer": "1~8인",
       "tags": [
         "넘버 카운트다운",
         "사칙연산",
@@ -1480,7 +1480,7 @@
       "curriculumSubject": "수와 연산",
       "curriculumUnit": "분수의 덧셈과 뺄셈",
       "gradeLevel": "초등학교",
-      "summary": "",
+      "summary": "손님이 주문한 분수만큼 피자 조각을 골라 서빙하는 분수 감각 게임",
       "description": "손님이 주문한 분수만큼 피자 조각을 골라 서빙하는 분수 감각 게임",
       "concepts": [
         "분수",
@@ -1492,7 +1492,7 @@
       "useCases": [],
       "difficulty": "쉬움",
       "duration": "10분",
-      "multiplayer": "1인",
+      "multiplayer": "1~8인",
       "tags": [
         "분수",
         "피자",
@@ -1525,7 +1525,7 @@
       "curriculumSubject": "수와 연산",
       "curriculumUnit": "약수와 배수",
       "gradeLevel": "초등학교",
-      "summary": "",
+      "summary": "약수 또는 배수 관계인 숫자 카드를 이어 붙이는 수 관계 체인 게임",
       "description": "약수 또는 배수 관계인 숫자 카드를 이어 붙이는 수 관계 체인 게임",
       "concepts": [
         "약수",
@@ -1539,7 +1539,7 @@
       "useCases": [],
       "difficulty": "보통",
       "duration": "10분",
-      "multiplayer": "1인",
+      "multiplayer": "1~8인",
       "tags": [
         "약수",
         "배수",
@@ -2095,7 +2095,7 @@
       "useCases": [],
       "difficulty": "보통",
       "duration": "10분",
-      "multiplayer": "1인",
+      "multiplayer": "1~8인",
       "tags": [
         "거스름돈",
         "최소동전",

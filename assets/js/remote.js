@@ -1254,11 +1254,50 @@
     renderedAppId = 'multiplication-countdown';
   }
 
+  let contestSnapshot='';
+  function renderContest(appId, st) {
+    const raw=st.seats?.[playerId];
+    const signature=JSON.stringify([appId,st.phase,raw]);
+    if (renderedAppId===appId && signature===contestSnapshot) return;
+    renderedAppId=appId;
+    contestSnapshot=signature;
+    let seat;
+    try { seat=raw && JSON.parse(raw); } catch { seat=null; }
+    const box=document.createElement('div');
+    box.className='contest phone '+contestKinds[appId];
+    const note=document.createElement('div');
+    note.className='phoneNote';
+    const body=document.createElement('div');
+    box.append(note,body);
+    ctrlBody.replaceChildren(box);
+    if (st.phase==='solo') note.textContent='전자칠판에서 QR 대결을 선택해 주세요.';
+    else if (!seat) note.textContent='다음 경기의 빈자리를 기다려 주세요.';
+    else {
+      const who=seat.number+'번 · ';
+      if (st.phase==='lobby') note.textContent=who+'준비 완료 · 대결 시작을 기다려 주세요.';
+      else if (st.phase==='done') note.textContent=who+seat.rank+'위 · '+seat.points+'점';
+      else if (seat.done) note.textContent=who+seat.points+'점 · 제출 완료';
+      else if (seat.view) {
+        note.textContent=who+seat.points+'점 · '+seat.note;
+        ContestView.render(body,seat.view);
+        body.onclick=e=>{
+          const button=e.target.closest('[data-key]');
+          if (button && !button.disabled) sendAction({type:'answer',round:seat.turn,value:button.dataset.key});
+        };
+      }
+    }
+  }
+  const contestKinds={
+    'change-tycoon':'change', 'fraction-pizza-tycoon':'pizza',
+    'factor-multiple-chain':'chain', 'number-countdown':'count'
+  };
+
   function renderCurrent() {
     const appId = (currentMeta && currentMeta.appId) || (currentState && currentState.appId) || '';
     appTitleEl.textContent = (currentMeta ? `${currentMeta.icon || '🎮'} ${currentMeta.title}` : '연결 대기 중');
     const st = currentState || {};
-    if (appId === 'multiplication-countdown') renderMultiplication(st);
+    if (Object.hasOwn(contestKinds,appId)) renderContest(appId,st);
+    else if (appId === 'multiplication-countdown') renderMultiplication(st);
     else if (appId === 'sequence-racing') renderSeqUI(st);
     else if (appId === 'vector-racing') renderVectorUI(st);
     else if (appId === 'kkomantle') renderKkomantleUI(st);
