@@ -55,14 +55,26 @@ function arithmeticGame(config, create) {
       $('rules').onclick = () => dialog.showModal();
       $('formula').textContent = config.fallback;
       if (window.katex) katex.render(config.tex, $('formula'), {throwOnError:false});
+      if(config.quiz){
+        const section=document.createElement('section');
+        section.className='practice';
+        for(const [question,explanation] of config.quiz){
+          const item=document.createElement('details'),summary=document.createElement('summary');
+          summary.textContent=question;
+          item.append(summary,explanation);section.append(item);
+        }
+        dialog.append(section);
+      }
       $('restart').onclick = reset;
       root.onclick = e => {
         const btn = e.target.closest('[data-key]');
         if (btn) input(btn.dataset.key, Number(btn.closest('[data-player]')?.dataset.player || 0));
       };
       window.addEventListener('keydown', e => {
+        if(e.target.matches('input,select,textarea'))return;
         if (paused() || e.altKey || e.metaKey || e.ctrlKey || e.repeat) return;
         if (e.key === 'Enter' && e.target.matches('button:focus-visible')) return;
+        if(config.keyControl?.(e,$('play'))) { e.preventDefault();return; }
         const key = ({Enter:'확인',Backspace:'지우기',Delete:'지우기','*':'×','/':'÷','-':'−'})[e.key] || e.key;
         if (config.arrows && ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(key)) {
           e.preventDefault();

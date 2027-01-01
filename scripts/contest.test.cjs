@@ -249,3 +249,108 @@ test('Both sieves require crossing out 49 and leave exactly the primes',()=>{
     }
   }
 });
+
+// Wave 7. Load the same deterministic math used on phones and on the board.
+const arcadeContext={window:{}};
+vm.runInNewContext(fs.readFileSync('assets/js/arcade.js','utf8')+'\nthis.math=ArcadeMath',arcadeContext);
+const math=arcadeContext.math;
+function arcade(name){
+  const html=fs.readFileSync('apps/games/games_'+name+'.html','utf8');
+  let spec;
+  vm.runInNewContext(html.match(/<script>([\s\S]*?)<\/script>/)[1],{ArcadeMath:math,classContest:s=>spec=s});
+  return spec;
+}
+const laser=arcade('implicit_laser'),defense=arcade('exponential_zombies');
+const fort=arcade('quadratic_fortress'),fruit=arcade('fruit_drop_2048');
+
+test('Each conic has a reachable solution from its three displayed targets',()=>{
+  for(let j=0;j<300;j++){
+    const index=j%5,q=laser.generate(j%3,index),p={...player(q),index};
+    const [[x,k],[h,y]]=q.targets;
+    const params=[[x-h,h,k],[x,y],[x,y/.75]][q.kind].map(n=>n.toFixed(2));
+    assert.equal(laser.play(p,'fire,NaN,1'),false);
+    assert.ok(laser.play(p,'fire,'+params));
+    assert.equal(p.points,28);
+    assert.equal(p.done,index===4);
+  }
+});
+
+test('Forecast scores once. Growth, logarithmic reset and failure use elapsed time',()=>{
+  const p=player(defense.generate(1,0));
+  defense.play(p,'predict,7',0);
+  assert.equal(defense.play(p,'predict,7',1),false);
+  assert.equal(p.points,20);
+  defense.play(p,'start',1000);
+  assert.equal(defense.play(p,'start',1200),false);
+  defense.play(p,'bomb',7000);
+  assert.equal(p.q.base,9);
+  assert.equal(p.points,30);
+  assert.equal(defense.autoKey(p,8000),'check');
+  defense.play(p,'check',8000);
+  assert.ok(p.next);
+  assert.equal(p.points,60);
+  const late=player(defense.generate(1,0));
+  defense.play(late,'start',0);
+  defense.play(late,'bomb',6800);
+  assert.equal(late.points,0);
+  assert.ok(late.next);
+});
+
+test('Only active tank can buy or fire. Shot preview and damage agree',()=>{
+  const ps=Array.from({length:4},()=>player({}));
+  fort.init(ps,0,null);
+  const t=ps[0].table;
+  const shot=(i,cmd)=>fort.play(ps[i],cmd,0,true,ps,0);
+  assert.equal(shot(1,'fire,-0.12,8,basic'),false);
+  assert.equal(shot(0,'fire,-0.12,Infinity,mega'),false);
+  assert.equal(shot(0,'fire,-0.12,8,free'),false);
+  assert.equal(t.serial,0);
+  const preview=math.shot(t,[-.12,8],false).at(-1);
+  assert.ok(shot(0,'fire,-0.12,8,basic'));
+  assert.deepEqual([...t.last.path.at(-1)],[...preview]);
+  assert.ok(ps[0].points>0);
+  assert.equal(t.active,1);
+  assert.equal(shot(0,'fire,-0.12,8,basic'),false);
+  fort.tick(ps,20000,true);
+  assert.equal(t.active,2);
+});
+
+test('Fruit replay, same seed and simultaneous boards stay independent',()=>{
+  const base=fruit.generate(1);
+  const ps=Array.from({length:8},()=>player(structuredClone(base)));
+  fruit.init(ps,1,null);
+  for(const p of ps){
+    assert.equal(p.q.balls.length,0);
+    assert.equal(fruit.play(p,'drop,0',0,true,ps),false);
+    assert.ok(fruit.play(p,'drop,120',0,true,ps));
+    assert.equal(fruit.play(p,'drop,120',50,true,ps),false);
+    assert.ok(fruit.play(p,'drop,120',500,true,ps));
+    assert.equal(p.points,4);
+    assert.equal(p.q.balls.length,1);
+    assert.equal(p.q.next,ps[0].q.next);
+  }
+  const q=ps[0].q;
+  assert.deepEqual(math.drop(q.last.from,q.last.n,q.last.x,q.height,true).balls,q.balls);
+});
+
+test('Single box accepts alternating drops and credits only the mover',()=>{
+  const ps=[player(fruit.generate(0)),player(fruit.generate(0))];
+  fruit.init(ps,0,2);
+  const play=(i,t)=>fruit.play(ps[i],'drop,120',t,false,ps);
+  assert.equal(play(1,0),false);
+  assert.ok(play(0,0));
+  assert.equal(play(0,600),false);
+  assert.ok(play(1,600));
+  assert.deepEqual(ps.map(p=>p.points),[0,4]);
+});
+
+test('Every spawn stage has integer slider bounds and accepts another drop after merging',()=>{
+  const p=player(fruit.generate(1));
+  fruit.init([p],1,0);
+  for(let n=0;n<=2;n++){
+    p.q.current=n;
+    const edge=Math.ceil(math.radius(n));
+    assert.ok(fruit.play(p,'drop,'+edge,600*n,false,[p]));
+  }
+  assert.equal(p.q.count,3);
+});

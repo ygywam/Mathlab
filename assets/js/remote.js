@@ -1288,6 +1288,7 @@
     }
   }
   const contestKinds={
+    'implicit-laser':'laser','quadratic-fortress':'fort','exponential-zombies':'defense','fruit-drop-2048':'orchard',
     'absolute-value-runner':'distance','zero-trip':'escape','factor-breaker':'breaker',
     'make-10':'tens','eratosthenes-sieve':'sieve',
     'prime-factorization-hunter':'hunter', 'equation-seesaw':'seesaw',

@@ -1432,8 +1432,8 @@
       "curriculumSubject": "수학3",
       "curriculumUnit": "이차함수와 그래프",
       "gradeLevel": "중학교",
-      "summary": "2D 평면 포트리스 대전 — 꼭짓점 평행이동과 바람 보정으로 즐기는 클래식 2D 포격 게임",
-      "description": "이차함수 포물선 그래프의 평행이동과 바람을 보정해 상대방 탱크를 맞히는 턴제 대전 게임",
+      "summary": "포물선의 꼭짓점과 바람을 고려해 조준하는 1~4인 턴제 전차 대전",
+      "description": "포물선의 꼭짓점과 바람을 고려해 조준하는 1~4인 턴제 전차 대전",
       "concepts": [
         "이차함수",
         "포물선",
@@ -2946,10 +2946,10 @@
       "curriculumBand": "all",
       "curriculumSchool": "전연령",
       "curriculumSubject": "창의수학",
-      "curriculumUnit": "소인수분해",
+      "curriculumUnit": "2의 거듭제곱과 지수",
       "gradeLevel": "초등 고학년~고등",
-      "summary": "과일을 떨어뜨려 같은 과일을 합치며 수박(2048)에 도전하는 2의 거듭제곱 퍼즐",
-      "description": "떨어지는 두 자리 수에서 소수를 골라내는 1~2인 게임",
+      "summary": "같은 과일을 합치며 2의 거듭제곱을 익히는 1~8인 터치·QR 합체 게임",
+      "description": "같은 과일을 합치며 2의 거듭제곱을 익히는 1~8인 터치·QR 합체 게임",
       "concepts": [
         "2의 거듭제곱",
         "지수적 증가",
@@ -2964,7 +2964,7 @@
       ],
       "difficulty": "보통",
       "duration": "10분",
-      "multiplayer": "1~2인",
+      "multiplayer": "1~8인",
       "tags": [
         "2048",
         "과일",
@@ -5387,8 +5387,8 @@
       "curriculumSubject": "대수",
       "curriculumUnit": "지수함수와 로그함수 · 지수적 폭발",
       "gradeLevel": "고1~고3",
-      "summary": "매 시간 지수함수 N(t)=N0*b^t 로 늘어나는 좀비를 로그 폭탄 역연산으로 감쇄시키며 방어하는 수학 디펜스 게임",
-      "description": "지수 곡선 캔버스 스테이지, 로그 폭탄 역연산 감쇄, 도달 시간 t 예측 미션 및 전염병 재생산지수·반감기 4가지 응용 문제를 제공합니다.",
+      "summary": "개체 수 증가 시간을 예측하고 로그 폭탄으로 방어선을 지키는 지수함수 게임",
+      "description": "개체 수 증가 시간을 예측하고 로그 폭탄으로 방어선을 지키는 지수함수 게임",
       "concepts": [
         "지수함수",
         "지수증가",
@@ -5405,7 +5405,7 @@
       ],
       "difficulty": "보통",
       "duration": "15분",
-      "multiplayer": "1인",
+      "multiplayer": "1~8인",
       "tags": [
         "지수함수",
         "로그",
@@ -5491,8 +5491,8 @@
       "curriculumSubject": "기하",
       "curriculumUnit": "이차곡선",
       "gradeLevel": "고2/고3",
-      "summary": "원·타원·쌍곡선의 파라미터를 조절하여 레이저로 별을 조준하는 이차곡선 게임",
-      "description": "음함수 (x-h)²+(y-k)²=r², x²/a²±y²/b²=1 의 파라미터를 실시간 조정하고 레이저를 발사하여 수식과 기하적 곡선 자취의 대응 관계를 체득합니다.",
+      "summary": "원·타원·쌍곡선의 계수를 조절해 세 별을 통과하는 음함수 레이저 게임",
+      "description": "원·타원·쌍곡선의 계수를 조절해 세 별을 통과하는 음함수 레이저 게임",
       "concepts": [
         "음함수",
         "이차곡선",
@@ -5508,7 +5508,7 @@
       ],
       "difficulty": "보통",
       "duration": "10분",
-      "multiplayer": "1인",
+      "multiplayer": "1~8인",
       "tags": [
         "음함수",
         "이차곡선",

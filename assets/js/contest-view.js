@@ -148,6 +148,7 @@ window.ContestView = (() => {
     return {kind:'sieveGrid',n:10,items};
   }
   function render(root,v,done=false) {
+    if(v.arcade && window.ArcadeView)return ArcadeView.render(root,v,done);
     const box=el('div','desk');
     const board=el('div','task');
     board.append(el('span','question',v.label),el('strong','focus',v.focus));

@@ -2352,5 +2352,109 @@
       "body": "QR 대결에서 QR 입장을 누르세요. 2~8명이 자기 휴대폰으로 같은 문제에 도전합니다.",
       "noteColor": "green"
     }
+  ],
+  "implicit-laser": [
+    {
+      "selector": ".plot",
+      "title": "별 좌표 확인",
+      "body": "가로와 세로 한 칸은 각각 1입니다. 세 별의 좌표를 살펴보세요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": ".control",
+      "title": "곡선 맞추기",
+      "body": "슬라이더를 움직여 별 세 개가 모두 초록색으로 바뀌는 값을 찾으세요.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": ".tools .primary",
+      "title": "레이저 발사",
+      "body": "세 별을 통과하면 다음 판으로 넘어갑니다.",
+      "noteColor": "pink"
+    },
+    {
+      "selector": "#toggle",
+      "title": "QR 동시 대결",
+      "body": "같은 다섯 문제를 각자 휴대폰으로 조준하세요.",
+      "noteColor": "green"
+    }
+  ],
+  "quadratic-fortress": [
+    {
+      "selector": ".plot",
+      "title": "포물선 살펴보기",
+      "body": "화살표가 내 전차입니다. 점선은 바람을 반영한 예상 경로입니다.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": ".control",
+      "title": "포물선 조준",
+      "body": "a로 굽은 정도를 바꾸고 h로 방향과 꼭짓점 위치를 바꿔 보세요.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": ".supply",
+      "title": "상점 이용",
+      "body": "발사할 때 강화 비용이 차감돼요. 피해를 주면 골드가 늘어납니다.",
+      "noteColor": "pink"
+    },
+    {
+      "selector": "#toggle",
+      "title": "QR 턴제 대전",
+      "body": "2~4명이 각자 휴대폰으로 접속합니다. 자기 차례에만 포격할 수 있어요.",
+      "noteColor": "green"
+    }
+  ],
+  "exponential-zombies": [
+    {
+      "selector": ".plot",
+      "title": "방어선 확인",
+      "body": "개체 수가 빨간 선에 닿으면 해당 웨이브의 방어에 실패해요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": ".forecast",
+      "title": "로그로 시간 구하기",
+      "body": "초기 개체 수와 증가 배수를 보고 1,000마리가 될 때를 예측하세요.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": ".tools .primary",
+      "title": "방어 시작",
+      "body": "목표 시간까지 로그 폭탄을 사용해 개체 수를 줄이세요.",
+      "noteColor": "pink"
+    },
+    {
+      "selector": "#toggle",
+      "title": "QR 동시 대결",
+      "body": "휴대폰에서 각자 예측하고 방어합니다.",
+      "noteColor": "green"
+    }
+  ],
+  "fruit-drop-2048": [
+    {
+      "selector": ".plot",
+      "title": "과일 위치 선택",
+      "body": "게임판을 터치하거나 아래 위치 조절 막대를 움직이세요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": ".tools .primary",
+      "title": "두 배로 합체",
+      "body": "같은 과일을 맞혀 합치세요. 빨간 선을 넘으면 끝나요.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": "#trio",
+      "title": "칠판과 휴대폰 함께",
+      "body": "2~8판을 선택하세요. QR 입장 순으로 왼쪽부터 배정하고 빈자리는 칠판에서 조작합니다.",
+      "noteColor": "pink"
+    },
+    {
+      "selector": "#toggle",
+      "title": "휴대폰 전용 대결",
+      "body": "2~8명이 각자 휴대폰에서 조작하고 칠판에서 모든 과일판을 봅니다.",
+      "noteColor": "green"
+    }
   ]
 }

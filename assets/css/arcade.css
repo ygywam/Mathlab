@@ -1,0 +1,87 @@
+.contest.laser{--ink:#165da8}
+.contest.fort{--ink:#22589a}
+.contest.defense{--ink:#116b58}
+.contest.orchard{--ink:#17684e}
+.lab:has(.arcade),.lab:has(.contest:is(.orchard,.laser,.fort,.defense)){max-width:1160px;gap:8px}
+.lab select,.arcade select,.arcade .forecast{font:inherit;color:var(--ink);border:1px solid #bbcedd;background:white;border-radius:9px;padding:8px;min-width:0}
+.contest .desk.arcade{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:16px;padding:16px;overflow:visible}
+.arcade .scene,.arcade .tools{display:flex;min-width:0;min-height:0;flex-direction:column;justify-content:center;gap:14px}
+.arcade .scene{background:color-mix(in srgb,var(--ink) 5%,white);border-radius:14px;text-align:center;padding:12px;gap:6px}
+.arcade .plot{display:block;width:100%;height:0;min-height:0;flex:1;object-fit:contain;touch-action:manipulation}
+.arcade .readout{font-size:clamp(16px,1.7vw,24px);color:var(--ink)}
+.arcade .caption,.arcade small{font-size:clamp(14px,1.4vw,19px);line-height:1.35;white-space:pre-wrap}
+.arcade .tools{font-size:clamp(16px,1.6vw,22px);color:var(--ink);padding:12px}
+.arcade .control{display:flex;align-items:center;gap:8px;border-radius:12px;background:#f4f7fb;padding:10px;margin:0;min-width:0}
+.arcade .control input{min-width:0;flex:1;width:0;height:30px;accent-color:var(--ink);margin:0;touch-action:pan-y}
+.arcade .control output{min-width:3em;text-align:right;font:inherit;color:inherit}
+.arcade .ladder{display:grid;grid-template-columns:repeat(3,1fr);font-size:16px;gap:6px}
+.arcade .ladder span{background:#eef7f1;padding:5px;border-radius:7px}
+.orchardSlot,.fruitPair,.arenaHost{height:100%;min-height:0;min-width:0}
+.fruitPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.contest .fruitPair .desk.arcade{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:4px;padding:6px}
+.fruitPair .tools{gap:4px;padding:0}
+.fruitPair .ladder,.fruitPair .caption{display:none}
+.contest .desk.arcade.watch{grid-template-columns:minmax(0,1fr)}
+.contest.fort .seats:has(.arenaHost){grid-template-columns:2.5fr 1fr;grid-auto-rows:minmax(0,1fr)}
+.arenaHost{grid-column:1;grid-row:1/span 4}
+.contest.fort .seats:has(.arenaHost) .seat{grid-column:2;padding:6px;gap:2px}
+.contest.fort .seats:has(.arenaHost) .seat :is(strong,em){font-size:18px}
+.practice details{padding:8px;color:#134e72;background:#f0f6fa;border-radius:10px;margin:5px 0}
+.practice summary{cursor:pointer}
+@media(max-width:760px){
+ .contest .desk.arcade,.contest.phone .desk.arcade{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:6px;padding:6px}
+ .contest .desk.arcade.watch{grid-template-rows:minmax(0,1fr)}
+ .contest.phone .desk.arcade{height:clamp(420px,64dvh,620px)}
+ .arcade .tools,.arcade .scene{padding:4px;gap:6px;font-size:15px}
+ .arcade .strip button{min-height:42px;font-size:15px}
+ .arcade .control{padding:4px 7px}
+ .arcade .ladder{grid-template-columns:repeat(4,1fr);gap:3px;font-size:12px}
+ .arcade .ladder span{padding:2px}
+ .arcade .caption,.arcade small{font-size:13px}
+ .arcade .readout{font-size:15px}
+ .lab:has(.arcade) #modes{gap:3px}
+ .lab:has(.arcade) select{font-size:14px;padding:6px 3px}
+ .lab:has(.arcade) .bar{font-size:13px;gap:5px}
+ .contest.fort .seats:has(.arenaHost){grid-template-columns:1fr 1fr;grid-template-rows:3fr 1fr 1fr}
+ .arenaHost{grid-column:1/-1;grid-row:1}
+ .contest.fort .seats:has(.arenaHost) .seat{grid-column:auto}
+ .fruitPair .control span,.fruitPair .control output{display:none}
+ .fruitPair .scene{padding:0}
+ .fruitPair .readout{font-size:12px}
+}
+
+.fruitPair.trio{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.trio section{display:grid;grid-template-rows:auto minmax(0,1fr);min-width:0;min-height:0;gap:6px}
+.trio section>strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#124e42;font-size:clamp(14px,1.5vw,20px);text-align:center}
+.trio .waiting{display:grid;place-items:center;text-align:center;border:2px dashed #90c9b8;border-radius:18px;background:#eefaf5;color:#175044;font-size:clamp(14px,2vw,25px)}
+.trio .tools{text-align:center}
+.trio .plot{touch-action:none}
+#trio{color:#17684e;background:#e1f6ee}
+@media(max-width:760px){
+ .fruitPair.trio{gap:3px}
+ .trio .strip button,.trio .tools,.trio section>strong{font-size:12px}
+ .lab:has(.contest.orchard) #toggle{margin-right:0}
+ .lab:has(.contest.orchard) #modes{gap:3px}
+ .lab:has(.contest.orchard) .bar{font-size:12px;gap:4px}
+ .lab:has(.contest.orchard) .bar button{font-size:12px;padding:6px}
+}
+
+.fruitPair.trio{grid-template-columns:repeat(var(--boards),minmax(0,1fr));grid-template-rows:minmax(0,1fr)}
+.trio.compact{grid-template-rows:repeat(2,minmax(0,1fr));gap:5px}
+.trio.compact section{gap:1px}
+.trio.compact .desk.arcade{grid-template-columns:minmax(0,1fr) minmax(0,42%);grid-template-rows:minmax(0,1fr);padding:3px}
+.trio.compact [inert] .desk.arcade{grid-template-columns:minmax(0,1fr)}
+.trio.compact [inert] .tools{display:none}
+.trio.compact .readout,.trio.compact section>strong{font-size:14px}
+.trio.compact .scene{padding:0;gap:1px}
+.trio.compact .control span,.trio.compact .control output{display:none}
+.trio.compact .strip button{font-size:14px}
+@media(max-width:760px){
+ .fruitPair.trio{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:minmax(0,1fr)}
+ .trio.compact .desk.arcade{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+ .trio.compact .control,.trio.compact .readout{display:none}
+ .trio.compact section>strong{font-size:11px}
+ .trio.compact .strip button{min-height:28px}
+}
+
+.fruitPair .strip button{touch-action:none}
