@@ -250,3 +250,42 @@ for(let i=0;i<10;i++){
 save('star');
 pose=[.22,.34,.18];
 box('5e41ac',0,0,0,65,65,65,0);star(0,0,67,39,ice);save('prism');
+
+// Geometry instruments, adventure and orbit
+pose=[.16,-.32,0];zoom=1;
+box('254b66',0,-67,0,57,13,45);
+box(mint,0,-54,0,51,6,43);
+for(const s of [-1,1]){
+  box(milk,s*17,-8,0,6,54,6,s*.22);
+  box(red,0,s*14,0,6,28,6,s*.48);
+}
+box(ink,0,47,0,6,29,6);
+ball(red,0,73,0,15);
+hoop(gold,0,65,0,34,4,[0,0,0]);
+save('beacon');
+pose=[.3,-.25,-.19];
+for(const s of [-1,1]){
+  box(s<0?gold:ink,s*29,-7,0,10,76,10,s*.4);
+  box('86bdca',s*54,-67,0,5,20,5,s*.4);
+}
+box(ink,0,73,0,9,22,9);
+ball(gold,0,51,0,29,29,13);ball(ink,0,51,12,16,16,5);
+box(gold,0,-26,0,60,3,5);box(red,0,-26,0,9,11,10);
+save('compass');
+pose=[.33,-.48,0];
+box(brown,0,-26,0,76,40,47);
+box('d46725',0,26,0,76,30,47);
+for(const s of [-1,1])box(gold,s*52,0,0,8,61,51);
+box(gold,0,-2,0,77,6,50);
+box(gold,0,-9,52,16,18,6);ball(ink,0,-8,59,6);
+star(0,29,47,18);
+save('chest');
+pose=[.28,.12,-.33];
+ball('804aef',0,0,0,61);
+hoop('ffc961',0,0,0,92,10,[PI/2,0,0]);
+ball(ice,76,50,0,13);
+save('saturn');
+pose=[.42,-.52,0];
+for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)
+ for(let h=0;h<=(i+j>0?1:0);h++)box(h?gold:i+j<0?mint:blue,i*40,h*40-24,j*40,19,19,19);
+save('mosaic');

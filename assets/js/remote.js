@@ -1288,6 +1288,7 @@
     }
   }
   const contestKinds={
+    'triangulation-gps':'geo','triangle-centers':'geo','pythagoras-blocks':'geo','coordinate-treasure':'geo','circle-shooter':'geo',
     'implicit-laser':'laser','quadratic-fortress':'fort','exponential-zombies':'defense','fruit-drop-2048':'orchard',
     'absolute-value-runner':'distance','zero-trip':'escape','factor-breaker':'breaker',
     'make-10':'tens','eratosthenes-sieve':'sieve',

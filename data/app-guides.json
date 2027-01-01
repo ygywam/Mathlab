@@ -2456,5 +2456,135 @@
       "body": "2~8명이 각자 휴대폰에서 조작하고 칠판에서 모든 과일판을 봅니다.",
       "noteColor": "green"
     }
+  ],
+  "triangulation-gps": [
+    {
+      "selector": ".geoMap",
+      "title": "기지국의 원",
+      "body": "세 기지국의 원을 보고 지도에서 위치를 고르세요. 빗나가면 3·3·5점을 잃습니다. 개인 도전 완주 시 남은 초만큼 보너스를 받습니다.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": ".geoInfo",
+      "title": "반경 조절",
+      "body": "기지국에서 같은 거리인 점은 원을 이룹니다.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": ".geoActions",
+      "title": "위치 지목",
+      "body": "제출 후 판정과 풀이를 살펴보세요.",
+      "noteColor": "pink"
+    },
+    {
+      "selector": "#toggle",
+      "title": "QR 대결",
+      "body": "2~8명이 같은 문제를 휴대폰에서 각자 풀어요.",
+      "noteColor": "green"
+    }
+  ],
+  "triangle-centers": [
+    {
+      "selector": ".geoMap",
+      "title": "꼭짓점 확인",
+      "body": "삼각형 안팎을 눌러 조준하세요. 가까우면 부분 점수를 받습니다. 개인 도전 완주 시 남은 초만큼 보너스를 받습니다.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": ".geoInfo",
+      "title": "중심의 성질",
+      "body": "외심은 세 꼭짓점, 내심은 세 변까지의 거리가 같습니다.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": ".geoActions",
+      "title": "조준 확인",
+      "body": "제출 후 판정과 풀이를 살펴보세요.",
+      "noteColor": "pink"
+    },
+    {
+      "selector": "#toggle",
+      "title": "QR 대결",
+      "body": "2~8명이 같은 문제를 휴대폰에서 각자 풀어요.",
+      "noteColor": "green"
+    }
+  ],
+  "pythagoras-blocks": [
+    {
+      "selector": ".geoMap",
+      "title": "세 정사각형",
+      "body": "블록의 넓이와 변의 길이를 구분하세요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": ".geoInfo",
+      "title": "주어진 변",
+      "body": "두 직각변에 붙인 정사각형의 넓이 합은 빗변 정사각형의 넓이와 같습니다.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": ".geoActions",
+      "title": "답 확인",
+      "body": "제출 후 판정과 풀이를 살펴보세요.",
+      "noteColor": "pink"
+    },
+    {
+      "selector": "#toggle",
+      "title": "QR 대결",
+      "body": "2~8명이 같은 문제를 휴대폰에서 각자 풀어요.",
+      "noteColor": "green"
+    }
+  ],
+  "coordinate-treasure": [
+    {
+      "selector": ".geoMap",
+      "title": "보물 지도",
+      "body": "격자를 누르거나 x와 y를 조절하세요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": ".geoInfo",
+      "title": "발굴 단서",
+      "body": "쉬움과 보통은 가로와 세로로 이동한 칸 수의 합을 알려 줍니다.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": ".geoActions",
+      "title": "발굴하기",
+      "body": "제출 후 판정과 풀이를 살펴보세요.",
+      "noteColor": "pink"
+    },
+    {
+      "selector": "#toggle",
+      "title": "QR 대결",
+      "body": "2~8명이 같은 문제를 휴대폰에서 각자 풀어요.",
+      "noteColor": "green"
+    }
+  ],
+  "circle-shooter": [
+    {
+      "selector": ".geoMap",
+      "title": "표적 확인",
+      "body": "원둘레에 별을 맞추고 발사하세요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": ".geoInfo",
+      "title": "원의 방정식",
+      "body": "별의 중심이 원둘레에서 0.35칸 이내면 포획합니다.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": ".geoActions",
+      "title": "원 발사",
+      "body": "제출 후 판정과 풀이를 살펴보세요.",
+      "noteColor": "pink"
+    },
+    {
+      "selector": "#toggle",
+      "title": "QR 대결",
+      "body": "2~8명이 같은 문제를 휴대폰에서 각자 풀어요.",
+      "noteColor": "green"
+    }
   ]
 }

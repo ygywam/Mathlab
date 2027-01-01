@@ -2420,7 +2420,7 @@
       "useCases": [],
       "difficulty": "보통",
       "duration": "10분",
-      "multiplayer": "1인",
+      "multiplayer": "1~8인",
       "tags": [
         "좌표평면",
         "순서쌍",
@@ -3014,7 +3014,7 @@
       ],
       "difficulty": "보통",
       "duration": "10분",
-      "multiplayer": "1인",
+      "multiplayer": "1~8인",
       "tags": [
         "원의방정식",
         "좌표기하",
@@ -3156,7 +3156,7 @@
       ],
       "difficulty": "보통",
       "duration": "10분",
-      "multiplayer": "1인",
+      "multiplayer": "1~8인",
       "tags": [
         "삼각형의중심",
         "외심",
@@ -3205,7 +3205,7 @@
       ],
       "difficulty": "보통",
       "duration": "10분",
-      "multiplayer": "1인",
+      "multiplayer": "1~8인",
       "tags": [
         "삼각측량",
         "GPS",
@@ -3251,7 +3251,7 @@
       ],
       "difficulty": "보통",
       "duration": "10분",
-      "multiplayer": "1인",
+      "multiplayer": "1~8인",
       "tags": [
         "피타고라스",
         "직각삼각형",

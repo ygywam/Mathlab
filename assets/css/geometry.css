@@ -1,0 +1,67 @@
+.contest.geo{--wash:#eaf3fc;--ink:#194f76}
+.geo #play{min-width:0}
+.geoPanel{display:grid;grid-template-columns:1.55fr 1fr;gap:clamp(14px,2vw,36px);height:100%;min-height:0;color:var(--ink);padding:14px;background:color-mix(in srgb,var(--ink) 6%,white);border:1px solid color-mix(in srgb,var(--ink) 19%,white);border-radius:22px}
+.geoScene{position:relative;min-height:0;overflow:hidden;border-radius:15px;background:#e1f3e5;box-shadow:0 3px 0 var(--ink),inset 0 2px 12px #122d5633}
+.geoMap{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.g0 .geoScene{background:linear-gradient(115deg,transparent 12%,#91dadd 12% 18%,transparent 18%),repeating-linear-gradient(35deg,#ffffff54 0 6px,transparent 6px 69px),repeating-linear-gradient(125deg,#d4ecdb 0 44px,#fbfff2 44px 49px,#e6f1cf 49px 81px)}
+.g1 .geoScene{background:radial-gradient(ellipse at 52% 45%,#fcffff,#d9e8fc 70%,#b9d5ff)}
+.g2 .geoScene{background:repeating-linear-gradient(2deg,#c5752411 0 3px,transparent 4px 11px),linear-gradient(140deg,#fff0cb,#ffd59e)}
+.g3 .geoScene{background:radial-gradient(ellipse at 0 5%,#b2dec1 0 13%,#ffe9ac 13.3% 15%,transparent 15.4%),radial-gradient(ellipse at 100% 93%,#9ad2a5 0 13%,#ffeebf 13.3% 16%,transparent 16.4%),linear-gradient(154deg,#9edeea,#d2f8eb 56%,#75cee2)}
+.g4 .geoScene{background:radial-gradient(circle at 16% 19%,#fff9 0 1px,transparent 1.5px) 0 0/73px 107px,radial-gradient(ellipse at right top,#733f93,transparent 65%),linear-gradient(145deg,#101739,#263c74)}
+.geoTools{display:flex;flex-direction:column;gap:clamp(6px,1.7vh,20px);justify-content:center;min-width:0;text-align:center;font-weight:700;font-size:clamp(16px,1.7vw,24px);line-height:1.35}
+.geoHead,.geoInputs,.geoActions,.geoInputs label{display:flex;align-items:center;justify-content:center;gap:8px}
+.geoHead img{width:clamp(64px,13vh,132px);filter:drop-shadow(0 5px 3px #19375236)}
+.geoHead strong{font-size:1.22em;word-break:keep-all}
+.geoInfo,.geoNote{word-break:keep-all}
+.geoNote{font-size:.82em;color:#273952;min-height:1.4em}
+.geoInputs{flex-wrap:wrap;font-size:.9em}
+.geoInputs label{width:100%;text-align:left}
+.geoInputs label span{min-width:1em}
+.geoInputs input[type=range]{accent-color:var(--ink);min-width:30px;flex:1;height:36px;margin:0;touch-action:pan-y}
+.geoInputs output{width:2.6em;text-align:right}
+.geoInputs input[type=text]{width:75%;border:2px solid var(--ink);background:white;color:var(--ink);border-radius:12px;padding:10px;font:bold 22px system-ui;text-align:center}
+.geoLog{width:100%;max-height:4em;overflow:auto;display:flex;flex-wrap:wrap;gap:4px 13px;font-size:.88em;justify-content:center}
+.geoLog:empty,.geoInputs:empty{display:none}
+.contest.geo .geoActions button{flex:auto;min-height:45px;padding:6px;font:inherit;font-size:.8em;background:white;color:var(--ink);border:1px solid currentColor;border-radius:12px;box-shadow:0 3px 0 #172b472b;white-space:nowrap}
+.contest.geo .geoActions button.primary{order:2;color:white;background:linear-gradient(color-mix(in srgb,var(--ink) 79%,white),var(--ink));border-color:var(--ink);box-shadow:0 4px 0 color-mix(in srgb,var(--ink) 70%,black)}
+.geoActions button:disabled{opacity:.6}
+.geoActions button:active{transform:translateY(2px)}
+.geoPanel *{box-sizing:border-box}
+@media(max-width:760px){
+ .geoPanel{grid-template-columns:100%;grid-template-rows:minmax(150px,1fr) auto;gap:9px;padding:7px 8px 11px}
+ .geoHead img{width:48px}
+ .geoTools{font-size:16px;gap:4px}
+ .geoHead strong{font-size:18px}
+ .geoInputs{gap:1px 8px}
+ .geoInputs input[type=range]{height:31px}
+ .geoInputs input[type=text]{padding:5px;font-size:18px}
+ .geoActions{gap:5px}
+ .geoNote{font-size:13px}
+ .geoLog{max-height:2.8em}
+ .contest.geo .geoActions button{font-size:14px;padding:5px}
+}
+.contest.phone.geo .geoPanel{grid-template-columns:100%;grid-template-rows:clamp(215px,35dvh,370px) auto;height:auto;padding:6px 6px 12px}
+.contest.phone.geo .geoTools{font-size:16px;gap:4px}
+.contest.phone.geo .geoHead img{width:46px}
+.lab .contest.geo .geoActions button.primary:enabled:hover{background:var(--ink);color:white}
+.g0 .geoInputs label:nth-child(1){color:#124ca6}
+.g0 .geoInputs label:nth-child(2){color:#ab2c2b}
+.g0 .geoInputs label:nth-child(3){color:#6924ae}
+.g0 .geoInputs label input{accent-color:currentColor;color:inherit}
+.geo .seat:not(.vacant) em{background:linear-gradient(155deg,white,var(--wash) 68%);display:flex;justify-content:center;align-items:center;gap:5%;box-shadow:inset 0 -4px 8px #18254312}
+.geo .seat:not(.vacant) em:before{content:"";width:31%;height:80%;max-width:130px;background:var(--token) center/contain no-repeat;filter:drop-shadow(1px 5px 3px #14315338)}
+.geo .seat.leader em{background:linear-gradient(155deg,#fffbd9,#ffe9ab)}
+@media(max-width:760px){.geo .seat:not(.vacant) em:before{display:none}}
+
+@media(max-width:760px) and (max-height:630px){
+ .lab:has(.geo){gap:4px;padding:4px 0}
+ .lab .geo{gap:4px}
+ .lab .geoPanel{gap:5px;grid-template-rows:minmax(115px,1fr) auto;padding:5px 6px 9px}
+ .lab .geoTools{gap:2px;font-size:14px}
+ .lab .geoHead img{width:30px}
+ .lab .geoHead strong{font-size:16px}
+ .lab .geoInputs label input{height:27px}
+ .lab .geoNote{font-size:12px}
+ .lab .geo .geoActions button{min-height:38px;font-size:13px}
+ .lab .geoLog{max-height:1.4em}
+}
