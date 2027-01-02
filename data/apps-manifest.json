@@ -4145,7 +4145,7 @@
       ],
       "difficulty": "보통",
       "duration": "10분",
-      "multiplayer": "1인",
+      "multiplayer": "1~8인",
       "tags": [
         "게임",
         "대수",
@@ -4186,7 +4186,7 @@
       ],
       "difficulty": "보통",
       "duration": "10분",
-      "multiplayer": "1인",
+      "multiplayer": "1~8인",
       "tags": [
         "게임",
         "대수",
@@ -4227,7 +4227,7 @@
       ],
       "difficulty": "보통",
       "duration": "10분",
-      "multiplayer": "1인",
+      "multiplayer": "1~8인",
       "tags": [
         "게임",
         "미적분",
@@ -4717,8 +4717,8 @@
       "curriculumSubject": "대수",
       "curriculumUnit": "수열",
       "gradeLevel": "고등학교",
-      "summary": "",
-      "description": "제시된 규칙(등차, 등비수열)에 맞는 풍선을 터뜨려 점수를 얻는 타임어택 수학 게임입니다.",
+      "summary": "이웃한 숫자 풍선을 등차 또는 등비수열로 연결해 터뜨리는 수열 게임",
+      "description": "이웃한 숫자 풍선을 등차 또는 등비수열로 연결해 터뜨리는 수열 게임",
       "concepts": [
         "수열",
         "등차수열",
@@ -4728,7 +4728,7 @@
       "useCases": [],
       "difficulty": "보통",
       "duration": "",
-      "multiplayer": "1인",
+      "multiplayer": "1~8인",
       "tags": [
         "수열",
         "팝",

@@ -2716,5 +2716,109 @@
       "body": "QR 2~8인 · 각자 휴대폰으로 동시에 참여합니다.",
       "noteColor": "green"
     }
+  ],
+  "matrix-distortion": [
+    {
+      "selector": ".atlasScene",
+      "title": "원본과 복구 도형",
+      "body": "초록 점선과 두 끝점 A, B에 맞춰 복구하세요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": ".atlasControls",
+      "title": "행렬 원소 조절",
+      "body": "복구 행렬 G의 첫 행은 a, b이고 둘째 행은 c, d입니다.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": ".atlasRow",
+      "title": "복구 확인",
+      "body": "복구 행렬을 제출하거나 행렬식 힌트를 확인하세요.",
+      "noteColor": "pink"
+    },
+    {
+      "selector": "#toggle",
+      "title": "QR 대결",
+      "body": "QR 2~8인 · 180초 동안 각자 휴대폰에서 같은 출발 조건으로 대결합니다.",
+      "noteColor": "green"
+    }
+  ],
+  "limit-shooting": [
+    {
+      "selector": ".atlasScene",
+      "title": "점과 과녁 비교",
+      "body": "목표와 극한의 차이가 작을수록 높은 점수를 얻습니다.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": ".readout",
+      "title": "수열의 식",
+      "body": "계수를 조절해 극한을 과녁에 맞추세요.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": ".atlasRow",
+      "title": "발사와 발산 판정",
+      "body": "극한값이 없다면 발사 대신 발산 판정을 선택하세요.",
+      "noteColor": "pink"
+    },
+    {
+      "selector": "#toggle",
+      "title": "QR 대결",
+      "body": "QR 2~8인 · 180초 동안 각자 휴대폰에서 같은 출발 조건으로 대결합니다.",
+      "noteColor": "green"
+    }
+  ],
+  "sequence-pop": [
+    {
+      "selector": ".atlasScene",
+      "title": "수열 연결",
+      "body": "같은 차이나 비가 이어지는 풍선을 찾아보세요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": ".atlasControls",
+      "title": "선택 순서",
+      "body": "하나씩 눌러 터뜨릴 수도 있습니다.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": ".atlasRow",
+      "title": "터뜨리기와 재배치",
+      "body": "같은 칸은 한 번만 쓸 수 있어요. 이전 칸을 다시 누르면 한 칸 취소합니다.",
+      "noteColor": "pink"
+    },
+    {
+      "selector": "#toggle",
+      "title": "QR 대결",
+      "body": "QR 2~8인 · 60초 동안 각자 휴대폰에서 같은 출발 조건으로 대결합니다.",
+      "noteColor": "green"
+    }
+  ],
+  "complex-orienteering": [
+    {
+      "selector": ".atlasScene",
+      "title": "출발과 목적지",
+      "body": "우주인을 별이 있는 고리까지 이동하세요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": ".atlasControls",
+      "title": "이동과 회전",
+      "body": "±1과 ±i를 더해 이동하거나 i, −i, −1을 곱해 원점 둘레로 회전하세요.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": ".atlasRow",
+      "title": "경로 힌트",
+      "body": "힌트는 최단 경로의 다음 이동을 알려 줍니다.",
+      "noteColor": "pink"
+    },
+    {
+      "selector": "#toggle",
+      "title": "QR 대결",
+      "body": "QR 2~8인 · 180초 동안 각자 휴대폰에서 같은 출발 조건으로 대결합니다.",
+      "noteColor": "green"
+    }
   ]
 }

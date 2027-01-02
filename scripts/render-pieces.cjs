@@ -329,3 +329,49 @@ for(const s of [-1,1]){
  ball(milk,s*37,s*32+42,0,10,3,10);
 }
 save('duodice');
+
+// Wave 7: transformations, limits, number chains and Gaussian-plane navigation.
+pose=[.4,-.52,-.12];
+for(const [x,y,col] of [[-33,-32,blue],[-33,32,mint],[33,-32,gold]]){
+ box(col,x,y,0,32,32,32);
+ ball(milk,x,y,33,10,10,3);
+}
+save('elbow');
+pose=[.16,-.28,-.72];
+for(const s of [-1,1])ball(red,s*32,-32,0,14,37,16,s*.49);
+ball(gold,0,-67,0,17,32,17);ball(milk,0,-59,0,10,25,18);
+box(ink,0,-44,0,24,10,22);
+ball('edf7ff',0,11,0,35,65,35);
+ball(red,0,59,0,26,29,26);
+ball(blue,0,18,32,20,20,7);hoop(gold,0,18,35,19,3,[0,0,0]);
+ball(white,-6,25,39,5);
+save('orbiter');
+pose=[.15,.12,0];
+for(const [x,y,col] of [[-44,10,red],[43,19,blue],[0,46,gold]]){
+ box(milk,x/2,-52,-4,1.8,53,2,x/112*-1);
+ ball(col,x,y,x?0:26,39,47,37);
+ ball(white,x-13,y+21,x?29:56,6,10,4,-.3);
+}
+save('bunch');
+pose=[.2,-.24,-.1];
+box('f2f6ff',0,-31,0,45,29,34);box(gold,0,-52,0,42,10,38);
+for(const s of [-1,1]){
+ box(milk,52*s,-18,0,12,33,15,.32*s);
+ box(ink,23*s,-75,0,16,14,21);
+}
+ball(white,0,29,0,68,62,56);
+ball(ink,0,31,25,59,47,42);
+ball('467cbb',-15,54,58,24,7,6,.28);
+for(const s of [-1,1])ball(ice,s*19,24,65,6,10,4);
+star(0,-24,35,15,red);
+save('cadet');
+pose=[.32,.43,.06];
+box('66547e',0,-10,0,73,63,60);
+box('9074a3',-15,34,10,50,37,43,-.28);
+for(const [x,y,r] of [[-29,12,18],[36,-18,13],[-12,-44,8]]) ball('493753',x,y,60,r,r,5);
+save('meteor');
+pose=[0,-.2,.05];
+hoop('23648d',0,0,0,70,18,[0,0,0]);
+hoop(ice,0,0,14,66,9,[0,0,0]);
+star(0,0,7,40);
+save('stargate');

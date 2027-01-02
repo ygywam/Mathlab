@@ -1288,6 +1288,7 @@
     }
   }
   const contestKinds={
+    'matrix-distortion':'atlas','limit-shooting':'atlas','sequence-pop':'atlas','complex-orienteering':'atlas',
     'symmetry-matching':'arena','angle-artillery':'arena','area-conquest':'arena','dice-rect-connect':'arena','ready-set-match':'arena',
     'triangulation-gps':'geo','triangle-centers':'geo','pythagoras-blocks':'geo','coordinate-treasure':'geo','circle-shooter':'geo',
     'implicit-laser':'laser','quadratic-fortress':'fort','exponential-zombies':'defense','fruit-drop-2048':'orchard',
