@@ -178,6 +178,7 @@ window.ContestView = (() => {
     return {kind:'sieveGrid',n:10,items};
   }
   function render(root,v,done=false) {
+    if(v.arena)return Arena.render(root,v,done);
     if(v.geo)return Geometry.render(root,v,done);
     if(v.arcade && window.ArcadeView)return ArcadeView.render(root,v,done);
     const box=el('div','desk');

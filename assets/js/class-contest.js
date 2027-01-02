@@ -159,6 +159,7 @@ function classContest(spec) {
     function seconds() {
       if (phase === 'done') return '종료';
       if (duel) return Math.max(0,Math.ceil((started+matchTime-now())/1000))+'초';
+      if(!room && spec.localClock)return spec.localClock(players,elapsed());
       if (!room && !duration()) return '시간 제한 없음';
       const ms = room ? started + matchTime : players[0].deadline;
       const left=Math.max(0, Math.ceil((ms-now())/1000));

@@ -2586,5 +2586,135 @@
       "body": "2~8명이 같은 문제를 휴대폰에서 각자 풀어요.",
       "noteColor": "green"
     }
+  ],
+  "symmetry-matching": [
+    {
+      "selector": ".playSurface",
+      "title": "축에서 같은 거리",
+      "body": "금색 타일과 대칭이 되는 칸을 누르세요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": ".arenaHead",
+      "title": "문제 확인",
+      "body": "세로축은 좌우, 가로축은 위아래를 뒤집습니다.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": ".arenaActions",
+      "title": "조작하기",
+      "body": "금색 타일을 보고 반대편에 파란 타일을 놓으세요.",
+      "noteColor": "pink"
+    },
+    {
+      "selector": "#toggle",
+      "title": "QR 대결",
+      "body": "QR 2~8인 · 각자 휴대폰으로 동시에 참여합니다.",
+      "noteColor": "green"
+    }
+  ],
+  "angle-artillery": [
+    {
+      "selector": ".playSurface",
+      "title": "각도와 포물선",
+      "body": "각도기로 조준하고 장애물 너머 표적을 맞히세요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": ".arenaHead",
+      "title": "문제 확인",
+      "body": "쉬움은 5°, 보통은 1°씩 조절합니다.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": ".arenaActions",
+      "title": "조작하기",
+      "body": "보통의 강력 장약은 초기 속력을 15% 높입니다.",
+      "noteColor": "pink"
+    },
+    {
+      "selector": "#toggle",
+      "title": "QR 대결",
+      "body": "QR 2~8인 · 각자 휴대폰으로 동시에 참여합니다.",
+      "noteColor": "green"
+    }
+  ],
+  "area-conquest": [
+    {
+      "selector": ".playSurface",
+      "title": "같은 넓이, 다른 모양",
+      "body": "목표 넓이와 조건에 맞게 격자점을 고르세요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": ".arenaHead",
+      "title": "문제 확인",
+      "body": "직사각형은 대각선 두 끝점, 삼각형은 세 점, 사각형은 둘레 순서대로 네 점을 찍습니다.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": ".arenaActions",
+      "title": "조작하기",
+      "body": "변은 닿아도 되지만 겹칠 수 없습니다.",
+      "noteColor": "pink"
+    },
+    {
+      "selector": "#toggle",
+      "title": "QR 대결",
+      "body": "QR 2~4인 · 한 사람당 30초씩 돌아가며 같은 판을 사용합니다.",
+      "noteColor": "green"
+    }
+  ],
+  "dice-rect-connect": [
+    {
+      "selector": ".playSurface",
+      "title": "약수 쌍과 변 연결",
+      "body": "주사위를 굴려 같은 색 영토를 연결하세요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": ".arenaHead",
+      "title": "문제 확인",
+      "body": "눈의 수를 가로와 세로의 곱으로 나타내고 왼쪽 위 칸을 골라 배치합니다.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": ".arenaActions",
+      "title": "조작하기",
+      "body": "상하좌우로 이어진 가장 큰 영역 한 칸당 10점입니다.",
+      "noteColor": "pink"
+    },
+    {
+      "selector": "#toggle",
+      "title": "QR 대결",
+      "body": "QR 2~4인 · 한 사람당 30초씩 돌아가며 같은 판을 사용합니다.",
+      "noteColor": "green"
+    }
+  ],
+  "ready-set-match": [
+    {
+      "selector": ".playSurface",
+      "title": "식과 그림이 나타내는 값",
+      "body": "두 카드가 일치할 때만 누르세요.",
+      "noteColor": "yellow"
+    },
+    {
+      "selector": ".arenaHead",
+      "title": "문제 확인",
+      "body": "연습은 2판, 수학과 그림은 10판입니다.",
+      "noteColor": "sky"
+    },
+    {
+      "selector": ".arenaActions",
+      "title": "조작하기",
+      "body": "수학은 도형·연산·분수, 그림은 색깔·동물·사물을 비교합니다.",
+      "noteColor": "pink"
+    },
+    {
+      "selector": "#toggle",
+      "title": "QR 대결",
+      "body": "QR 2~8인 · 각자 휴대폰으로 동시에 참여합니다.",
+      "noteColor": "green"
+    }
   ]
 }

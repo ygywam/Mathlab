@@ -689,8 +689,8 @@
       "curriculumSubject": "도형과 측정",
       "curriculumUnit": "합동과 대칭",
       "gradeLevel": "초등학교",
-      "summary": "",
-      "description": "거울 속 완벽한 대칭을 찾아라",
+      "summary": "금색 타일과 대칭이 되는 칸을 누르세요.",
+      "description": "세로축은 좌우, 가로축은 위아래를 뒤집습니다. 금색 타일을 보고 반대편에 파란 타일을 놓으세요. 단계마다 10점씩 배점이 늘고 오답은 3초를 잃습니다.",
       "concepts": [
         "선대칭",
         "대칭축",
@@ -698,10 +698,14 @@
         "공간 지각",
         "패턴 인식"
       ],
-      "useCases": [],
+      "useCases": [
+        "개인 연습",
+        "전자칠판",
+        "교실 대결"
+      ],
       "difficulty": "쉬움",
       "duration": "10분",
-      "multiplayer": "1~2인",
+      "multiplayer": "1~8인",
       "tags": [
         "대칭",
         "선대칭",
@@ -1801,17 +1805,34 @@
       "curriculumBand": "all",
       "curriculumSchool": "전연령",
       "curriculumSubject": "창의수학",
-      "curriculumUnit": "수학개념 매칭",
+      "curriculumUnit": "도형과 수의 표현",
       "gradeLevel": "전연령",
-      "summary": "",
-      "description": "수학 개념과 예시를 짝지어 맞추는 순발력 카드 게임입니다.",
-      "concepts": [],
-      "useCases": [],
+      "summary": "두 카드가 일치할 때만 누르세요.",
+      "description": "연습은 2판, 수학과 그림은 10판입니다. 수학은 도형·연산·분수, 그림은 색깔·동물·사물을 비교합니다. 일치할 때 첫 입력과 그 뒤 0.1초 이내는 15점, 이후는 10점입니다. 다르면 기다려 5점을 얻고 누르면 5점을 잃습니다.",
+      "concepts": [
+        "도형",
+        "연산",
+        "분수",
+        "백분율"
+      ],
+      "useCases": [
+        "개인 연습",
+        "전자칠판",
+        "교실 대결"
+      ],
       "difficulty": "보통",
-      "duration": "",
-      "multiplayer": "1~4인",
-      "tags": [],
-      "keywords": [],
+      "duration": "5분",
+      "multiplayer": "1~8인",
+      "tags": [
+        "카드",
+        "수학",
+        "순발력"
+      ],
+      "keywords": [
+        "분수",
+        "짝꿍",
+        "도형"
+      ],
       "fileName": "games_ready_set_match.html",
       "path": "apps/games/games_ready_set_match.html",
       "order": 43
@@ -2322,7 +2343,7 @@
       "useCases": [],
       "difficulty": "보통",
       "duration": "10분",
-      "multiplayer": "1인",
+      "multiplayer": "1~8인",
       "tags": [
         "각도",
         "각도기",
@@ -3348,7 +3369,7 @@
       ],
       "difficulty": "보통",
       "duration": "10분",
-      "multiplayer": "1인",
+      "multiplayer": "1~4인",
       "tags": [
         "넓이",
         "땅따먹기",
@@ -4901,7 +4922,7 @@
       ],
       "difficulty": "보통",
       "duration": "10분",
-      "multiplayer": "1~2인",
+      "multiplayer": "1~4인",
       "tags": [
         "주사위",
         "직사각형",

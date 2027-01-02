@@ -289,3 +289,43 @@ pose=[.42,-.52,0];
 for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)
  for(let h=0;h<=(i+j>0?1:0);h++)box(h?gold:i+j<0?mint:blue,i*40,h*40-24,j*40,19,19,19);
 save('mosaic');
+
+// Grid and reaction games
+pose=[.18,-.28,.12];
+for(const s of [-1,1]){
+ ball('26799d',s*47,28,0,43,56,13,s*-.48);
+ ball('19d4d1',s*47,30,8,37,48,12,s*-.48);
+ ball(milk,s*53,43,19,16,20,5);
+ ball(blue,s*39,-38,0,35,37,14);
+ ball(ice,s*43,-35,11,20,24,7);
+ box(ink,s*14,58,6,3,26,3,s*-.47);
+ ball(gold,s*25,81,7,7);
+}
+ball(ink,0,-7,16,14,55,15);ball(ink,0,38,16,22);face(0,37,35,8);
+save('wings');
+pose=[.23,-.35,-.05];
+box(green,0,-55,0,77,16,67);
+box('87cc53',0,-39,0,77,9,67);
+box(milk,0,-10,0,45,32,37);
+for(const x of [-36,36])for(const z of [-30,30]){
+ box('ffbd68',x,4,z,16,44,16);
+ box(red,x,52,z,19,8,19);
+}
+box(brown,0,-12,38,12,23,4);
+box(ink,0,56,0,3,38,3);box(red,18,78,0,19,12,4);
+save('castle');
+pose=[.22,-.31,.12];
+ball(ink,0,-48,0,86,29,79);
+ball(gold,0,-35,0,83,26,75);
+ball(ink,0,-22,0,73,25,67);
+ball(red,0,9,0,66,53,62);
+ball('ffada4',-23,43,31,18,9,9);
+star(13,17,62,25,milk);
+save('buzzer');
+pose=[.35,.47,0];
+for(const s of [-1,1]){
+ box(s===1?red:blue,s*37,s*32,0,43,41,44);
+ for(const x of [-1,1])for(const y of [-1,1])ball(white,s*37+x*19,s*32+y*19,45,7,7,3);
+ ball(milk,s*37,s*32+42,0,10,3,10);
+}
+save('duodice');
